@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-05
+
+### Fixed
+
+- Android: remote screens load the fonts and videos inlined in the bundle. The page policy allows `data:` (and `blob:` for images and media) for `font-src`, `media-src` and `img-src`, the same as iOS and the bundle builder. Nothing outside the bundle can be loaded.
+
 ## [0.12.3] - 2026-12-05
 
 ### Fixed

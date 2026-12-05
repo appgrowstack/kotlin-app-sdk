@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.12.3"
+    public const val VERSION: String = "0.12.4"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -214,7 +214,7 @@ public data class ScreenEvent(val name: String, val params: JsonObject)
 
 public object ScreenHostRules {
     public const val CONTENT_SECURITY_POLICY: String =
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'"
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:"
 
     public const val READY_TIMEOUT_MILLIS: Long = 1_500
 

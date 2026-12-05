@@ -29,6 +29,15 @@ class ScreenPageTest {
     }
 
     @Test
+    fun fontsAndVideosInsideTheBundleLoadButNothingLeaves() {
+        val policy = ScreenHostRules.contentSecurityPolicy(script)
+        assertTrue(policy.contains("font-src data:"), policy)
+        assertTrue(policy.contains("media-src data: blob:"), policy)
+        assertTrue(policy.contains("img-src data: blob:"), policy)
+        assertFalse(Regex("https?:|\\*").containsMatchIn(policy), policy)
+    }
+
+    @Test
     fun theSafeAreaGoesFirstInTheHead() {
         val page = ScreenPage.page("<html><head><title>x</title></head></html>", ScreenPage.Insets(top = 24, bottom = 16))
         assertTrue(page.startsWith("<html><head><style>:root{--ags-safe-area-inset-top:24px;"))
