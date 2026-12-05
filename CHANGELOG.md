@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-05
+
+### Fixed
+
+- iOS: session replay shows Liquid Glass (the iOS 26 tab bar, glass buttons) as on screen. The layer drawing cannot copy glass, so its icons came out white and the bar vanished on light screens. A frame with glass on screen now takes the system snapshot, and the next frames reuse its glass areas over the layer drawing while the glass stays in place, for up to 3 seconds. Blur and other backdrop effects that are not glass are still left out.
+
 ## [0.12.1] - 2026-12-05
 
 ### Fixed
