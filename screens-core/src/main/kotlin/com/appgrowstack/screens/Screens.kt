@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.12.4"
+    public const val VERSION: String = "0.12.5"
 }
 
 public enum class ScreenKind(public val wire: String) {

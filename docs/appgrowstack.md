@@ -25,7 +25,10 @@ feature.
   Settings.Secure.ANDROID_ID)`: it stays the same when the app is installed again with the same signing
   key and when a new account is made. Only `sha256(public key + ":" + device id)` is sent; the raw id
   never leaves the device. The owner marks a device once by opening the owner link from the
-  appgrowstack console on that device and then opening the app on the same network. Without a
+  appgrowstack console (`https://<your domain>/app/owner-claim/<token>`) on that device. The app
+  receives it as an App Link and passes it to `stack.claimOwner(url)` (suspend), which sends the token
+  once and returns `true` when the server took it. `AppGrowStackOwnerClaim.token(url)` tells an owner
+  link from the app's own links. Without a
   `deviceId`, a random id is kept in `AppGrowStackStorage.deviceId` (it then changes on reinstall)
 - **One answer table.** `AppGrowStackAnswer` reads every status the same way in every connector:
   2xx is done, 401, 403, 408, 429 and 5xx are sent again later, and any other 4xx is dropped

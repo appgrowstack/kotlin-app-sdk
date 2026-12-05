@@ -4,6 +4,14 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.5] - 2026-12-05
+
+### Added
+
+- The owner link marks the device it is opened on. The link is `https://<your domain>/app/owner-claim/<token>`; the app receives it as a universal link (iOS) or App Link (Android) and passes it to `stack.claimOwner(url)`, which sends the token once in `AppGrowStack-Owner-Claim` and returns `true` when the server took it. `AppGrowStack.ownerClaimToken(in:)` (Swift) and `AppGrowStackOwnerClaim.token(url)` (Kotlin) tell an owner link from the app's own links. The owner no longer needs to be on the same network.
+- iOS: MetricKit's hang (`MXHangDiagnostic`), CPU exception (`MXCPUExceptionDiagnostic`) and slow launch (`MXAppLaunchDiagnostic`) diagnostics go to the server with their call stack trees. `SessionCapture(sessions:store:diagnostics:)` takes a `SessionDiagnosticOutbox`, which keeps up to 20 on the device for 7 days and sends them at launch and when the app goes to the back through a `SessionDiagnosticSink` (`stack.sessionDiagnosticSink()`, `POST /v1/sessions/diagnostics`). A tree over 200 KB keeps the attributed thread only, then none (`SessionRules.trimStack(_:maxBytes:)`).
+- iOS: a hang report is matched to its session. `AppSessions` keeps its last 20 hangs (`SessionStoredState.recentHangs`) and `AppSessions.diagnostic(_:id:appBinary:)` takes the one that started in the report's period with the nearest length (`SessionRules.matchHang(_:from:to:durationMs:)`), giving `session_id` and `hang_t`. `SessionsTesting` adds `RecordingDiagnosticSink`.
+
 ## [0.12.4] - 2026-12-05
 
 ### Fixed
