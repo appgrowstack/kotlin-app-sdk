@@ -1,0 +1,65 @@
+{
+  "description": "fallback もたどれなければその次。最後は app",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.1.0",
+        "android": "0.1.0"
+      },
+      "fallback": "p2",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "p2": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "9.0.0",
+        "android": "0.1.0"
+      },
+      "fallback": "p3",
+      "facts": [],
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "p3": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.1.0",
+        "android": "0.1.0"
+      },
+      "fallback": "app",
+      "facts": [],
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "p1",
+  "platform": "ios",
+  "host_version": "0.1.0",
+  "stored": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "expect": {
+    "shown": "app",
+    "sha256": null,
+    "failed": [
+      {
+        "screen": "p1",
+        "reason": "hash_mismatch"
+      },
+      {
+        "screen": "p2",
+        "reason": "host_too_old"
+      },
+      {
+        "screen": "p3",
+        "reason": "bundle_missing"
+      }
+    ]
+  }
+}

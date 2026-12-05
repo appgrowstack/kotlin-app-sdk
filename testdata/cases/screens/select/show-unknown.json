@@ -1,0 +1,28 @@
+{
+  "description": "組に無い画面は app。screen_failed は送らない",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.1.0",
+        "android": "0.1.0"
+      },
+      "fallback": "app",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "nothing",
+  "platform": "ios",
+  "host_version": "0.1.0",
+  "stored": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expect": {
+    "shown": "app",
+    "sha256": null,
+    "failed": []
+  }
+}

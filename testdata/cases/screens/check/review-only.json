@@ -1,0 +1,10 @@
+{
+  "description": "審査の端末を見分ける",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "review_only"
+    ]
+  }
+}

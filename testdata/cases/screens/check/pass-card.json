@@ -1,0 +1,8 @@
+{
+  "description": "購入の無いカードは通る",
+  "kind": "card",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

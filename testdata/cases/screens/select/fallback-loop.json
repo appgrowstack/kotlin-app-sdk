@@ -1,0 +1,47 @@
+{
+  "description": "fallback が輪なら2度目で app（screen_failed は1度ずつ）",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.1.0",
+        "android": "0.1.0"
+      },
+      "fallback": "p2",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "p2": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.1.0",
+        "android": "0.1.0"
+      },
+      "fallback": "p1",
+      "facts": [],
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "p1",
+  "platform": "ios",
+  "host_version": "0.1.0",
+  "stored": {},
+  "expect": {
+    "shown": "app",
+    "sha256": null,
+    "failed": [
+      {
+        "screen": "p1",
+        "reason": "bundle_missing"
+      },
+      {
+        "screen": "p2",
+        "reason": "bundle_missing"
+      }
+    ]
+  }
+}

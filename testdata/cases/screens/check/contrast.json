@@ -1,0 +1,10 @@
+{
+  "description": "薄い灰色の文字",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "contrast"
+    ]
+  }
+}

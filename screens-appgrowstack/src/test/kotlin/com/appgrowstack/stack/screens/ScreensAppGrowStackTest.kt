@@ -1,0 +1,106 @@
+package com.appgrowstack.stack.screens
+
+import com.appgrowstack.campaign.CampaignContext
+import com.appgrowstack.campaign.CampaignEngine
+import com.appgrowstack.campaign.InMemoryCampaignStorage
+import com.appgrowstack.campaign.testing.CampaignEventRecorder
+import com.appgrowstack.campaign.testing.FakeCampaignClock
+import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
+import com.appgrowstack.screens.ScreenBundleStore
+import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenKind
+import com.appgrowstack.screens.ScreenOpen
+import com.appgrowstack.screens.ScreenPlacement
+import com.appgrowstack.screens.ScreensSdk
+import com.appgrowstack.screens.testing.FakeScreenBundleSource
+import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.screens.testing.ScreenEventRecorder
+import com.appgrowstack.stack.AppGrowStack
+import com.appgrowstack.stack.AppGrowStackApp
+import com.appgrowstack.stack.AppGrowStackRequest
+import com.appgrowstack.stack.AppGrowStackResponse
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+
+class ScreensAppGrowStackTest {
+    private val app = AppGrowStackApp(version = "3.3.0", build = "330", channel = AppGrowStackApp.Channel.Play, lang = "ja", region = "JP")
+    private val current = "<html>current</html>".toByteArray()
+    private val dark = "<html>dark</html>".toByteArray()
+    private val currentSha = ScreenBundleStore.sha256(current)
+    private val darkSha = ScreenBundleStore.sha256(dark)
+    private val script = "A".repeat(43) + "="
+
+    private val set = """
+        {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{},"targets":{},
+         "screens":{
+           "paywall_current_v1":{"sha256":"$currentSha","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":20,"script_sha256":"$script"},
+           "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script"}
+         },
+         "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
+         "allocations":{"paywall-locked-feature":{"weights":[0,100],"policy_version":3}},
+         "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
+           "variants":[{"id":"current","screen":"paywall_current_v1","weight":1},{"id":"dark_gold","screen":"paywall_dark_gold_v1","weight":1}],"holdout":0}]}
+    """.trimIndent()
+
+    private fun engine() = CampaignEngine(
+        context = CampaignContext(appVersion = "3.3.0", build = "330", channel = "play", lang = "ja", region = "JP"),
+        person = { "user-6" }, placements = emptyList(), storage = InMemoryCampaignStorage(), record = CampaignEventRecorder().record,
+        fetcher = FakeCampaignSetFetcher().apply { enqueueSet(set) }, clock = FakeCampaignClock(0),
+    )
+
+    @Test
+    fun fetchesABundleByItsHashUnderThePublicKey() = runTest {
+        val sent = mutableListOf<AppGrowStackRequest>()
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = { sent += it; AppGrowStackResponse(200, current) })
+        assertContentEquals(current, stack.screenBundleSource().fetch(currentSha))
+        assertEquals("https://api.appgrowstack.com/v1/screens/bundles/pk_x/$currentSha", sent.single().url)
+        assertNull(sent.single().headers["Authorization"])
+        assertNull(sent.single().headers["AppGrowStack-Device"])
+        assertEquals("android/3.3.0/kotlin-app-screens/${ScreensSdk.VERSION}", sent.single().headers["AppGrowStack-Client"])
+
+        val failing = AppGrowStack("pk_x", installId = "A1", app = app, http = { AppGrowStackResponse(404, ByteArray(0)) })
+        assertEquals(404, assertFailsWith<ScreenBundleFetchFailure> { failing.screenBundleSource().fetch(currentSha) }.status)
+    }
+
+    @Test
+    fun theCampaignDecidesAndThePriceTierPicksTheOffering() = runTest {
+        val engine = engine().also { it.refresh() }
+        val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine) { "t4800" }.decide("locked_feature"))
+        assertEquals("dark_gold", decision.variant)
+        assertEquals(ScreenKind.PAYWALL, decision.screen.kind)
+        assertEquals("0.1.0", decision.screen.minHost)
+        assertEquals("t4800", decision.priceTier)
+        assertEquals("tier_4800", decision.offering)
+        assertEquals("no_trial", (CampaignScreenDecider(engine) { "t9999" }.decide("locked_feature") as ScreenDecision.Show).offering)
+        assertEquals(setOf("paywall_current_v1", "paywall_dark_gold_v1"), decision.screens.keys)
+        assertEquals(ScreenDecision.Skip("no_campaign"), CampaignScreenDecider(engine).decide("trial_end"))
+
+        val storage = MemoryAppGrowStackStorage(segments = """{"segments":[],"price_tier":"t4800","computed_at":"2026-12-10T00:00:00Z"}""")
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, storage = storage, deviceId = "9774d56d682e549c")
+        val store = FakeScreenStore()
+        val recorder = ScreenEventRecorder()
+        val screens = stack.remoteScreens(
+            engine = engine,
+            placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("habit_name"))),
+            store = store,
+            directory = Files.createTempDirectory("screens").toFile(),
+            record = recorder.record,
+        )
+        assertEquals(setOf(currentSha, darkSha), screens.prefetch(engine, FakeScreenBundleSource(mapOf(currentSha to current, darkSha to dark))))
+        val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature", mapOf("habit_name" to JsonPrimitive("読書")))).plan
+        assertEquals("paywall_dark_gold_v1", plan.screen.id)
+        plan.products.await()
+        assertEquals(listOf<String?>("tier_4800"), store.askedOfferings)
+        assertEquals("sdk_start", recorder.events.first().name)
+        assertEquals(JsonPrimitive("appgrowstack"), recorder.events.first().params["sdk"])
+        assertEquals(JsonPrimitive(stack.startMs), recorder.events.first().params["ms"])
+    }
+}

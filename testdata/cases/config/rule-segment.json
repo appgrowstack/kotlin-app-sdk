@@ -1,0 +1,60 @@
+{
+  "description": "規則の条件に群れを書ける。所属していれば当たる",
+  "set": {
+    "schema_version": 1,
+    "project": "reading-memory",
+    "version": 7,
+    "published_at": 1795000000000,
+    "flags": {
+      "home_card": {
+        "type": "string",
+        "default": "none",
+        "rules": [
+          {
+            "when": {
+              "segment": "interview_2026_12"
+            },
+            "value": "interview"
+          }
+        ]
+      }
+    }
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "2.4.0",
+    "build": "240",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "days_since_first_seen": 3
+  },
+  "person_id": "inst-1",
+  "assignment": {
+    "id": "inst-1",
+    "source": "app_transaction"
+  },
+  "segments": [
+    "interview_2026_12"
+  ],
+  "internal": false,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "home_card",
+      "type": "string",
+      "fallback": "none"
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "home_card",
+        "value": "interview",
+        "source": "rule",
+        "variant": null
+      }
+    ],
+    "records": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "<Price> の外に値段の文字を書く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_text"
+    ]
+  }
+}

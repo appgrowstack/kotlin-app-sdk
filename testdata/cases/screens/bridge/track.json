@@ -1,0 +1,247 @@
+{
+  "description": "track は名前が英小文字と数字と _ の40字・props は5つまでの64バイトまでの文字で、名前に screen と action は使えない。screen_action を送り、props は screen・action と同じ階層に並べる",
+  "setup": {
+    "plan": {
+      "screen": "paywall_dark_gold_v1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "paywall",
+      "placement": "locked_feature",
+      "campaign": "paywall_locked_feature",
+      "variant": "dark_gold",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": null
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "secret_note": "x"
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 300,
+        "message": "{\"id\":1,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": null
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "locked_feature",
+              "campaign": "paywall_locked_feature",
+              "variant": "dark_gold",
+              "price_tier": null,
+              "ready_ms": 300,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 400,
+        "message": "{\"id\":2,\"method\":\"track\",\"args\":{\"name\":\"plan_tapped\",\"props\":{\"plan\":\"$rc_annual\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": null
+        },
+        "effects": [],
+        "events": [
+          {
+            "name": "screen_action",
+            "props": {
+              "plan": "$rc_annual",
+              "screen": "paywall_dark_gold_v1",
+              "action": "plan_tapped"
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 500,
+        "message": "{\"id\":3,\"method\":\"track\",\"args\":{\"name\":\"Plan Tapped\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 3,
+          "ok": false,
+          "error": "bad_track"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 600,
+        "message": "{\"id\":4,\"method\":\"track\",\"args\":{\"name\":\"x\",\"props\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\",\"d\":\"4\",\"e\":\"5\",\"f\":\"6\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 4,
+          "ok": false,
+          "error": "bad_track"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 700,
+        "message": "{\"id\":5,\"method\":\"track\",\"args\":{\"name\":\"x\",\"props\":{\"a\":1}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 5,
+          "ok": false,
+          "error": "bad_track"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 800,
+        "message": "{\"id\":6,\"method\":\"track\",\"args\":{\"name\":\"x\",\"props\":{\"a\":\"ああああああああああああああああああああああ\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 6,
+          "ok": false,
+          "error": "bad_track"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 900,
+        "message": "{\"id\":7,\"method\":\"track\",\"args\":{\"name\":\"x\",\"props\":{\"a\":\"あああああああああああああああああああああ\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 7,
+          "ok": true,
+          "result": null
+        },
+        "effects": [],
+        "events": [
+          {
+            "name": "screen_action",
+            "props": {
+              "a": "あああああああああああああああああああああ",
+              "screen": "paywall_dark_gold_v1",
+              "action": "x"
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 1000,
+        "message": "{\"id\":8,\"method\":\"track\",\"args\":{\"name\":\"x\",\"props\":{\"action\":\"buy\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 8,
+          "ok": false,
+          "error": "bad_track"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "description": "購入は割り当てた Offering の package だけ。キャンセルなら閉じない",
+  "setup": {
+    "plan": {
+      "screen": "paywall_dark_gold_v1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "paywall",
+      "placement": "locked_feature",
+      "campaign": "paywall_locked_feature",
+      "variant": "dark_gold",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": null
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "secret_note": "x"
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 300,
+        "message": "{\"id\":1,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": null
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "locked_feature",
+              "campaign": "paywall_locked_feature",
+              "variant": "dark_gold",
+              "price_tier": null,
+              "ready_ms": 300,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 1000,
+        "message": "{\"id\":2,\"method\":\"purchase\",\"args\":{\"packageId\":\"$rc_annual\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": "cancelled"
+        },
+        "effects": [
+          {
+            "do": "purchase",
+            "package_id": "$rc_annual"
+          }
+        ],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 1100,
+        "message": "{\"id\":3,\"method\":\"purchase\",\"args\":{\"packageId\":\"$rc_lifetime\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 3,
+          "ok": false,
+          "error": "not_in_offering"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 1200,
+        "message": "{\"id\":4,\"method\":\"purchase\",\"args\":{\"package_id\":\"$rc_annual\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 4,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 1300,
+        "message": "{\"id\":5,\"method\":\"purchase\",\"args\":{\"packageId\":1}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 5,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

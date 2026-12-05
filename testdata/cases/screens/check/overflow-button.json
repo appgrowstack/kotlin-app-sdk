@@ -1,0 +1,10 @@
+{
+  "description": "購入のボタンが最初の画面に入らない",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "overflow"
+    ]
+  }
+}

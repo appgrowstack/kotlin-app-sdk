@@ -1,0 +1,10 @@
+{
+  "description": "右上の×の場所にボタンを置く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "close_area"
+    ]
+  }
+}

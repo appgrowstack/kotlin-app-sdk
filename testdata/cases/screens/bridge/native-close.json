@@ -1,0 +1,92 @@
+{
+  "description": "ネイティブの×とスワイプ。表示の前に閉じたら screen_closed を送らない",
+  "setup": {
+    "plan": {
+      "screen": "paywall_dark_gold_v1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "paywall",
+      "placement": "locked_feature",
+      "campaign": "paywall_locked_feature",
+      "variant": "dark_gold",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": null
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "secret_note": "x"
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "native_close",
+        "at_ms": 800,
+        "how": "swipe"
+      },
+      "expect": {
+        "reply": null,
+        "effects": [
+          {
+            "do": "close",
+            "how": "swipe"
+          }
+        ],
+        "events": [],
+        "phase": "closed"
+      }
+    }
+  ]
+}

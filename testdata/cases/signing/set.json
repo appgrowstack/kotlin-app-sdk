@@ -1,0 +1,62 @@
+{
+  "description": "組の署名の例（R4 と R9 で同じ）。set から最上位の signature と key_id を除いた正規形（canonical）の UTF-8 に、Ed25519 で署名した物が signature。秘密のキーは試しのためだけに作った物で、本番では使わない",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": "2026-12-05T01:00:00.000Z",
+    "policy": {
+      "max_per_day": 2,
+      "holdout": 0.1
+    },
+    "campaigns": [],
+    "screen_campaigns": [
+      {
+        "id": "paywall-locked",
+        "type": "screen",
+        "weight": -1.5,
+        "ratio": 1e+21,
+        "small": 0.000001,
+        "whole": 3
+      }
+    ],
+    "screens": {
+      "paywall_b": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "paywall",
+        "min_host": {
+          "ios": "0.1.0",
+          "android": "0.1.0"
+        },
+        "fallback": "app",
+        "facts": [
+          "habit_name"
+        ],
+        "dismiss": {
+          "swipe": false
+        }
+      }
+    },
+    "pricing": {
+      "tiers": [
+        {
+          "id": "standard",
+          "offering": "default",
+          "default": true
+        }
+      ]
+    },
+    "text": "ごほうび「習慣」 😀 \"quote\" \\ \n\t\u0001",
+    "Z": 1,
+    "a": 2,
+    "é": 3,
+    "Ａ": 4,
+    "😀": 5
+  },
+  "canonical": "{\"Z\":1,\"a\":2,\"campaigns\":[],\"policy\":{\"holdout\":0.1,\"max_per_day\":2},\"pricing\":{\"tiers\":[{\"default\":true,\"id\":\"standard\",\"offering\":\"default\"}]},\"project\":\"gamification-app\",\"published_at\":\"2026-12-05T01:00:00.000Z\",\"schema_version\":1,\"screen_campaigns\":[{\"id\":\"paywall-locked\",\"ratio\":1e+21,\"small\":0.000001,\"type\":\"screen\",\"weight\":-1.5,\"whole\":3}],\"screens\":{\"paywall_b\":{\"dismiss\":{\"swipe\":false},\"facts\":[\"habit_name\"],\"fallback\":\"app\",\"kind\":\"paywall\",\"min_host\":{\"android\":\"0.1.0\",\"ios\":\"0.1.0\"},\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}},\"text\":\"ごほうび「習慣」 😀 \\\"quote\\\" \\\\ \\n\\t\\u0001\",\"version\":12,\"é\":3,\"😀\":5,\"Ａ\":4}",
+  "canonical_utf8_hex": "7b225a223a312c2261223a322c2263616d706169676e73223a5b5d2c22706f6c696379223a7b22686f6c646f7574223a302e312c226d61785f7065725f646179223a327d2c2270726963696e67223a7b227469657273223a5b7b2264656661756c74223a747275652c226964223a227374616e64617264222c226f66666572696e67223a2264656661756c74227d5d7d2c2270726f6a656374223a2267616d696669636174696f6e2d617070222c227075626c69736865645f6174223a22323032362d31322d30355430313a30303a30302e3030305a222c22736368656d615f76657273696f6e223a312c2273637265656e5f63616d706169676e73223a5b7b226964223a2270617977616c6c2d6c6f636b6564222c22726174696f223a31652b32312c22736d616c6c223a302e3030303030312c2274797065223a2273637265656e222c22776569676874223a2d312e352c2277686f6c65223a337d5d2c2273637265656e73223a7b2270617977616c6c5f62223a7b226469736d697373223a7b227377697065223a66616c73657d2c226661637473223a5b2268616269745f6e616d65225d2c2266616c6c6261636b223a22617070222c226b696e64223a2270617977616c6c222c226d696e5f686f7374223a7b22616e64726f6964223a22302e312e30222c22696f73223a22302e312e30227d2c22736861323536223a2261616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161227d7d2c2274657874223a22e38194e381bbe38186e381b3e3808ce7bf92e685a3e3808de280a8f09f9880205c2271756f74655c22205c5c205c6e5c745c7530303031222c2276657273696f6e223a31322c22c3a9223a332c22f09f9880223a352c22efbca1223a347d",
+  "key_id": "test-only",
+  "public_key": "ZMuksJ/54FgNmRh04E6fVlwjGd6FzfKQVGkicDFjVpY=",
+  "private_key_pkcs8": "MC4CAQAwBQYDK2VwBCIEIKkjRj1+0wNCoIG0tIZGg3gy9UIA1AGekTwDzU6SNwy1",
+  "signature": "TAk2ZIxN16QF1jjFgk+mrR26LF+KlbP2HzfuGyD5GBgOzaOCKomTES08+BzYvFAK6tGSxx3X9ryVQuArZUZBDQ=="
+}

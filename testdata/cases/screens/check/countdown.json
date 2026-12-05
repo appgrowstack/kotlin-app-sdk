@@ -1,0 +1,10 @@
+{
+  "description": "本人の値によらない数え下げ",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "countdown"
+    ]
+  }
+}

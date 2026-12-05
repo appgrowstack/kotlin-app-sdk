@@ -1,0 +1,118 @@
+package com.appgrowstack.stack.screens
+
+import com.appgrowstack.campaign.CampaignEngine
+import com.appgrowstack.campaign.CampaignPlacementDecision
+import com.appgrowstack.campaign.CampaignPriceTier
+import com.appgrowstack.campaign.CampaignScreenBundle
+import com.appgrowstack.screens.RemoteScreens
+import com.appgrowstack.screens.ScreenAction
+import com.appgrowstack.screens.ScreenBundleRef
+import com.appgrowstack.screens.ScreenBundleSource
+import com.appgrowstack.screens.ScreenBundleStore
+import com.appgrowstack.screens.ScreenDecider
+import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenEvent
+import com.appgrowstack.screens.ScreenKind
+import com.appgrowstack.screens.ScreenPlacement
+import com.appgrowstack.screens.ScreenStore
+import com.appgrowstack.screens.ScreensSdk
+import com.appgrowstack.stack.AppGrowStack
+import com.appgrowstack.stack.AppGrowStackRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.io.File
+
+public class ScreenBundleFetchFailure(public val status: Int) : Exception("bundle fetch failed with $status")
+
+public class AppGrowStackScreenBundleSource(private val stack: AppGrowStack) : ScreenBundleSource {
+    override suspend fun fetch(sha256: String): ByteArray = withContext(Dispatchers.IO) {
+        val base = stack.request("GET", "/v1/screens/bundles/${stack.publicKey}/$sha256", ScreensSdk.NAME, ScreensSdk.VERSION)
+        val headers = base.headers.filterKeys { it == "AppGrowStack-Client" }
+        val response = stack.send(AppGrowStackRequest(base.method, base.url, headers, null))
+        if (response.status != 200) throw ScreenBundleFetchFailure(response.status)
+        response.body
+    }
+}
+
+public fun AppGrowStack.screenBundleSource(): AppGrowStackScreenBundleSource = AppGrowStackScreenBundleSource(this)
+
+public fun CampaignScreenBundle.toScreenBundle(): ScreenBundleRef? {
+    val kind = ScreenKind.of(kind) ?: return null
+    return ScreenBundleRef(id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss)
+}
+
+public fun List<CampaignPriceTier>.offeringFor(tier: String?): String? =
+    (firstOrNull { it.id == tier } ?: firstOrNull { it.default })?.offering
+
+public class CampaignScreenDecider(
+    private val engine: CampaignEngine,
+    private val priceTier: () -> String? = { null },
+) : ScreenDecider {
+    override suspend fun decide(placement: String): ScreenDecision = when (val decision = engine.place(placement)) {
+        is CampaignPlacementDecision.Skip -> ScreenDecision.Skip(decision.reason)
+        is CampaignPlacementDecision.Show -> {
+            val screen = decision.screen.toScreenBundle()
+            if (screen == null) {
+                ScreenDecision.Skip("unknown_kind")
+            } else {
+                val tier = priceTier()
+                ScreenDecision.Show(
+                    campaign = decision.campaign,
+                    variant = decision.variant,
+                    screen = screen,
+                    screens = decision.screens.values.mapNotNull { it.toScreenBundle() }.associateBy { it.id },
+                    setVersion = decision.setVersion,
+                    priceTier = tier,
+                    offering = engine.set?.pricing.orEmpty().offeringFor(tier),
+                )
+            }
+        }
+    }
+
+    override suspend fun shown(campaign: String) {
+        engine.screenShown(campaign)
+    }
+
+    override suspend fun closed(campaign: String, purchased: Boolean) {
+        engine.screenClosed(campaign, purchased)
+    }
+}
+
+public fun AppGrowStack.remoteScreens(
+    engine: CampaignEngine,
+    placements: List<ScreenPlacement>,
+    store: ScreenStore,
+    directory: File,
+    record: (ScreenEvent) -> Unit,
+    actions: Map<String, ScreenAction> = emptyMap(),
+    urlHosts: Set<String> = emptySet(),
+    onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
+): RemoteScreens {
+    record(startEvent())
+    return RemoteScreens(
+        decider = CampaignScreenDecider(engine) { segments.priceTier() },
+        placements = placements,
+        bundles = ScreenBundleStore(directory),
+        store = store,
+        record = record,
+        lang = { app.lang },
+        region = { app.region },
+        actions = actions,
+        urlHosts = urlHosts,
+        onAction = onAction,
+        clock = clock,
+    )
+}
+
+public fun AppGrowStack.startEvent(): ScreenEvent =
+    ScreenEvent("sdk_start", buildJsonObject { put("sdk", "appgrowstack"); put("ms", startMs) })
+
+public suspend fun RemoteScreens.prefetch(engine: CampaignEngine, source: ScreenBundleSource): Set<String> {
+    val hashes = engine.set?.screens?.values?.map { it.sha256 }?.toSet() ?: return emptySet()
+    val kept = bundles.prefetch(hashes, source)
+    bundles.prune(hashes)
+    return kept
+}

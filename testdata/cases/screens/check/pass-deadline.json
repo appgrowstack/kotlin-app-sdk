@@ -1,0 +1,8 @@
+{
+  "description": "期限の本人の値から出した残りの時間は通る",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

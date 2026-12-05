@@ -1,0 +1,10 @@
+{
+  "description": "見出しが請求額より大きい",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_largest"
+    ]
+  }
+}

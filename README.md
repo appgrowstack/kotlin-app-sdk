@@ -1,0 +1,49 @@
+# kotlin-app-sdk
+
+On-device SDK for Android and Kotlin/JVM apps: in-app campaigns, remote config, remote screens, session records, support and links. Each feature is a separate module that works on its own. The `*-appgrowstack` modules connect a feature to an AppGrowStack server.
+
+[Japanese](README.ja.md)
+
+## Installation
+
+The modules are published through JitPack. Add the repository in `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}
+```
+
+Then add the modules you use:
+
+```kotlin
+dependencies {
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.11.0")
+}
+```
+
+## Modules
+
+| Feature | Modules | Guide |
+|---|---|---|
+| Campaigns | `campaign-core` | [docs/campaign.md](docs/campaign.md) |
+| Remote config | `config-core`, `config-testing` | [docs/config.md](docs/config.md) |
+| Remote screens | `screens-core`, `screens-android`, `screens-testing` | [docs/screens.md](docs/screens.md) |
+| Session records | `sessions-core`, `sessions-compose` | [docs/sessions.md](docs/sessions.md) |
+| Sign-in | `auth-core`, `auth-android` | [docs/auth.md](docs/auth.md) |
+| Support | `support-core` | [docs/support.md](docs/support.md) |
+| Links | `links-core` | [docs/links.md](docs/links.md) |
+| AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
+
+## Requirements
+
+- JDK 17
+- Android modules: minSdk 26
+
+## License
+
+MIT. See [LICENSE](LICENSE). Changes are in [CHANGELOG.md](CHANGELOG.md).

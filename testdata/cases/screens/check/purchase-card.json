@@ -1,0 +1,10 @@
+{
+  "description": "カードに <Purchase> がある",
+  "kind": "card",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "purchase"
+    ]
+  }
+}

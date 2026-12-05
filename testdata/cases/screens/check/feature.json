@@ -1,0 +1,10 @@
+{
+  "description": "マニフェストに無い機能を売る",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "feature"
+    ]
+  }
+}

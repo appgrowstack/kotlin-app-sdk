@@ -1,0 +1,10 @@
+{
+  "description": "ペイウォールに <Purchase> が2つ",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "purchase"
+    ]
+  }
+}

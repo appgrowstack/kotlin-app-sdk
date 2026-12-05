@@ -1,0 +1,148 @@
+package com.appgrowstack.config
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
+import java.io.File
+import java.time.Clock
+
+public sealed interface ConfigFetchResult {
+    public data class Fetched(val text: String, val etag: String?) : ConfigFetchResult
+
+    public data object NotModified : ConfigFetchResult
+}
+
+public fun interface ConfigSetSource {
+    public suspend fun fetch(etag: String?): ConfigFetchResult
+}
+
+public class ConfigSetFetchFailure(public val status: Int) : Exception("config set fetch failed: HTTP $status")
+
+public class BundledConfigSetSource(private val read: () -> String) : ConfigSetSource {
+    private val text: String by lazy(read)
+    public val etag: String by lazy { "\"bundled-%016x\"".format(fnv64(text.toByteArray(Charsets.UTF_8))) }
+
+    override suspend fun fetch(etag: String?): ConfigFetchResult =
+        if (etag == this.etag) ConfigFetchResult.NotModified else ConfigFetchResult.Fetched(text, this.etag)
+}
+
+public interface ConfigStorage {
+    public suspend fun load(): Pair<String, String?>?
+    public suspend fun save(text: String, etag: String?)
+}
+
+public class FileConfigStorage(directory: File) : ConfigStorage {
+    public val directory: File = File(directory, "config")
+
+    override suspend fun load(): Pair<String, String?>? = withContext(Dispatchers.IO) {
+        val set = File(directory, "set.json").takeIf { it.exists() }?.readText() ?: return@withContext null
+        set to File(directory, "etag").takeIf { it.exists() }?.readText()
+    }
+
+    override suspend fun save(text: String, etag: String?): Unit = withContext(Dispatchers.IO) {
+        directory.mkdirs()
+        val temp = File(directory, "set.json.tmp")
+        temp.writeText(text)
+        if (!temp.renameTo(File(directory, "set.json"))) {
+            File(directory, "set.json").writeText(text)
+            temp.delete()
+        }
+        if (etag == null) File(directory, "etag").delete() else File(directory, "etag").writeText(etag)
+    }
+}
+
+public class InMemoryConfigStorage(private var stored: Pair<String, String?>? = null) : ConfigStorage {
+    private val lock = Mutex()
+    override suspend fun load(): Pair<String, String?>? = lock.withLock { stored }
+    override suspend fun save(text: String, etag: String?): Unit = lock.withLock { stored = text to etag }
+}
+
+public class AppConfig(
+    private val source: ConfigSetSource,
+    private val storage: ConfigStorage = InMemoryConfigStorage(),
+    private val bundled: (() -> String)? = null,
+    private val assignment: () -> ConfigAssignment,
+    private val facts: () -> Map<String, JsonPrimitive>,
+    private val isInternalDevice: () -> Boolean = { false },
+    private val clock: Clock = Clock.systemUTC(),
+    private val record: (ConfigEvent) -> Unit = {},
+    private val segments: () -> Set<String> = { emptySet() },
+    private val verify: ((String) -> Boolean)? = null,
+) {
+    @Volatile
+    private var session: ConfigSession? = null
+
+    public suspend fun start() {
+        if (session != null) return
+        val stored = storage.load()?.first
+        val bundledText = bundled?.invoke()
+        val current = facts()
+        session = ConfigSession(
+            setText = stored ?: bundledText,
+            storedText = if (stored != null) bundledText else null,
+            facts = { current[it] },
+            assignment = assignment(),
+            internal = isInternalDevice(),
+            now = clock.instant(),
+            record = record,
+            segments = segments(),
+        )
+    }
+
+    public suspend fun refresh(): Boolean {
+        val etag = storage.load()?.second
+        val result = try {
+            source.fetch(etag)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return false
+        }
+        return when (result) {
+            ConfigFetchResult.NotModified -> false
+            is ConfigFetchResult.Fetched -> {
+                if (!ConfigSession.isUsable(result.text)) return false
+                if (verify != null && !verify.invoke(result.text)) {
+                    record(ConfigEvent(ConfigSession.REJECTED, buildJsonObject {
+                        put("key", "_set"); put("reason", "bad_signature"); put("set_version", ConfigSession.versionOf(result.text))
+                    }))
+                    return false
+                }
+                storage.save(result.text, result.etag)
+                true
+            }
+        }
+    }
+
+    public val setVersion: Int get() = session?.setVersion ?: 0
+
+    public fun read(key: String, type: ConfigFlagType, default: JsonElement): ConfigRead =
+        session?.read(key, type, default) ?: ConfigRead(key, default, ConfigValueSource.FALLBACK, null)
+
+    public fun bool(key: String, default: Boolean): Boolean =
+        (read(key, ConfigFlagType.BOOL, JsonPrimitive(default)).value as JsonPrimitive).content == "true"
+
+    public fun int(key: String, default: Long): Long =
+        (read(key, ConfigFlagType.INT, JsonPrimitive(default)).value as JsonPrimitive).double.toLong()
+
+    public fun double(key: String, default: Double): Double =
+        (read(key, ConfigFlagType.DOUBLE, JsonPrimitive(default)).value as JsonPrimitive).doubleOrNull ?: default
+
+    public fun string(key: String, default: String): String =
+        (read(key, ConfigFlagType.STRING, JsonPrimitive(default)).value as JsonPrimitive).content
+
+    public fun json(key: String, default: JsonElement): JsonElement = read(key, ConfigFlagType.JSON, default).value
+}
+
+internal fun fnv64(bytes: ByteArray): Long {
+    var hash = -0x340d631b7bdddcdbL
+    for (byte in bytes) hash = (hash xor (byte.toLong() and 0xff)) * 0x100000001b3L
+    return hash
+}

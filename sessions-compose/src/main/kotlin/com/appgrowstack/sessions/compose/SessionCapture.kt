@@ -1,0 +1,236 @@
+package com.appgrowstack.sessions.compose
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.Application
+import android.app.ApplicationExitInfo
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.Window
+import android.view.WindowManager
+import com.appgrowstack.sessions.AppSessions
+import com.appgrowstack.sessions.HangMonitor
+import com.appgrowstack.sessions.SessionBackVia
+import com.appgrowstack.sessions.SessionBlankReason
+import com.appgrowstack.sessions.SessionCaptureScene
+import com.appgrowstack.sessions.SessionDeviceInfo
+import com.appgrowstack.sessions.SessionExitInfo
+import com.appgrowstack.sessions.SessionPlatform
+import com.appgrowstack.sessions.SessionProcessExit
+import com.appgrowstack.sessions.SessionRect
+import com.appgrowstack.sessions.SessionRules
+import com.appgrowstack.sessions.SessionScreen
+import com.appgrowstack.sessions.SessionStateStore
+import com.appgrowstack.sessions.appVersion
+import com.appgrowstack.sessions.blankReason
+import com.appgrowstack.sessions.build
+import com.appgrowstack.sessions.deviceModel
+import com.appgrowstack.sessions.isDrag
+import com.appgrowstack.sessions.isMainProcess
+import com.appgrowstack.sessions.lang
+import com.appgrowstack.sessions.region
+import java.util.Locale
+import java.util.TimeZone
+
+public object SessionCapture {
+    private val main = Handler(Looper.getMainLooper())
+
+    public fun install(
+        application: Application,
+        sessions: AppSessions,
+        store: SessionStateStore,
+        watchHangs: Boolean = true,
+        replayOptions: SessionReplayOptions = SessionReplayOptions(),
+    ) {
+        if (!isMainProcess(application)) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+                runCatching { sessions.recordUncaughtCrash() }
+                previous?.uncaughtException(thread, error)
+            }
+        }
+        val replay = sessions.replay?.let {
+            sessions.network = AndroidSessionNetwork(application)
+            sessions.replayStopsOnSlowFrames = !AndroidEmulator.current
+            SessionReplayCapture(application, sessions, replayOptions)
+        }
+        sessions.closePrevious(exitInfo(application))
+        application.registerActivityLifecycleCallbacks(Lifecycle(sessions, replay))
+        val tick = object : Runnable {
+            override fun run() {
+                sessions.tick()
+                main.postDelayed(this, 5000)
+            }
+        }
+        main.postDelayed(tick, 5000)
+        if (watchHangs) HangMonitor(sessions, store, { main.post(it) }).start()
+    }
+
+    public fun blankReason(window: Window, sessions: AppSessions, noCaptureScreens: Set<String> = emptySet()): SessionBlankReason? {
+        val decor = window.peekDecorView()
+        val scene = SessionCaptureScene(
+            noCaptureHeld = sessions.noCaptureHeld,
+            overlayShown = decor == null || !decor.hasWindowFocus(),
+            secure = (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) != 0,
+            screen = sessions.currentScreen,
+        )
+        return SessionRules.blankReason(scene, noCaptureScreens)
+    }
+
+    public fun exitInfo(context: Context): SessionExitInfo {
+        val api = Build.VERSION.SDK_INT
+        if (api < Build.VERSION_CODES.R) return SessionExitInfo(androidApi = api)
+        val manager = context.getSystemService(ActivityManager::class.java)
+        val exits = runCatching {
+            manager?.getHistoricalProcessExitReasons(context.packageName, 0, EXITS_READ).orEmpty().map { info ->
+                SessionProcessExit(reasonName(info.reason), info.timestamp, info.pid, info.processName)
+            }
+        }.getOrNull()
+        return SessionExitInfo(
+            androidApi = api,
+            exits = exits,
+            currentPid = Process.myPid(),
+            currentProcessName = Application.getProcessName(),
+        )
+    }
+
+    private fun isMainProcess(application: Application): Boolean {
+        val api = Build.VERSION.SDK_INT
+        return SessionRules.isMainProcess(api, if (api >= Build.VERSION_CODES.P) Application.getProcessName() else null, application.packageName)
+    }
+
+    private const val EXITS_READ = 8
+
+    internal fun reasonName(reason: Int): String = when (reason) {
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "REASON_USER_REQUESTED"
+        ApplicationExitInfo.REASON_CRASH -> "REASON_CRASH"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "REASON_CRASH_NATIVE"
+        ApplicationExitInfo.REASON_ANR -> "REASON_ANR"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "REASON_LOW_MEMORY"
+        ApplicationExitInfo.REASON_SIGNALED -> "REASON_SIGNALED"
+        ApplicationExitInfo.REASON_EXIT_SELF -> "REASON_EXIT_SELF"
+        ApplicationExitInfo.REASON_OTHER -> "REASON_OTHER"
+        else -> "REASON_UNKNOWN"
+    }
+
+    private class Lifecycle(private val sessions: AppSessions, private val replay: SessionReplayCapture?) : Application.ActivityLifecycleCallbacks {
+        private var started = 0
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = attach(activity)
+        override fun onActivityResumed(activity: Activity) {
+            attach(activity)
+            updateWindow(activity)
+            activity.window?.let { window -> runCatching { replay?.attach(window) } }
+        }
+
+        override fun onActivityStarted(activity: Activity) {
+            started++
+            if (started == 1) {
+                runCatching { replay?.enterForeground() }
+                sessions.enterForeground()
+            }
+        }
+
+        override fun onActivityStopped(activity: Activity) {
+            started = maxOf(0, started - 1)
+            if (started == 0 && !activity.isChangingConfigurations) sessions.enterBackground()
+        }
+
+        override fun onActivityPaused(activity: Activity) {
+            activity.window?.let { window -> runCatching { replay?.detach(window) } }
+        }
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+
+        private fun attach(activity: Activity) {
+            val window = activity.window ?: return
+            val callback = window.callback ?: return
+            if (callback !is SessionWindowCallback) window.callback = SessionWindowCallback(callback, window, sessions, replay)
+        }
+
+        private fun updateWindow(activity: Activity) {
+            windowFrame(activity.window)?.let(sessions::updateWindow)
+        }
+    }
+
+    internal fun windowFrame(window: Window?): SessionRect? {
+        val decor = window?.peekDecorView() ?: return null
+        if (decor.width == 0 || decor.height == 0) return null
+        val density = decor.resources.displayMetrics.density
+        val location = IntArray(2)
+        decor.getLocationOnScreen(location)
+        return SessionRect(location[0] / density.toDouble(), location[1] / density.toDouble(), decor.width / density.toDouble(), decor.height / density.toDouble())
+    }
+}
+
+internal class SessionWindowCallback(
+    private val delegate: Window.Callback,
+    private val window: Window,
+    private val sessions: AppSessions,
+    private val replay: SessionReplayCapture? = null,
+) : Window.Callback by delegate {
+    private var downX = 0f
+    private var downY = 0f
+    private var downTarget: String? = null
+
+    override fun dispatchTouchEvent(event: MotionEvent?): Boolean {
+        if (event != null) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    downTarget = runCatching { SessionMarks.target(window, event.x, event.y) }.getOrNull()
+                    runCatching { replay?.touchDown() }
+                }
+                MotionEvent.ACTION_UP -> {
+                    runCatching { report(event) }
+                    runCatching { replay?.touchUp(dragged = dragged(event)) }
+                }
+                MotionEvent.ACTION_CANCEL -> runCatching { replay?.touchUp(dragged = true) }
+            }
+        }
+        return delegate.dispatchTouchEvent(event)
+    }
+
+    private fun dragged(event: MotionEvent): Boolean {
+        val density = window.decorView.resources.displayMetrics.density.toDouble()
+        return SessionRules.isDrag((event.x - downX).toDouble(), (event.y - downY).toDouble(), density)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
+        if (event != null && event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+            sessions.noteBack(SessionBackVia.SYSTEM)
+        }
+        return delegate.dispatchKeyEvent(event)
+    }
+
+    private fun report(event: MotionEvent) {
+        val density = window.decorView.resources.displayMetrics.density
+        if (dragged(event)) return
+        val frame = SessionCapture.windowFrame(window) ?: return
+        sessions.tap(frame.x + event.x / density, frame.y + event.y / density, frame, downTarget)
+    }
+}
+
+public fun SessionDeviceInfo.Companion.current(context: Context, channel: String, uid: String? = null, installId: String? = null): SessionDeviceInfo {
+    val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+    val code = info?.let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode.toString() else @Suppress("DEPRECATION") it.versionCode.toString() }
+    val locale = Locale.getDefault()
+    val metrics = context.resources.displayMetrics
+    return SessionDeviceInfo(
+        installId = installId, uid = uid, platform = SessionPlatform.ANDROID,
+        appVersion = SessionRules.appVersion(info?.versionName), build = SessionRules.build(code),
+        channel = channel, lang = SessionRules.lang(locale.language, locale.script), region = SessionRules.region(locale.country),
+        timeZone = TimeZone.getDefault().id,
+        osVersion = Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString(),
+        deviceModel = SessionRules.deviceModel(Build.MODEL),
+        screen = SessionScreen(metrics.widthPixels / metrics.density.toDouble(), metrics.heightPixels / metrics.density.toDouble(), metrics.density.toDouble()),
+    )
+}

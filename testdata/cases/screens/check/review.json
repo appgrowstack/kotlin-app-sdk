@@ -1,0 +1,10 @@
+{
+  "description": "マニフェストに無いレビュー",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "review"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+# Screens
+
+Show paywalls, onboarding pages, sheets and cards in your Android app without shipping a new build.
+Each screen is one HTML bundle, fetched ahead of time and kept by its sha256, then shown in a
+locked-down WebView that cannot reach the network. Prices come from your store, never from the bundle.
+
+## Features
+
+- **Placements.** `screens.register("locked_feature", facts) { result -> }` gives `purchased`, `closed`
+  or `skipped` (nothing to show: show your own screen). Cards and banners go in your layout with
+  `RemoteScreenSlot(placement = "home_top")`, which takes no room until the bundle is ready
+- **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
+  each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
+  `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen or your own)
+- **A WebView that cannot leave.** The page is served from the stored file with
+  `default-src 'none'`, no `connect-src`, and `script-src` allowing only the set's `script_sha256`; every other request gets a 404 and every navigation is
+  stopped. No cookies, no storage, no file access; every permission is denied and JavaScript dialogs
+  never show
+- **A narrow bridge.** `window.agsScreenHost`, a `WebMessageListener` open only to the bundle's origin
+  in the main frame (no `addJavascriptInterface`). Messages are `{id, method, args}` and replies
+  `{id, ok, result | error}` with nine refusal codes. `purchase` sells only packages of the assigned
+  Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
+  with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused)
+- **A pure host step.** `ScreenSession.step(input)` turns a message, a tick or a native close into
+  the reply, the effects, the events and the phase, so the whole bridge is tested without a WebView
+- **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after
+  `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
+  `bridge_ms` and `ready_ms` (each since `register`) and `warm`
+- **Native chrome.** Paywalls and full screens get a native close button over the page; sheets use
+  `ModalBottomSheet`; back closes. The safe area is passed as CSS variables
+  (`--ags-safe-area-inset-top` and the rest), the font scale as the WebView's text zoom, and dark
+  mode through `prefers-color-scheme`
+- **Measured, not sent.** `screen_shown`, `screen_action`, `screen_closed`, `screen_failed`, and for
+  paywalls `paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result` and `paywall_closed`
+  go to your `record`. The SDK sends nothing itself
+- **Pure rules.** `screens-core` is Kotlin/JVM, so the bridge and fallback rules run in headless tests
+
+## Quick Start
+
+```kotlin
+val webViews = ScreenWebViews(applicationContext).also { it.warm() }
+val screens = RemoteScreens(
+    decider = myDecider,               // which screen a placement shows
+    placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
+    bundles = ScreenBundleStore(filesDir),
+    store = myStore,                   // your billing: products(offering), purchase, restore
+    record = { event -> analytics.log(event.name, event.params) },
+    lang = { "ja" },
+    actions = mapOf("start_trial" to ScreenAction()),
+    urlHosts = setOf("example.com"),
+)
+
+setContent {
+    AppTheme {
+        Home()
+        RemoteScreenHost(screens, webViews)
+    }
+}
+
+screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name))) { result ->
+    if (result == ScreenResult.SKIPPED) showOwnPaywall()
+}
+```
+
+## API
+
+Main types.
+
+| Type | What it is |
+|---|---|
+| `RemoteScreens` | Decides, fetches and opens remote screens for placements |
+| `ScreenWebView`, `ScreenWebViews` (`screens-android`) | The Android web view host |
+| `ScreenSession`, `ScreenHostRules` | The bridge and the host rules, without a web view |
+| `ScreenBundleSource`, `ScreenBundleStore` | Bundles fetched by sha256 and kept on the device |
+| `ScreenStore` | The port the host buys and restores through; your purchase code implements it |
+| `ScreenEvent`, `ScreenResult` | The measurements handed to your analytics, and how a screen ended |
+| `screens-testing` | `FakeScreenBundleSource`, `FakeScreenDecider`, `FakeScreenStore` and `ScreenEventRecorder` |

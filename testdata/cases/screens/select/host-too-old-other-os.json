@@ -1,0 +1,28 @@
+{
+  "description": "min_host は OS ごと。Android の版だけを見る",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.9.0",
+        "android": "0.1.0"
+      },
+      "fallback": "app",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "p1",
+  "platform": "android",
+  "host_version": "0.1.0",
+  "stored": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expect": {
+    "shown": "p1",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "failed": []
+  }
+}

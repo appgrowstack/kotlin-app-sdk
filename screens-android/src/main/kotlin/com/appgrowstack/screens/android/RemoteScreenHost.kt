@@ -1,0 +1,148 @@
+package com.appgrowstack.screens.android
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.appgrowstack.screens.RemoteScreens
+import com.appgrowstack.screens.ScreenCloseHow
+import com.appgrowstack.screens.ScreenKind
+import com.appgrowstack.screens.ScreenOpen
+import com.appgrowstack.screens.ScreenPage
+import com.appgrowstack.screens.ScreenResult
+import com.appgrowstack.screens.ScreenRun
+import kotlinx.serialization.json.JsonPrimitive
+
+@Composable
+private fun safeArea(): ScreenPage.Insets {
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val insets = WindowInsets.safeDrawing
+    return with(density) {
+        ScreenPage.Insets(
+            top = insets.getTop(this).toDp().value.toInt(),
+            right = insets.getRight(this, direction).toDp().value.toInt(),
+            bottom = insets.getBottom(this).toDp().value.toInt(),
+            left = insets.getLeft(this, direction).toDp().value.toInt(),
+        )
+    }
+}
+
+@Composable
+private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.35f), modifier = modifier.size(36.dp)) {
+        IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = "Close" }) {
+            Text("✕", color = Color.White)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
+    val presentation by screens.presenting.collectAsState()
+    val current = presentation ?: return
+    val insets = safeArea()
+    var loaded by remember(current) { mutableStateOf<ScreenRun?>(null) }
+
+    LaunchedEffect(current) {
+        val run = screens.load(current.plan) { webViews.take(insets) }
+        if (run == null) {
+            screens.finish(current, ScreenResult.SKIPPED)
+        } else {
+            run.onClose = { closeResult -> screens.finish(current, closeResult) }
+            loaded = run
+        }
+    }
+    DisposableEffect(current) { onDispose { loaded?.surface?.destroy() } }
+
+    val up = loaded ?: return
+    val web = up.surface as ScreenWebView
+    val screen = up.plan.screen
+    val page: @Composable (Modifier) -> Unit = { modifier ->
+        AndroidView(factory = { web.detach(); web.view }, modifier = modifier)
+    }
+    if (screen.kind == ScreenKind.SHEET) {
+        val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
+        ModalBottomSheet(onDismissRequest = { up.close(ScreenCloseHow.SWIPE) }, sheetState = state) {
+            page(Modifier.fillMaxWidth())
+        }
+    } else {
+        val full = screen.kind.needsCloseButton
+        Dialog(
+            onDismissRequest = { up.close(ScreenCloseHow.SWIPE) },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = !full,
+                dismissOnClickOutside = !full && screen.swipeToDismiss,
+                decorFitsSystemWindows = false,
+            ),
+        ) {
+            Box(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+                page(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                if (full) {
+                    CloseButton(
+                        onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
+                        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+public fun RemoteScreenSlot(
+    screens: RemoteScreens,
+    webViews: ScreenWebViews,
+    placement: String,
+    modifier: Modifier = Modifier,
+    facts: Map<String, JsonPrimitive> = emptyMap(),
+) {
+    var loaded by remember(placement) { mutableStateOf<ScreenRun?>(null) }
+    var gone by remember(placement) { mutableStateOf(false) }
+
+    LaunchedEffect(placement) {
+        val plan = (screens.open(placement, facts) as? ScreenOpen.Ready)?.plan ?: return@LaunchedEffect
+        val run = screens.load(plan) { webViews.take(ScreenPage.Insets()) } ?: return@LaunchedEffect
+        run.onClose = { gone = true }
+        loaded = run
+    }
+    DisposableEffect(placement) { onDispose { loaded?.surface?.destroy() } }
+
+    val up = loaded ?: return
+    if (gone) return
+    val web = up.surface as ScreenWebView
+    val height = (up.height ?: up.plan.placement.inlineHeight?.min ?: 0.0).toFloat().dp
+    AndroidView(factory = { web.detach(); web.view }, modifier = modifier.fillMaxWidth().height(height))
+}

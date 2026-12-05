@@ -1,0 +1,10 @@
+{
+  "description": "急かす言い方",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "urgency"
+    ]
+  }
+}

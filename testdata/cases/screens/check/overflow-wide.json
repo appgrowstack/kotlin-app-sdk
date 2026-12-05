@@ -1,0 +1,10 @@
+{
+  "description": "横にはみ出す",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "overflow"
+    ]
+  }
+}

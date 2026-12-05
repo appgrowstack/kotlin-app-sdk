@@ -1,0 +1,347 @@
+package com.appgrowstack.flow
+
+import com.appgrowstack.campaign.BundledCampaignSetFetcher
+import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.BundledConfigSetSource
+import com.appgrowstack.config.ConfigAssignment
+import com.appgrowstack.config.ConfigAssignmentSource
+import com.appgrowstack.config.ConfigFlagType
+import com.appgrowstack.config.InMemoryConfigStorage
+import com.appgrowstack.sessions.AppSessions
+import com.appgrowstack.sessions.SessionDeviceInfo
+import com.appgrowstack.sessions.SessionPlatform
+import com.appgrowstack.sessions.SessionScreen
+import com.appgrowstack.sessions.SessionValue
+import com.appgrowstack.sessions.testing.DirectExecutor
+import com.appgrowstack.sessions.testing.FakeSessionClock
+import com.appgrowstack.sessions.testing.InMemorySessionStateStore
+import com.appgrowstack.sessions.testing.SequenceSessionIds
+import com.appgrowstack.stack.AppGrowStack
+import com.appgrowstack.stack.AppGrowStackApp
+import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackHttp
+import com.appgrowstack.stack.AppGrowStackRequest
+import com.appgrowstack.stack.AppGrowStackResponse
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
+import com.appgrowstack.stack.config.configAssignment
+import com.appgrowstack.stack.config.configFacts
+import com.appgrowstack.stack.config.configSource
+import com.appgrowstack.stack.sessions.sessionSink
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import java.io.IOException
+import java.net.URI
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+
+class FlowError(val code: String, message: String) : Exception(message)
+
+fun text(value: JsonElement): String = when (value) {
+    is JsonNull -> "null"
+    is JsonObject -> value.keys.sorted().joinToString(",", "{", "}") { quote(it) + ":" + text(value.getValue(it)) }
+    is JsonArray -> value.joinToString(",", "[", "]") { text(it) }
+    is JsonPrimitive -> when {
+        value.isString -> quote(value.content)
+        value.booleanOrNull != null -> value.content
+        value.longOrNull != null -> value.content
+        else -> number(value.content.toDouble())
+    }
+}
+
+fun number(d: Double): String =
+    if (d == Math.rint(d) && Math.abs(d) < 1e15) d.toLong().toString() else d.toString()
+
+fun quote(s: String): String = buildString {
+    append('"')
+    for (c in s) {
+        when {
+            c == '"' -> append("\\\"")
+            c == '\\' -> append("\\\\")
+            c == '\n' -> append("\\n")
+            c == '\r' -> append("\\r")
+            c == '\t' -> append("\\t")
+            c < ' ' -> append("\\u%04x".format(c.code))
+            else -> append(c)
+        }
+    }
+    append('"')
+}
+
+fun obj(vararg pairs: Pair<String, JsonElement>): JsonObject = JsonObject(mapOf(*pairs))
+fun str(s: String?): JsonElement = if (s == null) JsonNull else JsonPrimitive(s)
+fun parse(s: String): JsonElement = Json.parseToJsonElement(s)
+val JsonElement?.string: String? get() = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+val JsonElement?.long: Long? get() = (this as? JsonPrimitive)?.let { it.longOrNull ?: it.doubleOrNull?.takeIf { d -> d == Math.rint(d) }?.toLong() }
+val JsonElement?.bool: Boolean? get() = (this as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+
+class FlowClock(private val ms: () -> Long) : Clock() {
+    override fun getZone(): ZoneId = ZoneId.systemDefault()
+    override fun withZone(zone: ZoneId): Clock = this
+    override fun instant(): Instant = Instant.ofEpochMilli(ms())
+}
+
+class Env {
+    val lock = Any()
+    val clock = FakeSessionClock(1_795_230_000_000)
+    val answers = ArrayDeque<Triple<Int, String, Map<String, String>>>()
+    val requests = mutableListOf<JsonElement>()
+    val records = mutableListOf<JsonElement>()
+    val stackStorage = MemoryAppGrowStackStorage(deviceId = "flow-device")
+    val configStorage = InMemoryConfigStorage()
+    val sessionStore = InMemorySessionStateStore()
+
+    fun record(name: String, params: JsonElement): Unit = synchronized(lock) { records.add(obj("name" to JsonPrimitive(name), "params" to params)) }
+
+    val state: JsonElement
+        get() = synchronized(lock) {
+            obj(
+                "now_ms" to JsonPrimitive(clock.nowMs()),
+                "requests" to JsonArray(requests.toList()),
+                "records" to JsonArray(records.toList()),
+                "answers_left" to JsonPrimitive(answers.size),
+            )
+        }
+
+    val http = AppGrowStackHttp { request ->
+        val headers = mutableMapOf<String, JsonElement>()
+        for (name in listOf("If-None-Match", "Content-Type")) {
+            request.headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.let { headers[name] = JsonPrimitive(it.value) }
+        }
+        val entry = mutableMapOf<String, JsonElement>(
+            "method" to JsonPrimitive(request.method),
+            "path" to JsonPrimitive(URI(request.url).path),
+            "headers" to JsonObject(headers),
+        )
+        request.body?.let { entry["body"] = JsonPrimitive(it.toString(Charsets.UTF_8)) }
+        val answer = synchronized(lock) {
+            requests.add(JsonObject(entry))
+            answers.removeFirstOrNull()
+        }
+        if (answer == null || answer.first == 0) throw IOException("offline")
+        AppGrowStackResponse(answer.first, answer.second.toByteArray(Charsets.UTF_8), answer.third.mapKeys { it.key.lowercase() })
+    }
+
+    fun stack(firstSeenMs: Long?): AppGrowStack = AppGrowStack(
+        publicKey = "pk_flow",
+        environment = AppGrowStackEnvironment.Staging,
+        installId = "flow-install",
+        firstSeenAt = firstSeenMs?.let { Instant.ofEpochMilli(it) },
+        app = AppGrowStackApp("2.0.0", "200", AppGrowStackApp.Channel.Debug, "ja", "JP", platform = "ios"),
+        clock = FlowClock { clock.nowMs() },
+        storage = stackStorage,
+        http = http,
+    )
+}
+
+interface Store {
+    val name: String
+    val operations: List<String>
+    val state: JsonElement
+    fun run(op: String, args: JsonObject)
+}
+
+class EnvStore(private val env: Env) : Store {
+    override val name = "env"
+    override val operations = listOf("answer", "clock", "advance", "clear")
+    override val state: JsonElement get() = env.state
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "answer" -> {
+                val status = args["status"].long?.toInt() ?: 200
+                val body = args["body"]?.let { it.string ?: text(it) } ?: ""
+                val headers = (args["headers"] as? JsonObject)?.mapValues { it.value.string ?: "" } ?: emptyMap()
+                synchronized(env.lock) { env.answers.addLast(Triple(status, body, headers)) }
+            }
+            "clock" -> env.clock.set(args["now_ms"].long ?: throw FlowError("bad_args", "now_ms"))
+            "advance" -> env.clock.advance(args["ms"].long ?: 0)
+            "clear" -> synchronized(env.lock) { env.requests.clear(); env.records.clear() }
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+}
+
+class ConfigStore(private val env: Env) : Store {
+    private var config: AppConfig? = null
+    private var lastRead: JsonElement = JsonNull
+    private var lastRefresh: JsonElement = JsonNull
+    override val name = "config"
+    override val operations = listOf("launch", "refresh", "read")
+
+    override val state: JsonElement
+        get() {
+            val stored = runBlocking { env.configStorage.load() }?.let { (text, etag) ->
+                obj("etag" to str(etag), "version" to (runCatching { parse(text).jsonObject["version"] }.getOrNull() ?: JsonNull))
+            } ?: JsonNull
+            return obj("stored" to stored, "set_version" to JsonPrimitive(config?.setVersion ?: 0), "last_read" to lastRead, "last_refresh" to lastRefresh)
+        }
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                val stack = env.stack(args["first_seen_ms"].long)
+                val bundledText = args["bundled"]?.takeIf { it !is JsonNull }?.let { text(it) }
+                val bundled = bundledText?.let { t -> BundledConfigSetSource { t } }
+                val fallback = if (args["fallback"].bool == true) bundled else null
+                val created = AppConfig(
+                    source = stack.configSource(fallback),
+                    storage = env.configStorage,
+                    bundled = bundledText?.let { t -> { t } },
+                    assignment = { ConfigAssignment(stack.installId, ConfigAssignmentSource.INSTALL_ID) },
+                    facts = { stack.configFacts() },
+                    clock = stack.clock,
+                    record = { event -> env.record(event.name, event.params) },
+                )
+                runBlocking { created.start() }
+                config = created
+                lastRead = JsonNull
+                lastRefresh = JsonNull
+            }
+            "refresh" -> lastRefresh = obj("saved" to JsonPrimitive(runBlocking { require().refresh() }))
+            "read" -> {
+                val key = args["key"].string ?: throw FlowError("bad_args", "key")
+                val type = args["type"].string?.let { ConfigFlagType.of(it) } ?: throw FlowError("bad_args", "type")
+                val read = require().read(key, type, args["default"] ?: JsonNull)
+                lastRead = obj("key" to JsonPrimitive(key), "value" to read.value, "source" to JsonPrimitive(read.source.wire), "variant" to str(read.variant))
+            }
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun require(): AppConfig = config ?: throw FlowError("op_failed", "launch first")
+}
+
+class BundledStore : Store {
+    private var lastEtag: JsonElement = JsonNull
+    override val name = "bundled"
+    override val operations = listOf("etag")
+    override val state: JsonElement get() = obj("etag" to lastEtag)
+
+    override fun run(op: String, args: JsonObject) {
+        if (op != "etag") throw FlowError("unknown_op", op)
+        val t = args["text"].string ?: ""
+        lastEtag = when (args["kind"].string) {
+            "config" -> JsonPrimitive(BundledConfigSetSource { t }.etag)
+            "campaign" -> JsonPrimitive(BundledCampaignSetFetcher { t }.etag)
+            else -> throw FlowError("bad_args", "kind")
+        }
+    }
+}
+
+class SessionsStore(private val env: Env) : Store {
+    private var sessions: AppSessions? = null
+    override val name = "sessions"
+    override val operations = listOf("launch", "screen", "observe", "background", "foreground", "flush")
+    override val state: JsonElement
+        get() = obj("session_id" to str(sessions?.currentSessionId), "waiting_batches" to JsonPrimitive(sessions?.waitingBatches ?: 0))
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                val stack = env.stack(null)
+                val device = args["device"] as? JsonObject ?: JsonObject(emptyMap())
+                val screen = device["screen"] as? JsonObject ?: JsonObject(emptyMap())
+                val info = SessionDeviceInfo(
+                    installId = null,
+                    uid = device["uid"].string,
+                    platform = SessionPlatform.of(device["platform"].string ?: "ios"),
+                    appVersion = device["app_version"].string ?: "2.0.0",
+                    build = device["build"].string ?: "200",
+                    channel = device["channel"].string ?: "debug",
+                    lang = device["lang"].string ?: "ja",
+                    region = device["region"].string ?: "JP",
+                    timeZone = device["time_zone"].string ?: "UTC",
+                    osVersion = device["os_version"].string ?: "1.0",
+                    deviceModel = device["device_model"].string ?: "flow",
+                    screen = SessionScreen((screen["w"].long ?: 390).toDouble(), (screen["h"].long ?: 844).toDouble(), (screen["scale"].long ?: 3).toDouble()),
+                )
+                val recorder = AppSessions(stack.sessionSink(), { info }, env.sessionStore, env.clock, SequenceSessionIds(), sender = DirectExecutor)
+                sessions = recorder
+                recorder.start()
+            }
+            "screen" -> require().screen(args["name"].string ?: "")
+            "observe" -> {
+                val props = (args["props"] as? JsonObject ?: JsonObject(emptyMap())).mapValues { (_, v) ->
+                    val p = v as? JsonPrimitive
+                    when {
+                        p == null || v is JsonNull -> null
+                        p.isString -> SessionValue.Text(p.content)
+                        p.booleanOrNull != null -> SessionValue.Flag(p.booleanOrNull!!)
+                        p.longOrNull != null -> SessionValue.Integer(p.longOrNull!!)
+                        else -> SessionValue.Decimal(p.content.toDouble())
+                    }
+                }
+                require().observe(args["name"].string ?: "", props)
+            }
+            "background" -> require().enterBackground()
+            "foreground" -> require().enterForeground()
+            "flush" -> require().flush()
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun require(): AppSessions = sessions ?: throw FlowError("op_failed", "launch first")
+}
+
+fun main() {
+    val env = Env()
+    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env))
+    val out = System.out
+    fun write(value: JsonElement) {
+        out.print(text(value) + "\n")
+        out.flush()
+    }
+    fun store(request: JsonObject): Store {
+        val name = request["store"].string
+        return stores.firstOrNull { it.name == name } ?: throw FlowError("unknown_store", name ?: "")
+    }
+    write(obj("ready" to JsonPrimitive(true), "protocol" to JsonPrimitive(1)))
+    while (true) {
+        val line = readlnOrNull() ?: break
+        val request = runCatching { parse(line) as JsonObject }.getOrNull()
+        val id = request?.get("id")
+        if (request == null || id == null) {
+            write(obj("id" to JsonNull, "ok" to JsonPrimitive(false), "error" to obj("code" to JsonPrimitive("bad_request"), "message" to JsonPrimitive(line))))
+            continue
+        }
+        try {
+            val result: JsonElement = when (request["cmd"].string) {
+                "ls" -> obj("protocol" to JsonPrimitive(1), "stores" to JsonArray(stores.map { s ->
+                    obj("name" to JsonPrimitive(s.name), "state" to s.state,
+                        "operations" to JsonArray(s.operations.map { obj("name" to JsonPrimitive(it), "input" to JsonObject(emptyMap())) }))
+                }))
+                "get" -> store(request).let { obj("name" to JsonPrimitive(it.name), "state" to it.state) }
+                "do" -> {
+                    val s = store(request)
+                    val op = request["op"].string ?: throw FlowError("bad_request", "op")
+                    if (op !in s.operations) throw FlowError("unknown_op", op)
+                    s.run(op, request["args"] as? JsonObject ?: JsonObject(emptyMap()))
+                    obj("name" to JsonPrimitive(s.name), "state" to s.state)
+                }
+                "quit" -> {
+                    write(obj("id" to id, "ok" to JsonPrimitive(true), "result" to JsonObject(emptyMap())))
+                    return
+                }
+                else -> throw FlowError("bad_request", request["cmd"].string ?: "")
+            }
+            write(obj("id" to id, "ok" to JsonPrimitive(true), "result" to result))
+        } catch (e: FlowError) {
+            write(obj("id" to id, "ok" to JsonPrimitive(false), "error" to obj("code" to JsonPrimitive(e.code), "message" to JsonPrimitive(e.message ?: ""))))
+        } catch (e: Exception) {
+            write(obj("id" to id, "ok" to JsonPrimitive(false), "error" to obj("code" to JsonPrimitive("op_failed"), "message" to JsonPrimitive(e.toString()))))
+        }
+    }
+}

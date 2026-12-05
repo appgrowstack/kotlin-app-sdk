@@ -1,0 +1,8 @@
+{
+  "description": "決まりを全部守ったペイウォール",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

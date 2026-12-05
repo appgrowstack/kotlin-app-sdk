@@ -1,0 +1,28 @@
+{
+  "description": "ホストの版が min_host と同じなら開ける",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.2.0",
+        "android": "0.1.0"
+      },
+      "fallback": "app",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "p1",
+  "platform": "ios",
+  "host_version": "0.2.0",
+  "stored": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expect": {
+    "shown": "p1",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "failed": []
+  }
+}

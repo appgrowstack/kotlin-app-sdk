@@ -1,0 +1,179 @@
+package com.appgrowstack.stack
+
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URLEncoder
+import java.security.MessageDigest
+import java.time.Clock
+import java.time.Instant
+
+public class AppGrowStack(
+    public val publicKey: String,
+    public val environment: AppGrowStackEnvironment = AppGrowStackEnvironment.Production,
+    installId: String,
+    firstSeenAt: Instant? = null,
+    public val app: AppGrowStackApp,
+    public val clock: Clock = Clock.systemUTC(),
+    public val isInternalDevice: () -> Boolean = { false },
+    storage: AppGrowStackStorage = MemoryAppGrowStackStorage(),
+    deviceId: String? = null,
+    private val http: AppGrowStackHttp = UrlConnectionAppGrowStackHttp(),
+    signingKeys: List<String> = emptyList(),
+) {
+    private val startedNanos = System.nanoTime()
+
+    public val installId: String = installId.lowercase()
+
+    public val firstSeenAt: Instant
+
+    public val activity: AppGrowStackActivity = AppGrowStackActivity()
+
+    public val deviceHash: String = Companion.deviceHash(publicKey, deviceId?.takeIf { it.isNotBlank() } ?: storedDeviceId(storage))
+
+    private val androidId: String? = deviceId?.takeIf { it.isNotBlank() }
+
+    public val assignmentId: String = androidId ?: this.installId
+
+    public val assignmentSource: String = if (androidId != null) "android_id" else "install_id"
+
+    public val segments: AppGrowStackSegments = AppGrowStackSegments(this, storage)
+
+    public val setVerifier: ((String) -> Boolean)? =
+        if (signingKeys.isEmpty()) null else AppGrowStackSignature(signingKeys).let { signature -> { text: String -> signature.verify(text) } }
+
+    init {
+        val stored = storage.firstSeenAt
+        val earliest = listOfNotNull(stored, firstSeenAt).minOrNull() ?: clock.instant()
+        if (stored != earliest) storage.firstSeenAt = earliest
+        this.firstSeenAt = earliest
+    }
+
+    public val startMs: Long = (System.nanoTime() - startedNanos) / 1_000_000
+
+    public fun person(): String = installId
+
+    public fun clientHeader(sdk: String, version: String): String = "${app.platform}/${app.version}/$sdk/$version"
+
+    public fun request(
+        method: String,
+        path: String,
+        sdk: String,
+        version: String,
+        query: Map<String, String> = emptyMap(),
+        body: ByteArray? = null,
+        contentType: String? = null,
+    ): AppGrowStackRequest {
+        val q = if (query.isEmpty()) "" else "?" + query.entries.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
+        val headers = buildMap {
+            put("Authorization", "Bearer $publicKey")
+            put("AppGrowStack-Client", clientHeader(sdk, version))
+            put("AppGrowStack-Device", deviceHash)
+            put("AppGrowStack-Install", installId)
+            if (contentType != null) put("Content-Type", contentType)
+        }
+        return AppGrowStackRequest(method, environment.baseUrl.trimEnd('/') + path + q, headers, body)
+    }
+
+    public fun send(request: AppGrowStackRequest): AppGrowStackResponse = http.send(request)
+
+    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
+
+    public companion object {
+        public fun deviceHash(publicKey: String, deviceId: String): String =
+            MessageDigest.getInstance("SHA-256").digest("$publicKey:$deviceId".toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+        private fun storedDeviceId(storage: AppGrowStackStorage): String =
+            storage.deviceId ?: java.util.UUID.randomUUID().toString().also { storage.deviceId = it }
+    }
+}
+
+public sealed interface AppGrowStackEnvironment {
+    public val baseUrl: String
+
+    public data object Production : AppGrowStackEnvironment {
+        override val baseUrl: String = "https://api.appgrowstack.com"
+    }
+
+    public data object Staging : AppGrowStackEnvironment {
+        override val baseUrl: String = "https://api-staging.appgrowstack.com"
+    }
+
+    public data class Local(override val baseUrl: String) : AppGrowStackEnvironment
+}
+
+public data class AppGrowStackApp(
+    val version: String,
+    val build: String,
+    val channel: Channel,
+    val lang: String,
+    val region: String? = null,
+    val platform: String = "android",
+) {
+    public enum class Channel(public val wire: String) { Play("play"), PlayTest("play_test"), Debug("debug") }
+}
+
+public interface AppGrowStackStorage {
+    public var firstSeenAt: Instant?
+
+    public var deviceId: String?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") value) {}
+
+    public var segments: String?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") value) {}
+
+    public var segmentsFetchedAt: Instant?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") value) {}
+}
+
+public class MemoryAppGrowStackStorage(
+    override var firstSeenAt: Instant? = null,
+    override var deviceId: String? = null,
+    override var segments: String? = null,
+    override var segmentsFetchedAt: Instant? = null,
+) : AppGrowStackStorage
+
+public class AppGrowStackRequest(
+    public val method: String,
+    public val url: String,
+    public val headers: Map<String, String>,
+    public val body: ByteArray?,
+)
+
+public class AppGrowStackResponse(
+    public val status: Int,
+    public val body: ByteArray,
+    public val headers: Map<String, String> = emptyMap(),
+) {
+    public fun header(name: String): String? = headers[name.lowercase()]
+}
+
+public fun interface AppGrowStackHttp {
+    public fun send(request: AppGrowStackRequest): AppGrowStackResponse
+}
+
+public class UrlConnectionAppGrowStackHttp(private val timeoutMillis: Int = 20_000) : AppGrowStackHttp {
+    override fun send(request: AppGrowStackRequest): AppGrowStackResponse {
+        val connection = URI(request.url).toURL().openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = request.method
+            connection.connectTimeout = timeoutMillis
+            connection.readTimeout = timeoutMillis
+            request.headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }
+            if (request.body != null) {
+                connection.doOutput = true
+                connection.outputStream.use { it.write(request.body) }
+            }
+            val status = connection.responseCode
+            val stream = if (status >= 400) connection.errorStream else connection.inputStream
+            val headers = connection.headerFields.entries
+                .filter { (name, values) -> name != null && values.isNotEmpty() }
+                .associate { (name, values) -> name.lowercase() to values.first() }
+            return AppGrowStackResponse(status, stream?.use { it.readBytes() } ?: ByteArray(0), headers)
+        } finally {
+            connection.disconnect()
+        }
+    }
+}

@@ -1,0 +1,4 @@
+jdk:
+  - openjdk21
+install:
+  - ./gradlew -Psdk.withAndroid=true publishToMavenLocal -Pversion=$VERSION

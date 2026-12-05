@@ -1,0 +1,396 @@
+package com.appgrowstack.campaign
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+public object CampaignSetLoader {
+    public const val SCHEMA_VERSION: Int = 1
+
+    public data class Rejection(
+        val campaign: String,
+        val reason: CampaignRejectReason,
+    )
+
+    public sealed interface Result {
+        public data class Loaded(val set: CampaignSet, val rejections: List<Rejection>) : Result
+        public data class Unusable(val version: Int, val reason: CampaignRejectReason) : Result
+    }
+
+    public fun versionOf(text: String): Int = try {
+        int((Json.parseToJsonElement(text) as? JsonObject)?.get("version")) ?: 0
+    } catch (_: Exception) {
+        0
+    }
+
+    public fun load(text: String, registry: CampaignRegistry): Result {
+        val root = try {
+            Json.parseToJsonElement(text) as? JsonObject
+        } catch (_: Exception) {
+            null
+        } ?: return Result.Unusable(0, CampaignRejectReason.PARSE_ERROR)
+        val version = int(root["version"])
+        val schema = int(root["schema_version"]) ?: return Result.Unusable(version ?: 0, CampaignRejectReason.INVALID)
+        if (schema > SCHEMA_VERSION) return Result.Unusable(version ?: 0, CampaignRejectReason.SCHEMA_TOO_NEW)
+        val project = string(root["project"])
+        val items = root["campaigns"] as? JsonArray
+        val targetsJson = root["targets"] as? JsonObject
+        if (project == null || version == null || version < 0 || items == null || targetsJson == null) {
+            return Result.Unusable(version ?: 0, CampaignRejectReason.INVALID)
+        }
+        val targets = targetsJson.mapNotNull { (id, value) ->
+            val obj = value as? JsonObject ?: return@mapNotNull null
+            val name = string(obj["name"]) ?: return@mapNotNull null
+            id to CampaignTarget(
+                name = name,
+                ascAppId = string((obj["ios"] as? JsonObject)?.get("asc_app_id")),
+                playPackage = string((obj["android"] as? JsonObject)?.get("package")),
+            )
+        }.toMap()
+
+        val screens = screensOf(root["screens"])
+        val campaigns = mutableListOf<Campaign>()
+        val rejections = mutableListOf<Rejection>()
+        val seen = mutableSetOf<String>()
+        val screenItems = root["screen_campaigns"]?.let { it as? JsonArray ?: return Result.Unusable(version, CampaignRejectReason.INVALID) }.orEmpty()
+        for (item in items + screenItems) {
+            try {
+                val campaign = parseCampaign(item, registry, targets, screens, screen = item in screenItems)
+                if (!seen.add(campaign.id)) throw CampaignRejection(CampaignRejectReason.INVALID)
+                campaigns.add(campaign)
+            } catch (rejection: CampaignRejection) {
+                rejections.add(Rejection(rejectedId(item), rejection.reason))
+            }
+        }
+        val allocations = allocationsOf(root["allocations"], campaigns).toMutableMap()
+        for (campaign in campaigns) {
+            val spec = campaign.screen ?: continue
+            if (!spec.autoAllocation && campaign.id !in allocations) allocations[campaign.id] = CampaignAllocation(spec.variants.map { it.weight }, version)
+        }
+        return Result.Loaded(
+            CampaignSet(project, version, policy(root["policy"]), targets, campaigns, allocations, releasesOf(root["releases"]), screens, pricingOf(root["pricing"])),
+            rejections,
+        )
+    }
+
+    private val SHA256 = Regex("^[0-9a-f]{64}$")
+    private val SCREEN_KINDS = setOf("paywall", "fullscreen", "sheet", "modal", "card", "banner")
+    private val SCRIPT_SHA256 = Regex("^[A-Za-z0-9+/]{43}=$")
+
+    private fun pricingOf(json: JsonElement?): List<CampaignPriceTier> {
+        val tiers = (json as? JsonObject)?.get("tiers") as? JsonArray ?: return emptyList()
+        return tiers.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val id = string(obj["id"]) ?: return@mapNotNull null
+            val offering = string(obj["offering"]) ?: return@mapNotNull null
+            val default = (obj["default"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: false
+            CampaignPriceTier(id, offering, default)
+        }
+    }
+
+    private fun screensOf(json: JsonElement?): Map<String, CampaignScreenBundle> {
+        val obj = json as? JsonObject ?: return emptyMap()
+        return obj.mapNotNull { (id, value) ->
+            val entry = value as? JsonObject ?: return@mapNotNull null
+            if (!CampaignNames.isName(id)) return@mapNotNull null
+            val sha = string(entry["sha256"])?.takeIf { SHA256.matches(it) } ?: return@mapNotNull null
+            val kind = string(entry["kind"])?.takeIf { it in SCREEN_KINDS } ?: return@mapNotNull null
+            val fallback = string(entry["fallback"])?.takeIf { it == "app" || CampaignNames.isName(it) } ?: "app"
+            val minHost = (entry["min_host"] as? JsonObject)?.mapNotNull { (os, v) -> string(v)?.let { os to it } }?.toMap().orEmpty()
+            val facts = (entry["facts"] as? JsonArray)?.mapNotNull { string(it) }.orEmpty()
+            val bytes = int(entry["bytes"])?.takeIf { it in 1..4_194_304 } ?: return@mapNotNull null
+            val script = string(entry["script_sha256"])?.takeIf { SCRIPT_SHA256.matches(it) } ?: return@mapNotNull null
+            val swipe = ((entry["dismiss"] as? JsonObject)?.get("swipe") as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: true
+            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe)
+        }.toMap()
+    }
+
+    private fun parseScreenCampaign(obj: JsonObject, id: String, status: String, registry: CampaignRegistry, screens: Map<String, CampaignScreenBundle>): Campaign {
+        val priority = obj["priority"]?.let { int(it)?.takeIf { p -> p in 0..1000 } ?: invalid() } ?: 0
+        val platforms = obj["platforms"]?.let { p -> (p as? JsonArray)?.map { string(it) ?: invalid() }?.takeIf { it.isNotEmpty() } ?: invalid() }
+            ?: listOf("ios", "android")
+        val appVersion = obj["app_version"]?.let { v -> (v as? JsonObject ?: invalid()).mapValues { (_, value) -> resolvedRange(value) } }
+        val holdout = obj["holdout"]?.let { number(it)?.takeIf { h -> h in 0.0..0.5 } ?: invalid() } ?: 0.0
+        val placements = (obj["placements"] as? JsonArray)?.map { string(it)?.takeIf(CampaignNames::isName) ?: invalid() }
+            ?.takeIf { it.isNotEmpty() } ?: invalid()
+        val items = (obj["variants"] as? JsonArray)?.takeIf { it.size in 1..4 } ?: invalid()
+        val ids = mutableSetOf<String>()
+        val variants = items.map { item ->
+            val v = item as? JsonObject ?: invalid()
+            val variantId = string(v["id"])?.takeIf { CampaignNames.isName(it) && it != "holdout" && it != "treatment" } ?: invalid()
+            if (!ids.add(variantId)) invalid()
+            val screen = string(v["screen"]) ?: invalid()
+            if (screen !in screens) reject(CampaignRejectReason.UNKNOWN_VALUE)
+            val weight = v["weight"]?.let { int(it)?.takeIf { w -> w in 0..1000 } ?: invalid() } ?: 1
+            CampaignScreenVariant(variantId, screen, weight)
+        }
+        if (variants.none { it.weight > 0 }) invalid()
+        val auto = when (val allocation = obj["allocation"]) {
+            null -> false
+            else -> when (string(allocation)) {
+                "auto" -> true
+                "fixed" -> false
+                else -> invalid()
+            }
+        }
+        val limits = obj["limits"]?.let { if (it is JsonNull) null else limitsOf(it, registry) }
+        return Campaign(
+            id = id, type = CampaignType.SCREEN, status = status, title = string(obj["title"]) ?: id, priority = priority,
+            platforms = platforms, appVersion = appVersion ?: emptyMap(), channels = channelsOf(obj["channels"]),
+            startsAt = obj["starts_at"]?.let { if (it is JsonNull) null else string(it)?.let(CampaignTime::parse) ?: invalid() },
+            endsAt = obj["ends_at"]?.let { if (it is JsonNull) null else string(it)?.let(CampaignTime::parse) ?: invalid() },
+            triggers = emptyList(),
+            audience = obj["audience"]?.let { if (it is JsonNull) null else CampaignCondition.parse(it, CampaignCondition.Companion.Kind.FACT, registry) },
+            limits = limits ?: CampaignLimits(Int.MAX_VALUE, null, 0.0, 0.0, 0.0),
+            holdout = holdout, placement = CampaignType.SCREEN.code, values = emptyMap(), textKey = null,
+            onTap = CampaignTap.Link(""),
+            variants = variants.map { CampaignVariant(it.id, emptyMap(), null) },
+            screen = CampaignScreenSpec(placements, variants, auto, anyAppVersion = appVersion == null),
+        )
+    }
+
+    private fun releasesOf(json: JsonElement?): Map<String, List<CampaignRelease>> {
+        val obj = json as? JsonObject ?: return emptyMap()
+        return obj.mapNotNull { (platform, value) ->
+            val items = value as? JsonArray ?: return@mapNotNull null
+            platform to items.mapNotNull { item ->
+                val row = item as? JsonObject ?: return@mapNotNull null
+                val version = string(row["version"])?.let(CampaignVersion::parseAppVersion) ?: return@mapNotNull null
+                val releasedAt = (CampaignValue.fromJson(row["released_at"]) as? CampaignValue.IntValue)?.value ?: return@mapNotNull null
+                val halted = (row["halted"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: return@mapNotNull null
+                CampaignRelease(version, releasedAt, halted)
+            }
+        }.toMap()
+    }
+
+    private fun allocationsOf(json: JsonElement?, campaigns: List<Campaign>): Map<String, CampaignAllocation> {
+        val obj = json as? JsonObject ?: return emptyMap()
+        val allocations = linkedMapOf<String, CampaignAllocation>()
+        for (campaign in campaigns) {
+            val variants = campaign.variants ?: continue
+            val entry = obj[campaign.id] as? JsonObject ?: continue
+            val items = entry["weights"] as? JsonArray ?: continue
+            val policyVersion = int(entry["policy_version"])?.takeIf { it >= 0 } ?: continue
+            val weights = items.mapNotNull { int(it) }
+            if (weights.size != items.size || weights.size != variants.size) continue
+            if (weights.any { it !in 0..1000 } || weights.none { it > 0 }) continue
+            allocations[campaign.id] = CampaignAllocation(weights, policyVersion)
+        }
+        return allocations
+    }
+
+    private fun rejectedId(item: JsonElement): String =
+        string((item as? JsonObject)?.get("id"))?.takeIf(CampaignNames::isCampaignId) ?: "_invalid"
+
+    private fun policy(json: JsonElement?): CampaignPolicy {
+        val obj = json as? JsonObject ?: JsonObject(emptyMap())
+        val defaults = CampaignPolicy()
+        return CampaignPolicy(
+            maxPerSession = int(obj["max_per_session"])?.takeIf { it >= 1 } ?: defaults.maxPerSession,
+            maxPerDay = int(obj["max_per_day"])?.takeIf { it >= 1 } ?: defaults.maxPerDay,
+            cacheHours = number(obj["cache_hours"])?.takeIf { it > 0 } ?: defaults.cacheHours,
+            globalHoldout = (obj["global_holdout"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true",
+        )
+    }
+
+    private fun invalid(): Nothing = throw CampaignRejection(CampaignRejectReason.INVALID)
+    private fun reject(reason: CampaignRejectReason): Nothing = throw CampaignRejection(reason)
+
+    private fun parseCampaign(json: JsonElement, registry: CampaignRegistry, targets: Map<String, CampaignTarget>, screens: Map<String, CampaignScreenBundle>, screen: Boolean): Campaign {
+        val obj = json as? JsonObject ?: invalid()
+        val type = string(obj["type"])?.let(CampaignType::of) ?: invalid()
+        if ((type == CampaignType.SCREEN) != screen) invalid()
+        val schema = int(obj["schema_version"]) ?: if (type == CampaignType.SCREEN) SCHEMA_VERSION else invalid()
+        if (schema > SCHEMA_VERSION) reject(CampaignRejectReason.SCHEMA_TOO_NEW)
+
+        val id = string(obj["id"])?.takeIf { CampaignNames.isCampaignId(it) } ?: invalid()
+        val status = string(obj["status"])?.takeIf { it in setOf("active", "paused", "draft") } ?: invalid()
+        if (type == CampaignType.SCREEN) return parseScreenCampaign(obj, id, status, registry, screens)
+        val title = string(obj["title"]) ?: invalid()
+        string(obj["purpose"]) ?: invalid()
+        val priority = int(obj["priority"])?.takeIf { it in 0..1000 } ?: invalid()
+        val platforms = (obj["platforms"] as? JsonArray)?.map { string(it) ?: invalid() }?.takeIf { it.isNotEmpty() } ?: invalid()
+        val versionObject = obj["app_version"] as? JsonObject ?: invalid()
+        if ((obj["goals"] as? JsonArray).isNullOrEmpty()) invalid()
+        val holdout = number(obj["holdout"])?.takeIf { it in 0.0..0.5 } ?: invalid()
+
+        val appVersion = versionObject.mapValues { (_, value) -> resolvedRange(value) }
+        val channels = channelsOf(obj["channels"])
+        val startsAt = timestamp(obj, "starts_at")
+        val endsAt = timestamp(obj, "ends_at")
+        val triggers = triggersOf(obj["triggers"], registry)
+        val audience = audienceOf(obj["audience"], registry)
+        val limits = limitsOf(obj["limits"], registry)
+        val show = showOf(obj["show"], registry)
+        val variants = variantsOf(obj["variants"], show, registry)
+        val onTap = onTapOf(obj["on_tap"], registry, targets)
+
+        return Campaign(
+            id = id, type = type, status = status, title = title, priority = priority, platforms = platforms,
+            appVersion = appVersion, channels = channels, startsAt = startsAt, endsAt = endsAt, triggers = triggers,
+            audience = audience, limits = limits, holdout = holdout, placement = show.placement, values = show.values,
+            textKey = show.textKey, onTap = onTap, variants = variants,
+        )
+    }
+
+    private fun resolvedRange(json: JsonElement): ResolvedVersionRange {
+        val obj = json as? JsonObject ?: invalid()
+        val min = appVersion(obj["min"])
+        val exclude = (obj["exclude"] as? JsonArray ?: invalid()).map(::appVersion)
+        return ResolvedVersionRange(min, exclude)
+    }
+
+    private fun appVersion(json: JsonElement?): CampaignVersion =
+        string(json)?.let(CampaignVersion::parseAppVersion) ?: invalid()
+
+    private fun channelsOf(json: JsonElement?): List<String> {
+        if (json == null) return listOf("appstore", "play")
+        val items = (json as? JsonArray)?.takeIf { it.isNotEmpty() } ?: invalid()
+        return items.map { string(it) ?: invalid() }
+    }
+
+    private fun timestamp(obj: JsonObject, key: String): Long? {
+        val value = obj[key] ?: invalid()
+        if (value is JsonNull) return null
+        return string(value)?.let(CampaignTime::parse) ?: invalid()
+    }
+
+    private fun triggersOf(json: JsonElement?, registry: CampaignRegistry): List<CampaignTrigger> {
+        val items = (json as? JsonArray)?.takeIf { it.isNotEmpty() } ?: invalid()
+        return items.map { item ->
+            val obj = item as? JsonObject ?: invalid()
+            val id = string(obj["id"])?.takeIf(CampaignNames::isName) ?: invalid()
+            val event = string(obj["event"])?.takeIf(CampaignNames::isEventName) ?: invalid()
+            val wait = int(obj["wait_seconds"])?.takeIf { it in 0..600 } ?: invalid()
+            val where = obj["where"] ?: invalid()
+            val condition = if (where is JsonNull) null else CampaignCondition.parse(where, CampaignCondition.Companion.Kind.PROP, registry)
+            CampaignTrigger(id, event, condition, wait)
+        }
+    }
+
+    private fun audienceOf(json: JsonElement?, registry: CampaignRegistry): CampaignCondition? {
+        if (json == null) invalid()
+        if (json is JsonNull) return null
+        return CampaignCondition.parse(json, CampaignCondition.Companion.Kind.FACT, registry)
+    }
+
+    private fun limitsOf(json: JsonElement?, registry: CampaignRegistry): CampaignLimits {
+        val obj = json as? JsonObject ?: invalid()
+        val maxShown = int(obj["max_shown"])?.takeIf { it in 1..20 } ?: invalid()
+        val perVersion = obj["max_per_app_version"]?.let { int(it)?.takeIf { n -> n in 1..20 } ?: invalid() }
+        val between = number(obj["min_hours_between"])?.takeIf { it >= 0 } ?: invalid()
+        val dismiss = number(obj["after_dismiss_days"])?.takeIf { it >= 0 } ?: invalid()
+        val action = obj["after_action_days"] ?: invalid()
+        val afterAction = if (action is JsonNull) null else number(action)?.takeIf { it >= 0 } ?: invalid()
+        return CampaignLimits(maxShown, perVersion, between, dismiss, afterAction, launchEventsOf(obj["not_after_in_launch"], registry))
+    }
+
+    private fun launchEventsOf(json: JsonElement?, registry: CampaignRegistry): List<CampaignLaunchEvent> {
+        if (json == null) return emptyList()
+        val items = (json as? JsonArray)?.takeIf { it.size <= 20 } ?: invalid()
+        return items.map { item ->
+            val obj = item as? JsonObject ?: invalid()
+            val event = string(obj["event"])?.takeIf(CampaignNames::isEventName) ?: invalid()
+            val where = obj["where"] ?: invalid()
+            val condition = if (where is JsonNull) null else CampaignCondition.parse(where, CampaignCondition.Companion.Kind.PROP, registry)
+            CampaignLaunchEvent(event, condition)
+        }
+    }
+
+    private class Show(val placement: String, val values: Map<String, JsonElement>, val textKey: String?)
+
+    private fun showOf(json: JsonElement?, registry: CampaignRegistry): Show {
+        val obj = json as? JsonObject ?: invalid()
+        val name = string(obj["placement"]) ?: invalid()
+        val values = obj["values"] as? JsonObject ?: invalid()
+        val textKey = obj["text_key"]?.let { string(it) ?: invalid() }
+        val placement = registry.placements[name] ?: reject(CampaignRejectReason.UNKNOWN_PLACEMENT)
+        if (values.keys.any { it !in placement.fields }) reject(CampaignRejectReason.UNKNOWN_VALUE)
+        for ((key, field) in placement.fields) {
+            val value = values[key]
+            if (value == null) {
+                if (field.required && !(field.type == CampaignFieldType.TEXT && textKey != null)) {
+                    reject(CampaignRejectReason.MISSING_VALUE)
+                }
+                continue
+            }
+            check(value, field.type, registry)
+        }
+        return Show(name, values, textKey)
+    }
+
+    private fun variantsOf(json: JsonElement?, show: Show, registry: CampaignRegistry): List<CampaignVariant>? {
+        if (json == null) return null
+        val items = (json as? JsonArray)?.takeIf { it.size == 2 } ?: invalid()
+        val ids = mutableSetOf<String>()
+        return items.map { item ->
+            val obj = item as? JsonObject ?: invalid()
+            val id = string(obj["id"])?.takeIf { CampaignNames.isName(it) && it != "holdout" && it != "treatment" } ?: invalid()
+            val own = obj["values"] as? JsonObject ?: invalid()
+            if (!ids.add(id)) invalid()
+            val ownTextKey = obj["text_key"]?.let { string(it) ?: invalid() }
+            val merged = show.values + own
+            val textKey = ownTextKey ?: show.textKey
+            showOf(JsonObject(buildMap<String, JsonElement> {
+                put("placement", JsonPrimitive(show.placement))
+                put("values", JsonObject(merged))
+                if (textKey != null) put("text_key", JsonPrimitive(textKey))
+            }), registry)
+            CampaignVariant(id, own, ownTextKey)
+        }
+    }
+
+    private fun check(value: JsonElement, type: CampaignFieldType, registry: CampaignRegistry) {
+        val mismatch = CampaignRejectReason.TYPE_MISMATCH
+        when (type) {
+            CampaignFieldType.TEXT -> {
+                val texts = value as? JsonObject ?: reject(mismatch)
+                if (texts.isEmpty() || texts.values.any { string(it).isNullOrEmpty() }) reject(mismatch)
+            }
+            CampaignFieldType.IMAGE -> {
+                val image = CampaignImage.fromJson(value) ?: reject(mismatch)
+                if (image is CampaignImage.Asset && image.name !in registry.assets) reject(CampaignRejectReason.UNKNOWN_ASSET)
+            }
+            CampaignFieldType.INT -> if (CampaignValue.fromJson(value) !is CampaignValue.IntValue) reject(mismatch)
+            CampaignFieldType.BOOL -> if (CampaignValue.fromJson(value) !is CampaignValue.BoolValue) reject(mismatch)
+            CampaignFieldType.STRING -> if (CampaignValue.fromJson(value) !is CampaignValue.StringValue) reject(mismatch)
+        }
+    }
+
+    public const val OPEN_STORE_PAGE: String = "open_store_page"
+
+    private fun onTapOf(json: JsonElement?, registry: CampaignRegistry, targets: Map<String, CampaignTarget>): CampaignTap {
+        val obj = json as? JsonObject ?: invalid()
+        obj["link"]?.let { link ->
+            val url = string(link)
+            if (obj.size != 1 || url == null || !CampaignNames.isHttpsUrl(url)) invalid()
+            return CampaignTap.Link(url)
+        }
+        val name = string(obj["action"])
+        val rawArgs = obj["args"] as? JsonObject
+        if (obj.size != 2 || name == null || rawArgs == null) invalid()
+        val spec = registry.actions[name] ?: reject(CampaignRejectReason.UNKNOWN_ACTION)
+        val args = rawArgs.mapValues { (key, raw) ->
+            val argument = spec[key] ?: reject(CampaignRejectReason.UNKNOWN_VALUE)
+            val value = CampaignValue.fromJson(raw)
+            if (value == null || !argument.type.accepts(value)) reject(CampaignRejectReason.TYPE_MISMATCH)
+            value
+        }
+        if (spec.any { (key, argument) -> argument.required && key !in args }) reject(CampaignRejectReason.MISSING_VALUE)
+        if (name == OPEN_STORE_PAGE) {
+            val target = (args["target"] as? CampaignValue.StringValue)?.value
+            if (target == null || target !in targets) reject(CampaignRejectReason.UNKNOWN_TARGET)
+        }
+        return CampaignTap.Action(name, args)
+    }
+
+    internal fun string(json: JsonElement?): String? = (json as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    internal fun int(json: JsonElement?): Int? =
+        (CampaignValue.fromJson(json) as? CampaignValue.IntValue)?.value?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
+
+    internal fun number(json: JsonElement?): Double? = CampaignValue.fromJson(json)?.number
+}

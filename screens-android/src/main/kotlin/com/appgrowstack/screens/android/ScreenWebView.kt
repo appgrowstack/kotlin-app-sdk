@@ -1,0 +1,207 @@
+package com.appgrowstack.screens.android
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import android.content.Intent
+import com.appgrowstack.screens.ScreenHostRules
+import com.appgrowstack.screens.ScreenOrigin
+import com.appgrowstack.screens.ScreenPage
+import com.appgrowstack.screens.ScreenRun
+import com.appgrowstack.screens.ScreenSurface
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
+
+@SuppressLint("SetJavaScriptEnabled")
+public class ScreenWebView internal constructor(context: Context) : ScreenSurface {
+    public val view: WebView = WebView(context.applicationContext)
+    private val app = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    @Volatile private var run: ScreenRun? = null
+    @Volatile private var page: Pair<String, ByteArray>? = null
+    @Volatile private var policy: String = ScreenHostRules.CONTENT_SECURITY_POLICY
+
+    override var warm: Boolean = false
+        internal set
+    internal var insets: ScreenPage.Insets = ScreenPage.Insets()
+
+    public val canBridge: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+
+    init {
+        view.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = false
+            allowFileAccess = false
+            allowContentAccess = false
+            setGeolocationEnabled(false)
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            setSupportZoom(false)
+            builtInZoomControls = false
+            displayZoomControls = false
+            mediaPlaybackRequiresUserGesture = false
+            cacheMode = WebSettings.LOAD_NO_CACHE
+            textZoom = (context.resources.configuration.fontScale * 100).toInt()
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(view.settings, false)
+        }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(view, false)
+        view.isLongClickable = false
+        view.setOnLongClickListener { true }
+        view.isHapticFeedbackEnabled = true
+        view.overScrollMode = View.OVER_SCROLL_NEVER
+        view.isVerticalScrollBarEnabled = false
+        view.isHorizontalScrollBarEnabled = false
+        view.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        view.webViewClient = Client()
+        view.webChromeClient = Chrome()
+        val origins = setOf(ScreenPage.ORIGIN)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(view, ScreenPage.DOCUMENT_START_SCRIPT, origins)
+        }
+        if (canBridge) {
+            WebViewCompat.addWebMessageListener(view, ScreenPage.BRIDGE_OBJECT, origins) { _, message, origin, isMainFrame, reply ->
+                onMessage(message, origin, isMainFrame, reply)
+            }
+        }
+        view.loadUrl(ScreenPage.url("0".repeat(64)))
+    }
+
+    override suspend fun start(run: ScreenRun) {
+        this.run = run
+        if (!canBridge) return run.broken()
+        val plan = run.plan
+        scope.launch {
+            val html = withContext(Dispatchers.IO) { plan.file.readText(Charsets.UTF_8) }
+            policy = ScreenHostRules.contentSecurityPolicy(plan.screen.scriptSha256)
+            page = plan.screen.sha256 to ScreenPage.page(html, insets).toByteArray(Charsets.UTF_8)
+            view.loadUrl(ScreenPage.url(plan.screen.sha256))
+        }
+    }
+
+    private fun onMessage(message: WebMessageCompat, origin: Uri, isMainFrame: Boolean, reply: JavaScriptReplyProxy) {
+        val current = run ?: return
+        val data = message.data ?: return
+        scope.launch {
+            val answer = current.receive(data, ScreenOrigin(isMainFrame, origin.toString())) ?: return@launch
+            if (run === current) runCatching { reply.postMessage(answer) }
+        }
+    }
+
+    override fun openUrl(url: String) {
+        app.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    override fun haptic(kind: String) {
+        val constant = when (kind) {
+            "selection" -> HapticFeedbackConstants.CLOCK_TICK
+            "success" -> if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+            else -> HapticFeedbackConstants.KEYBOARD_TAP
+        }
+        view.performHapticFeedback(constant)
+    }
+
+    public fun detach() {
+        (view.parent as? ViewGroup)?.removeView(view)
+    }
+
+    override fun destroy() {
+        run = null
+        scope.cancel()
+        detach()
+        view.stopLoading()
+        view.destroy()
+    }
+
+    private inner class Client : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+            val url = request.url.toString()
+            val sha = ScreenPage.shaOf(url)
+            val served = page
+            if (sha != null && request.isForMainFrame) {
+                if (served != null && served.first == sha) {
+                    return WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf(
+                        "Content-Security-Policy" to policy,
+                        "Cache-Control" to "no-store",
+                        "X-Content-Type-Options" to "nosniff",
+                    ), ByteArrayInputStream(served.second))
+                }
+                return WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf(
+                    "Content-Security-Policy" to "default-src 'none'",
+                ), ByteArrayInputStream(ByteArray(0)))
+            }
+            return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        }
+
+        override fun onPageFinished(view: WebView, url: String) {
+            val current = run ?: return
+            if (ScreenPage.shaOf(url) == current.plan.screen.sha256) current.pageLoaded()
+        }
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            run?.broken()
+            return true
+        }
+    }
+
+    private class Chrome : WebChromeClient() {
+        override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+        override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback) = callback.invoke(origin, false, false)
+        override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: FileChooserParams?): Boolean {
+            filePathCallback?.onReceiveValue(null)
+            return true
+        }
+        override fun onJsAlert(view: WebView?, url: String?, message: String?, result: JsResult): Boolean { result.cancel(); return true }
+        override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: JsResult): Boolean { result.cancel(); return true }
+        override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult): Boolean { result.cancel(); return true }
+        override fun onJsBeforeUnload(view: WebView?, url: String?, message: String?, result: JsResult): Boolean { result.confirm(); return true }
+        override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message?): Boolean = false
+    }
+}
+
+public class ScreenWebViews(private val context: Context) {
+    private var spare: ScreenWebView? = null
+
+    public fun warm() {
+        if (spare == null) spare = ScreenWebView(context)
+    }
+
+    public fun take(insets: ScreenPage.Insets): ScreenWebView {
+        val taken = spare?.also { it.warm = true } ?: ScreenWebView(context)
+        spare = null
+        taken.insets = insets
+        taken.view.post { warm() }
+        return taken
+    }
+}

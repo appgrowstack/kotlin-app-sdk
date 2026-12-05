@@ -1,0 +1,33 @@
+{
+  "description": "ホストの版が min_host より前なら fallback（app）",
+  "screens": {
+    "p1": {
+      "kind": "paywall",
+      "min_host": {
+        "ios": "0.2.0",
+        "android": "0.1.0"
+      },
+      "fallback": "app",
+      "facts": [],
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 1000,
+      "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  "show": "p1",
+  "platform": "ios",
+  "host_version": "0.1.9",
+  "stored": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expect": {
+    "shown": "app",
+    "sha256": null,
+    "failed": [
+      {
+        "screen": "p1",
+        "reason": "host_too_old"
+      }
+    ]
+  }
+}

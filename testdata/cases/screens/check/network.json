@@ -1,0 +1,10 @@
+{
+  "description": "バンドルの外の画像を読む",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "network"
+    ]
+  }
+}
