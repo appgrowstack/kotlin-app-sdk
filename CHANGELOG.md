@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-05
+
+### Fixed
+
+- iOS: session replay reuses the glass areas of the last system snapshot for up to 10 seconds (was 3), while the glass stays in place. At the usual pace of a frame every 2 seconds, half the frames took the system snapshot; now about one in five does.
+
 ## [0.12.2] - 2026-12-05
 
 ### Fixed
