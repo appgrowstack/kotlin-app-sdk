@@ -4,6 +4,13 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-05
+
+### Fixed
+
+- An inline remote screen slot (Swift `RemoteScreenSlot`, Kotlin `RemoteScreenSlot`) loads its screen once. A load restarted while the first was still running, or after the screen was shown, no longer opens a second screen and records `screen_shown` twice.
+- iOS: session replay takes a frame in about a fifth of the main thread time (release build on the simulator, p50 72 ms to 15 ms). It draws the layer tree once and leaves out layers outside the screen or scrolled out of view, shadows, and glass, blur and other backdrop effects. It keeps small copies of the images on a screen between frames. Screens with web, video or Metal content still use the system snapshot. `SessionReplayRenderer` and `SessionReplayRendererChoice` are gone, and a new screen is no longer drawn twice to compare.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added

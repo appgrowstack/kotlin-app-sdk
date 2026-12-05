@@ -140,7 +140,7 @@ public fun RemoteScreenSlot(
     val density = LocalDensity.current
 
     LaunchedEffect(placement, width > 0) {
-        if (width <= 0) return@LaunchedEffect
+        if (width <= 0 || loaded != null || gone) return@LaunchedEffect
         val plan = (screens.open(placement, facts) as? ScreenOpen.Ready)?.plan ?: return@LaunchedEffect
         val tallest = with(density) { (plan.placement.inlineHeight?.max ?: 0.0).toFloat().dp.roundToPx() }
         val run = screens.load(plan) { webViews.take(it.screen.kind, ScreenPage.Insets(), width, tallest) } ?: return@LaunchedEffect

@@ -3,5 +3,5 @@ package com.appgrowstack.support
 public object SupportSdk {
     public const val NAME: String = "kotlin-app-support"
 
-    public const val VERSION: String = "0.12.0"
+    public const val VERSION: String = "0.12.1"
 }
