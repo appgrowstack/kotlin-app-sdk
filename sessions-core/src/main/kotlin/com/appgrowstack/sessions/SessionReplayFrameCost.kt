@@ -21,15 +21,6 @@ public class SessionReplayFrameCost(
     public var verdict: Verdict = Verdict.NORMAL
         private set
 
-    public fun intervalMs(live: Boolean): Long = when {
-        live -> 500L
-        else -> when (verdict) {
-            Verdict.NORMAL -> 1000L
-            Verdict.SLOW -> 2000L
-            Verdict.VERY_SLOW, Verdict.DEGRADED -> 5000L
-        }
-    }
-
     public fun add(ms: Double): Verdict {
         if (verdict == Verdict.DEGRADED) return verdict
         if (!ms.isFinite() || ms < 0) return verdict

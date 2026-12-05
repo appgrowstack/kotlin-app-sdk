@@ -24,6 +24,7 @@ public enum class CampaignSkipReason(public val code: String) {
     IMAGE_NOT_READY("image_not_ready"),
     FACT_UNAVAILABLE("fact_unavailable"),
     WITHDRAWN("withdrawn"),
+    UNKNOWN_SCREEN("unknown_screen"),
 }
 
 public enum class CampaignDismissal(public val code: String) {
@@ -32,29 +33,18 @@ public enum class CampaignDismissal(public val code: String) {
 
 public data class CampaignEvent(val name: String, val params: Map<String, CampaignValue>) {
     public companion object {
-        private fun base(campaign: String, setVersion: Int, trigger: String, variant: String? = null): Map<String, CampaignValue> = buildMap {
-            put("campaign", CampaignValue.of(campaign))
-            put("set_version", CampaignValue.of(setVersion))
-            put("trigger", CampaignValue.of(trigger))
-            if (variant != null) put("variant", CampaignValue.of(variant))
-        }
+        private fun base(campaign: String, setVersion: Int, trigger: String): Map<String, CampaignValue> = mapOf(
+            "campaign" to CampaignValue.of(campaign),
+            "set_version" to CampaignValue.of(setVersion),
+            "trigger" to CampaignValue.of(trigger),
+        )
 
-        public fun eligible(
-            campaign: String,
-            setVersion: Int,
-            trigger: String,
-            side: Experiment.Side,
-            propensity: Double,
-            variant: String? = null,
-            policyVersion: Int = setVersion,
-            assignmentSource: String? = null,
-        ): CampaignEvent =
-            CampaignEvent("campaign_eligible", base(campaign, setVersion, trigger, variant) + buildMap {
-                put("side", CampaignValue.of(side.code))
-                put("propensity", CampaignValue.of(propensity))
-                put("policy_version", CampaignValue.of(policyVersion))
-                if (assignmentSource != null) put("assignment_source", CampaignValue.of(assignmentSource))
-            })
+        public fun eligible(campaign: String, setVersion: Int, trigger: String, side: CampaignSide, propensity: Double): CampaignEvent =
+            CampaignEvent("campaign_eligible", base(campaign, setVersion, trigger) + mapOf(
+                "side" to CampaignValue.of(side.code),
+                "propensity" to CampaignValue.of(propensity),
+                "policy_version" to CampaignValue.of(setVersion),
+            ))
 
         public fun skipped(campaign: String, setVersion: Int, trigger: String, reason: CampaignSkipReason): CampaignEvent =
             CampaignEvent("campaign_skipped", base(campaign, setVersion, trigger) + ("reason" to CampaignValue.of(reason.code)))
@@ -69,14 +59,14 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
         public fun stale(setVersion: Int, hours: Int): CampaignEvent =
             CampaignEvent("campaigns_stale", mapOf("set_version" to CampaignValue.of(setVersion), "hours" to CampaignValue.of(hours)))
 
-        public fun shown(campaign: String, setVersion: Int, trigger: String, placement: String, variant: String? = null): CampaignEvent =
-            CampaignEvent("campaign_shown", base(campaign, setVersion, trigger, variant) + ("placement" to CampaignValue.of(placement)))
+        public fun shown(campaign: String, setVersion: Int, trigger: String, placement: String): CampaignEvent =
+            CampaignEvent("campaign_shown", base(campaign, setVersion, trigger) + ("placement" to CampaignValue.of(placement)))
 
-        public fun tapped(campaign: String, setVersion: Int, trigger: String, target: String, variant: String? = null): CampaignEvent =
-            CampaignEvent("campaign_tapped", base(campaign, setVersion, trigger, variant) + ("target" to CampaignValue.of(target)))
+        public fun tapped(campaign: String, setVersion: Int, trigger: String, target: String): CampaignEvent =
+            CampaignEvent("campaign_tapped", base(campaign, setVersion, trigger) + ("target" to CampaignValue.of(target)))
 
-        public fun dismissed(campaign: String, setVersion: Int, trigger: String, via: CampaignDismissal, variant: String? = null): CampaignEvent =
-            CampaignEvent("campaign_dismissed", base(campaign, setVersion, trigger, variant) + ("via" to CampaignValue.of(via.code)))
+        public fun dismissed(campaign: String, setVersion: Int, trigger: String, via: CampaignDismissal): CampaignEvent =
+            CampaignEvent("campaign_dismissed", base(campaign, setVersion, trigger) + ("via" to CampaignValue.of(via.code)))
 
         public fun actionCompleted(
             campaign: String,
@@ -84,9 +74,8 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
             trigger: String,
             action: String,
             result: CampaignActionResult,
-            variant: String? = null,
         ): CampaignEvent =
-            CampaignEvent("campaign_action_completed", base(campaign, setVersion, trigger, variant) + mapOf(
+            CampaignEvent("campaign_action_completed", base(campaign, setVersion, trigger) + mapOf(
                 "action" to CampaignValue.of(action), "result" to CampaignValue.of(result.code),
             ))
 

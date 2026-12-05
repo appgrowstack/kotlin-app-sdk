@@ -34,7 +34,10 @@ feature.
   does not match is not used
 - **Segments and the price tier.** `stack.segments.refreshIfStale()` reads `GET /v1/people/me/segments`
   at most once an hour; `ids()` goes to `segments = …` of the campaign engine and the config, and
-  `priceTier()` picks the Offering from the set's `pricing`
+  `priceTier()` picks the Offering from the set's `pricing`. When the price tier comes from an
+  experiment (`price_experiment`), `priceExposure(setVersion)` gives `experiment_exposed` (surface
+  `price`, key `pricing.tier`) once per launch; `remoteScreens` sends it when a paywall with that price
+  is shown
 - **Kotlin/JVM only.** No Android dependency, so headless tests run the connectors on the JVM
 
 ### Connectors
@@ -42,12 +45,13 @@ feature.
 | Module | Feature | What it adds |
 |---|---|---|
 | `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackEnvironment`, `AppGrowStackStorage` |
-| `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date |
+| `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config |
 | `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). Give `AttributionReporter` the stack's `firstSeenAt` as `firstOpenAt` |
+| `notices-appgrowstack` | Notices | `stack.noticeSource()`: the notices for this install in its language, platform and app version (`GET /v1/notices`), and marking them as read (`POST /v1/notices/read`) |
 | `support-appgrowstack` | Support | `stack.supportTransport(uid, tokens)`: requests, screenshots, replies with the owner token and help articles on `/v1/support/*`, and `sendFeedback(text, campaign, choice, context, lang)` for what a person wrote in a survey or a feedback screen (`POST /v1/support/feedback`). `stack.supportContext(device)`: the context with the stack's recent activity |
 | `sessions-appgrowstack` | Session records | `stack.sessionSink()`: the `SessionSink` that sends the light record's batches (`POST /v1/sessions/batches`) and hands back the server's replay decision, kept properties, `upload_token` and live offer. `stack.sessionReplaySink()`: the `SessionReplaySink` that sends the recording's segments (`PUT /v1/sessions/<session_id>/segments/<seq>`). `sessionEventProps(sessions)`: `session_id` and `screen` to add to each analytics event's props, so the server joins events to sessions |
 | `config-appgrowstack` | Remote config | `stack.configSource()`: the config set fetched from the server (`GET /v1/config/sets/<public key>`, ETag, 304). `stack.configFacts()`: the device values for the rules. `stack.configAssignment()`: the id variants follow (ANDROID_ID, else the install id) and its source |
-| `screens-appgrowstack` | Campaigns, remote screens | `stack.remoteScreens(engine, placements, store, directory, record, actions, urlHosts)`: remote screens decided by `screen` campaigns, selling the Offering the set's `pricing` gives the person's price tier. `screens.prefetch(engine, stack.screenBundleSource())`: the set's bundles by sha256 (`GET /v1/screens/bundles/<public key>/<sha256>`) |
+| `screens-appgrowstack` | Campaigns, remote screens | `stack.remoteScreens(engine, placements, store, directory, record, actions, urlHosts, onAction, config)`: remote screens decided by `screen` campaigns, selling the Offering the set's `pricing` gives the person's price tier. Before `screen_shown` it sends the exposures of the screen's parameters and of the price tier. `screens.prefetch(engine, stack.screenBundleSource())`: the set's bundles by sha256 (`GET /v1/screens/bundles/<public key>/<sha256>`) |
 
 ## Quick Start
 

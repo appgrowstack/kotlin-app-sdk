@@ -1,0 +1,93 @@
+{
+  "description": "中核のレイヤーの中の位置（docs/design/experimentation.md 3.3節）。key は hash32 に入れる文字列。bucket = floor(hash32(key) × 1000 / 2^32) で 0〜999 の整数。同じ人でもレイヤーが違えば位置は独立",
+  "vectors": [
+    {
+      "description": "gamification-app A1B2C3D4-0000-4000-8000-000000000001 paywall",
+      "input": {
+        "project": "gamification-app",
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "paywall"
+      },
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:paywall:layer",
+      "hash32": 3124841474,
+      "bucket": 727
+    },
+    {
+      "description": "gamification-app A1B2C3D4-0000-4000-8000-000000000001 onboarding",
+      "input": {
+        "project": "gamification-app",
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "onboarding"
+      },
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:onboarding:layer",
+      "hash32": 1073867793,
+      "bucket": 250
+    },
+    {
+      "description": "gamification-app 2000000123456789 paywall",
+      "input": {
+        "project": "gamification-app",
+        "assignment_id": "2000000123456789",
+        "layer": "paywall"
+      },
+      "key": "gamification-app:2000000123456789:paywall:layer",
+      "hash32": 4067294807,
+      "bucket": 946
+    },
+    {
+      "description": "reading-memory inst-1 paywall",
+      "input": {
+        "project": "reading-memory",
+        "assignment_id": "inst-1",
+        "layer": "paywall"
+      },
+      "key": "reading-memory:inst-1:paywall:layer",
+      "hash32": 1147261630,
+      "bucket": 267
+    },
+    {
+      "description": "reading-memory inst-2 paywall",
+      "input": {
+        "project": "reading-memory",
+        "assignment_id": "inst-2",
+        "layer": "paywall"
+      },
+      "key": "reading-memory:inst-2:paywall:layer",
+      "hash32": 3658450880,
+      "bucket": 851
+    },
+    {
+      "description": "reading-memory inst-3 theme",
+      "input": {
+        "project": "reading-memory",
+        "assignment_id": "inst-3",
+        "layer": "theme"
+      },
+      "key": "reading-memory:inst-3:theme:layer",
+      "hash32": 701072179,
+      "bucket": 163
+    },
+    {
+      "description": "reading-memory 9774d56d682e549c pricing",
+      "input": {
+        "project": "reading-memory",
+        "assignment_id": "9774d56d682e549c",
+        "layer": "pricing"
+      },
+      "key": "reading-memory:9774d56d682e549c:pricing:layer",
+      "hash32": 2472953256,
+      "bucket": 575
+    },
+    {
+      "description": "jibun-bgm おなじ人 home",
+      "input": {
+        "project": "jibun-bgm",
+        "assignment_id": "おなじ人",
+        "layer": "home"
+      },
+      "key": "jibun-bgm:おなじ人:home:layer",
+      "hash32": 2978678814,
+      "bucket": 693
+    }
+  ]
+}

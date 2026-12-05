@@ -1,11 +1,11 @@
 package com.appgrowstack.stack.config
 
-import com.appgrowstack.config.ConfigAssignment
-import com.appgrowstack.config.ConfigAssignmentSource
 import com.appgrowstack.config.ConfigFetchResult
 import com.appgrowstack.config.ConfigSdk
 import com.appgrowstack.config.ConfigSetFetchFailure
 import com.appgrowstack.config.ConfigSetSource
+import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.experiment.AssignmentSource
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.CancellationException
@@ -55,7 +55,7 @@ public fun AppGrowStack.configFacts(): Map<String, JsonPrimitive> = buildMap {
     put("days_since_first_seen", JsonPrimitive(days))
 }
 
-public fun AppGrowStack.configAssignment(): ConfigAssignment = ConfigAssignment(
+public fun AppGrowStack.configAssignment(): Assignment = Assignment(
     assignmentId,
-    if (assignmentSource == "android_id") ConfigAssignmentSource.ANDROID_ID else ConfigAssignmentSource.INSTALL_ID,
+    if (assignmentSource == "android_id") AssignmentSource.ANDROID_ID else AssignmentSource.INSTALL_ID,
 )

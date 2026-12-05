@@ -64,7 +64,7 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
     private var drawListener: ViewTreeObserver.OnDrawListener? = null
     private val shots = SessionReplayShots()
     @Volatile private var busy = false
-    private var full: Bitmap? = null
+    private var frame: Bitmap? = null
 
     private val shot = Runnable { shoot() }
 
@@ -76,7 +76,7 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
         val listener = ViewTreeObserver.OnDrawListener { drawn() }
         decor.viewTreeObserver.addOnDrawListener(listener)
         drawListener = listener
-        post(shots.attached(now(), sessions.currentScreen, sessions.replayFrameIntervalMs))
+        post(shots.attached(now(), sessions.currentScreen, sessions.replayGaps))
     }
 
     fun detach(window: Window) {
@@ -88,7 +88,7 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
     }
 
     fun touchUp(dragged: Boolean) {
-        post(shots.touchUp(now(), dragged, sessions.replayFrameIntervalMs))
+        post(shots.touchUp(now(), dragged, sessions.replayGaps))
     }
 
     fun enterForeground() {
@@ -108,7 +108,8 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
 
     private fun drawn() {
         if (!sessions.replayActive) sessions.replayPaused(power.reason())
-        post(shots.drawn(now(), sessions.replayActive, sessions.currentScreen, sessions.replayFrameIntervalMs))
+        sessions.replayLowPower = power.saving
+        post(shots.drawn(now(), sessions.replayActive, sessions.currentScreen, sessions.replayGaps))
     }
 
     private fun post(atMs: Long?) {
@@ -121,15 +122,16 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
 
     private fun shoot() {
         val window = window ?: return
-        when (val step = shots.due(now(), busy, sessions.replayFrameIntervalMs)) {
+        when (val step = shots.due(now(), busy, sessions.replayGaps)) {
             SessionReplayShots.Step.Skip -> return
             is SessionReplayShots.Step.Later -> return post(step.atMs)
             SessionReplayShots.Step.Take -> Unit
         }
         val pause = power.reason()
         sessions.replayPaused(pause)
+        sessions.replayLowPower = power.saving
         if (pause != null || !sessions.replayActive) return
-        shots.took(now())
+        post(shots.took(now(), sessions.replayGaps))
         runCatching { take(window) }.onFailure { busy = false }
     }
 
@@ -146,15 +148,15 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
             sessions.replayBlank(outW, outH, blank, ms(started))
             return
         }
-        val plan: SessionMaskPlan = SessionRules.maskRects(1.0, SessionPixelSize(wPx, hPx), nowMs = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 }) {
+        val plan: SessionMaskPlan = SessionRules.maskRects(outW.toDouble() / wPx, SessionPixelSize(outW, outH), nowMs = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 }) {
             SessionMaskFinder.rects(window, options.mask)
         }
         if (plan.drop) {
             sessions.replayBlank(outW, outH, SessionBlankReason.MASKING_FAILED, ms(started))
             return
         }
-        val bitmap = full?.takeIf { it.width == wPx && it.height == hPx && !it.isRecycled }
-            ?: Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888).also { full?.recycle(); full = it }
+        val bitmap = frame?.takeIf { it.width == outW && it.height == outH && !it.isRecycled }
+            ?: Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888).also { frame?.recycle(); frame = it }
         busy = true
         val mainMs = ms(started)
         try {
@@ -177,13 +179,8 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
                 sessions.replayBlank(outW, outH, SessionBlankReason.MASKING_FAILED, mainMs)
                 return
             }
-            val small = Bitmap.createScaledBitmap(bitmap, outW, outH, true)
-            try {
-                val fingerprint = fingerprint(small)
-                sessions.replayImage(outW, outH, plan.rects.isNotEmpty(), fingerprint, mainMs, "image/webp") { webp(small) }
-            } finally {
-                if (small !== bitmap) small.recycle()
-            }
+            val fingerprint = fingerprint(bitmap)
+            sessions.replayImage(outW, outH, plan.rects.isNotEmpty(), fingerprint, mainMs, "image/webp") { webp(bitmap) }
         } catch (_: Throwable) {
         } finally {
             busy = false
@@ -214,6 +211,8 @@ internal class SessionReplayCapture(context: Context, private val sessions: AppS
 
 private class PowerCheck(private val context: Context) {
     private val reading = SessionPowerReading()
+    var saving: Boolean = false
+        private set
 
     fun reason(): SessionReplayStopReason? = reading.reason(SystemClock.uptimeMillis(), ::read)
 
@@ -222,8 +221,8 @@ private class PowerCheck(private val context: Context) {
         val thermalSevere = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             (power?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_SEVERE
         val battery = context.getSystemService(BatteryManager::class.java)
+        saving = power?.isPowerSaveMode == true
         return SessionRules.replayRest(
-            powerSave = power?.isPowerSaveMode == true,
             thermalSevere = thermalSevere,
             batteryPercent = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1,
             charging = battery?.isCharging ?: true,

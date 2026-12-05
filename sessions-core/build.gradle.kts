@@ -3,5 +3,6 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":experiment-core"))
     testImplementation(kotlin("test"))
 }

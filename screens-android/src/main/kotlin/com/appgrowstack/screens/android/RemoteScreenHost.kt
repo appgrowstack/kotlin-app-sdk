@@ -21,14 +21,18 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -74,10 +78,11 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     val presentation by screens.presenting.collectAsState()
     val current = presentation ?: return
     val insets = safeArea()
+    val window = LocalWindowInfo.current.containerSize
     var loaded by remember(current) { mutableStateOf<ScreenRun?>(null) }
 
     LaunchedEffect(current) {
-        val run = screens.load(current.plan) { webViews.take(insets) }
+        val run = screens.load(current.plan) { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
         if (run == null) {
             screens.finish(current, ScreenResult.SKIPPED)
         } else {
@@ -131,18 +136,36 @@ public fun RemoteScreenSlot(
 ) {
     var loaded by remember(placement) { mutableStateOf<ScreenRun?>(null) }
     var gone by remember(placement) { mutableStateOf(false) }
+    var width by remember(placement) { mutableIntStateOf(0) }
+    val density = LocalDensity.current
 
-    LaunchedEffect(placement) {
+    LaunchedEffect(placement, width > 0) {
+        if (width <= 0) return@LaunchedEffect
         val plan = (screens.open(placement, facts) as? ScreenOpen.Ready)?.plan ?: return@LaunchedEffect
-        val run = screens.load(plan) { webViews.take(ScreenPage.Insets()) } ?: return@LaunchedEffect
+        val tallest = with(density) { (plan.placement.inlineHeight?.max ?: 0.0).toFloat().dp.roundToPx() }
+        val run = screens.load(plan) { webViews.take(it.screen.kind, ScreenPage.Insets(), width, tallest) } ?: return@LaunchedEffect
         run.onClose = { gone = true }
         loaded = run
     }
     DisposableEffect(placement) { onDispose { loaded?.surface?.destroy() } }
 
-    val up = loaded ?: return
-    if (gone) return
-    val web = up.surface as ScreenWebView
-    val height = (up.height ?: up.plan.placement.inlineHeight?.min ?: 0.0).toFloat().dp
-    AndroidView(factory = { web.detach(); web.view }, modifier = modifier.fillMaxWidth().height(height))
+    val up = loaded?.takeUnless { gone }
+    Box(
+        Modifier
+            .collapsedUntil(up != null)
+            .then(modifier)
+            .fillMaxWidth()
+            .onSizeChanged { width = it.width },
+    ) {
+        if (up != null) {
+            val web = up.surface as ScreenWebView
+            val height = (up.height ?: up.plan.placement.inlineHeight?.min ?: 0.0).toFloat().dp
+            AndroidView(factory = { web.detach(); web.view }, modifier = Modifier.fillMaxWidth().height(height))
+        }
+    }
+}
+
+private fun Modifier.collapsedUntil(shown: Boolean): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    if (shown) layout(placeable.width, placeable.height) { placeable.place(0, 0) } else layout(placeable.width, 0) {}
 }

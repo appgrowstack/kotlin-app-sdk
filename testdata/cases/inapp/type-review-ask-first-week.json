@@ -80,7 +80,8 @@
             }
           ]
         },
-        "holdout": 0,
+        "layer": "review-after-third-exchange",
+        "holdout": null,
         "show": {
           "placement": "review_ask",
           "values": {}

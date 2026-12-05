@@ -1,0 +1,53 @@
+{
+  "description": "text にその言語が無ければアプリの既定（fallback_lang）",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796000000000,
+    "flags": {
+      "paywall.cta": {
+        "type": "text",
+        "default": {
+          "ja": "続ける",
+          "en": "Continue"
+        }
+      }
+    },
+    "experiments": []
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "fr",
+    "region": "JP",
+    "days_since_first_seen": 1
+  },
+  "person_id": "A1B2C3D4-0000-4000-8000-000000000001",
+  "assignment": {
+    "id": "A1B2C3D4-0000-4000-8000-000000000001",
+    "source": "app_transaction"
+  },
+  "internal": false,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "paywall.cta",
+      "type": "text",
+      "fallback": "Continuer"
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "paywall.cta",
+        "value": "Continuer",
+        "source": "fallback_lang",
+        "variant": null
+      }
+    ],
+    "records": []
+  }
+}

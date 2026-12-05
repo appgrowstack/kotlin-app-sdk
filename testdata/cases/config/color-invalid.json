@@ -1,0 +1,59 @@
+{
+  "description": "色の形でない値のパラメーターは読めず、アプリの既定",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796000000000,
+    "flags": {
+      "theme.accent": {
+        "type": "color",
+        "default": "orange"
+      }
+    },
+    "experiments": []
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "days_since_first_seen": 1
+  },
+  "person_id": "A1B2C3D4-0000-4000-8000-000000000001",
+  "assignment": {
+    "id": "A1B2C3D4-0000-4000-8000-000000000001",
+    "source": "app_transaction"
+  },
+  "internal": false,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "theme.accent",
+      "type": "color",
+      "fallback": "#000000"
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "theme.accent",
+        "value": "#000000",
+        "source": "fallback",
+        "variant": null
+      }
+    ],
+    "records": [
+      {
+        "name": "config_rejected",
+        "params": {
+          "key": "theme.accent",
+          "reason": "invalid",
+          "set_version": 12
+        }
+      }
+    ]
+  }
+}

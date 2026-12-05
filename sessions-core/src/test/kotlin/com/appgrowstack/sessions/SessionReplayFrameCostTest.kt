@@ -11,7 +11,6 @@ class SessionReplayFrameCostTest {
         val cost = SessionReplayFrameCost()
         repeat(40) { cost.add(8.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
-        assertEquals(1000L, cost.intervalMs(live = false))
     }
 
     @Test
@@ -19,8 +18,6 @@ class SessionReplayFrameCostTest {
         val cost = SessionReplayFrameCost()
         repeat(13) { cost.add(20.0) }
         assertEquals(Verdict.SLOW, cost.verdict)
-        assertEquals(2000L, cost.intervalMs(live = false))
-        assertEquals(500L, cost.intervalMs(live = true))
         repeat(30) { cost.add(5.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
     }
@@ -30,8 +27,6 @@ class SessionReplayFrameCostTest {
         val cost = SessionReplayFrameCost()
         repeat(40) { cost.add(50.0) }
         assertEquals(Verdict.VERY_SLOW, cost.verdict)
-        assertEquals(5000L, cost.intervalMs(live = false))
-        assertEquals(500L, cost.intervalMs(live = true))
         repeat(30) { cost.add(5.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
     }
@@ -39,7 +34,7 @@ class SessionReplayFrameCostTest {
     @Test
     fun overOneHundredMsStopsAndStaysStoppedUntilReset() {
         val cost = SessionReplayFrameCost()
-        repeat(13) { cost.add(150.0) }
+        repeat(13) { cost.add(300.0) }
         assertEquals(Verdict.DEGRADED, cost.verdict)
         repeat(40) { cost.add(1.0) }
         assertEquals(Verdict.DEGRADED, cost.verdict)
@@ -75,9 +70,9 @@ class SessionReplayFrameCostTest {
     @Test
     fun fewerThanTenCountedFramesDecideNothing() {
         val cost = SessionReplayFrameCost()
-        repeat(12) { cost.add(150.0) }
+        repeat(12) { cost.add(300.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
-        cost.add(150.0)
+        cost.add(300.0)
         assertEquals(Verdict.DEGRADED, cost.verdict)
     }
 
@@ -86,9 +81,9 @@ class SessionReplayFrameCostTest {
         val cost = SessionReplayFrameCost(warmUpFrames = 0)
         repeat(20) { cost.add(Double.NaN); cost.add(Double.POSITIVE_INFINITY); cost.add(-1.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
-        repeat(9) { cost.add(150.0) }
+        repeat(9) { cost.add(300.0) }
         assertEquals(Verdict.NORMAL, cost.verdict)
-        cost.add(150.0)
+        cost.add(300.0)
         assertEquals(Verdict.DEGRADED, cost.verdict)
     }
 

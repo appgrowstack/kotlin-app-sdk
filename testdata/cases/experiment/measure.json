@@ -1,0 +1,500 @@
+{
+  "description": "中核の指標の読み（ベータ・二項）。最初の案より良い確率・期待損失・ガードレールの悪くなっていない確率。[0, 1] を1000に分けた区間の真ん中の点で積分する。確率と期待損失は小数4桁で丸めて比べる。keep・revert・extend の決め方は decide.json",
+  "vectors": [
+    {
+      "description": "事前を23%の50人分にすると、12/50 と 18/50 の良い確率は83%（事前なしでは90%）。80%を超えるので2つめを出す",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 50,
+            "reached": 12
+          },
+          {
+            "name": "new",
+            "n": 50,
+            "reached": 18
+          }
+        ],
+        "direction": "higher",
+        "prior": {
+          "rate": 0.23,
+          "weight": 50
+        }
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.24,
+            "prob_better": null,
+            "expected_loss": 0.0645
+          },
+          {
+            "name": "new",
+            "rate": 0.36,
+            "prob_better": 0.8299,
+            "expected_loss": 0.0056
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "事前なし（null）は Beta(1, 1)",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 50,
+            "reached": 12
+          },
+          {
+            "name": "new",
+            "n": 50,
+            "reached": 18
+          }
+        ],
+        "direction": "higher",
+        "prior": null
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.24,
+            "prob_better": null,
+            "expected_loss": 0.1196
+          },
+          {
+            "name": "new",
+            "rate": 0.36,
+            "prob_better": 0.9019,
+            "expected_loss": 0.0042
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "事前の重さは50人分で止める（200を渡しても50と同じ）",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 50,
+            "reached": 12
+          },
+          {
+            "name": "new",
+            "n": 50,
+            "reached": 18
+          }
+        ],
+        "direction": "higher",
+        "prior": {
+          "rate": 0.23,
+          "weight": 200
+        }
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.24,
+            "prob_better": null,
+            "expected_loss": 0.0645
+          },
+          {
+            "name": "new",
+            "rate": 0.36,
+            "prob_better": 0.8299,
+            "expected_loss": 0.0056
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "少ないほど良い指標（3秒以内に閉じた）。60% → 40% は2つめが良い",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 50,
+            "reached": 30
+          },
+          {
+            "name": "dark_gold",
+            "n": 50,
+            "reached": 20
+          }
+        ],
+        "direction": "lower",
+        "prior": {
+          "rate": 0.6,
+          "weight": 50
+        }
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.6,
+            "prob_better": null,
+            "expected_loss": 0.1005
+          },
+          {
+            "name": "dark_gold",
+            "rate": 0.4,
+            "prob_better": 0.9214,
+            "expected_loss": 0.0025
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "良い確率が80%に届かず、見直す日の前なら待つ",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 40,
+            "reached": 10
+          },
+          {
+            "name": "new",
+            "n": 40,
+            "reached": 12
+          }
+        ],
+        "direction": "higher",
+        "prior": null
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.25,
+            "prob_better": null,
+            "expected_loss": 0.0672
+          },
+          {
+            "name": "new",
+            "rate": 0.3,
+            "prob_better": 0.6882,
+            "expected_loss": 0.0196
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "見直す日を過ぎて決まらなければ、期待損失の一番小さい案",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 40,
+            "reached": 10
+          },
+          {
+            "name": "new",
+            "n": 40,
+            "reached": 12
+          }
+        ],
+        "direction": "higher",
+        "prior": null
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.25,
+            "prob_better": null,
+            "expected_loss": 0.0672
+          },
+          {
+            "name": "new",
+            "rate": 0.3,
+            "prob_better": 0.6882,
+            "expected_loss": 0.0196
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "ガードレール（d1）が5ポイントを超えて悪い確率が80%以上なら止めて最初の案に戻す",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 60,
+            "reached": 36
+          },
+          {
+            "name": "new",
+            "n": 60,
+            "reached": 24
+          }
+        ],
+        "direction": "lower",
+        "prior": null,
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "direction": "higher",
+            "arms": [
+              {
+                "name": "control",
+                "n": 60,
+                "reached": 30
+              },
+              {
+                "name": "new",
+                "n": 60,
+                "reached": 15
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.6,
+            "prob_better": null,
+            "expected_loss": 0.194
+          },
+          {
+            "name": "new",
+            "rate": 0.4,
+            "prob_better": 0.9853,
+            "expected_loss": 0.0005
+          }
+        ],
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "arm": "new",
+            "prob_not_worse": 0.0123
+          }
+        ]
+      }
+    },
+    {
+      "description": "良い確率は80%を超えたが、ガードレールが分からないうちは出さない",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 50,
+            "reached": 30
+          },
+          {
+            "name": "new",
+            "n": 50,
+            "reached": 18
+          }
+        ],
+        "direction": "lower",
+        "prior": null,
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "direction": "higher",
+            "arms": [
+              {
+                "name": "control",
+                "n": 50,
+                "reached": 22
+              },
+              {
+                "name": "new",
+                "n": 50,
+                "reached": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.6,
+            "prob_better": null,
+            "expected_loss": 0.231
+          },
+          {
+            "name": "new",
+            "rate": 0.36,
+            "prob_better": 0.9915,
+            "expected_loss": 0.0003
+          }
+        ],
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "arm": "new",
+            "prob_not_worse": 0.5467
+          }
+        ]
+      }
+    },
+    {
+      "description": "良い確率もガードレールも80%以上なら出す",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 200,
+            "reached": 120
+          },
+          {
+            "name": "new",
+            "n": 200,
+            "reached": 80
+          }
+        ],
+        "direction": "lower",
+        "prior": null,
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "direction": "higher",
+            "margin": 0.05,
+            "arms": [
+              {
+                "name": "control",
+                "n": 200,
+                "reached": 90
+              },
+              {
+                "name": "new",
+                "n": 200,
+                "reached": 92
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.6,
+            "prob_better": null,
+            "expected_loss": 0.198
+          },
+          {
+            "name": "new",
+            "rate": 0.4,
+            "prob_better": 1,
+            "expected_loss": 0
+          }
+        ],
+        "guardrails": [
+          {
+            "metric": "d1_return",
+            "arm": "new",
+            "prob_not_worse": 0.887
+          }
+        ]
+      }
+    },
+    {
+      "description": "3案。良い確率の一番高い案を出す",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 100,
+            "reached": 20
+          },
+          {
+            "name": "b",
+            "n": 100,
+            "reached": 32
+          },
+          {
+            "name": "c",
+            "n": 100,
+            "reached": 35
+          }
+        ],
+        "direction": "higher",
+        "prior": {
+          "rate": 0.2,
+          "weight": 50
+        }
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": 0.2,
+            "prob_better": null,
+            "expected_loss": 0.1112
+          },
+          {
+            "name": "b",
+            "rate": 0.32,
+            "prob_better": 0.9468,
+            "expected_loss": 0.0322
+          },
+          {
+            "name": "c",
+            "rate": 0.35,
+            "prob_better": 0.9769,
+            "expected_loss": 0.0125
+          }
+        ],
+        "guardrails": []
+      }
+    },
+    {
+      "description": "まだ誰も数えていない。率は null で、事前だけで良い確率は50%",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 0,
+            "reached": 0
+          },
+          {
+            "name": "new",
+            "n": 0,
+            "reached": 0
+          }
+        ],
+        "direction": "higher",
+        "prior": {
+          "rate": 0.03,
+          "weight": 50
+        }
+      },
+      "expect": {
+        "arms": [
+          {
+            "name": "control",
+            "rate": null,
+            "prob_better": null,
+            "expected_loss": 0.0159
+          },
+          {
+            "name": "new",
+            "rate": null,
+            "prob_better": 0.5,
+            "expected_loss": 0.0159
+          }
+        ],
+        "guardrails": []
+      }
+    }
+  ]
+}

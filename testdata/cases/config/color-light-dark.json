@@ -1,0 +1,56 @@
+{
+  "description": "color は明るい時と暗い時の組をそのまま返す（選ぶのは表示する側）",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796000000000,
+    "flags": {
+      "theme.accent": {
+        "type": "color",
+        "default": {
+          "light": "#E85D00",
+          "dark": "#FF9A40"
+        }
+      }
+    },
+    "experiments": []
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "days_since_first_seen": 1
+  },
+  "person_id": "A1B2C3D4-0000-4000-8000-000000000001",
+  "assignment": {
+    "id": "A1B2C3D4-0000-4000-8000-000000000001",
+    "source": "app_transaction"
+  },
+  "internal": false,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "theme.accent",
+      "type": "color",
+      "fallback": "#000000"
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "theme.accent",
+        "value": {
+          "light": "#E85D00",
+          "dark": "#FF9A40"
+        },
+        "source": "default",
+        "variant": null
+      }
+    ],
+    "records": []
+  }
+}

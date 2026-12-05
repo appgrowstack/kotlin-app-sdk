@@ -9,7 +9,7 @@ public data class CampaignPresentation(
     val values: Map<String, CampaignResolvedValue>,
     val event: ObservedEvent,
     val onTap: CampaignTap,
-    val variant: String? = null,
+    val params: List<String> = emptyList(),
 )
 
 public class CampaignOffer<V>(

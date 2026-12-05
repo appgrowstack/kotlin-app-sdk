@@ -1,5 +1,5 @@
 {
-  "description": "全部の条件を通ったが、出さない側（hash が 0.168 < 0.2）",
+  "description": "全部の条件を通ったが、出さない側（件のレイヤーの位置 360 が [260, 460) に入る）",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,
@@ -92,7 +92,11 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0.2,
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          260,
+          460
+        ],
         "show": {
           "placement": "trial_offer",
           "values": {
@@ -237,8 +241,11 @@
             "name": "holdout",
             "result": "stop",
             "detail": {
-              "unit": 0.168329,
-              "holdout": 0.2,
+              "bucket": 360,
+              "holdout": [
+                260,
+                460
+              ],
               "side": "holdout"
             }
           }

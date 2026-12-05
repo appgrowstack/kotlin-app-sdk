@@ -32,7 +32,7 @@ class ScreenRunTest {
     private val script = "A".repeat(43) + "="
     private val refB = ScreenBundleRef("b", shaB, ScreenKind.PAYWALL, script, "app", "0.1.0")
     private val refA = ScreenBundleRef("a", shaA, ScreenKind.PAYWALL, script, "b", "0.1.0")
-    private val decider = FakeScreenDecider(mapOf("locked" to ScreenDecision.Show("c1", null, refA, mapOf("a" to refA, "b" to refB), 3, offering = "o")))
+    private val decider = FakeScreenDecider(mapOf("locked" to ScreenDecision.Show("c1", refA, mapOf("a" to refA, "b" to refB), 3, offering = "o")))
     private val recorder = ScreenEventRecorder()
     private var now = 1_000L
     private val clock = object : Clock() {

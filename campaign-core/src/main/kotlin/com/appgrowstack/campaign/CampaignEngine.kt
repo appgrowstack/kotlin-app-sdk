@@ -32,6 +32,7 @@ public class CampaignEngine(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val segments: () -> Set<String> = { emptySet() },
     private val verify: ((String) -> Boolean)? = null,
+    private val params: CampaignParams = CampaignParams.None,
 ) {
     private val placements = placements.associateBy { it.name }
     private val facts = facts.associateBy { it.name }
@@ -155,7 +156,7 @@ public class CampaignEngine(
                 if (!context.internalDevice && eligible.campaign !in next.sides) {
                     next = next.copy(sides = next.sides + (eligible.campaign to eligible.side))
                 }
-                if (eligible.side == Experiment.Side.HOLDOUT) {
+                if (eligible.side == CampaignSide.HOLDOUT) {
                     next = next.copy(history = next.history.counting(eligible.campaign, now, context.appVersion))
                 }
             }
@@ -173,7 +174,7 @@ public class CampaignEngine(
             daysSinceFirstSeen = days(state.firstSeenAt, now), history = state.history, sessionShown = sessionShown,
             event = event, launchEvents = heard.filter { CampaignRules.remembersInLaunch(set, it) },
             sessionSeconds = (now - launchedAt) / 1000, texts = texts, imagesReady = imageCache.snapshot(),
-            sides = state.sides, segments = segments(),
+            sides = state.sides, segments = segments(), params = params,
         )
     }
 
@@ -245,7 +246,7 @@ public class CampaignEngine(
             val presentation = CampaignPresentation(
                 id = UUID.randomUUID().toString(), campaign = shown.campaign.id, setVersion = setVersion,
                 trigger = shown.trigger.id, placement = shown.campaign.placement, values = shown.values,
-                event = event, onTap = shown.campaign.onTap, variant = shown.variant,
+                event = event, onTap = shown.campaign.onTap, params = shown.params,
             )
             val placement = placements[shown.campaign.placement]
             if (placement != null && runCatching { placement.decode(shown.values) }.isFailure) {
@@ -260,7 +261,8 @@ public class CampaignEngine(
             val next = current.copy(history = history)
             state = next
             storage.saveState(next)
-            record(CampaignEvent.shown(shown.campaign.id, setVersion, shown.trigger.id, shown.campaign.placement, shown.variant))
+            shown.params.forEach(params::expose)
+            record(CampaignEvent.shown(shown.campaign.id, setVersion, shown.trigger.id, shown.campaign.placement))
             val isSystem = placement?.kind == CampaignPlacementKind.SYSTEM ||
                 registry.placements[shown.campaign.placement]?.kind == CampaignPlacementKind.SYSTEM
             if (isSystem) presentation else {
@@ -288,7 +290,7 @@ public class CampaignEngine(
                 if (!context.internalDevice && eligible.campaign !in next.sides) {
                     next = next.copy(sides = next.sides + (eligible.campaign to eligible.side))
                 }
-                if (eligible.side == Experiment.Side.HOLDOUT) {
+                if (eligible.side == CampaignSide.HOLDOUT) {
                     next = next.copy(history = next.history.counting(eligible.campaign, now, context.appVersion))
                 }
             }
@@ -298,7 +300,8 @@ public class CampaignEngine(
         }
     }
 
-    public suspend fun screenShown(campaign: String) {
+    public suspend fun screenShown(campaign: String, exposed: List<String> = emptyList()) {
+        exposed.forEach(params::expose)
         val now = clock.now()
         update { it.counting(campaign, now, context.appVersion) }
     }
@@ -311,7 +314,7 @@ public class CampaignEngine(
     public suspend fun tap(presentation: CampaignPresentation) {
         if (!close(presentation)) return
         val target = if (presentation.onTap is CampaignTap.Link) "link" else "action"
-        record(CampaignEvent.tapped(presentation.campaign, presentation.setVersion, presentation.trigger, target, presentation.variant))
+        record(CampaignEvent.tapped(presentation.campaign, presentation.setVersion, presentation.trigger, target))
         complete(presentation)
     }
 
@@ -327,7 +330,7 @@ public class CampaignEngine(
                 }.getOrDefault(CampaignActionResult.FAILED)
             } ?: CampaignActionResult.FAILED)
         }
-        record(CampaignEvent.actionCompleted(presentation.campaign, presentation.setVersion, presentation.trigger, name, result, presentation.variant))
+        record(CampaignEvent.actionCompleted(presentation.campaign, presentation.setVersion, presentation.trigger, name, result))
         if (result != CampaignActionResult.COMPLETED) return
         update { it.updating(presentation.campaign) { record -> record.copy(actionCompletedAt = clock.now()) } }
     }
@@ -339,13 +342,13 @@ public class CampaignEngine(
             "set_version" to CampaignValue.of(presentation.setVersion),
             "choice" to CampaignValue.of(choice),
         )))
-        record(CampaignEvent.tapped(presentation.campaign, presentation.setVersion, presentation.trigger, "action", presentation.variant))
+        record(CampaignEvent.tapped(presentation.campaign, presentation.setVersion, presentation.trigger, "action"))
         complete(presentation)
     }
 
     public suspend fun dismiss(presentation: CampaignPresentation, via: CampaignDismissal) {
         if (!close(presentation)) return
-        record(CampaignEvent.dismissed(presentation.campaign, presentation.setVersion, presentation.trigger, via, presentation.variant))
+        record(CampaignEvent.dismissed(presentation.campaign, presentation.setVersion, presentation.trigger, via))
         update { it.updating(presentation.campaign) { record -> record.copy(dismissedAt = clock.now()) } }
     }
 
@@ -383,7 +386,7 @@ public class CampaignEngine(
         val input = CampaignDecisionInput(
             set = set, registry = registry, fetchedAt = now, now = now, context = context, person = person(),
             daysSinceFirstSeen = 0, history = CampaignHistory(), sessionShown = 0, event = ObservedEvent("debug"),
-            texts = texts, imagesReady = imageCache.snapshot(),
+            texts = texts, imagesReady = imageCache.snapshot(), params = params,
         )
         val values = CampaignRules.resolveValues(found, input) ?: return false
         presentingFlow.value = CampaignPresentation(
@@ -403,7 +406,7 @@ public class CampaignEngine(
 
     public val history: CampaignHistory get() = state?.history ?: CampaignHistory()
 
-    public val sides: Map<String, Experiment.Side> get() = state?.sides ?: emptyMap()
+    public val sides: Map<String, CampaignSide> get() = state?.sides ?: emptyMap()
 
     private fun days(start: Long, end: Long): Int {
         val zone = context.timeZone

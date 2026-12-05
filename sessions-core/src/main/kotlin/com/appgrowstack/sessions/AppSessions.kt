@@ -51,6 +51,7 @@ public class AppSessions(
     private val afterTaps = mutableListOf<SessionRules.After>()
     private var counts = ReplayCounts()
     private val frameCost = SessionReplayFrameCost()
+    private val pace = SessionReplayPace()
     private var stoppedForSession: SessionReplayStopReason? = null
     private var paused: SessionReplayStopReason? = null
     private var stoppedToReport: SessionReplayStopReason? = null
@@ -82,12 +83,17 @@ public class AppSessions(
 
     public val replayStopped: SessionReplayStopReason? get() = synchronized(lock) { stoppedForSession ?: paused }
 
-    public val replayFrameIntervalMs: Long
+    public var replayLowPower: Boolean
+        get() = synchronized(lock) { pace.lowPower }
+        set(value) = synchronized(lock) { pace.lowPower = value }
+
+    public val replayGaps: SessionReplayShots.Gaps
         get() = synchronized(lock) {
             val link = live
-            when {
-                link != null && link.open -> minOf(1000L, link.frameIntervalMs)
-                else -> frameCost.intervalMs(live = false)
+            if (link != null && link.open) {
+                SessionReplayShots.Gaps(minOf(1000L, link.frameIntervalMs), pace.eventGapMs(live = true, nowMs = clock.nowMs()))
+            } else {
+                SessionReplayShots.Gaps(pace.intervalMs(live = false), pace.eventGapMs(live = false, nowMs = clock.nowMs()))
             }
         }
 
@@ -376,6 +382,7 @@ public class AppSessions(
         synchronized(lock) {
             if (state.open?.device?.sessionId != id) return
             if (bytes != null) counts.captured++ else counts.same++
+            pace.sent(if (changed && bytes != null) bytes.size.toLong() else 0L, clock.nowMs())
             lastFingerprint = fingerprint
             if (deadCandidates.isNotEmpty()) afterTaps.add(SessionRules.After(t, SessionRules.AfterKind.FRAME, fingerprint))
             resolveDead(t)
@@ -506,11 +513,12 @@ public class AppSessions(
         val day = clock.nowMs() / 86_400_000
         if (state.meteredDay != day) state = state.copy(meteredDay = day, meteredBytes = 0)
         for (record in state.replays) {
-            if (!record.sends || (record.uploadToken == null && !record.answered)) continue
-            if (kind == SessionNetworkKind.METERED && !record.priority) continue
             val seq = recorder.segments(record.sessionId).firstOrNull() ?: continue
-            if (kind == SessionNetworkKind.METERED && state.meteredBytes + recorder.size(record.sessionId, seq) > recorder.limits.meteredDailyBytes) return null
-            return record to seq
+            when (SessionReplayUploadRules.step(record, kind, state.meteredBytes, recorder.size(record.sessionId, seq), recorder.limits.meteredDailyBytes)) {
+                SessionReplayUploadRules.Step.SEND -> return record to seq
+                SessionReplayUploadRules.Step.SKIP_SESSION -> continue
+                SessionReplayUploadRules.Step.STOP -> return null
+            }
         }
         return null
     }
@@ -545,6 +553,7 @@ public class AppSessions(
         afterTaps.clear()
         counts = ReplayCounts()
         frameCost.reset()
+        pace.reset()
         stoppedForSession = null
         stoppedToReport = null
         replay?.let {
@@ -711,6 +720,7 @@ public class AppSessions(
         }
         if (mainMs > 0 && mainMs.isFinite()) {
             if (counts.mainMs.size < 2000) counts.mainMs.add(mainMs)
+            pace.spent(mainMs, clock.nowMs())
             if (frameCost.add(mainMs) == SessionReplayFrameCost.Verdict.DEGRADED) {
                 stopReplay(SessionReplayStopReason.DEGRADED)
                 return false

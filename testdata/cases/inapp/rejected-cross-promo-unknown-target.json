@@ -66,7 +66,11 @@
           "after_dismiss_days": 30,
           "after_action_days": null
         },
-        "holdout": 0.2,
+        "layer": "cross-promo-reading-memory",
+        "holdout": [
+          75,
+          275
+        ],
         "show": {
           "placement": "cross_promo",
           "values": {

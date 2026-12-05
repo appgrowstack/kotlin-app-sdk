@@ -22,7 +22,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.11.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.0")
 }
 ```
 
@@ -31,13 +31,14 @@ dependencies {
 | 機能 | モジュール | 説明 |
 |---|---|---|
 | キャンペーン | `campaign-core` | [docs/campaign.ja.md](docs/campaign.ja.md) |
-| リモートの設定 | `config-core`・`config-testing` | [docs/config.ja.md](docs/config.ja.md) |
+| リモートの設定と実験 | `config-core`・`config-compose`・`experiment-core`・`config-testing` | [docs/config.ja.md](docs/config.ja.md) |
 | リモートの画面 | `screens-core`・`screens-android`・`screens-testing` | [docs/screens.ja.md](docs/screens.ja.md) |
 | 行動の記録 | `sessions-core`・`sessions-compose` | [docs/sessions.ja.md](docs/sessions.ja.md) |
 | サインイン | `auth-core`・`auth-android` | [docs/auth.ja.md](docs/auth.ja.md) |
 | 問い合わせ | `support-core` | [docs/support.ja.md](docs/support.ja.md) |
 | リンク | `links-core` | [docs/links.ja.md](docs/links.ja.md) |
-| AppGrowStack のコネクタ | `appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`screens-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |
+| お知らせ | `notices-core`・`notices-compose` | [docs/notices.ja.md](docs/notices.ja.md) |
+| AppGrowStack のコネクタ | `appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`notices-appgrowstack`・`screens-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |
 
 ## 動く環境
 

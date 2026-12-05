@@ -8,11 +8,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.experiment.Experiment
+import com.appgrowstack.experiment.ExperimentAssignment
+import com.appgrowstack.experiment.ExperimentSide
 import java.time.Instant
 import java.time.OffsetDateTime
 
 public enum class ConfigFlagType(public val wire: String) {
-    BOOL("bool"), INT("int"), DOUBLE("double"), STRING("string"), JSON("json");
+    BOOL("bool"), INT("int"), DOUBLE("double"), STRING("string"), JSON("json"), TEXT("text"), COLOR("color");
 
     public companion object {
         public fun of(wire: String): ConfigFlagType? = entries.firstOrNull { it.wire == wire }
@@ -20,36 +24,40 @@ public enum class ConfigFlagType(public val wire: String) {
 }
 
 public enum class ConfigValueSource(public val wire: String) {
-    FALLBACK("fallback"), RULE("rule"), EXPERIMENT("experiment"),
-
+    FALLBACK("fallback"),
+    FALLBACK_LANG("fallback_lang"),
+    RULE("rule"),
+    EXPERIMENT("experiment"),
     GLOBAL_HOLDOUT("global_holdout"),
     DEFAULT("default"),
 }
+
+public enum class ConfigExposureSurface(public val wire: String) {
+    PARAM("param"), SCREEN("screen"), PRICE("price"),
+}
+
+public data class ConfigExposure(
+    val experiment: String,
+    val variant: String,
+    val layer: String,
+    val propensity: Double,
+)
 
 public data class ConfigRead(
     val key: String,
     val value: JsonElement,
     val source: ConfigValueSource,
-    val variant: String?,
+    val variant: String? = null,
+    val exposure: ConfigExposure? = null,
 )
 
 public data class ConfigEvent(val name: String, val params: JsonObject)
-
-public enum class ConfigAssignmentSource(public val wire: String) {
-    APP_TRANSACTION("app_transaction"),
-
-    ANDROID_ID("android_id"),
-
-    INSTALL_ID("install_id"),
-}
-
-public data class ConfigAssignment(val id: String, val source: ConfigAssignmentSource)
 
 public class ConfigSession(
     setText: String?,
     storedText: String? = null,
     private val facts: (String) -> JsonPrimitive?,
-    private val assignment: ConfigAssignment,
+    private val assignment: Assignment,
     private val internal: Boolean,
     private val now: Instant,
     private val record: (ConfigEvent) -> Unit = {},
@@ -57,8 +65,9 @@ public class ConfigSession(
     private val person: String = assignment.id,
 ) {
     private val sent = HashSet<String>()
-    private val exposed = HashSet<String>()
     private val parsed = HashMap<String, Result<ParsedFlag>>()
+    private val resolved = HashMap<String, ConfigRead>()
+    private var experiments: List<ParsedExperiment>? = null
     private val set: LoadedSet?
 
     init {
@@ -67,14 +76,13 @@ public class ConfigSession(
 
     public val setVersion: Int get() = set?.version ?: 0
 
-    private fun emit(event: ConfigEvent) {
-        val p = event.params
-        val id = if (event.name == EXPOSED) "e:${p.str("key")}" else "r:${p.str("key")}:${p.str("reason")}:${p["set_version"]}"
+    private fun emit(id: String, event: ConfigEvent) {
         if (!sent.add(id)) return
         record(event)
     }
 
     private fun rejected(key: String, reason: String, version: Int) = emit(
+        "r:$key:$reason:$version",
         ConfigEvent(REJECTED, buildJsonObject { put("key", key); put("reason", reason); put("set_version", version) }),
     )
 
@@ -103,51 +111,95 @@ public class ConfigSession(
         return parsed.getOrPut(key) { runCatching { ConfigRules.parseFlag(json) } }
     }
 
+    private fun experiments(): List<ParsedExperiment> = experiments ?: run {
+        val loaded = set ?: return emptyList()
+        loaded.experiments.mapNotNull { raw ->
+            runCatching { ConfigRules.parseExperiment(raw) }.getOrElse {
+                val id = ((raw as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content ?: "?"
+                rejected("_experiment:$id", "invalid", loaded.version)
+                null
+            }
+        }.also { experiments = it }
+    }
+
     @Synchronized
     public fun read(key: String, type: ConfigFlagType, fallback: JsonElement): ConfigRead {
-        val result = flag(key) ?: return ConfigRead(key, fallback, ConfigValueSource.FALLBACK, null)
-        val version = set!!.version
+        val got = resolve(key, type, fallback)
+        resolved[key] = got
+        return got
+    }
+
+    @Synchronized
+    public fun expose(key: String, surface: ConfigExposureSurface = ConfigExposureSurface.PARAM) {
+        val exposure = resolved[key]?.exposure ?: return
+        val version = setVersion
+        emit("x:${exposure.experiment}", ConfigEvent(EXPOSED, buildJsonObject {
+            put("experiment", exposure.experiment); put("variant", exposure.variant); put("layer", exposure.layer); put("key", key)
+            put("set_version", version); put("propensity", exposure.propensity); put("policy_version", version)
+            put("assignment_source", assignment.source.wire); put("surface", surface.wire)
+        }))
+    }
+
+    private fun finish(type: ConfigFlagType, read: ConfigRead, fallback: JsonElement): ConfigRead {
+        if (type != ConfigFlagType.TEXT) return read
+        val picked = ConfigRules.pickLang(read.value as JsonObject, facts("lang").string())
+            ?: return ConfigRead(read.key, fallback, ConfigValueSource.FALLBACK_LANG)
+        return read.copy(value = JsonPrimitive(picked))
+    }
+
+    private fun resolve(key: String, type: ConfigFlagType, fallback: JsonElement): ConfigRead {
+        val miss = ConfigRead(key, fallback, ConfigValueSource.FALLBACK)
+        val result = flag(key) ?: return miss
+        val loaded = set!!
+        val version = loaded.version
         val f = result.getOrNull()
         if (f == null) {
             rejected(key, "invalid", version)
-            return ConfigRead(key, fallback, ConfigValueSource.FALLBACK, null)
+            return miss
         }
         if (f.type != type) {
             rejected(key, "type_mismatch", version)
-            return ConfigRead(key, fallback, ConfigValueSource.FALLBACK, null)
+            return miss
         }
+        val matches = { c: ConfigCondition? -> c == null || ConfigRules.matches(c, facts, segments) }
         for (rule in f.rules) {
-            if (!ConfigRules.versionFits(rule.appVersion, facts)) continue
-            if (rule.condition == null || ConfigRules.matches(rule.condition, facts, segments)) return ConfigRead(key, rule.value, ConfigValueSource.RULE, null)
-        }
-        val e = f.experiment
-        val running = e != null && !now.isBefore(e.startsAt) && (e.endsAt == null || now.isBefore(e.endsAt))
-        if (e != null && running && ConfigRules.versionFits(e.appVersion, facts)) {
-            if (set.globalHoldout && ConfigExperiment.inGlobalHoldout(set.project, person, internal)) {
-                return ConfigRead(key, e.variants[0].value, ConfigValueSource.GLOBAL_HOLDOUT, null)
+            if (ConfigRules.versionFits(rule.appVersion, facts) && matches(rule.condition)) {
+                return finish(type, ConfigRead(key, rule.value, ConfigValueSource.RULE), fallback)
             }
-            val weights = e.variants.map { it.weight }
-            val pinned = internal || (e.priceTest && assignment.source == ConfigAssignmentSource.INSTALL_ID)
-            val index = ConfigExperiment.variant(set.project, assignment.id, e.id, weights, pinned).index
-            val chosen = e.variants[index]
-            if (exposed.add(key)) {
-                val propensity = ConfigExperiment.propensity(weights, index, pinned)
-                emit(ConfigEvent(EXPOSED, buildJsonObject {
-                    put("key", key); put("experiment", e.id); put("variant", chosen.name); put("set_version", version)
-                    put("propensity", propensity); put("policy_version", version)
-                    put("assignment_source", assignment.source.wire)
-                }))
-            }
-            return ConfigRead(key, chosen.value, ConfigValueSource.EXPERIMENT, chosen.name)
         }
-        return ConfigRead(key, f.default, ConfigValueSource.DEFAULT, null)
+        for (e in experiments()) {
+            if (!e.changes(key)) continue
+            if (now.isBefore(e.startsAt) || (e.endsAt != null && !now.isBefore(e.endsAt))) continue
+            if (!ConfigRules.versionFits(e.appVersion, facts) || !matches(e.condition)) continue
+            val valueOf = { i: Int ->
+                val v = e.variants[i].values[key]
+                when {
+                    v == null -> f.default
+                    ConfigRules.fits(type, v) -> v
+                    else -> {
+                        rejected(key, "invalid", version)
+                        null
+                    }
+                }
+            }
+            if (loaded.globalHoldout && Experiment.globalHoldoutSide(loaded.project, person, internal).side == ExperimentSide.HOLDOUT) {
+                val v = valueOf(0) ?: return miss
+                return finish(type, ConfigRead(key, v, ConfigValueSource.GLOBAL_HOLDOUT), fallback)
+            }
+            val got = Experiment.assign(loaded.project, assignment, e.spec(), internal) as? ExperimentAssignment.In ?: continue
+            val v = valueOf(got.index) ?: return miss
+            val chosen = e.variants[got.index]
+            val exposure = ConfigExposure(e.id, chosen.name, e.layer, got.propensity)
+            return finish(type, ConfigRead(key, v, ConfigValueSource.EXPERIMENT, chosen.name, exposure), fallback)
+        }
+        return finish(type, ConfigRead(key, f.default, ConfigValueSource.DEFAULT), fallback)
     }
 
-    internal class LoadedSet(val project: String, val version: Int, val flags: JsonObject, val globalHoldout: Boolean)
+    internal class LoadedSet(val project: String, val version: Int, val flags: JsonObject, val experiments: JsonArray, val globalHoldout: Boolean)
 
     public companion object {
         public const val SCHEMA_VERSION: Int = 1
-        public const val EXPOSED: String = "config_exposed"
+        public const val EXPOSED: String = "experiment_exposed"
         public const val REJECTED: String = "config_rejected"
         private const val SET = "_set"
         private val json = Json { isLenient = false }
@@ -164,7 +216,8 @@ public class ConfigSession(
             val project = (element["project"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
             val version = element["version"].number() ?: return null
             val flags = element["flags"] as? JsonObject ?: return null
-            return LoadedSet(project, version.toInt(), flags, globalHoldout = element["global_holdout"].bool() == true)
+            val experiments = element["experiments"]?.let { it as? JsonArray ?: return null } ?: JsonArray(emptyList())
+            return LoadedSet(project, version.toInt(), flags, experiments, globalHoldout = element["global_holdout"].bool() == true)
         }
 
         public fun versionOf(text: String): Int = asSet(parseOrNull(text))?.version ?: 0
@@ -172,8 +225,6 @@ public class ConfigSession(
         public fun isUsable(text: String): Boolean = asSet(parseOrNull(text)) != null
     }
 }
-
-private fun JsonObject.str(name: String): String = (this[name] as? JsonPrimitive)?.content ?: ""
 
 internal fun JsonElement?.number(): Double? {
     val p = this as? JsonPrimitive ?: return null

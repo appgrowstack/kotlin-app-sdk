@@ -1,5 +1,6 @@
 package com.appgrowstack.screens
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,7 @@ public class RemoteScreens(
         val spec = placements[placement] ?: return ScreenOpen.Skipped
         val decision = decider.decide(placement) as? ScreenDecision.Show ?: return ScreenOpen.Skipped
         if (decision.screen.kind.isInline != spec.inline || decision.screen.kind !in spec.kinds) return ScreenOpen.Skipped
-        val products = scope.async { runCatching { store.products(decision.offering) }.getOrDefault(emptyList()) }
+        val products = if (decision.screen.kind.isInline) CompletableDeferred(emptyList()) else scope.async { runCatching { store.products(decision.offering) }.getOrDefault(emptyList()) }
         val allowed = facts.filterKeys { it in spec.facts }
         return resolve(spec, decision, decision.screen, products, allowed, registeredAtMs, emptySet())
     }
@@ -141,10 +142,12 @@ public class RemoteScreens(
     }
 
     internal suspend fun recordStep(session: ScreenSession, before: ScreenPhase, step: ScreenStep, timings: ScreenTimings?) {
+        val campaign = session.plan.decision.campaign
+        if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) {
+            runCatching { decider.shown(session.plan.decision) }.getOrDefault(emptyList()).forEach(record)
+        }
         step.events.forEach { record(timings?.applied(it) ?: it) }
         step.paywallEvents.forEach(record)
-        val campaign = session.plan.decision.campaign
-        if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) runCatching { decider.shown(campaign) }
         if (before == ScreenPhase.SHOWN && step.phase == ScreenPhase.CLOSED) {
             val purchased = step.effects.any { it is ScreenEffect.Close && it.result == ScreenResult.PURCHASED }
             runCatching { decider.closed(campaign, purchased) }

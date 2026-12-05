@@ -1,5 +1,5 @@
 {
-  "description": "組の policy の global_holdout が true で、製品全体の holdout の人（hash が 0.013726 < 0.05）。件ごとの holdout の前で止め、campaign_eligible を記録しない",
+  "description": "組の policy の global_holdout が true で、製品全体の holdout の人（レイヤー global の位置 29 が [0, 50) に入る）。件ごとの holdout の前で止め、campaign_eligible を記録しない",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,
@@ -94,7 +94,11 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0.2,
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          0,
+          200
+        ],
         "show": {
           "placement": "trial_offer",
           "values": {
@@ -227,10 +231,13 @@
             "name": "holdout",
             "result": "stop",
             "detail": {
-              "unit": null,
-              "holdout": 0.2,
+              "bucket": null,
+              "holdout": [
+                0,
+                200
+              ],
               "side": "holdout",
-              "global": 0.013726
+              "global": 29
             }
           }
         ]

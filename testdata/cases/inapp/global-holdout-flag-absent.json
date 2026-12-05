@@ -1,5 +1,5 @@
 {
-  "description": "製品全体の holdout の人（user-27）でも、組の policy に global_holdout が無ければ今までどおり件ごとの holdout で決める（0.714981 ≥ 0.2 で出す側）",
+  "description": "製品全体の holdout の人（user-27）でも、組の policy に global_holdout が無ければ今までどおり件ごとの holdout で決める（件のレイヤーの位置 634 は [0, 200) の外で出す側）",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,
@@ -92,7 +92,11 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0.2,
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          0,
+          200
+        ],
         "show": {
           "placement": "trial_offer",
           "values": {
@@ -243,8 +247,11 @@
             "name": "holdout",
             "result": "pass",
             "detail": {
-              "unit": 0.714981,
-              "holdout": 0.2,
+              "bucket": 634,
+              "holdout": [
+                0,
+                200
+              ],
               "side": "treatment"
             }
           },

@@ -173,7 +173,6 @@ public class ScreenSession(
             put("products", JsonArray(products.map { it.toJson() }))
             put("placement", plan.placement.name)
             put("screen", plan.screen.id)
-            put("variant", plan.decision.variant)
         }
     }
 
@@ -297,7 +296,6 @@ public object ScreenEvents {
         put("sha256", plan.screen.sha256)
         put("placement", plan.placement.name)
         put("campaign", plan.decision.campaign)
-        put("variant", plan.decision.variant)
         put("price_tier", plan.decision.priceTier)
         put("ready_ms", readyMs)
         put("set_version", plan.decision.setVersion)

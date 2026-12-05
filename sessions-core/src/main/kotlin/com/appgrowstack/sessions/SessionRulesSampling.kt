@@ -1,5 +1,6 @@
 package com.appgrowstack.sessions
 
+import com.appgrowstack.experiment.Experiment
 import com.appgrowstack.sessions.SessionRules.Feature
 import com.appgrowstack.sessions.SessionRules.PriorityReason
 import com.appgrowstack.sessions.SessionRules.Sampling
@@ -27,7 +28,7 @@ public fun SessionRules.sampling(input: SamplingInput): Sampling {
     }
     var hash: Long? = null
     if (input.recordedToday < input.dailyCap) {
-        val value = hash32("${input.project}:${input.sessionId}:replay")
+        val value = Experiment.hash32("${input.project}:${input.sessionId}:replay")
         hash = value
         if (value / 4_294_967_296.0 < input.sample) {
             return Sampling(true, SessionReplayMode.RECORD, true, value, Upload.ALL, null, priority, previous, SessionReplayState.RECORD)
@@ -77,18 +78,4 @@ public fun SessionRules.priorityHits(events: List<SessionEvent>): Map<PriorityRe
         }
     }
     return hits
-}
-
-public fun SessionRules.hash32(input: String): Long {
-    var hash = 0x811c9dc5.toInt()
-    for (unit in input) {
-        hash = hash xor unit.code
-        hash *= 0x01000193
-    }
-    hash = hash xor (hash ushr 16)
-    hash *= 0x85ebca6b.toInt()
-    hash = hash xor (hash ushr 13)
-    hash *= 0xc2b2ae35.toInt()
-    hash = hash xor (hash ushr 16)
-    return hash.toLong() and 0xffffffffL
 }

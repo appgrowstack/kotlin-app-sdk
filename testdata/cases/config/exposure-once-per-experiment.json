@@ -1,0 +1,120 @@
+{
+  "description": "同じ実験の2つのキーを見せても、露出は実験ごとに1回。key は最初に見せたキー",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796000000000,
+    "flags": {
+      "paywall.cta": {
+        "type": "text",
+        "default": {
+          "ja": "続ける",
+          "en": "Continue"
+        }
+      },
+      "paywall.cta_bg": {
+        "type": "color",
+        "default": "#FF7A00"
+      }
+    },
+    "experiments": [
+      {
+        "id": "paywall-cta-start-free",
+        "layer": "paywall",
+        "variants": [
+          {
+            "name": "control",
+            "weight": 50,
+            "values": {
+              "paywall.cta": {
+                "ja": "続ける"
+              },
+              "paywall.cta_bg": "#FF7A00"
+            }
+          },
+          {
+            "name": "start_now",
+            "weight": 50,
+            "values": {
+              "paywall.cta": {
+                "ja": "ごほうびを始める"
+              },
+              "paywall.cta_bg": {
+                "light": "#E85D00",
+                "dark": "#FF9A40"
+              }
+            }
+          }
+        ],
+        "starts_at": "2026-12-08T00:00:00+09:00",
+        "ends_at": null
+      }
+    ]
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "days_since_first_seen": 1
+  },
+  "person_id": "A1B2C3D4-0000-4000-8000-000000000001",
+  "assignment": {
+    "id": "A1B2C3D4-0000-4000-8000-000000000001",
+    "source": "app_transaction"
+  },
+  "internal": false,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "paywall.cta",
+      "type": "text",
+      "fallback": "続ける",
+      "expose": true
+    },
+    {
+      "key": "paywall.cta_bg",
+      "type": "color",
+      "fallback": "#FF7A00",
+      "expose": true
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "paywall.cta",
+        "value": "ごほうびを始める",
+        "source": "experiment",
+        "variant": "start_now"
+      },
+      {
+        "key": "paywall.cta_bg",
+        "value": {
+          "light": "#E85D00",
+          "dark": "#FF9A40"
+        },
+        "source": "experiment",
+        "variant": "start_now"
+      }
+    ],
+    "records": [
+      {
+        "name": "experiment_exposed",
+        "params": {
+          "experiment": "paywall-cta-start-free",
+          "variant": "start_now",
+          "layer": "paywall",
+          "propensity": 0.5,
+          "key": "paywall.cta",
+          "set_version": 12,
+          "policy_version": 12,
+          "assignment_source": "app_transaction",
+          "surface": "param"
+        }
+      }
+    ]
+  }
+}

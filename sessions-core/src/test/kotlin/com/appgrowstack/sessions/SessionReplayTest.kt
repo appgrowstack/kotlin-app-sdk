@@ -260,14 +260,10 @@ class SessionReplayTest {
     }
 
     @Test
-    fun aMeteredNetworkSendsOnlyPrioritySessionsUpTo3MBADay() {
+    fun aMeteredNetworkSendsRecordedSessionsUpTo3MBADay() {
         val sessions = launch(SessionSinkReply.Accepted(SessionReplayMode.RECORD, uploadToken = token))
         sessions.network = SessionNetwork { SessionNetworkKind.METERED }
         film(sessions, 5, size = 800 * 1024)
-        sessions.flush()
-        assertTrue(replaySink.uploads.isEmpty())
-
-        rage(sessions)
         sessions.flush()
         assertEquals(3, replaySink.uploads.size)
         assertTrue(replaySink.uploads.sumOf { it.bytes.size } <= 3 * 1024 * 1024)
@@ -275,6 +271,18 @@ class SessionReplayTest {
         sessions.network = SessionNetwork.UNMETERED
         sessions.flush()
         assertEquals(4, replaySink.uploads.size)
+    }
+
+    @Test
+    fun anAnswerWithoutATokenWaitsForALaterBatchInsteadOfDroppingTheSession() {
+        val sessions = launch(SessionSinkReply.Accepted(SessionReplayMode.RECORD))
+        film(sessions, 61)
+        sessions.flush()
+        assertTrue(replaySink.uploads.isEmpty())
+        sink.enqueue(SessionSinkReply.Accepted(SessionReplayMode.RECORD, uploadToken = token))
+        sessions.observe("book_added")
+        sessions.flush()
+        assertTrue(replaySink.uploads.isNotEmpty())
     }
 
     @Test
@@ -327,7 +335,7 @@ class SessionReplayTest {
     fun framesThatWeighOnTheMainThreadStopTheRecording() {
         val sessions = launch()
         repeat(13) {
-            frame(sessions, mainMs = 150.0)
+            frame(sessions, mainMs = 300.0)
             clock.advance(1000)
         }
         assertEquals(SessionReplayStopReason.DEGRADED, sessions.replayStopped)
@@ -337,7 +345,7 @@ class SessionReplayTest {
     }
 
     @Test
-    fun framesOverThirtyThreeMsAreSpacedToFiveSecondsAndKeepRecording() {
+    fun costlyFramesKeepRecordingAtTheTwoSecondFloor() {
         val sessions = launch()
         repeat(40) {
             frame(sessions, mainMs = 40.0)
@@ -345,7 +353,7 @@ class SessionReplayTest {
         }
         assertNull(sessions.replayStopped)
         assertTrue(sessions.replayActive)
-        assertEquals(5000L, sessions.replayFrameIntervalMs)
+        assertEquals(SessionReplayShots.Gaps(2000L, 300L), sessions.replayGaps)
     }
 
     @Test
@@ -361,23 +369,25 @@ class SessionReplayTest {
         }
         assertNull(sessions.replayStopped)
         assertTrue(sessions.replayActive)
-        assertEquals(1000L, sessions.replayFrameIntervalMs)
+        assertEquals(SessionReplayShots.Gaps(2000L, 2000L), sessions.replayGaps)
+        clock.advance(60_000)
+        assertEquals(SessionReplayShots.Gaps(2000L, 300L), sessions.replayGaps)
     }
 
     @Test
-    fun framesOverSixteenMsAreSpacedToTwoSeconds() {
+    fun framesOverThreePercentOfTheMainThreadAreSpacedOutAndComeBack() {
         val sessions = launch()
-        repeat(13) {
-            frame(sessions, mainMs = 20.0)
-            clock.advance(2000)
+        repeat(20) {
+            frame(sessions, mainMs = 90.0)
+            clock.advance(3000)
         }
         assertNull(sessions.replayStopped)
-        assertEquals(2000L, sessions.replayFrameIntervalMs)
+        assertEquals(3000L, sessions.replayGaps.intervalMs)
         repeat(30) {
             frame(sessions, mainMs = 5.0)
-            clock.advance(1000)
+            clock.advance(2000)
         }
-        assertEquals(1000L, sessions.replayFrameIntervalMs)
+        assertEquals(2000L, sessions.replayGaps.intervalMs)
     }
 
     @Test
@@ -390,23 +400,23 @@ class SessionReplayTest {
         }
         assertNull(sessions.replayStopped)
         assertTrue(sessions.replayActive)
-        assertEquals(5000L, sessions.replayFrameIntervalMs)
+        assertEquals(6700L, sessions.replayGaps.intervalMs)
     }
 
     @Test
     fun aNewSessionStartsTheFrameCostOver() {
         val sessions = launch()
         repeat(13) {
-            frame(sessions, mainMs = 20.0)
+            frame(sessions, mainMs = 90.0)
             clock.advance(1000)
         }
-        assertEquals(2000L, sessions.replayFrameIntervalMs)
+        assertEquals(3000L, sessions.replayGaps.intervalMs)
         sink.enqueue(SessionSinkReply.Accepted(SessionReplayMode.BUFFER, uploadToken = token))
         sessions.enterBackground()
         clock.advance(SessionRules.BACKGROUND_TIMEOUT_MS)
         sessions.enterForeground()
         assertEquals(s2, sessions.currentSessionId)
-        assertEquals(1000L, sessions.replayFrameIntervalMs)
+        assertEquals(2000L, sessions.replayGaps.intervalMs)
     }
 
     @Test
@@ -419,14 +429,22 @@ class SessionReplayTest {
     }
 
     @Test
-    fun lowPowerPausesTheRecording() {
+    fun lowPowerKeepsRecordingButSpacesIdleShots() {
         val sessions = launch()
-        sessions.replayPaused(SessionReplayStopReason.LOW_POWER)
+        sessions.replayLowPower = true
+        assertTrue(sessions.replayActive)
+        assertEquals(SessionReplayShots.Gaps(8000L, 300L), sessions.replayGaps)
+    }
+
+    @Test
+    fun aHotDevicePausesTheRecording() {
+        val sessions = launch()
+        sessions.replayPaused(SessionReplayStopReason.THERMAL)
         assertFalse(sessions.replayActive)
         sessions.replayPaused(null)
         assertTrue(sessions.replayActive)
         sessions.flush()
-        assertEquals(SessionReplayStopReason.LOW_POWER, events().filterIsInstance<SessionEvent.ReplayStats>().single().stopped)
+        assertEquals(SessionReplayStopReason.THERMAL, events().filterIsInstance<SessionEvent.ReplayStats>().single().stopped)
     }
 
     @Test
@@ -499,7 +517,7 @@ class SessionReplayTest {
         assertEquals(offer, transport.offers.single())
         val hello = SessionJson.parse(transport.texts.first()).asMap()
         assertEquals(mapOf("type" to "hello", "session_id" to s1, "screen" to "unknown", "w" to 393L, "h" to 852L), hello)
-        assertEquals(500L, sessions.replayFrameIntervalMs)
+        assertEquals(500L, sessions.replayGaps.intervalMs)
 
         sessions.screen("home")
         assertEquals("event", SessionJson.parse(transport.texts.last()).asMap()["type"])
@@ -517,7 +535,7 @@ class SessionReplayTest {
         assertEquals(before + 1, sink.batches.size)
 
         transport.receive("""{"type":"rate","max_fps":0.5}""")
-        assertEquals(1000L, sessions.replayFrameIntervalMs)
+        assertEquals(1000L, sessions.replayGaps.intervalMs)
         transport.receive("""{"type":"stop","reason":"no_watcher"}""")
         assertFalse(sessions.liveOpen)
         assertTrue(transport.closed)

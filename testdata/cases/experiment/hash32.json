@@ -1,5 +1,5 @@
 {
-  "description": "holdout の割り当ての hash32（notify の src/shared/hash.ts と同じ式）。入力は UTF-16 の符号で数える",
+  "description": "レイヤーの位置の hash32（notify の src/shared/hash.ts と同じ式）。入力は UTF-16 の符号で数える",
   "vectors": [
     {
       "input": "",
@@ -14,20 +14,20 @@
       "hash32": 280147884
     },
     {
-      "input": "gamification-app:user-1:trial-2days-after-feature:holdout",
-      "hash32": 722968597
+      "input": "gamification-app:user-1:trial-2days-after-feature:layer",
+      "hash32": 1547016681
     },
     {
-      "input": "gamification-app:user-6:trial-2days-after-feature:holdout",
-      "hash32": 3398128880
+      "input": "gamification-app:user-6:trial-2days-after-feature:layer",
+      "hash32": 864053320
     },
     {
-      "input": "gamification-app:user-8:aaa-offer:holdout",
-      "hash32": 740715927
+      "input": "gamification-app:user-8:global:layer",
+      "hash32": 3460748545
     },
     {
-      "input": "gamification-app:uid_AbC123:aaa-offer:holdout",
-      "hash32": 685744023
+      "input": "gamification-app:uid_AbC123:aaa-offer:layer",
+      "hash32": 2850556722
     }
   ]
 }

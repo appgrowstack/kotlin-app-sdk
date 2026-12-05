@@ -1,123 +1,133 @@
 {
-  "description": "R3 の holdout の割り当て。unit は小数6桁で丸めて比べる。key は hash32 に入れる文字列",
+  "description": "holdout の側の割り当て（docs/design/experimentation.md 3.4節）。key は hash32 に入れる文字列。bucket = floor(hash32(key) × 1000 / 2^32)。bucket が holdout の範囲 [from, to) に入れば holdout。holdout が null か internal なら treatment",
   "vectors": [
     {
+      "description": "範囲に入るので holdout",
       "input": {
         "project": "gamification-app",
-        "person_id": "user-1",
-        "campaign": "trial-2days-after-feature",
-        "holdout": 0.2,
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          975,
+          976
+        ],
         "internal": false
       },
-      "key": "gamification-app:user-1:trial-2days-after-feature:holdout",
-      "hash32": 722968597,
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:trial-2days-after-feature:layer",
+      "hash32": 4187774760,
       "expect": {
-        "unit": 0.168329,
+        "bucket": 975,
         "side": "holdout"
       }
     },
     {
+      "description": "同じ人でも本人の端末は treatment",
       "input": {
         "project": "gamification-app",
-        "person_id": "user-1",
-        "campaign": "trial-2days-after-feature",
-        "holdout": 0.2,
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          975,
+          976
+        ],
         "internal": true
       },
-      "key": "gamification-app:user-1:trial-2days-after-feature:holdout",
-      "hash32": 722968597,
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:trial-2days-after-feature:layer",
+      "hash32": 4187774760,
       "expect": {
-        "unit": 0.168329,
+        "bucket": 975,
         "side": "treatment"
       }
     },
     {
+      "description": "範囲の終わりは含まない",
       "input": {
         "project": "gamification-app",
-        "person_id": "user-6",
-        "campaign": "trial-2days-after-feature",
-        "holdout": 0.2,
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          775,
+          975
+        ],
         "internal": false
       },
-      "key": "gamification-app:user-6:trial-2days-after-feature:holdout",
-      "hash32": 3398128880,
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:trial-2days-after-feature:layer",
+      "hash32": 4187774760,
       "expect": {
-        "unit": 0.791189,
+        "bucket": 975,
         "side": "treatment"
       }
     },
     {
+      "description": "holdout が null なら treatment",
       "input": {
         "project": "gamification-app",
-        "person_id": "user-8",
-        "campaign": "aaa-offer",
-        "holdout": 0.2,
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "trial-2days-after-feature",
+        "holdout": null,
         "internal": false
       },
-      "key": "gamification-app:user-8:aaa-offer:holdout",
-      "hash32": 740715927,
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:trial-2days-after-feature:layer",
+      "hash32": 4187774760,
       "expect": {
-        "unit": 0.172461,
-        "side": "holdout"
-      }
-    },
-    {
-      "input": {
-        "project": "gamification-app",
-        "person_id": "user-1",
-        "campaign": "trial-2days-after-feature",
-        "holdout": 0,
-        "internal": false
-      },
-      "key": "gamification-app:user-1:trial-2days-after-feature:holdout",
-      "hash32": 722968597,
-      "expect": {
-        "unit": 0.168329,
+        "bucket": 975,
         "side": "treatment"
       }
     },
     {
+      "description": "同じ人でもレイヤーが違えば位置は独立",
       "input": {
         "project": "gamification-app",
-        "person_id": "3f2a9c1e-7b4d-4e8a-9c21-5d6e7f8a9b0c",
-        "campaign": "review-after-third-exchange",
-        "holdout": 0.5,
+        "assignment_id": "A1B2C3D4-0000-4000-8000-000000000001",
+        "layer": "welcome-back",
+        "holdout": [
+          0,
+          200
+        ],
         "internal": false
       },
-      "key": "gamification-app:3f2a9c1e-7b4d-4e8a-9c21-5d6e7f8a9b0c:review-after-third-exchange:holdout",
-      "hash32": 1523532257,
+      "key": "gamification-app:A1B2C3D4-0000-4000-8000-000000000001:welcome-back:layer",
+      "hash32": 3008921534,
       "expect": {
-        "unit": 0.354725,
-        "side": "holdout"
-      }
-    },
-    {
-      "input": {
-        "project": "stock-radar",
-        "person_id": "uid:AbC123xyz",
-        "campaign": "bedtime_reminder",
-        "holdout": 0.1,
-        "internal": false
-      },
-      "key": "stock-radar:uid:AbC123xyz:bedtime_reminder:holdout",
-      "hash32": 4077156081,
-      "expect": {
-        "unit": 0.949287,
+        "bucket": 700,
         "side": "treatment"
       }
     },
     {
+      "description": "Android の id",
       "input": {
         "project": "reading-memory",
-        "person_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
-        "campaign": "cross-promo-reading-memory",
-        "holdout": 0.3,
+        "assignment_id": "android-7f3a9c",
+        "layer": "rate-after-5-books",
+        "holdout": [
+          800,
+          1000
+        ],
         "internal": false
       },
-      "key": "reading-memory:0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d:cross-promo-reading-memory:holdout",
-      "hash32": 4045064875,
+      "key": "reading-memory:android-7f3a9c:rate-after-5-books:layer",
+      "hash32": 3762316488,
       "expect": {
-        "unit": 0.941815,
+        "bucket": 875,
+        "side": "holdout"
+      }
+    },
+    {
+      "description": "install_id",
+      "input": {
+        "project": "reading-memory",
+        "assignment_id": "0f8c2d4e-1111-4222-8333-444455556666",
+        "layer": "rate-after-5-books",
+        "holdout": [
+          0,
+          150
+        ],
+        "internal": false
+      },
+      "key": "reading-memory:0f8c2d4e-1111-4222-8333-444455556666:rate-after-5-books:layer",
+      "hash32": 1181653803,
+      "expect": {
+        "bucket": 275,
         "side": "treatment"
       }
     }

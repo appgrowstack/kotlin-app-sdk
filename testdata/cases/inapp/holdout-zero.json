@@ -92,7 +92,8 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0,
+        "layer": "trial-2days-after-feature",
+        "holdout": null,
         "show": {
           "placement": "trial_offer",
           "values": {

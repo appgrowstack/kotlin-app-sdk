@@ -35,6 +35,32 @@ class AppGrowStackTest {
     }
 
     @Test
+    fun adoptedPersonReplacesTheInstallId() {
+        val storage = MemoryAppGrowStackStorage()
+        val s = stack(storage = storage)
+        s.adopt(AppGrowStackIdentity("a1b2c3d4-0000-4000-8000-000000000001", merged = true))
+        assertEquals("a1b2c3d4-0000-4000-8000-000000000001", s.person())
+        assertEquals("a1b2c3d4-0000-4000-8000-000000000001", storage.personId)
+        assertEquals("a1b2c3d4-0000-4000-8000-000000000001", stack(storage = storage).person())
+    }
+
+    @Test
+    fun malformedPersonIdsAreIgnored() {
+        val s = stack(storage = MemoryAppGrowStackStorage(personId = "Not A Person"))
+        assertEquals(s.installId, s.person())
+        s.adopt(AppGrowStackIdentity("uid:bad id", merged = false))
+        assertEquals(s.installId, s.person())
+        s.adopt(AppGrowStackIdentity("uid:abc_1", merged = false))
+        assertEquals("uid:abc_1", s.person())
+    }
+
+    @Test
+    fun identityReadsTheSessionAnswer() {
+        assertEquals(AppGrowStackIdentity("uid:u1", merged = false), AppGrowStackIdentity.fromJson("""{"person_id":"uid:u1","merged":false}"""))
+        assertEquals(null, AppGrowStackIdentity.fromJson("""{"person_id":"x"}"""))
+    }
+
+    @Test
     fun requestsCarryTheKeyAndTheClientHeader() {
         val sent = mutableListOf<AppGrowStackRequest>()
         val s = stack(AppGrowStackEnvironment.Staging, http = { sent += it; AppGrowStackResponse(200, ByteArray(0)) })

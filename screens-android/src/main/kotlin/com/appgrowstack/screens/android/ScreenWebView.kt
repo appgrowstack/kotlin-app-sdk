@@ -27,9 +27,12 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import android.content.Intent
 import com.appgrowstack.screens.ScreenHostRules
+import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenOrigin
 import com.appgrowstack.screens.ScreenPage
 import com.appgrowstack.screens.ScreenRun
+import com.appgrowstack.screens.ScreenSpareSlot
+import com.appgrowstack.screens.ScreenSpares
 import com.appgrowstack.screens.ScreenSurface
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +59,7 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
     public val canBridge: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
     init {
+        view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         view.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = false
@@ -130,6 +134,10 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         view.performHapticFeedback(constant)
     }
 
+    internal fun size(width: Int, height: Int) {
+        if (width > 0 && height > 0) view.layout(0, 0, width, height)
+    }
+
     public fun detach() {
         (view.parent as? ViewGroup)?.removeView(view)
     }
@@ -191,17 +199,20 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
 }
 
 public class ScreenWebViews(private val context: Context) {
-    private var spare: ScreenWebView? = null
+    private val spares = ScreenSpares { ScreenWebView(context) }
 
     public fun warm() {
-        if (spare == null) spare = ScreenWebView(context)
+        ScreenSpareSlot.entries.forEach(spares::warm)
     }
 
-    public fun take(insets: ScreenPage.Insets): ScreenWebView {
-        val taken = spare?.also { it.warm = true } ?: ScreenWebView(context)
-        spare = null
-        taken.insets = insets
-        taken.view.post { warm() }
-        return taken
+    public fun take(kind: ScreenKind, insets: ScreenPage.Insets, width: Int, height: Int): ScreenWebView {
+        val slot = ScreenSpareSlot.of(kind)
+        val taken = spares.take(slot)
+        val web = taken.value
+        web.warm = taken.warm
+        web.insets = insets
+        web.size(width, height)
+        web.view.post { spares.warm(slot) }
+        return web
     }
 }

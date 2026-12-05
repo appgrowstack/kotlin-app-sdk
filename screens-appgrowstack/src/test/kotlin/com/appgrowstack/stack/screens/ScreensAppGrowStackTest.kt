@@ -8,6 +8,7 @@ import com.appgrowstack.campaign.testing.FakeCampaignClock
 import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import com.appgrowstack.screens.ScreenBundleStore
 import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenInput
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPlacement
@@ -45,9 +46,8 @@ class ScreensAppGrowStackTest {
            "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
-         "allocations":{"paywall-locked-feature":{"weights":[0,100],"policy_version":3}},
          "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
-           "variants":[{"id":"current","screen":"paywall_current_v1","weight":1},{"id":"dark_gold","screen":"paywall_dark_gold_v1","weight":1}],"holdout":0}]}
+           "screen":"paywall_dark_gold_v1","layer":"paywall-locked-feature","holdout":null}]}
     """.trimIndent()
 
     private fun engine() = CampaignEngine(
@@ -73,13 +73,12 @@ class ScreensAppGrowStackTest {
     @Test
     fun theCampaignDecidesAndThePriceTierPicksTheOffering() = runTest {
         val engine = engine().also { it.refresh() }
-        val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine) { "t4800" }.decide("locked_feature"))
-        assertEquals("dark_gold", decision.variant)
+        val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("locked_feature"))
         assertEquals(ScreenKind.PAYWALL, decision.screen.kind)
         assertEquals("0.1.0", decision.screen.minHost)
         assertEquals("t4800", decision.priceTier)
         assertEquals("tier_4800", decision.offering)
-        assertEquals("no_trial", (CampaignScreenDecider(engine) { "t9999" }.decide("locked_feature") as ScreenDecision.Show).offering)
+        assertEquals("no_trial", (CampaignScreenDecider(engine, priceTier = { "t9999" }).decide("locked_feature") as ScreenDecision.Show).offering)
         assertEquals(setOf("paywall_current_v1", "paywall_dark_gold_v1"), decision.screens.keys)
         assertEquals(ScreenDecision.Skip("no_campaign"), CampaignScreenDecider(engine).decide("trial_end"))
 
@@ -102,5 +101,29 @@ class ScreensAppGrowStackTest {
         assertEquals("sdk_start", recorder.events.first().name)
         assertEquals(JsonPrimitive("appgrowstack"), recorder.events.first().params["sdk"])
         assertEquals(JsonPrimitive(stack.startMs), recorder.events.first().params["ms"])
+    }
+
+    @Test
+    fun showingAPricedPaywallSendsThePriceExposureBeforeScreenShown() = runTest {
+        val engine = engine().also { it.refresh() }
+        val segments = """{"segments":[],"price_tier":"t4800","price_experiment":{"experiment":"pricing-tier-up","variant":"up","layer":"pricing","propensity":0.5}}"""
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, storage = MemoryAppGrowStackStorage(segments = segments), deviceId = "9774d56d682e549c")
+        val recorder = ScreenEventRecorder()
+        val screens = stack.remoteScreens(
+            engine = engine,
+            placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("habit_name"))),
+            store = FakeScreenStore(),
+            directory = Files.createTempDirectory("screens").toFile(),
+            record = recorder.record,
+        )
+        screens.prefetch(engine, FakeScreenBundleSource(mapOf(currentSha to current, darkSha to dark)))
+        val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan
+        val session = screens.session(plan)
+        screens.step(session, ScreenInput.Message(200, """{"id":1,"method":"ready"}"""))
+        assertEquals(listOf("sdk_start", "experiment_exposed", "screen_shown", "paywall_shown"), recorder.events.map { it.name })
+        val exposed = recorder.named("experiment_exposed").single().params
+        assertEquals(JsonPrimitive("price"), exposed["surface"])
+        assertEquals(JsonPrimitive("pricing.tier"), exposed["key"])
+        assertNull(recorder.named("screen_shown").single().params["variant"])
     }
 }

@@ -7,7 +7,6 @@
       "kind": "paywall",
       "placement": "locked_feature",
       "campaign": "paywall_locked_feature",
-      "variant": "dark_gold",
       "price_tier": null,
       "set_version": 12,
       "inline_height": null
@@ -96,7 +95,6 @@
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "placement": "locked_feature",
               "campaign": "paywall_locked_feature",
-              "variant": "dark_gold",
               "price_tier": null,
               "ready_ms": 300,
               "set_version": 12

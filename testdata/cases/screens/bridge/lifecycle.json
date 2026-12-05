@@ -7,7 +7,6 @@
       "kind": "paywall",
       "placement": "locked_feature",
       "campaign": "paywall_locked_feature",
-      "variant": "dark_gold",
       "price_tier": null,
       "set_version": 12,
       "inline_height": null
@@ -105,8 +104,7 @@
               }
             ],
             "placement": "locked_feature",
-            "screen": "paywall_dark_gold_v1",
-            "variant": "dark_gold"
+            "screen": "paywall_dark_gold_v1"
           }
         },
         "effects": [],
@@ -140,7 +138,6 @@
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "placement": "locked_feature",
               "campaign": "paywall_locked_feature",
-              "variant": "dark_gold",
               "price_tier": null,
               "ready_ms": 340,
               "set_version": 12

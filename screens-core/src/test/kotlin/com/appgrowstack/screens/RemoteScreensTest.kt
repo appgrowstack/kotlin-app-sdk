@@ -6,6 +6,8 @@ import com.appgrowstack.screens.testing.FakeScreenStore
 import com.appgrowstack.screens.testing.ScreenEventRecorder
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
@@ -29,7 +31,7 @@ class RemoteScreensTest {
     private val currentRef = ScreenBundleRef("paywall_current_v1", currentSha, ScreenKind.PAYWALL, script, "app", "0.1.0", listOf("habit_name"))
     private val darkRef = ScreenBundleRef("paywall_dark_gold_v1", darkSha, ScreenKind.PAYWALL, script, "paywall_current_v1", "0.1.0", listOf("habit_name", "feature"))
     private fun show(screen: ScreenBundleRef = darkRef) = ScreenDecision.Show(
-        "paywall-locked-feature", "dark_gold", screen, mapOf(currentRef.id to currentRef, darkRef.id to darkRef), 9, priceTier = "t4800", offering = "tier_4800",
+        "paywall-locked-feature", screen, mapOf(currentRef.id to currentRef, darkRef.id to darkRef), 9, priceTier = "t4800", offering = "tier_4800",
     )
 
     private val annual = ScreenProduct("\$rc_annual", "gohobi.pro.annual.4800", "¥4,800", "year", hasIntroOffer = true, pricePerMonth = "¥400")
@@ -108,6 +110,15 @@ class RemoteScreensTest {
     }
 
     @Test
+    fun aCardOpensWithoutWaitingForPrices() = runTest {
+        val cardRef = ScreenBundleRef("home_card_v1", darkSha, ScreenKind.CARD, script, "app", "0.1.0", listOf("achieved_count"))
+        decider.decisions = mapOf("home_top" to ScreenDecision.Show("home-card", cardRef, mapOf(cardRef.id to cardRef), 9, offering = "tier_4800"))
+        val plan = assertIs<ScreenOpen.Ready>(screens(stored()).open("home_top")).plan
+        assertEquals(emptyList(), plan.products.await())
+        assertEquals(emptyList(), store.askedOfferings)
+    }
+
+    @Test
     fun theOfferingOfTheDecisionIsSoldAndFactsAreThePlacements() = runTest {
         val screens = screens(stored())
         val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature", mapOf(
@@ -128,6 +139,7 @@ class RemoteScreensTest {
 
     @Test
     fun stepsTellTheDeciderAndRecordPaywallEvents() = runTest {
+        decider.exposures = listOf(ScreenEvent("experiment_exposed", buildJsonObject { put("surface", "screen") }))
         val screens = screens(stored())
         val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan
         val session = screens.session(plan)
@@ -136,7 +148,7 @@ class RemoteScreensTest {
         assertEquals(listOf("paywall-locked-feature"), decider.shown)
         assertEquals(listOf("paywall-locked-feature" to true), decider.closed)
         assertEquals(
-            listOf("screen_shown", "paywall_shown", "screen_closed", "paywall_purchase_tapped", "paywall_purchase_result", "paywall_closed"),
+            listOf("experiment_exposed", "screen_shown", "paywall_shown", "screen_closed", "paywall_purchase_tapped", "paywall_purchase_result", "paywall_closed"),
             recorder.events.map { it.name },
         )
         val closed = recorder.named("paywall_closed").single().params

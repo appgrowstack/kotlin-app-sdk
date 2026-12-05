@@ -12,46 +12,51 @@
           "welcome",
           "goal",
           "shelf"
-        ],
-        "experiment": {
-          "id": "onboarding-order",
-          "variants": [
-            {
-              "name": "now",
-              "weight": 1,
-              "value": [
+        ]
+      }
+    },
+    "experiments": [
+      {
+        "id": "onboarding-order",
+        "layer": "paywall",
+        "variants": [
+          {
+            "name": "now",
+            "weight": 1,
+            "values": {
+              "onboarding_pages": [
                 "welcome",
                 "goal",
                 "shelf"
               ]
-            },
-            {
-              "name": "shelf_first",
-              "weight": 1,
-              "value": [
+            }
+          },
+          {
+            "name": "shelf_first",
+            "weight": 1,
+            "values": {
+              "onboarding_pages": [
                 "shelf",
                 "welcome",
                 "goal"
               ]
-            },
-            {
-              "name": "short",
-              "weight": 1,
-              "value": [
+            }
+          },
+          {
+            "name": "short",
+            "weight": 1,
+            "values": {
+              "onboarding_pages": [
                 "welcome",
                 "shelf"
               ]
             }
-          ],
-          "metric": {
-            "event": "onboarding_completed",
-            "within_hours": 24
-          },
-          "starts_at": "2026-12-01T00:00:00Z",
-          "ends_at": null
-        }
+          }
+        ],
+        "starts_at": "2026-12-01T00:00:00Z",
+        "ends_at": null
       }
-    }
+    ]
   },
   "facts": {
     "platform": "ios",
@@ -75,7 +80,8 @@
       "type": "json",
       "fallback": [
         "welcome"
-      ]
+      ],
+      "expose": true
     }
   ],
   "expect": {
@@ -92,15 +98,17 @@
     ],
     "records": [
       {
-        "name": "config_exposed",
+        "name": "experiment_exposed",
         "params": {
-          "key": "onboarding_pages",
           "experiment": "onboarding-order",
           "variant": "short",
-          "assignment_source": "app_transaction",
+          "layer": "paywall",
+          "key": "onboarding_pages",
           "set_version": 7,
           "propensity": 0.333333,
-          "policy_version": 7
+          "policy_version": 7,
+          "assignment_source": "app_transaction",
+          "surface": "param"
         }
       }
     ]

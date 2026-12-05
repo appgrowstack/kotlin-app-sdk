@@ -14,23 +14,26 @@ public data class CampaignScreenBundle(
 
 public data class CampaignPriceTier(val id: String, val offering: String, val default: Boolean = false)
 
-public data class CampaignScreenVariant(val id: String, val screen: String, val weight: Int)
+public sealed interface CampaignScreenRef {
+    public data class Id(val id: String) : CampaignScreenRef
+
+    public data class Param(val key: String) : CampaignScreenRef
+}
 
 public data class CampaignScreenSpec(
     val placements: List<String>,
-    val variants: List<CampaignScreenVariant>,
-    val autoAllocation: Boolean = false,
+    val screen: CampaignScreenRef,
     val anyAppVersion: Boolean = false,
 )
 
 public sealed interface CampaignPlacementDecision {
     public data class Show(
         val campaign: String,
-        val variant: String,
         val screen: CampaignScreenBundle,
         val setVersion: Int,
         val propensity: Double,
         val screens: Map<String, CampaignScreenBundle>,
+        val params: List<String> = emptyList(),
     ) : CampaignPlacementDecision
 
     public data class Skip(val reason: String, val campaign: String? = null) : CampaignPlacementDecision

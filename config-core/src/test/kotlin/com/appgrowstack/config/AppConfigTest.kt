@@ -3,7 +3,8 @@ package com.appgrowstack.config
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
-import java.io.File
+import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.experiment.AssignmentSource
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -27,7 +28,7 @@ class AppConfigTest {
 
     @Test
     fun readsGiveTheAppDefaultUntilStart() {
-        val config = AppConfig(source = BundledConfigSetSource { set(1, "x") }, assignment = { ConfigAssignment("p", ConfigAssignmentSource.ANDROID_ID) }, facts = { facts })
+        val config = AppConfig(source = BundledConfigSetSource { set(1, "x") }, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts })
         assertEquals("app", config.string("paywall_headline", "app"))
         assertEquals(0, config.setVersion)
     }
@@ -37,14 +38,14 @@ class AppConfigTest {
         val storage = InMemoryConfigStorage()
         val events = mutableListOf<ConfigEvent>()
         val source = ConfigSetSource { etag -> if (etag == "\"v2\"") ConfigFetchResult.NotModified else ConfigFetchResult.Fetched(set(2, "new"), "\"v2\"") }
-        val launch1 = AppConfig(source, storage, bundled = { set(1, "bundled") }, assignment = { ConfigAssignment("p", ConfigAssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock, record = { events += it })
+        val launch1 = AppConfig(source, storage, bundled = { set(1, "bundled") }, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock, record = { events += it })
         launch1.start()
         assertEquals("bundled", launch1.string("paywall_headline", "app"))
         assertTrue(launch1.refresh())
         assertEquals("bundled", launch1.string("paywall_headline", "app"))
         assertFalse(launch1.refresh())
 
-        val launch2 = AppConfig(source, storage, bundled = { set(1, "bundled") }, assignment = { ConfigAssignment("p", ConfigAssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock)
+        val launch2 = AppConfig(source, storage, bundled = { set(1, "bundled") }, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock)
         launch2.start()
         assertEquals(2, launch2.setVersion)
         assertEquals("new", launch2.string("paywall_headline", "app"))
@@ -57,7 +58,7 @@ class AppConfigTest {
     @Test
     fun aBrokenFetchedSetIsNotStored() = runTest {
         val storage = InMemoryConfigStorage(set(1, "kept") to "\"v1\"")
-        val config = AppConfig(ConfigSetSource { ConfigFetchResult.Fetched("{not json", "\"v9\"") }, storage, assignment = { ConfigAssignment("p", ConfigAssignmentSource.ANDROID_ID) }, facts = { facts })
+        val config = AppConfig(ConfigSetSource { ConfigFetchResult.Fetched("{not json", "\"v9\"") }, storage, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts })
         assertFalse(config.refresh())
         assertEquals("\"v1\"", storage.load()!!.second)
     }

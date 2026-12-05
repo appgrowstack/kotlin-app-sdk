@@ -1,5 +1,6 @@
 package com.appgrowstack.auth
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
@@ -12,9 +13,16 @@ public data class Session(
     val accessToken: String,
     val accessTokenExpiresAt: Long,
     val refreshToken: String,
+    @SerialName("appgrowstack") val person: SessionPerson? = null,
 ) {
     override fun toString(): String = "Session(user=$user, accessTokenExpiresAt=$accessTokenExpiresAt)"
 }
+
+@Serializable
+public data class SessionPerson(
+    @SerialName("person_id") val personId: String,
+    val merged: Boolean,
+)
 
 @Serializable
 public data class AuthUser(

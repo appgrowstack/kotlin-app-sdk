@@ -2,7 +2,6 @@ package com.appgrowstack.sessions
 
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val versionPattern = Regex("^\\d+\\.\\d+(\\.\\d+)?$")
@@ -29,8 +28,7 @@ public fun SessionRules.isMainProcess(api: Int, processName: String?, packageNam
 public fun SessionRules.isDrag(dxPx: Double, dyPx: Double, density: Double): Boolean =
     hypot(dxPx, dyPx) / density >= TAP_SLOP_DP
 
-public fun SessionRules.replayRest(powerSave: Boolean, thermalSevere: Boolean, batteryPercent: Int, charging: Boolean): SessionReplayStopReason? = when {
-    powerSave -> SessionReplayStopReason.LOW_POWER
+public fun SessionRules.replayRest(thermalSevere: Boolean, batteryPercent: Int, charging: Boolean): SessionReplayStopReason? = when {
     thermalSevere -> SessionReplayStopReason.THERMAL
     batteryPercent in 0 until 20 && !charging -> SessionReplayStopReason.BATTERY
     else -> null
@@ -44,10 +42,13 @@ public fun SessionRules.networkKind(connected: Boolean, unmetered: Boolean): Ses
 
 public val SessionRules.unreadableNetwork: SessionNetworkKind get() = SessionNetworkKind.METERED
 
+public const val REPLAY_FRAME_WIDTH: Int = 390
+
 public fun SessionRules.replayFrameSize(wPx: Int, hPx: Int, density: Float): SessionPixelSize? {
     if (wPx <= 0 || hPx <= 0) return null
     val d = density.takeIf { it > 0 } ?: 1f
-    return SessionPixelSize(min(4096, max(1, (wPx / d).roundToInt())), min(4096, max(1, (hPx / d).roundToInt())))
+    val scale = minOf(1f / d, REPLAY_FRAME_WIDTH.toFloat() / wPx)
+    return SessionPixelSize(max(1, (wPx * scale).roundToInt()), max(1, (hPx * scale).roundToInt()))
 }
 
 public fun SessionRules.columnScroll(value: Int, maxValue: Int, viewportHeight: Int): SessionRules.ScrollSample? {

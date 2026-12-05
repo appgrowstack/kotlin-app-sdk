@@ -5,21 +5,31 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import com.appgrowstack.experiment.Experiment
+import com.appgrowstack.experiment.ExperimentBuckets
+import com.appgrowstack.experiment.ExperimentSpec
 import java.time.Instant
 
 public class ConfigInvalidFlag(message: String) : Exception(message)
 
-internal class ParsedVariant(val name: String, val weight: Int, val value: JsonElement)
+internal class ParsedVariant(val name: String, val weight: Int, val values: JsonObject)
 internal class ParsedExperiment(
     val id: String,
+    val layer: String,
+    val buckets: ExperimentBuckets,
+    val condition: ConfigCondition?,
+    val appVersion: Map<String, ConfigVersionRange>?,
     val variants: List<ParsedVariant>,
     val startsAt: Instant,
     val endsAt: Instant?,
-    val appVersion: Map<String, ConfigVersionRange>?,
     val priceTest: Boolean,
-)
+) {
+    fun changes(key: String): Boolean = variants.any { key in it.values }
+
+    fun spec(): ExperimentSpec = ExperimentSpec(id, layer, variants.map { it.weight }, buckets, priceTest)
+}
 internal class ParsedRule(val condition: ConfigCondition?, val appVersion: Map<String, ConfigVersionRange>?, val value: JsonElement)
-internal class ParsedFlag(val type: ConfigFlagType, val default: JsonElement, val rules: List<ParsedRule>, val experiment: ParsedExperiment?)
+internal class ParsedFlag(val type: ConfigFlagType, val default: JsonElement, val rules: List<ParsedRule>)
 
 internal sealed interface ConfigCondition {
     data class All(val children: List<ConfigCondition>) : ConfigCondition
@@ -37,7 +47,12 @@ public object ConfigRules {
     private val EXPERIMENT_ID = Regex("^[a-z0-9-]{3,40}$")
     private val SEGMENT_ID = Regex("^[a-z][a-z0-9_]{0,39}$")
     private val OPERATORS = setOf("eq", "ne", "in", "not_in", "gte", "lte", "exists")
-    private val FLAG_KEYS = setOf("type", "default", "rules", "experiment")
+    private val FLAG_KEYS = setOf("type", "default", "rules")
+    private val EXPERIMENT_KEYS = setOf("id", "layer", "buckets", "when", "app_version", "variants", "starts_at", "ends_at", "price_test")
+    private val VARIANT_KEYS = setOf("name", "weight", "values")
+    public val PARAM_KEY: Regex = Regex("^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40}){0,3}$")
+    private val LANG = Regex("^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+    private val HEX = Regex("^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 
     private val RULE_KEYS = setOf("when", "value", "requires", "exclude_app_versions", "app_version")
 
@@ -47,6 +62,24 @@ public object ConfigRules {
         ConfigFlagType.DOUBLE -> value.number() != null
         ConfigFlagType.STRING -> value.string()?.let { it.length <= STRING_MAX } == true
         ConfigFlagType.JSON -> isJsonValue(value)
+        ConfigFlagType.TEXT -> value is JsonObject && value.isNotEmpty() && value.all { (lang, text) ->
+            LANG.matches(lang) && text.string()?.let { it.length in 1..STRING_MAX } == true
+        }
+        ConfigFlagType.COLOR -> isColor(value)
+    }
+
+    private fun isHex(value: JsonElement?): Boolean = value.string()?.let(HEX::matches) == true
+
+    private fun isColor(value: JsonElement): Boolean =
+        isHex(value) || (value is JsonObject && value.keys == setOf("light", "dark") && isHex(value["light"]) && isHex(value["dark"]))
+
+    internal fun pickLang(text: JsonObject, lang: String?): String? {
+        if (lang == null) return null
+        val parts = lang.split("-")
+        for (n in parts.size downTo 1) {
+            text[parts.take(n).joinToString("-")].string()?.let { return it }
+        }
+        return null
     }
 
     private fun invalid(): Nothing = throw ConfigInvalidFlag("invalid")
@@ -69,31 +102,38 @@ public object ConfigRules {
                 rules += ParsedRule(condition, appVersionOf(rule), value)
             }
         }
-        return ParsedFlag(type, default, rules, json["experiment"]?.let { parseExperiment(type, it) })
+        return ParsedFlag(type, default, rules)
     }
 
-    private fun parseExperiment(type: ConfigFlagType, json: JsonElement): ParsedExperiment {
-        if (json !is JsonObject) invalid()
+    internal fun parseExperiment(json: JsonElement): ParsedExperiment {
+        if (json !is JsonObject || json.keys.any { it !in EXPERIMENT_KEYS }) invalid()
         val id = json["id"].string()?.takeIf { EXPERIMENT_ID.matches(it) } ?: invalid()
+        val layer = json["layer"].string()?.takeIf { Experiment.LAYER_NAME.matches(it) } ?: invalid()
+        val buckets = json["buckets"]?.let { b ->
+            if (b !is JsonArray || b.size != 2) invalid()
+            val from = b[0].number()?.takeIf { it == Math.floor(it) } ?: invalid()
+            val to = b[1].number()?.takeIf { it == Math.floor(it) } ?: invalid()
+            if (!(from >= 0 && from < to && to <= 1000)) invalid()
+            ExperimentBuckets(from.toInt(), to.toInt())
+        } ?: ExperimentBuckets.FULL
         val variants = json["variants"] as? JsonArray ?: invalid()
         if (variants.size !in 2..4) invalid()
         val parsed = variants.map { v ->
-            if (v !is JsonObject) invalid()
+            if (v !is JsonObject || v.keys.any { it !in VARIANT_KEYS }) invalid()
             val name = v["name"].string()?.takeIf { NAME.matches(it) } ?: invalid()
             val w = v["weight"].number() ?: invalid()
             if (w != Math.floor(w) || w < 1 || w > 1000) invalid()
-            val value = v["value"] ?: invalid()
-            if (!fits(type, value)) invalid()
-            ParsedVariant(name, w.toInt(), value)
+            val values = v["values"] as? JsonObject ?: invalid()
+            if (values.isEmpty() || values.keys.any { !PARAM_KEY.matches(it) }) invalid()
+            ParsedVariant(name, w.toInt(), values)
         }
         if (parsed.map { it.name }.toSet().size != parsed.size) invalid()
-        val metric = json["metric"] as? JsonObject ?: invalid()
-        if (metric["event"].string() == null || metric["within_hours"].number() == null) invalid()
         val startsAt = json["starts_at"].string()?.let(::parseTime) ?: invalid()
         val end = json["ends_at"] ?: invalid()
         val endsAt = if (end is JsonNull) null else end.string()?.let(::parseTime) ?: invalid()
         val priceTest = json["price_test"]?.let { it.bool() ?: invalid() } ?: false
-        return ParsedExperiment(id, parsed, startsAt, endsAt, appVersionOf(json), priceTest)
+        val condition = json["when"]?.let { parseCondition(it, 0) }
+        return ParsedExperiment(id, layer, buckets, condition, appVersionOf(json), parsed, startsAt, endsAt, priceTest)
     }
 
     private fun appVersionOf(item: JsonObject): Map<String, ConfigVersionRange>? {

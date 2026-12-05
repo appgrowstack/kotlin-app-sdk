@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notices_title">お知らせ</string>
+    <string name="notices_empty">お知らせはまだありません</string>
+    <string name="notices_mark_all_read">すべて既読</string>
+    <string name="notices_mark_all_read_question">すべてのお知らせを既読にしますか？</string>
+    <string name="notices_mark_all_read_confirm">すべてを既読にする</string>
+    <string name="notices_cancel">キャンセル</string>
+    <string name="notices_close">閉じる</string>
+    <string name="notices_open_link">開く</string>
+    <string name="notices_see">見る</string>
+    <string name="notices_ok">OK</string>
+    <string name="notices_yesterday">昨日</string>
+    <string name="notices_bell">お知らせ</string>
+    <string name="notices_unread">未読 %1$d件</string>
+    <string name="notices_kind_announcement">お知らせ</string>
+    <string name="notices_kind_feature">新機能</string>
+    <string name="notices_kind_maintenance">メンテナンス</string>
+    <string name="notices_kind_support_reply">問い合わせ</string>
+</resources>

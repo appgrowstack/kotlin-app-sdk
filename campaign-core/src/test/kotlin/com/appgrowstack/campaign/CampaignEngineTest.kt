@@ -2,6 +2,7 @@ package com.appgrowstack.campaign
 
 import com.appgrowstack.campaign.testing.CampaignEventRecorder
 import com.appgrowstack.campaign.testing.FakeCampaignClock
+import com.appgrowstack.campaign.testing.FakeCampaignParams
 import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import com.appgrowstack.campaign.testing.FakeImagePrefetcher
 import kotlinx.coroutines.CancellationException
@@ -10,6 +11,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -52,10 +55,6 @@ class CampaignEngineTest {
         "badge" to CampaignField.string(), "count" to CampaignField.int(), "emphasize" to CampaignField.bool(),
         "image" to CampaignField.image(),
     ))
-    private val whatsNew = plain("whats_new", mapOf(
-        "headline" to CampaignField.text(maxChars = 20), "body" to CampaignField.text(maxChars = 60),
-        "image" to CampaignField.image(), "primary_label" to CampaignField.text(required = false, maxChars = 16),
-    ))
     private val paywallClosed = ObservedEvent("paywall_closed", mapOf("result" to CampaignValue.of("continue_free"), "source" to CampaignValue.of("habit_limit")))
 
     private fun caseSet(name: String, change: (JsonObject) -> JsonObject = { it }): String {
@@ -69,6 +68,7 @@ class CampaignEngineTest {
         appVersion: String = "3.3.0",
         stored: CampaignStoredState? = CampaignStoredState(firstSeenAt = start - 10 * 86_400_000L, lastAppVersion = appVersion),
         firstSeenAt: Long? = null,
+        val params: CampaignParams = CampaignParams.None,
     ) {
         val fetcher = FakeCampaignSetFetcher()
         val storage = InMemoryCampaignStorage(state = stored)
@@ -83,7 +83,7 @@ class CampaignEngineTest {
         fun engine(appVersion: String) = CampaignEngine(
             context = context.copy(appVersion = appVersion),
             person = { person },
-            placements = listOf(trialOffer, banner, whatsNew, CampaignPlacement.system("review_ask"), CampaignSurvey.placement),
+            placements = listOf(trialOffer, banner, CampaignPlacement.system("review_ask"), CampaignSurvey.placement),
             facts = listOf(
                 CampaignFact.device("is_premium", CampaignFactType.BOOL) { CampaignValue.of(false) },
                 CampaignFact.device("has_trial_grant", CampaignFactType.BOOL) { CampaignValue.of(false) },
@@ -106,6 +106,7 @@ class CampaignEngineTest {
             isBusy = busy,
             clock = clock,
             images = FakeImagePrefetcher(),
+            params = params,
         )
 
         suspend fun load(body: String) {
@@ -148,23 +149,38 @@ class CampaignEngineTest {
         assertEquals(listOf("campaign_eligible", "campaign_shown", "campaign_tapped", "campaign_action_completed"), h.recorder.events.map { it.name })
     }
 
+    private fun headlineFromParam(set: JsonObject): JsonObject {
+        val campaign = set.getValue("campaigns").jsonArray.single().jsonObject
+        val show = campaign.getValue("show").jsonObject
+        val values = JsonObject(show.getValue("values").jsonObject + ("headline" to JsonObject(mapOf("param" to JsonPrimitive("trial.headline")))))
+        val changed = JsonObject(campaign + ("show" to JsonObject(show + ("values" to values))))
+        return JsonObject(set + ("campaigns" to JsonArray(listOf(changed))))
+    }
+
     @Test
-    fun aShownVariantIsRecordedOnItsEvents() = runTest {
-        val h = Harness()
-        h.load(caseSet("variant-second"))
+    fun aParamInTheValuesIsReadFromConfigAndExposedWhenShown() = runTest {
+        val params = FakeCampaignParams(mapOf("trial.headline" to CampaignValue.of("2日間、ぜんぶ使えます")))
+        val h = Harness(params = params)
+        h.load(caseSet("show-after-paywall", ::headlineFromParam))
         h.engine.receive(paywallClosed)
 
         val offer = assertNotNull(h.engine.offer(trialOffer))
         assertEquals("2日間、ぜんぶ使えます", offer.values.headline)
-        assertEquals("warm", offer.presentation.variant)
-        val eligible = h.recorder.named("campaign_eligible").single()
-        assertEquals(CampaignValue.of("warm"), eligible.params["variant"])
-        assertEquals(CampaignValue.of(5), eligible.params["policy_version"])
-        val shown = h.recorder.named("campaign_shown").single()
-        assertEquals(CampaignValue.of("warm"), shown.params["variant"])
+        assertEquals(listOf("trial.headline"), offer.presentation.params)
+        assertEquals(listOf("trial.headline"), params.exposed)
+        assertTrue(h.recorder.events.none { "variant" in it.params })
+    }
 
-        h.engine.dismiss(offer.presentation, CampaignDismissal.SECONDARY)
-        assertEquals(CampaignValue.of("warm"), h.recorder.named("campaign_dismissed").single().params["variant"])
+    @Test
+    fun aParamWithNoValueFallsBackToTheTextKey() = runTest {
+        val params = FakeCampaignParams()
+        val h = Harness(params = params)
+        h.load(caseSet("show-after-paywall", ::headlineFromParam))
+        h.engine.receive(paywallClosed)
+
+        assertNull(h.engine.offer(trialOffer))
+        assertTrue(params.exposed.isEmpty())
+        assertEquals(CampaignValue.of("missing_locale"), h.recorder.named("campaign_skipped").single().params["reason"])
     }
 
     @Test
@@ -193,7 +209,7 @@ class CampaignEngineTest {
     @Test
     fun heldOutTurnsCountLikeShownOnes() = runTest {
         val h = Harness(person = "user-1")
-        h.load(caseSet("show-after-paywall"))
+        h.load(withHoldout("show-after-paywall", userOneHeldOut))
         h.engine.receive(paywallClosed)
 
         assertNull(h.engine.presenting.value)
@@ -203,22 +219,24 @@ class CampaignEngineTest {
         assertTrue(h.engine.history.shownAt.isEmpty())
     }
 
-    private fun withHoldout(name: String, holdout: Double): String = caseSet(name) { set ->
+    private val userOneHeldOut = JsonArray(listOf(JsonPrimitive(260), JsonPrimitive(460)))
+
+    private fun withHoldout(name: String, holdout: JsonElement): String = caseSet(name) { set ->
         JsonObject(set + ("campaigns" to JsonArray(set.getValue("campaigns").jsonArray.map { campaign ->
-            JsonObject(campaign.jsonObject + ("holdout" to JsonPrimitive(holdout)))
+            JsonObject(campaign.jsonObject + ("holdout" to holdout))
         })))
     }
 
     @Test
     fun aSideOnceDecidedStaysWhenTheHoldoutChanges() = runTest {
         val h = Harness(person = "user-1")
-        h.load(caseSet("show-after-paywall"))
+        h.load(withHoldout("show-after-paywall", userOneHeldOut))
         h.engine.receive(paywallClosed)
-        assertEquals(mapOf("trial-2days-after-feature" to Experiment.Side.HOLDOUT), h.engine.sides)
-        assertEquals(mapOf("trial-2days-after-feature" to Experiment.Side.HOLDOUT), h.storage.loadState()?.sides)
+        assertEquals(mapOf("trial-2days-after-feature" to CampaignSide.HOLDOUT), h.engine.sides)
+        assertEquals(mapOf("trial-2days-after-feature" to CampaignSide.HOLDOUT), h.storage.loadState()?.sides)
 
         h.clock.advance(25 * 3_600_000L)
-        h.load(withHoldout("show-after-paywall", 0.0))
+        h.load(withHoldout("show-after-paywall", JsonNull))
         h.engine.receive(paywallClosed)
 
         assertNull(h.engine.presenting.value)
@@ -227,7 +245,7 @@ class CampaignEngineTest {
 
     @Test
     fun theSideIsKeptAsTheSwiftSdkKeepsIt() {
-        val state = CampaignStoredState(firstSeenAt = 0, sides = mapOf("a" to Experiment.Side.HOLDOUT, "b" to Experiment.Side.TREATMENT))
+        val state = CampaignStoredState(firstSeenAt = 0, sides = mapOf("a" to CampaignSide.HOLDOUT, "b" to CampaignSide.TREATMENT))
         val text = Json.encodeToString(CampaignStoredState.serializer(), state)
         assertTrue(""""sides":{"a":"holdout","b":"treatment"}""" in text, text)
         assertEquals(state, Json.decodeFromString(CampaignStoredState.serializer(), text))
@@ -349,9 +367,9 @@ class CampaignEngineTest {
     }
 
     @Test
-    fun anUpdateRecordsAppUpdatedAndTriggersWhatsNew() = runTest {
+    fun anUpdateRecordsAppUpdated() = runTest {
         val h = Harness(appVersion = "3.2.0")
-        h.load(caseSet("type-whats-new-show"))
+        h.load(caseSet("show-after-paywall"))
         h.recorder.events.clear()
 
         val updated = h.engine("3.3.0")
@@ -360,7 +378,7 @@ class CampaignEngineTest {
 
         val event = h.recorder.named("app_updated").single()
         assertEquals(CampaignValue.of("3.2.0"), event.params["from_version"])
-        assertEquals("whats-new-3-3-0-auto-check", updated.presenting.value?.campaign)
+        assertEquals(CampaignValue.of("3.3.0"), event.params["to_version"])
     }
 
     @Test
@@ -422,7 +440,7 @@ class CampaignEngineTest {
              "triggers":[{"id":"after","event":"$trigger","where":null,"wait_seconds":0}],
              "audience":null,
              "limits":{"max_shown":1,"min_hours_between":0,"after_dismiss_days":30,"after_action_days":null,"not_after_in_launch":[{"event":"paywall_closed","where":null}]},
-             "holdout":0,
+             "layer":"survey-why-not-premium","holdout":null,
              "show":{"placement":"survey","values":$values},
              "on_tap":{"action":"submit_answer","args":{}},
              "goals":[{"event":"survey_answered","where":null,"within_hours":1}]}

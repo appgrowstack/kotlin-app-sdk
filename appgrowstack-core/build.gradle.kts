@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     api(libs.coroutines.core)
-    implementation(libs.serialization.json)
+    api(libs.serialization.json)
     testImplementation(kotlin("test"))
     testImplementation(libs.coroutines.test)
 }

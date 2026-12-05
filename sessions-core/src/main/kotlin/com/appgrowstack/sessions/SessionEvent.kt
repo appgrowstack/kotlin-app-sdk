@@ -93,7 +93,6 @@ public enum class SessionReplayMode(public val wire: String) {
 }
 
 public enum class SessionReplayStopReason(public val wire: String) {
-    LOW_POWER("low_power"),
     THERMAL("thermal"),
     BATTERY("battery"),
     DEGRADED("degraded"),

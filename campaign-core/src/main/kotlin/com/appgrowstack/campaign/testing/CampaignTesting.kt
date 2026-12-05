@@ -4,6 +4,9 @@ import com.appgrowstack.campaign.CampaignClock
 import com.appgrowstack.campaign.CampaignEvent
 import com.appgrowstack.campaign.CampaignFetchResult
 import com.appgrowstack.campaign.CampaignImagePrefetcher
+import com.appgrowstack.campaign.CampaignParamType
+import com.appgrowstack.campaign.CampaignParams
+import com.appgrowstack.campaign.CampaignValue
 import com.appgrowstack.campaign.CampaignSetFetcher
 import kotlinx.coroutines.yield
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -42,4 +45,18 @@ public class CampaignEventRecorder {
 
 public class FakeImagePrefetcher(private val ready: Boolean = true) : CampaignImagePrefetcher {
     override suspend fun prefetch(url: String): Boolean = ready
+}
+
+public class FakeCampaignParams(private val values: Map<String, CampaignValue> = emptyMap()) : CampaignParams {
+    public val read: MutableList<String> = CopyOnWriteArrayList()
+    public val exposed: MutableList<String> = CopyOnWriteArrayList()
+
+    override fun read(key: String, type: CampaignParamType): CampaignValue? {
+        read += key
+        return values[key]
+    }
+
+    override fun expose(key: String) {
+        exposed += key
+    }
 }

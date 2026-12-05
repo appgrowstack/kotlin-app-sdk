@@ -78,35 +78,6 @@
       "template": "review_ask",
       "fields": {}
     },
-    "whats_new": {
-      "kind": "modal",
-      "since": {
-        "ios": "3.3.0",
-        "android": "3.3.0"
-      },
-      "template": "whats_new",
-      "fields": {
-        "headline": {
-          "type": "text",
-          "required": true,
-          "max_chars": 20
-        },
-        "body": {
-          "type": "text",
-          "required": true,
-          "max_chars": 60
-        },
-        "image": {
-          "type": "image",
-          "required": false
-        },
-        "primary_label": {
-          "type": "text",
-          "required": false,
-          "max_chars": 16
-        }
-      }
-    },
     "cross_promo": {
       "kind": "modal",
       "since": {

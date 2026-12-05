@@ -14,12 +14,18 @@ import com.appgrowstack.screens.ScreenRestoreResult
 import com.appgrowstack.screens.ScreenStore
 import java.util.concurrent.CopyOnWriteArrayList
 
-public class FakeScreenDecider(public var decisions: Map<String, ScreenDecision> = emptyMap()) : ScreenDecider {
+public class FakeScreenDecider(
+    public var decisions: Map<String, ScreenDecision> = emptyMap(),
+    public var exposures: List<ScreenEvent> = emptyList(),
+) : ScreenDecider {
     public val shown: MutableList<String> = CopyOnWriteArrayList()
     public val closed: MutableList<Pair<String, Boolean>> = CopyOnWriteArrayList()
 
     override suspend fun decide(placement: String): ScreenDecision = decisions[placement] ?: ScreenDecision.Skip("no_campaign")
-    override suspend fun shown(campaign: String) { shown += campaign }
+    override suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> {
+        shown += decision.campaign
+        return exposures
+    }
     override suspend fun closed(campaign: String, purchased: Boolean) { closed += campaign to purchased }
 }
 

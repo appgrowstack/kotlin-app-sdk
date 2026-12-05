@@ -27,6 +27,12 @@ class BridgeCasesTest {
         for (file in files) run(file)
     }
 
+    private fun withoutCampaignVariant(json: JsonElement): JsonElement = when (json) {
+        is JsonObject -> JsonObject(json.filterKeys { it != "variant" }.mapValues { withoutCampaignVariant(it.value) })
+        is JsonArray -> JsonArray(json.map(::withoutCampaignVariant))
+        else -> json
+    }
+
     private fun JsonElement.str(): String = jsonPrimitive.content
     private fun JsonElement.strOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
 
@@ -43,7 +49,6 @@ class BridgeCasesTest {
         val placement = ScreenPlacement(p.getValue("placement").str(), setOf(kind), screenFacts.toSet(), inline)
         val decision = ScreenDecision.Show(
             campaign = p.getValue("campaign").str(),
-            variant = p.getValue("variant").strOrNull(),
             screen = screen,
             screens = mapOf(screen.id to screen),
             setVersion = p.getValue("set_version").str().toInt(),
@@ -57,6 +62,18 @@ class BridgeCasesTest {
                 period = it.getValue("period").str(),
                 hasIntroOffer = it.getValue("has_intro_offer").str().toBoolean(),
                 pricePerMonth = it["price_per_month"]?.str(),
+                introOffer = it["intro_offer"]?.jsonObject?.let { o ->
+                    ScreenIntroOffer(
+                        o.getValue("price").str(), o.getValue("period").str(), o.getValue("period_count").str().toInt(),
+                        o.getValue("cycles").str().toInt(), o.getValue("payment_mode").str(), o.getValue("renewal_price").str(),
+                    )
+                },
+                commitment = it["commitment"]?.jsonObject?.let { o ->
+                    ScreenCommitment(
+                        o.getValue("package_id").str(), o.getValue("price").str(), o.getValue("installments").str().toInt(),
+                        o.getValue("total_price").str(),
+                    )
+                },
             )
         }
         val facts = setup.getValue("facts").jsonObject.mapValues { it.value.jsonPrimitive }
@@ -86,10 +103,10 @@ class BridgeCasesTest {
             })
             val where = "${file.name} step $index"
             val reply = expect.getValue("reply")
-            if (reply is JsonNull) assertEquals(null, step.reply, where) else assertEquals(reply, Json.parseToJsonElement(step.reply!!), where)
+            if (reply is JsonNull) assertEquals(null, step.reply, where) else assertEquals(withoutCampaignVariant(reply), Json.parseToJsonElement(step.reply!!), where)
             assertEquals(expect.getValue("effects"), JsonArray(step.effects.map { it.toJson() }), where)
             assertEquals(
-                expect.getValue("events"),
+                withoutCampaignVariant(expect.getValue("events")),
                 JsonArray(step.events.map { JsonObject(mapOf("name" to JsonPrimitive(it.name), "props" to it.params)) }),
                 where,
             )

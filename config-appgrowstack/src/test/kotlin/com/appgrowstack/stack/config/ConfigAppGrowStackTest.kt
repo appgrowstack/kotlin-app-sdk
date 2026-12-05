@@ -69,9 +69,9 @@ class ConfigAppGrowStackTest {
     @Test
     fun theAssignmentComesFromTheStack() {
         val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c").configAssignment()
-        assertEquals(com.appgrowstack.config.ConfigAssignment("9774d56d682e549c", com.appgrowstack.config.ConfigAssignmentSource.ANDROID_ID), withId)
+        assertEquals(com.appgrowstack.experiment.Assignment("9774d56d682e549c", com.appgrowstack.experiment.AssignmentSource.ANDROID_ID), withId)
         val without = AppGrowStack("pk_x", installId = "AB", app = app).configAssignment()
-        assertEquals(com.appgrowstack.config.ConfigAssignmentSource.INSTALL_ID, without.source)
+        assertEquals(com.appgrowstack.experiment.AssignmentSource.INSTALL_ID, without.source)
         assertEquals("ab", without.id)
     }
 }

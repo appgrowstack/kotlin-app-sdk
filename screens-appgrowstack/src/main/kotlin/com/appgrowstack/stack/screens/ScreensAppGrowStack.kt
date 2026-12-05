@@ -4,6 +4,7 @@ import com.appgrowstack.campaign.CampaignEngine
 import com.appgrowstack.campaign.CampaignPlacementDecision
 import com.appgrowstack.campaign.CampaignPriceTier
 import com.appgrowstack.campaign.CampaignScreenBundle
+import com.appgrowstack.config.AppConfig
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenAction
 import com.appgrowstack.screens.ScreenBundleRef
@@ -50,6 +51,7 @@ public fun List<CampaignPriceTier>.offeringFor(tier: String?): String? =
 public class CampaignScreenDecider(
     private val engine: CampaignEngine,
     private val priceTier: () -> String? = { null },
+    private val priceExposure: () -> ScreenEvent? = { null },
 ) : ScreenDecider {
     override suspend fun decide(placement: String): ScreenDecision = when (val decision = engine.place(placement)) {
         is CampaignPlacementDecision.Skip -> ScreenDecision.Skip(decision.reason)
@@ -61,19 +63,21 @@ public class CampaignScreenDecider(
                 val tier = priceTier()
                 ScreenDecision.Show(
                     campaign = decision.campaign,
-                    variant = decision.variant,
                     screen = screen,
                     screens = decision.screens.values.mapNotNull { it.toScreenBundle() }.associateBy { it.id },
                     setVersion = decision.setVersion,
                     priceTier = tier,
                     offering = engine.set?.pricing.orEmpty().offeringFor(tier),
+                    params = decision.params,
                 )
             }
         }
     }
 
-    override suspend fun shown(campaign: String) {
-        engine.screenShown(campaign)
+    override suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> {
+        engine.screenShown(decision.campaign, decision.params)
+        val pricedPaywall = decision.screen.kind == ScreenKind.PAYWALL && decision.priceTier != null
+        return listOfNotNull(if (pricedPaywall) priceExposure() else null)
     }
 
     override suspend fun closed(campaign: String, purchased: Boolean) {
@@ -90,10 +94,15 @@ public fun AppGrowStack.remoteScreens(
     actions: Map<String, ScreenAction> = emptyMap(),
     urlHosts: Set<String> = emptySet(),
     onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
+    config: AppConfig? = null,
 ): RemoteScreens {
     record(startEvent())
     return RemoteScreens(
-        decider = CampaignScreenDecider(engine) { segments.priceTier() },
+        decider = CampaignScreenDecider(
+            engine,
+            priceTier = { segments.priceTier() },
+            priceExposure = { segments.priceExposure(config?.setVersion ?: 0)?.let { ScreenEvent(it.name, it.params) } },
+        ),
         placements = placements,
         bundles = ScreenBundleStore(directory),
         store = store,

@@ -1,0 +1,614 @@
+{
+  "description": "中核の実験の割り当て（docs/design/experimentation.md 3.3節）。1段階目でレイヤーの中の位置（layer.json）を出し、buckets [from, to) に入らなければ in=false。入れば variant.json の式で案を選ぶ。propensity は重み÷重みの和を小数6桁。本人の端末は範囲を見ずに最初の案（pinned）。price_test で材料が install_id の端末は範囲の中なら最初の案（pinned）。buckets を書かない実験は [0, 1000)",
+  "vectors": [
+    {
+      "description": "全部の範囲 50:50（A1B2C3D4-0000-4000-8000-000000000001）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "全部の範囲 50:50（2000000123456789）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "2000000123456789",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 946,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "全部の範囲 50:50（inst-1）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-1",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 528,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "全部の範囲 50:50（inst-2）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-2",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 78,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "全部の範囲 50:50（inst-3）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-3",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 645,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "全部の範囲 50:50（inst-4）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-4",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 896,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（A1B2C3D4-0000-4000-8000-000000000001）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 727
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（2000000123456789）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "2000000123456789",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 946
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（inst-1）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-1",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 528
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（inst-2）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-2",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 78,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（inst-3）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-3",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 645
+      }
+    },
+    {
+      "description": "範囲の前半だけ [0, 500)（inst-4）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-4",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            500
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 896
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（A1B2C3D4-0000-4000-8000-000000000001）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（2000000123456789）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "2000000123456789",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 946,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（inst-1）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-1",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 528,
+        "index": 0,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（inst-2）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-2",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": false,
+        "bucket": 78
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（inst-3）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-3",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 645,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "範囲の後半だけ [500, 1000)（inst-4）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-4",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            500,
+            1000
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 896,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    },
+    {
+      "description": "3案 20:30:50",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-2",
+          "source": "android_id"
+        },
+        "experiment": {
+          "id": "paywall-three",
+          "layer": "paywall",
+          "weights": [
+            20,
+            30,
+            50
+          ]
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 78,
+        "index": 0,
+        "propensity": 0.2,
+        "pinned": false
+      }
+    },
+    {
+      "description": "本人の端末は範囲の外でも最初の案・確率1",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-1",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "paywall-cta-start-free",
+          "layer": "paywall",
+          "weights": [
+            50,
+            50
+          ],
+          "buckets": [
+            0,
+            1
+          ]
+        },
+        "internal": true
+      },
+      "expect": {
+        "in": true,
+        "bucket": 528,
+        "index": 0,
+        "propensity": 1,
+        "pinned": true
+      }
+    },
+    {
+      "description": "値段の案（price_test）は install_id の端末を最初の案に固定・確率1",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-3",
+          "source": "install_id"
+        },
+        "experiment": {
+          "id": "pricing-tier-up",
+          "layer": "pricing",
+          "weights": [
+            50,
+            50
+          ],
+          "price_test": true
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 85,
+        "index": 0,
+        "propensity": 1,
+        "pinned": true
+      }
+    },
+    {
+      "description": "値段の案でも app_transaction の端末は式どおり",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "inst-3",
+          "source": "app_transaction"
+        },
+        "experiment": {
+          "id": "pricing-tier-up",
+          "layer": "pricing",
+          "weights": [
+            50,
+            50
+          ],
+          "price_test": true
+        },
+        "internal": false
+      },
+      "expect": {
+        "in": true,
+        "bucket": 85,
+        "index": 1,
+        "propensity": 0.5,
+        "pinned": false
+      }
+    }
+  ]
+}

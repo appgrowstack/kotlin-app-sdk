@@ -178,8 +178,10 @@ class SessionsAppGrowStackTest {
 
     @Test
     fun theStatusesOfASegment() {
-        assertEquals(SessionReplayUploadReply.FORBIDDEN, answering(403).second.sessionReplaySink().upload(upload))
-        for (status in listOf(400, 404, 413, 415)) {
+        for (status in listOf(403, 404)) {
+            assertEquals(SessionReplayUploadReply.FORBIDDEN, answering(status).second.sessionReplaySink().upload(upload))
+        }
+        for (status in listOf(400, 413, 415)) {
             assertEquals(SessionReplayUploadReply.REJECTED, answering(status).second.sessionReplaySink().upload(upload))
         }
         for (status in listOf(401, 408, 429, 500, 503)) {

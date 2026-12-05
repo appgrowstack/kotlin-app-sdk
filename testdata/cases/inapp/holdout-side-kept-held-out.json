@@ -1,5 +1,5 @@
 {
-  "description": "前にこの端末で出さない側に決まった人は、組の holdout を 0.1 に下げても（hash 0.168 なら出す側）出さない側のまま",
+  "description": "前にこの端末で出さない側に決まった人は、組の holdout の範囲を [0, 100) に変えても（位置 360 なら出す側）出さない側のまま",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,
@@ -92,7 +92,11 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0.1,
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          0,
+          100
+        ],
         "show": {
           "placement": "trial_offer",
           "values": {
@@ -240,8 +244,11 @@
             "name": "holdout",
             "result": "stop",
             "detail": {
-              "unit": 0.168329,
-              "holdout": 0.1,
+              "bucket": 360,
+              "holdout": [
+                0,
+                100
+              ],
               "side": "holdout",
               "remembered": true
             }

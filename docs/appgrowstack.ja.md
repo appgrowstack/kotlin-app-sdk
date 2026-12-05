@@ -15,7 +15,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 - **本人の端末。**どのリクエストにも`AppGrowStack-Device`（`stack.deviceHash`）と`AppGrowStack-Install`（install id）のヘッダーも付けます。appgrowstackはこれで本人の端末を数から外し、利用者だけを数えます。`deviceId`に`Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)`を渡します。同じ署名のキーで入れ直しても、アカウントを作り直しても変わりません。送るのは`sha256(公開キー+ ":" +端末のid)`だけで、端末のidそのものは端末の外に出ません。本人は、appgrowstackのconsoleの本人のリンクをその端末で開き、同じネットワークのままアプリを開いて、端末に1回だけマークを付けます。`deviceId`を渡さなければ、乱数を`AppGrowStackStorage.deviceId`に置きます（そのときは入れ直すと変わります）
 - **答えの読み方は1つの表。** `AppGrowStackAnswer` がどのコネクタでも同じに読みます。2xxは終わり、401・403・408・429・5xxは後で送り直し、ほかの4xxは捨てます
 - **署名した組。** `AppGrowStack(signingKeys = …)`はEd25519の公開キーを2つまで受けます。`stack.setVerifier`をキャンペーンと設定の`verify`に渡すと、`signature`の合わない組は使いません
-- **群れと値段の段階。** `stack.segments.refreshIfStale()`が`GET /v1/people/me/segments`を1時間に1回まで読みます。`ids()`はキャンペーンと設定の`segments = …`に、`priceTier()`は組の`pricing`からOfferingを選ぶのに使います
+- **群れと値段の段階。** `stack.segments.refreshIfStale()`が`GET /v1/people/me/segments`を1時間に1回まで読みます。`ids()`はキャンペーンと設定の`segments = …`に、`priceTier()`は組の`pricing`からOfferingを選ぶのに使います。値段の段階が実験で決まったとき（`price_experiment`）、`priceExposure(setVersion)`が`experiment_exposed`（surface `price`・key `pricing.tier`）を起動ごとに1回返します。`remoteScreens`は、その値段のペイウォールを出した時に送ります
 - **Kotlin/JVMだけ。** Androidに依存しないので、headlessのテストからJVMでコネクタを動かせます
 
 ### コネクタ
@@ -23,12 +23,13 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 | モジュール | 機能 | 足す物 |
 |---|---|---|
 | `appgrowstack-core` | なし | `AppGrowStack`・`AppGrowStackApp`・`AppGrowStackEnvironment`・`AppGrowStackStorage` |
-| `campaign-appgrowstack` | キャンペーン | `stack.campaignSource(fallback)`: 組をサーバーから取る（ETag・304）。最初の取得が通るまでは同梱した組を使う。`stack.campaignContext`: 初めて見た日を入れたエンジンの文脈 |
+| `campaign-appgrowstack` | キャンペーン | `stack.campaignSource(fallback)`: 組をサーバーから取る（ETag・304）。最初の取得が通るまでは同梱した組を使う。`stack.campaignContext`: 初めて見た日を入れたエンジンの文脈。`config.campaignParams()`: エンジンの`params`。キャンペーンの`{ "param": "<key>" }`を設定から読む |
 | `links-appgrowstack` | リンク | `stack.attributionResolver()`: 入れた人の流入元をサーバーで決める（`POST /v1/links/attributions`）。`AttributionReporter` の `firstOpenAt` につなぐ型の `firstSeenAt` を渡す |
+| `notices-appgrowstack` | お知らせ | `stack.noticeSource()`: このインストールの言語・OS・アプリのバージョンに合うお知らせを取り（`GET /v1/notices`）、既読にする（`POST /v1/notices/read`） |
 | `support-appgrowstack` | 問い合わせ | `stack.supportTransport(uid, tokens)`: 問い合わせ・スクリーンショット・オーナーのトークンで読む返事・ヘルプの記事（`/v1/support/*`）と、アンケートや意見の画面で書いた文を送る `sendFeedback(text, campaign, choice, context, lang)`（`POST /v1/support/feedback`）。`stack.supportContext(device)`: つなぐ型の直近の記録を添えた文脈 |
 | `sessions-appgrowstack` | 行動の記録 | `stack.sessionSink()`: 軽い記録のバッチを送る `SessionSink`（`POST /v1/sessions/batches`）。サーバーが決めたリプレイの要否・残すプロパティ・`upload_token`・ライブの誘いを返す。`stack.sessionReplaySink()`: 録画の塊を送る `SessionReplaySink`（`PUT /v1/sessions/<session_id>/segments/<seq>`）。`sessionEventProps(sessions)`: 計測の出来事の props に足す `session_id` と `screen`。サーバーが出来事とセッションをつなぐ |
 | `config-appgrowstack` | リモートの設定 | `stack.configSource()`: 設定の組をサーバーから取る（`GET /v1/config/sets/<public key>`・ETag・304）。`stack.configFacts()`: 規則に使う端末の値。`stack.configAssignment()`: 案を決めるid（ANDROID_ID、無ければインストールのid）とその元 |
-| `screens-appgrowstack` | キャンペーン・リモートの画面 | `stack.remoteScreens(engine, placements, store, directory, record, actions, urlHosts)`: `screen`のキャンペーンで決める遠隔の画面。組の`pricing`がその人の値段の段階に当てたOfferingを売る。`screens.prefetch(engine, stack.screenBundleSource())`: 組のバンドルをsha256で先に取る（`GET /v1/screens/bundles/<public key>/<sha256>`） |
+| `screens-appgrowstack` | キャンペーン・リモートの画面 | `stack.remoteScreens(engine, placements, store, directory, record, actions, urlHosts, onAction, config)`: `screen`のキャンペーンで決める遠隔の画面。組の`pricing`がその人の値段の段階に当てたOfferingを売る。`screen_shown`の前に、画面のパラメーターと値段の段階の露出を送る。`screens.prefetch(engine, stack.screenBundleSource())`: 組のバンドルをsha256で先に取る（`GET /v1/screens/bundles/<public key>/<sha256>`） |
 
 ## はじめに
 

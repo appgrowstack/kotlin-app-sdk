@@ -1,5 +1,10 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.experiment.AssignmentSource
+import com.appgrowstack.experiment.Experiment
+import com.appgrowstack.experiment.ExperimentAssignment
+import com.appgrowstack.experiment.ExperimentSpec
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
@@ -7,6 +12,7 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ConfigSegmentsTest {
     private val now = Instant.parse("2026-12-10T03:00:00Z")
@@ -17,14 +23,15 @@ class ConfigSegmentsTest {
             {"when":{"segment":"power_free"},"value":"power"},
             {"when":{"all":[{"segment":"paid","not":true},{"fact":"lang","eq":"ja"}]},"value":"free_ja"}
           ]},
-          "paywall_headline":{"type":"string","default":"a","experiment":{"id":"headline-1","variants":[{"name":"a","weight":1,"value":"a"},{"name":"b","weight":1,"value":"b"}],
-            "metric":{"event":"purchase_completed","within_hours":168},"starts_at":"2026-12-01T00:00:00Z","ends_at":null}}
-        }}
+          "paywall_headline":{"type":"string","default":"a"}
+        },
+        "experiments":[{"id":"headline-1","layer":"paywall","variants":[{"name":"a","weight":1,"values":{"paywall_headline":"a"}},{"name":"b","weight":1,"values":{"paywall_headline":"b"}}],
+          "starts_at":"2026-12-01T00:00:00Z","ends_at":null}]}
     """.trimIndent()
 
-    private fun session(segments: Set<String>, source: ConfigAssignmentSource = ConfigAssignmentSource.ANDROID_ID, record: (ConfigEvent) -> Unit = {}) = ConfigSession(
+    private fun session(segments: Set<String>, source: AssignmentSource = AssignmentSource.ANDROID_ID, record: (ConfigEvent) -> Unit = {}) = ConfigSession(
         setText = set, facts = { if (it == "lang") JsonPrimitive("ja") else null },
-        assignment = ConfigAssignment("a1b2c3d4e5f60718", source), internal = false, now = now, record = record, segments = segments,
+        assignment = Assignment("a1b2c3d4e5f60718", source), internal = false, now = now, record = record, segments = segments,
     )
 
     @Test
@@ -37,23 +44,38 @@ class ConfigSegmentsTest {
     @Test
     fun aBrokenSegmentConditionMakesTheFlagInvalid() {
         val bad = set.replace("""{"segment":"power_free"}""", """{"segment":"power_free","eq":true}""")
-        val s = ConfigSession(setText = bad, facts = { null }, assignment = ConfigAssignment("x", ConfigAssignmentSource.INSTALL_ID), internal = false, now = now)
+        val s = ConfigSession(setText = bad, facts = { null }, assignment = Assignment("x", AssignmentSource.INSTALL_ID), internal = false, now = now)
         assertEquals(ConfigValueSource.FALLBACK, s.read("home_tip", ConfigFlagType.STRING, JsonPrimitive("app")).source)
     }
 
     @Test
-    fun exposureCarriesTheAssignmentSource() {
-        for (source in ConfigAssignmentSource.entries) {
+    fun exposureCarriesTheAssignmentSourceAndIsSentOnlyWhenExposed() {
+        for (source in AssignmentSource.entries) {
             val events = mutableListOf<ConfigEvent>()
-            session(emptySet(), source) { events += it }.read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app"))
-            assertEquals(JsonPrimitive(source.wire), events.single().params["assignment_source"])
+            val s = session(emptySet(), source) { events += it }
+            s.read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app"))
+            assertTrue(events.isEmpty())
+            s.expose("paywall_headline")
+            s.expose("paywall_headline")
+            val exposed = events.single()
+            assertEquals(ConfigSession.EXPOSED, exposed.name)
+            assertEquals(JsonPrimitive(source.wire), exposed.params["assignment_source"])
+            assertEquals(JsonPrimitive("param"), exposed.params["surface"])
         }
     }
 
     @Test
+    fun exposingAKeyThatWasNotReadSendsNothing() {
+        val events = mutableListOf<ConfigEvent>()
+        session(emptySet()) { events += it }.expose("paywall_headline")
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
     fun theVariantFollowsTheAssignmentId() {
-        val expected = ConfigExperiment.variant("gamification-app", "a1b2c3d4e5f60718", "headline-1", listOf(1, 1), false).index
-        assertEquals(listOf("a", "b")[expected], session(emptySet()).read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app")).variant)
+        val assignment = Assignment("a1b2c3d4e5f60718", AssignmentSource.ANDROID_ID)
+        val expected = Experiment.assign("gamification-app", assignment, ExperimentSpec("headline-1", "paywall", listOf(1, 1)), internal = false) as ExperimentAssignment.In
+        assertEquals(listOf("a", "b")[expected.index], session(emptySet()).read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app")).variant)
     }
 
     @Test
@@ -62,7 +84,7 @@ class ConfigSegmentsTest {
         val events = mutableListOf<ConfigEvent>()
         val config = AppConfig(
             source = ConfigSetSource { ConfigFetchResult.Fetched(set, "\"v4\"") }, storage = storage,
-            assignment = { ConfigAssignment("x", ConfigAssignmentSource.ANDROID_ID) }, facts = { emptyMap() },
+            assignment = { Assignment("x", AssignmentSource.ANDROID_ID) }, facts = { emptyMap() },
             record = { events += it }, verify = { false },
         )
         assertFalse(config.refresh())

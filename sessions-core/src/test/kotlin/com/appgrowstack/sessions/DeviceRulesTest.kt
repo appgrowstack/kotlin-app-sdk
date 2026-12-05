@@ -39,12 +39,11 @@ class DeviceRulesTest {
 
     @Test
     fun restReasonsInOrder() {
-        assertEquals(SessionReplayStopReason.LOW_POWER, SessionRules.replayRest(true, true, 5, false))
-        assertEquals(SessionReplayStopReason.THERMAL, SessionRules.replayRest(false, true, 5, false))
-        assertEquals(SessionReplayStopReason.BATTERY, SessionRules.replayRest(false, false, 19, false))
-        assertNull(SessionRules.replayRest(false, false, 19, true))
-        assertNull(SessionRules.replayRest(false, false, 20, false))
-        assertNull(SessionRules.replayRest(false, false, -1, false))
+        assertEquals(SessionReplayStopReason.THERMAL, SessionRules.replayRest(true, 5, false))
+        assertEquals(SessionReplayStopReason.BATTERY, SessionRules.replayRest(false, 19, false))
+        assertNull(SessionRules.replayRest(false, 19, true))
+        assertNull(SessionRules.replayRest(false, 20, false))
+        assertNull(SessionRules.replayRest(false, -1, false))
     }
 
     @Test
@@ -58,7 +57,9 @@ class DeviceRulesTest {
     @Test
     fun frameIsOneDpOnePixelAndCapped() {
         assertEquals(SessionPixelSize(360, 800), SessionRules.replayFrameSize(1080, 2400, 3f))
-        assertEquals(SessionPixelSize(4096, 10), SessionRules.replayFrameSize(9000, 10, 0f))
+        assertEquals(SessionPixelSize(390, 867), SessionRules.replayFrameSize(1440, 3200, 3.5f))
+        assertEquals(SessionPixelSize(390, 520), SessionRules.replayFrameSize(1600, 2133, 2f))
+        assertEquals(SessionPixelSize(390, 1), SessionRules.replayFrameSize(9000, 10, 0f))
         assertNull(SessionRules.replayFrameSize(0, 2400, 3f))
     }
 
@@ -83,53 +84,70 @@ class DeviceRulesTest {
 }
 
 class ReplayShotsTest {
-    private val interval = 1000L
+    private val gaps = SessionReplayShots.Gaps(intervalMs = 2000, eventMs = 300)
 
     @Test
-    fun aNewWindowWaitsThreeTenthsOrTheInterval() {
+    fun aNewWindowWaitsThreeTenthsAndAShotPlansTheNextOneAtTheInterval() {
         val shots = SessionReplayShots()
-        assertEquals(1000L, shots.attached(0, "home", interval))
-        assertNull(shots.drawn(100, true, "home", interval))
-        assertEquals(SessionReplayShots.Step.Take, shots.due(1000, busy = false, intervalMs = interval))
-        shots.took(1000)
-        assertEquals(2000L, shots.drawn(1100, true, "home", interval))
+        assertEquals(300L, shots.attached(0, "home", gaps))
+        assertNull(shots.drawn(100, true, "home", gaps))
+        assertEquals(SessionReplayShots.Step.Take, shots.due(300, busy = false, gaps = gaps))
+        assertEquals(2300L, shots.took(300, gaps))
+        assertNull(shots.drawn(400, true, "home", gaps))
     }
 
     @Test
-    fun aNewScreenReplacesThePlannedShot() {
+    fun aNewScreenComesSoonEvenInsideTheInterval() {
         val shots = SessionReplayShots()
-        shots.took(10_000)
-        assertEquals(11_000L, shots.drawn(10_100, true, null, interval))
-        assertEquals(11_100L, shots.drawn(10_800, true, "detail", interval))
-        assertEquals(15_300L, shots.drawn(15_000, true, "home", interval))
+        shots.took(10_000, gaps)
+        assertEquals(10_400L, shots.drawn(10_100, true, "detail", gaps))
+    }
+
+    @Test
+    fun aTriggerWaitsForTheEventGapAfterTheLastShot() {
+        val shots = SessionReplayShots()
+        shots.took(10_000, gaps.copy(eventMs = 1000))
+        assertEquals(11_000L, shots.drawn(10_100, true, "detail", gaps.copy(eventMs = 1000)))
+    }
+
+    @Test
+    fun aNewScreenWaitsWhileItKeepsDrawingButNotLongerThanASecond() {
+        val shots = SessionReplayShots()
+        shots.took(0, gaps)
+        assertEquals(10_300L, shots.drawn(10_000, true, "detail", gaps))
+        assertEquals(10_300L, shots.drawn(10_016, true, "detail", gaps))
+        assertEquals(10_500L, shots.drawn(10_300, true, "detail", gaps))
+        assertEquals(11_000L, shots.drawn(10_800, true, "detail", gaps))
+        assertNull(shots.drawn(10_900, true, "detail", gaps))
+        assertEquals(SessionReplayShots.Step.Take, shots.due(11_000, busy = false, gaps = gaps))
     }
 
     @Test
     fun aTapAndADragPlanTheirOwnDelays() {
         val shots = SessionReplayShots()
-        shots.took(0)
+        shots.took(0, gaps)
         shots.touchDown()
-        assertEquals(SessionReplayShots.Step.Skip, shots.due(5000, busy = false, intervalMs = interval))
-        assertEquals(5500L, shots.touchUp(5000, dragged = false, intervalMs = interval))
-        assertEquals(6200L, shots.touchUp(6000, dragged = true, intervalMs = interval))
+        assertEquals(SessionReplayShots.Step.Skip, shots.due(5000, busy = false, gaps = gaps))
+        assertEquals(5500L, shots.touchUp(5000, dragged = false, gaps = gaps))
+        assertEquals(6200L, shots.touchUp(6000, dragged = true, gaps = gaps))
         assertTrue(shots.settling)
-        assertEquals(6500L, shots.drawn(6300, true, null, interval))
-        assertEquals(SessionReplayShots.Step.Take, shots.due(6500, busy = false, intervalMs = interval))
+        assertEquals(6500L, shots.drawn(6300, true, null, gaps))
+        assertEquals(SessionReplayShots.Step.Take, shots.due(6500, busy = false, gaps = gaps))
         assertFalse(shots.settling)
     }
 
     @Test
     fun aBusyEncoderPutsTheShotOff() {
         val shots = SessionReplayShots()
-        shots.took(0)
-        assertEquals(SessionReplayShots.Step.Later(5200), shots.due(5000, busy = true, intervalMs = interval))
+        shots.took(0, gaps)
+        assertEquals(SessionReplayShots.Step.Later(5200), shots.due(5000, busy = true, gaps = gaps))
     }
 
     @Test
     fun nothingIsPlannedWhileTheRecordingRests() {
         val shots = SessionReplayShots()
-        shots.touchUp(0, dragged = true, intervalMs = interval)
-        assertNull(shots.drawn(100, false, null, interval))
+        shots.touchUp(0, dragged = true, gaps = gaps)
+        assertNull(shots.drawn(100, false, null, gaps))
         assertFalse(shots.settling)
     }
 
@@ -137,11 +155,60 @@ class ReplayShotsTest {
     fun comingBackForgetsTheFingerAndTheDrag() {
         val shots = SessionReplayShots()
         shots.touchDown()
-        shots.touchUp(0, dragged = true, intervalMs = interval)
+        shots.touchUp(0, dragged = true, gaps = gaps)
         shots.touchDown()
         shots.enteredForeground()
         assertFalse(shots.touching)
         assertFalse(shots.settling)
+    }
+}
+
+class ReplayPaceTest {
+    @Test
+    fun withoutCostOrBytesAShotEveryTwoSecondsAndTriggersAfterThreeTenths() {
+        val pace = SessionReplayPace()
+        assertEquals(2000L, pace.intervalMs(false))
+        assertEquals(300L, pace.eventGapMs(false, 0))
+        assertEquals(500L, pace.intervalMs(true))
+    }
+
+    @Test
+    fun costlyFramesStretchOnlyTheIdleShotsAndTriggersStayQuickInsideTheBudget() {
+        val pace = SessionReplayPace()
+        repeat(24) { pace.spent(75.0, it * 2500L) }
+        assertEquals(2500L, pace.intervalMs(false))
+        assertEquals(300L, pace.eventGapMs(false, 60_000))
+        repeat(64) { pace.spent(75.0, 61_000L + it * 900) }
+        assertEquals(2500L, pace.eventGapMs(false, 118_700))
+        assertEquals(300L, pace.eventGapMs(false, 200_000))
+    }
+
+    @Test
+    fun bytesOverTheMinuteBudgetStretchTheIntervalAndTwiceThatHoldsTriggers() {
+        val pace = SessionReplayPace()
+        repeat(20) { pace.sent(30_000, it * 1000L) }
+        assertEquals(3000L, pace.intervalMs(false))
+        assertEquals(300L, pace.eventGapMs(false, 20_000))
+        for (i in 20 until 41) pace.sent(30_000, i * 1000L)
+        assertEquals(3000L, pace.eventGapMs(false, 41_000))
+        for (i in 41 until 61) pace.sent(0, i * 1000L)
+        assertEquals(2000L, pace.intervalMs(false))
+    }
+
+    @Test
+    fun lowPowerKeepsRecordingWithIdleShotsEveryEightSeconds() {
+        val pace = SessionReplayPace()
+        pace.lowPower = true
+        assertEquals(8000L, pace.intervalMs(false))
+        assertEquals(300L, pace.eventGapMs(false, 0))
+        assertEquals(500L, pace.intervalMs(true))
+    }
+
+    @Test
+    fun eightSecondsIsTheLongest() {
+        val pace = SessionReplayPace()
+        repeat(20) { pace.spent(2000.0, it * 8000L) }
+        assertEquals(8000L, pace.intervalMs(false))
     }
 }
 

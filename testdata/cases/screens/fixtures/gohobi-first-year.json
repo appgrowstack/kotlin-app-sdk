@@ -1,0 +1,18 @@
+{
+  "description": "ごほうび習慣の閉じた後の例。年額に1年目の値段（¥5,000・2年目から¥6,000）が付き、この人は使える",
+  "langs": ["ja", "en"],
+  "region": "JP",
+  "facts": { "achieved_since_trial_ended": 9, "days_since_trial_ended": 6 },
+  "products": [
+    {
+      "package_id": "$rc_annual",
+      "product_id": "gohobi.pro.annual.notrial",
+      "price": "¥6,000",
+      "price_per_month": "¥500",
+      "period": "year",
+      "has_intro_offer": true,
+      "intro_offer": { "price": "¥5,000", "period": "year", "period_count": 1, "cycles": 1, "payment_mode": "pay_up_front", "renewal_price": "¥6,000" }
+    }
+  ],
+  "manifest": { "features": ["auto_check", "habits", "photo"], "reviews": [], "deadline_facts": [] }
+}

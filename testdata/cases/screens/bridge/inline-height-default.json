@@ -7,7 +7,6 @@
       "kind": "card",
       "placement": "home_top",
       "campaign": "paywall_locked_feature",
-      "variant": "dark_gold",
       "price_tier": null,
       "set_version": 12,
       "inline_height": {
@@ -116,7 +115,6 @@
               "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
               "placement": "home_top",
               "campaign": "paywall_locked_feature",
-              "variant": "dark_gold",
               "price_tier": null,
               "ready_ms": 200,
               "set_version": 12

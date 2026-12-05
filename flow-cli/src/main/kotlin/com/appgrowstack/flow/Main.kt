@@ -3,8 +3,6 @@ package com.appgrowstack.flow
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.config.AppConfig
 import com.appgrowstack.config.BundledConfigSetSource
-import com.appgrowstack.config.ConfigAssignment
-import com.appgrowstack.config.ConfigAssignmentSource
 import com.appgrowstack.config.ConfigFlagType
 import com.appgrowstack.config.InMemoryConfigStorage
 import com.appgrowstack.sessions.AppSessions
@@ -200,7 +198,7 @@ class ConfigStore(private val env: Env) : Store {
                     source = stack.configSource(fallback),
                     storage = env.configStorage,
                     bundled = bundledText?.let { t -> { t } },
-                    assignment = { ConfigAssignment(stack.installId, ConfigAssignmentSource.INSTALL_ID) },
+                    assignment = { com.appgrowstack.experiment.Assignment(stack.installId, com.appgrowstack.experiment.AssignmentSource.INSTALL_ID) },
                     facts = { stack.configFacts() },
                     clock = stack.clock,
                     record = { event -> env.record(event.name, event.params) },

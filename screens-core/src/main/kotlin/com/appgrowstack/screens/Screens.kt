@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.11.0"
+    public const val VERSION: String = "0.12.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -49,12 +49,12 @@ public data class ScreenBundleRef(
 public sealed interface ScreenDecision {
     public data class Show(
         val campaign: String,
-        val variant: String?,
         val screen: ScreenBundleRef,
         val screens: Map<String, ScreenBundleRef>,
         val setVersion: Int,
         val priceTier: String? = null,
         val offering: String? = null,
+        val params: List<String> = emptyList(),
     ) : ScreenDecision
 
     public data class Skip(val reason: String) : ScreenDecision
@@ -62,8 +62,84 @@ public sealed interface ScreenDecision {
 
 public interface ScreenDecider {
     public suspend fun decide(placement: String): ScreenDecision
-    public suspend fun shown(campaign: String) {}
+    public suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> = emptyList()
     public suspend fun closed(campaign: String, purchased: Boolean) {}
+}
+
+public data class ScreenPricingPhase(
+    val formattedPrice: String,
+    val priceAmountMicros: Long,
+    val billingPeriod: String,
+    val billingCycleCount: Int,
+    val recurrenceMode: Int,
+) {
+    public companion object {
+        public const val INFINITE_RECURRING: Int = 1
+        public const val FINITE_RECURRING: Int = 2
+        public const val NON_RECURRING: Int = 3
+    }
+}
+
+public data class ScreenIntroOffer(
+    val price: String,
+    val period: String,
+    val periodCount: Int,
+    val cycles: Int,
+    val paymentMode: String,
+    val renewalPrice: String,
+) {
+    public fun toJson(): JsonObject = JsonObject(buildMap {
+        put("price", JsonPrimitive(price))
+        put("period", JsonPrimitive(period))
+        put("period_count", JsonPrimitive(periodCount))
+        put("cycles", JsonPrimitive(cycles))
+        put("payment_mode", JsonPrimitive(paymentMode))
+        put("renewal_price", JsonPrimitive(renewalPrice))
+    })
+
+    public companion object {
+        public const val FREE_TRIAL: String = "free_trial"
+        public const val PAY_UP_FRONT: String = "pay_up_front"
+        public const val PAY_AS_YOU_GO: String = "pay_as_you_go"
+
+        private val isoPeriod = Regex("^P(\\d+)([DWMY])$")
+
+        public fun fromPricingPhases(phases: List<ScreenPricingPhase>): ScreenIntroOffer? {
+            if (phases.size < 2) return null
+            val intro = phases.first()
+            val renewal = phases.last()
+            if (renewal.recurrenceMode != ScreenPricingPhase.INFINITE_RECURRING) return null
+            val (count, unit) = isoPeriod.find(intro.billingPeriod)?.destructured ?: return null
+            val cycles = maxOf(1, intro.billingCycleCount)
+            return ScreenIntroOffer(
+                price = intro.formattedPrice,
+                period = when (unit) { "D" -> "day"; "W" -> "week"; "M" -> "month"; else -> "year" },
+                periodCount = count.toInt().coerceAtLeast(1),
+                cycles = cycles,
+                paymentMode = when {
+                    intro.priceAmountMicros == 0L -> FREE_TRIAL
+                    intro.recurrenceMode == ScreenPricingPhase.NON_RECURRING || cycles == 1 -> PAY_UP_FRONT
+                    else -> PAY_AS_YOU_GO
+                },
+                renewalPrice = renewal.formattedPrice,
+            )
+        }
+    }
+}
+
+public data class ScreenCommitment(
+    val packageId: String,
+    val price: String,
+    val installments: Int,
+    val totalPrice: String,
+) {
+    public fun toJson(): JsonObject = JsonObject(buildMap {
+        put("package_id", JsonPrimitive(packageId))
+        put("price", JsonPrimitive(price))
+        put("period", JsonPrimitive("month"))
+        put("installments", JsonPrimitive(installments.coerceAtLeast(1)))
+        put("total_price", JsonPrimitive(totalPrice))
+    })
 }
 
 public data class ScreenProduct(
@@ -73,6 +149,8 @@ public data class ScreenProduct(
     val period: String,
     val hasIntroOffer: Boolean = false,
     val pricePerMonth: String? = null,
+    val introOffer: ScreenIntroOffer? = null,
+    val commitment: ScreenCommitment? = null,
 ) {
     public val planPeriod: String get() = when (period) {
         "year" -> "yearly"
@@ -88,6 +166,8 @@ public data class ScreenProduct(
         pricePerMonth?.let { put("price_per_month", JsonPrimitive(it)) }
         put("period", JsonPrimitive(period))
         put("has_intro_offer", JsonPrimitive(hasIntroOffer))
+        introOffer?.let { put("intro_offer", it.toJson()) }
+        commitment?.let { put("commitment", it.toJson()) }
     })
 }
 

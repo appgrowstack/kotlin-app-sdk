@@ -1,5 +1,6 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.experiment.ExperimentBuckets
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -70,7 +71,7 @@ public sealed interface CampaignResolvedValue {
 }
 
 public enum class CampaignType(public val code: String) {
-    TRIAL_OFFER("trial_offer"), REVIEW_ASK("review_ask"), WHATS_NEW("whats_new"), CROSS_PROMO("cross_promo"), SURVEY("survey"), CUSTOM("custom"),
+    TRIAL_OFFER("trial_offer"), REVIEW_ASK("review_ask"), CROSS_PROMO("cross_promo"), SURVEY("survey"), CUSTOM("custom"),
 
     SCREEN("screen");
 
@@ -119,22 +120,14 @@ public data class Campaign(
     val triggers: List<CampaignTrigger>,
     val audience: CampaignCondition?,
     val limits: CampaignLimits,
-    val holdout: Double,
+    val layer: String,
+    val holdout: ExperimentBuckets?,
     val placement: String,
     val values: Map<String, JsonElement>,
     val textKey: String?,
     val onTap: CampaignTap,
-    val variants: List<CampaignVariant>? = null,
     val screen: CampaignScreenSpec? = null,
 )
-
-public data class CampaignVariant(
-    val id: String,
-    val values: Map<String, JsonElement>,
-    val textKey: String?,
-)
-
-public data class CampaignAllocation(val weights: List<Int>, val policyVersion: Int)
 
 public data class CampaignPolicy(val maxPerSession: Int = 1, val maxPerDay: Int = 1, val cacheHours: Double = 72.0, val globalHoldout: Boolean = false)
 
@@ -146,7 +139,6 @@ public data class CampaignSet(
     val policy: CampaignPolicy,
     val targets: Map<String, CampaignTarget>,
     val campaigns: List<Campaign>,
-    val allocations: Map<String, CampaignAllocation> = emptyMap(),
     val releases: Map<String, List<CampaignRelease>> = emptyMap(),
     val screens: Map<String, CampaignScreenBundle> = emptyMap(),
     val pricing: List<CampaignPriceTier> = emptyList(),
@@ -171,11 +163,13 @@ public data class CampaignContext(
 internal object CampaignNames {
     private val name = Regex("^[a-z0-9_]{1,40}$")
     private val campaignId = Regex("^[a-z0-9-]{3,40}$")
+    private val paramKey = Regex("^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40}){0,3}$")
     private val eventName = Regex("^[a-z][a-z0-9_]{0,63}$")
     private val httpsUrl = Regex("^https://[^\\s]+$")
 
     fun isName(text: String) = name.matches(text)
     fun isCampaignId(text: String) = campaignId.matches(text)
+    fun isParamKey(text: String) = paramKey.matches(text)
     fun isEventName(text: String) = eventName.matches(text)
     fun isHttpsUrl(text: String) = text.length <= 2048 && httpsUrl.matches(text)
 }

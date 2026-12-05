@@ -1,9 +1,10 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.experiment.Experiment
+import com.appgrowstack.experiment.ExperimentSide
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import java.time.Instant
-
-private val CampaignDecisionInput.assignmentSourceInUse: String
-    get() = context.assignmentSource ?: "install_id"
 
 public data class CampaignDecisionInput(
     val set: CampaignSet,
@@ -20,15 +21,16 @@ public data class CampaignDecisionInput(
     val sessionSeconds: Long? = null,
     val texts: (String) -> String? = { null },
     val imagesReady: Set<String> = emptySet(),
-    val sides: Map<String, Experiment.Side> = emptyMap(),
+    val sides: Map<String, CampaignSide> = emptyMap(),
     val segments: Set<String> = emptySet(),
+    val params: CampaignParams = CampaignParams.None,
 )
 
 public data class CampaignSelection(
     val campaign: Campaign,
     val trigger: CampaignTrigger,
     val values: Map<String, CampaignResolvedValue>,
-    val variant: String? = null,
+    val params: List<String> = emptyList(),
 )
 
 public data class CampaignDecision(
@@ -38,7 +40,7 @@ public data class CampaignDecision(
     val serverFactsRead: List<String>,
     val eligible: List<Eligible>,
 ) {
-    public data class Eligible(val campaign: String, val trigger: String, val side: Experiment.Side, val variant: String? = null)
+    public data class Eligible(val campaign: String, val trigger: String, val side: CampaignSide)
 }
 
 public sealed interface CampaignRecheck {
@@ -62,9 +64,8 @@ public object CampaignRules {
         }
 
         val reader = FactReader(input, facts)
-        val inGlobalHoldout = set.policy.globalHoldout && !input.context.internalDevice &&
-            Experiment.globalUnit(set.project, input.person) < Experiment.GLOBAL_HOLDOUT
-        val candidates = mutableListOf<Triple<Campaign, CampaignTrigger, CampaignVariant?>>()
+        val inGlobalHoldout = inGlobalHoldout(input)
+        val candidates = mutableListOf<Pair<Campaign, CampaignTrigger>>()
 
         for (campaign in set.campaigns) {
             if (campaign.type == CampaignType.SCREEN) continue
@@ -95,46 +96,28 @@ public object CampaignRules {
             if (inGlobalHoldout) { outcomes[campaign.id] = CampaignOutcome.GlobalHoldout; continue }
 
             val side = side(campaign, input)
-            val allocation = allocationOf(campaign, set)
-            val variants = campaign.variants
-            val index = if (side == Experiment.Side.TREATMENT && allocation != null && variants != null) {
-                Experiment.variantIndex(set.project, input.context.assignmentId ?: input.person, campaign.id, allocation.weights, input.context.internalDevice)
-            } else {
-                null
-            }
-            val variant = if (index != null && variants != null) variants[index] else null
-            val propensity = when {
-                input.context.internalDevice -> if (side == Experiment.Side.TREATMENT) 1.0 else 0.0
-                side == Experiment.Side.HOLDOUT -> campaign.holdout
-                index != null && allocation != null -> (1 - campaign.holdout) * allocation.weights[index] / allocation.weights.sum()
-                else -> 1 - campaign.holdout
-            }
-            records.add(CampaignEvent.eligible(
-                campaign.id, version, trigger.id, side, Experiment.round6(propensity),
-                variant = variant?.id, policyVersion = allocation?.policyVersion ?: version,
-                assignmentSource = variant?.let { input.assignmentSourceInUse },
-            ))
-            eligible.add(CampaignDecision.Eligible(campaign.id, trigger.id, side, variant?.id))
-            if (side == Experiment.Side.HOLDOUT) {
+            records.add(CampaignEvent.eligible(campaign.id, version, trigger.id, side, propensity(campaign, side, input)))
+            eligible.add(CampaignDecision.Eligible(campaign.id, trigger.id, side))
+            if (side == CampaignSide.HOLDOUT) {
                 outcomes[campaign.id] = CampaignOutcome.HeldOut
                 continue
             }
-            candidates.add(Triple(campaign, trigger, variant))
+            candidates.add(campaign to trigger)
         }
 
         val sorted = candidates.sortedWith { a, b -> compareRank(a.first, b.first) }
         val winner = sorted.firstOrNull()
             ?: return CampaignDecision(null, outcomes, records, reader.serverRead.toList(), eligible)
-        for ((loser, loserTrigger, _) in sorted.drop(1)) {
+        for ((loser, loserTrigger) in sorted.drop(1)) {
             outcomes[loser.id] = CampaignOutcome.Skipped(CampaignSkipReason.LOWER_PRIORITY)
             records.add(CampaignEvent.skipped(loser.id, version, loserTrigger.id, CampaignSkipReason.LOWER_PRIORITY))
         }
-        val (campaign, trigger, variant) = winner
+        val (campaign, trigger) = winner
         var shown: CampaignSelection? = null
-        when (val values = resolve(campaign, input, variant)) {
+        when (val values = resolve(campaign, input)) {
             is Resolved.Values -> {
                 outcomes[campaign.id] = CampaignOutcome.Show
-                shown = CampaignSelection(campaign, trigger, values.values, variant?.id)
+                shown = CampaignSelection(campaign, trigger, values.values, values.params)
             }
             is Resolved.Skip -> {
                 outcomes[campaign.id] = CampaignOutcome.Skipped(values.reason)
@@ -155,9 +138,8 @@ public object CampaignRules {
         inactive(campaign, input)?.let { return CampaignRecheck.NotShown(it, emptyList()) }
         val matched = matchTrigger(campaign, input).first ?: return CampaignRecheck.NotShown(CampaignOutcome.NoTrigger, emptyList())
         limit(campaign, input)?.let { return CampaignRecheck.NotShown(it, emptyList()) }
-        val variant = campaign.variants?.firstOrNull { it.id == selection.variant }
-        return when (val values = resolve(campaign, input, variant)) {
-            is Resolved.Values -> CampaignRecheck.Show(CampaignSelection(campaign, matched, values.values, variant?.id))
+        return when (val values = resolve(campaign, input)) {
+            is Resolved.Values -> CampaignRecheck.Show(CampaignSelection(campaign, matched, values.values, values.params))
             is Resolved.Skip -> CampaignRecheck.NotShown(
                 CampaignOutcome.Skipped(values.reason),
                 listOf(CampaignEvent.skipped(id, input.set.version, matched.id, values.reason)),
@@ -179,9 +161,8 @@ public object CampaignRules {
         val records = mutableListOf<CampaignEvent>()
         val eligible = mutableListOf<CampaignDecision.Eligible>()
         val reader = FactReader(input, facts)
-        val inGlobalHoldout = set.policy.globalHoldout && !input.context.internalDevice &&
-            Experiment.globalUnit(set.project, input.person) < Experiment.GLOBAL_HOLDOUT
-        val candidates = mutableListOf<Pair<Campaign, CampaignScreenVariant>>()
+        val inGlobalHoldout = inGlobalHoldout(input)
+        val candidates = mutableListOf<Pair<Campaign, ScreenChoice>>()
         var heldOut: String? = null
         var globalHeld = false
         for (campaign in set.campaigns) {
@@ -200,30 +181,20 @@ public object CampaignRules {
                 }
             }
             if (inGlobalHoldout) { outcomes[campaign.id] = CampaignOutcome.GlobalHoldout; globalHeld = true; continue }
+            val choice = screenOf(spec.screen, set, input.params)
+            if (choice == null) {
+                outcomes[campaign.id] = CampaignOutcome.Skipped(CampaignSkipReason.UNKNOWN_SCREEN)
+                continue
+            }
             val side = side(campaign, input)
-            val allocation = allocationOf(campaign, set)!!
-            val index = if (side == Experiment.Side.TREATMENT) {
-                Experiment.variantIndex(set.project, input.context.assignmentId ?: input.person, campaign.id, allocation.weights, input.context.internalDevice)
-            } else {
-                null
-            }
-            val variant = index?.let { spec.variants[it] }
-            val propensity = when {
-                input.context.internalDevice -> if (side == Experiment.Side.TREATMENT) 1.0 else 0.0
-                side == Experiment.Side.HOLDOUT -> campaign.holdout
-                else -> (1 - campaign.holdout) * allocation.weights[index!!] / allocation.weights.sum()
-            }
-            records.add(CampaignEvent.eligible(
-                campaign.id, version, placement, side, Experiment.round6(propensity),
-                variant = variant?.id, policyVersion = allocation.policyVersion, assignmentSource = variant?.let { input.assignmentSourceInUse },
-            ))
-            eligible.add(CampaignDecision.Eligible(campaign.id, placement, side, variant?.id))
-            if (variant == null) {
+            records.add(CampaignEvent.eligible(campaign.id, version, placement, side, propensity(campaign, side, input)))
+            eligible.add(CampaignDecision.Eligible(campaign.id, placement, side))
+            if (side == CampaignSide.HOLDOUT) {
                 outcomes[campaign.id] = CampaignOutcome.HeldOut
                 heldOut = heldOut ?: campaign.id
                 continue
             }
-            candidates.add(campaign to variant)
+            candidates.add(campaign to choice)
         }
         val sorted = candidates.sortedWith { a, b -> compareRank(a.first, b.first) }
         val winner = sorted.firstOrNull()
@@ -239,16 +210,34 @@ public object CampaignRules {
             outcomes[loser.id] = CampaignOutcome.Skipped(CampaignSkipReason.LOWER_PRIORITY)
             records.add(CampaignEvent.skipped(loser.id, version, placement, CampaignSkipReason.LOWER_PRIORITY))
         }
-        val (campaign, variant) = winner
+        val (campaign, choice) = winner
         outcomes[campaign.id] = CampaignOutcome.Show
-        val allocation = allocationOf(campaign, set)!!
-        val index = campaign.screen!!.variants.indexOf(variant)
-        val propensity = if (input.context.internalDevice) 1.0 else (1 - campaign.holdout) * allocation.weights[index] / allocation.weights.sum()
         return PlacementResult(
-            CampaignPlacementDecision.Show(campaign.id, variant.id, set.screens.getValue(variant.screen), version, Experiment.round6(propensity), set.screens),
+            CampaignPlacementDecision.Show(campaign.id, choice.screen, version, propensity(campaign, CampaignSide.TREATMENT, input), set.screens, choice.params),
             outcomes, records, eligible,
         )
     }
+
+    private class ScreenChoice(val screen: CampaignScreenBundle, val params: List<String>)
+
+    private fun screenOf(ref: CampaignScreenRef, set: CampaignSet, params: CampaignParams): ScreenChoice? = when (ref) {
+        is CampaignScreenRef.Id -> set.screens[ref.id]?.let { ScreenChoice(it, emptyList()) }
+        is CampaignScreenRef.Param -> (params.read(ref.key, CampaignParamType.STRING) as? CampaignValue.StringValue)
+            ?.let { set.screens[it.value] }
+            ?.let { ScreenChoice(it, listOf(ref.key)) }
+    }
+
+    private fun inGlobalHoldout(input: CampaignDecisionInput): Boolean =
+        input.set.policy.globalHoldout &&
+            Experiment.globalHoldoutSide(input.set.project, input.person, input.context.internalDevice).side == ExperimentSide.HOLDOUT
+
+    private fun propensity(campaign: Campaign, side: CampaignSide, input: CampaignDecisionInput): Double = Experiment.round6(
+        when {
+            input.context.internalDevice -> if (side == CampaignSide.TREATMENT) 1.0 else 0.0
+            side == CampaignSide.HOLDOUT -> Experiment.share(campaign.holdout)
+            else -> 1 - Experiment.share(campaign.holdout)
+        },
+    )
 
     private fun screenLimit(campaign: Campaign, input: CampaignDecisionInput): CampaignOutcome? {
         val record = input.history.record(campaign.id)
@@ -272,11 +261,6 @@ public object CampaignRules {
         listOf(CampaignEvent.skipped(selection.campaign.id, setVersion, selection.trigger.id, CampaignSkipReason.BUSY)),
     )
 
-    public fun allocationOf(campaign: Campaign, set: CampaignSet): CampaignAllocation? {
-        val variants = campaign.variants ?: return null
-        return set.allocations[campaign.id] ?: CampaignAllocation(variants.map { 1 }, set.version)
-    }
-
     public fun compareRank(lhs: Campaign, rhs: Campaign): Int {
         if (lhs.priority != rhs.priority) return rhs.priority.compareTo(lhs.priority)
         val l = lhs.startsAt ?: Long.MIN_VALUE
@@ -285,10 +269,12 @@ public object CampaignRules {
         return lhs.id.compareTo(rhs.id)
     }
 
-    private fun side(campaign: Campaign, input: CampaignDecisionInput): Experiment.Side {
-        if (input.context.internalDevice) return Experiment.Side.TREATMENT
+    private fun side(campaign: Campaign, input: CampaignDecisionInput): CampaignSide {
+        if (input.context.internalDevice) return CampaignSide.TREATMENT
         input.sides[campaign.id]?.let { return it }
-        return Experiment.assign(input.set.project, input.person, campaign.id, campaign.holdout, internal = false).side
+        val assignmentId = input.context.assignmentId ?: input.person
+        val got = Experiment.holdoutSide(input.set.project, assignmentId, campaign.layer, campaign.holdout, internal = false)
+        return if (got.side == ExperimentSide.HOLDOUT) CampaignSide.HOLDOUT else CampaignSide.TREATMENT
     }
 
     private fun matchTrigger(campaign: Campaign, input: CampaignDecisionInput): Pair<CampaignTrigger?, Boolean> {
@@ -364,24 +350,28 @@ public object CampaignRules {
     }
 
     private sealed interface Resolved {
-        data class Values(val values: Map<String, CampaignResolvedValue>) : Resolved
+        data class Values(val values: Map<String, CampaignResolvedValue>, val params: List<String>) : Resolved
         data class Skip(val reason: CampaignSkipReason) : Resolved
     }
 
-    public fun resolveValues(campaign: Campaign, input: CampaignDecisionInput, variant: CampaignVariant? = null): Map<String, CampaignResolvedValue>? =
-        (resolve(campaign, input, variant) as? Resolved.Values)?.values
+    public fun resolveValues(campaign: Campaign, input: CampaignDecisionInput): Map<String, CampaignResolvedValue>? =
+        (resolve(campaign, input) as? Resolved.Values)?.values
 
-    private fun resolve(campaign: Campaign, input: CampaignDecisionInput, variant: CampaignVariant? = null): Resolved {
+    private fun resolve(campaign: Campaign, input: CampaignDecisionInput): Resolved {
         val placement = input.registry.placements[campaign.placement] ?: return Resolved.Skip(CampaignSkipReason.MISSING_LOCALE)
-        val values = if (variant != null) campaign.values + variant.values else campaign.values
-        val textKey = variant?.textKey ?: campaign.textKey
         val resolved = linkedMapOf<String, CampaignResolvedValue>()
+        val used = mutableListOf<String>()
+        fun param(raw: JsonElement?, type: CampaignParamType): CampaignValue? {
+            val key = CampaignParams.keyOf(raw) ?: return null
+            return input.params.read(key, type)?.also { used += key }
+        }
         for ((name, field) in placement.fields) {
-            val raw = values[name]
+            val raw = campaign.values[name]
             when (field.type) {
                 CampaignFieldType.TEXT -> {
-                    val text = pickText(raw as? kotlinx.serialization.json.JsonObject, input.context.lang)
-                        ?: textKey?.let { input.texts("$it.$name") }
+                    val text = (param(raw, CampaignParamType.TEXT) as? CampaignValue.StringValue)?.value
+                        ?: pickText(raw as? JsonObject, input.context.lang)
+                        ?: campaign.textKey?.let { input.texts("$it.$name") }
                     if (text != null) resolved[name] = CampaignResolvedValue.Text(text)
                     else if (field.required) return Resolved.Skip(CampaignSkipReason.MISSING_LOCALE)
                 }
@@ -390,16 +380,19 @@ public object CampaignRules {
                     if (image is CampaignImage.Url && image.url !in input.imagesReady) return Resolved.Skip(CampaignSkipReason.IMAGE_NOT_READY)
                     resolved[name] = CampaignResolvedValue.Image(image)
                 }
-                CampaignFieldType.INT -> (CampaignValue.fromJson(raw) as? CampaignValue.IntValue)?.let { resolved[name] = CampaignResolvedValue.IntValue(it.value) }
-                CampaignFieldType.BOOL -> (CampaignValue.fromJson(raw) as? CampaignValue.BoolValue)?.let { resolved[name] = CampaignResolvedValue.BoolValue(it.value) }
-                CampaignFieldType.STRING -> (CampaignValue.fromJson(raw) as? CampaignValue.StringValue)?.let { resolved[name] = CampaignResolvedValue.StringValue(it.value) }
+                CampaignFieldType.INT -> ((param(raw, CampaignParamType.INT) ?: CampaignValue.fromJson(raw)) as? CampaignValue.IntValue)
+                    ?.let { resolved[name] = CampaignResolvedValue.IntValue(it.value) }
+                CampaignFieldType.BOOL -> ((param(raw, CampaignParamType.BOOL) ?: CampaignValue.fromJson(raw)) as? CampaignValue.BoolValue)
+                    ?.let { resolved[name] = CampaignResolvedValue.BoolValue(it.value) }
+                CampaignFieldType.STRING -> ((param(raw, CampaignParamType.STRING) ?: CampaignValue.fromJson(raw)) as? CampaignValue.StringValue)
+                    ?.let { resolved[name] = CampaignResolvedValue.StringValue(it.value) }
             }
         }
-        return Resolved.Values(resolved)
+        return Resolved.Values(resolved, used)
     }
 
-    internal fun pickText(texts: kotlinx.serialization.json.JsonObject?, lang: String): String? {
-        if (texts == null) return null
+    internal fun pickText(texts: JsonObject?, lang: String): String? {
+        if (texts == null || CampaignParams.keyOf(texts) != null) return null
         CampaignSetLoader.string(texts[lang])?.let { return it }
         val base = lang.substringBefore("-")
         return if (base == lang) null else CampaignSetLoader.string(texts[base])

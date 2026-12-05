@@ -92,7 +92,11 @@
           "after_dismiss_days": 7,
           "after_action_days": null
         },
-        "holdout": 0.2,
+        "layer": "trial-2days-after-feature",
+        "holdout": [
+          0,
+          200
+        ],
         "show": {
           "placement": "trial_offer",
           "values": {
@@ -256,8 +260,11 @@
             "name": "holdout",
             "result": "pass",
             "detail": {
-              "unit": 0.791189,
-              "holdout": 0.2,
+              "bucket": 201,
+              "holdout": [
+                0,
+                200
+              ],
               "side": "treatment"
             }
           },

@@ -10,12 +10,12 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
+import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.experiment.AssignmentSource
 import java.io.File
 import java.time.OffsetDateTime
-import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -57,8 +57,7 @@ class SharedCasesTest {
             storedText = c["stored_set"]?.toString(),
             facts = { facts[it] },
             assignment = c.getValue("assignment").jsonObject.let { a ->
-                val wire = a.getValue("source").jsonPrimitive.content
-                ConfigAssignment(a.getValue("id").jsonPrimitive.content, ConfigAssignmentSource.entries.first { it.wire == wire })
+                Assignment(a.getValue("id").jsonPrimitive.content, AssignmentSource.of(a.getValue("source").jsonPrimitive.content)!!)
             },
             person = c.getValue("person_id").jsonPrimitive.content,
             segments = c["segments"]?.jsonArray?.map { it.jsonPrimitive.content }?.toSet() ?: emptySet(),
@@ -68,7 +67,9 @@ class SharedCasesTest {
         )
         val values = c.getValue("reads").jsonArray.map { r ->
             val read = r.jsonObject
-            val got = session.read(read.getValue("key").jsonPrimitive.content, ConfigFlagType.of(read.getValue("type").jsonPrimitive.content)!!, read.getValue("fallback"))
+            val key = read.getValue("key").jsonPrimitive.content
+            val got = session.read(key, ConfigFlagType.of(read.getValue("type").jsonPrimitive.content)!!, read.getValue("fallback"))
+            if (read["expose"]?.jsonPrimitive?.content == "true") session.expose(key)
             JsonObject(mapOf("key" to JsonPrimitive(got.key), "value" to got.value, "source" to JsonPrimitive(got.source.wire), "variant" to (got.variant?.let(::JsonPrimitive) ?: JsonNull)))
         }
         val expect = c.getValue("expect").jsonObject
@@ -79,28 +80,4 @@ class SharedCasesTest {
             "records",
         )
     }
-
-    @Test
-    fun variantVectors() {
-        val vectors = read(File(directory, "experiment/variant.json")).getValue("vectors").jsonArray
-        assertTrue(vectors.isNotEmpty())
-        for (v in vectors.map { it.jsonObject }) {
-            val input = v.getValue("input").jsonObject
-            val project = input.getValue("project").jsonPrimitive.content
-            val assignmentId = input.getValue("assignment_id").jsonPrimitive.content
-            val experiment = input.getValue("experiment").jsonPrimitive.content
-            assertEquals(v.getValue("key").jsonPrimitive.content, ConfigExperiment.variantKey(project, assignmentId, experiment))
-            assertEquals(v.getValue("hash32").jsonPrimitive.long, ConfigExperiment.hash32(v.getValue("key").jsonPrimitive.content))
-            val got = ConfigExperiment.variant(
-                project, assignmentId, experiment,
-                input.getValue("weights").jsonArray.map { it.jsonPrimitive.content.toInt() },
-                input.getValue("internal").jsonPrimitive.content == "true",
-            )
-            val expect = v.getValue("expect").jsonObject
-            assertEquals(expect.getValue("index").jsonPrimitive.content.toInt(), got.index, v.toString())
-            assertEquals(round6(expect.getValue("unit").jsonPrimitive.content.toDouble()), round6(got.unit), v.toString())
-        }
-    }
-
-    private fun round6(x: Double) = (x * 1e6).roundToLong()
 }

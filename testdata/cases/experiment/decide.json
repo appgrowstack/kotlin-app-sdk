@@ -1,0 +1,786 @@
+{
+  "description": "中核の判定（docs/design/experimentation.md 5.3節）。arms の最初が比べる元。probability_better は最初の案より良い確率、guardrails は悪くなっていない確率、expected_loss は期待損失（無ければ良い確率0.5で分ける）。status_quo は今の形の案（実験は最初の案、学びの回り方の前後の比べは after）。winner は keep の案か revert の時の最初の案、extend の時は status_quo。学びの回り方の schema/cases/insights/decision.json の全部の行を、案1つの入力として含む",
+  "vectors": [
+    {
+      "description": "学びの回り方と同じ: 良い確率が80%以上でガードレールが無い",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.86,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: ちょうど80%は keep",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.8,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 良い確率が高くても、ガードレールが悪くなっていない確率が80%に届かなければ keep にしない",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.9,
+            "expected_loss": null,
+            "guardrails": [
+              {
+                "metric": "retention.d1",
+                "prob_not_worse": 0.6
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "after",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: ガードレールも悪くなっていない確率が80%以上なら keep",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.9,
+            "expected_loss": null,
+            "guardrails": [
+              {
+                "metric": "retention.d1",
+                "prob_not_worse": 0.95
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: ガードレールが悪くなった確率が80%以上なら、良い確率に関わらず revert",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.97,
+            "expected_loss": null,
+            "guardrails": [
+              {
+                "metric": "retention.d1",
+                "prob_not_worse": 0.1
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "before",
+        "reason": "guardrail"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 悪い確率が80%以上なら revert",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.15,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "before",
+        "reason": "worse"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: どちらも80%に届かず、まだ延ばせる",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.6,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "after",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 数がそろわず確率が無い。まだ延ばせる",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "after",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 延ばし切って良い確率が0.5以上なら、期待損失の小さい keep",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.62,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 延ばし切って良い確率が0.5未満なら、期待損失の小さい revert",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.41,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "before",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: ちょうど0.5は損失が同じで、今の形の keep",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.5,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 延ばし切っても数が無ければ、戻す根拠が無いので今の形の keep",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "after",
+        "reason": "no_data"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 延ばせない規則（max_extensions 0）は最初から期待損失で決める",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.3,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 0,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "before",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: ガードレールの確率が無い（数がそろわない）間は keep にしない",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.92,
+            "expected_loss": null,
+            "guardrails": [
+              {
+                "metric": "retention.d1",
+                "prob_not_worse": null
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "after",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 延ばし切った時もガードレールが悪くなった確率が高ければ revert",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.7,
+            "expected_loss": null,
+            "guardrails": [
+              {
+                "metric": "retention.d1",
+                "prob_not_worse": 0.05
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "before",
+        "reason": "guardrail"
+      }
+    },
+    {
+      "description": "学びの回り方と同じ: 基準を90%にすると、86%は keep にならない",
+      "input": {
+        "arms": [
+          {
+            "name": "before",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "after",
+            "probability_better": 0.86,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.9,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "after"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "after",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "実験: 3案で2つが80%を超えたら、確率の高い方を keep",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.03,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.84,
+            "expected_loss": 0.01,
+            "guardrails": []
+          },
+          {
+            "name": "b",
+            "probability_better": 0.91,
+            "expected_loss": 0.005,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "b",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "実験: 良い確率は高いが、その案のガードレールが悪くなった。残りの案で決める",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.95,
+            "expected_loss": 0.004,
+            "guardrails": [
+              {
+                "metric": "d1_return",
+                "prob_not_worse": 0.1
+              }
+            ]
+          },
+          {
+            "name": "b",
+            "probability_better": 0.85,
+            "expected_loss": 0.01,
+            "guardrails": [
+              {
+                "metric": "d1_return",
+                "prob_not_worse": 0.9
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "b",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "実験: 全部の案のガードレールが悪くなったら revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.95,
+            "expected_loss": 0.004,
+            "guardrails": [
+              {
+                "metric": "d1_return",
+                "prob_not_worse": 0.1
+              }
+            ]
+          },
+          {
+            "name": "b",
+            "probability_better": 0.85,
+            "expected_loss": 0.01,
+            "guardrails": [
+              {
+                "metric": "d1_return",
+                "prob_not_worse": 0.15
+              }
+            ]
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "guardrail"
+      }
+    },
+    {
+      "description": "実験: 全部の案が悪い確率80%以上なら revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.001,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.1,
+            "expected_loss": 0.03,
+            "guardrails": []
+          },
+          {
+            "name": "b",
+            "probability_better": 0.15,
+            "expected_loss": 0.02,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "worse"
+      }
+    },
+    {
+      "description": "実験: 1つは悪いが1つは分からない。まだ延ばせるので extend",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.01,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.1,
+            "expected_loss": 0.03,
+            "guardrails": []
+          },
+          {
+            "name": "b",
+            "probability_better": 0.6,
+            "expected_loss": 0.008,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "control",
+        "reason": "unsure"
+      }
+    },
+    {
+      "description": "実験: 延ばし切って、期待損失の一番小さい案が最初の案でない → keep",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.012,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.66,
+            "expected_loss": 0.006,
+            "guardrails": []
+          },
+          {
+            "name": "b",
+            "probability_better": 0.4,
+            "expected_loss": 0.02,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "a",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "実験: 延ばし切って、期待損失の一番小さい案が最初の案 → revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.004,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.42,
+            "expected_loss": 0.011,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "実験: 期待損失が同じなら前の案（最初の案）",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": 0.01,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": 0.5,
+            "expected_loss": 0.01,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "実験: 延ばし切って数が無ければ今の形（最初の案）に revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "probability_better": null,
+            "expected_loss": null,
+            "guardrails": []
+          }
+        ],
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "no_data"
+      }
+    }
+  ]
+}

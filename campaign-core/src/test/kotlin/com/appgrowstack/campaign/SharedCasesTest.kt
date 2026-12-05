@@ -1,5 +1,6 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.campaign.testing.FakeCampaignParams
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -8,7 +9,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -36,8 +36,14 @@ class SharedCasesTest {
     }
 
     @TestFactory
-    fun inappCases(): List<DynamicTest> = inapp.map { file ->
+    fun inappCases(): List<DynamicTest> = inapp.filterNot { writtenWithCampaignVariants(read(it)) }.map { file ->
         DynamicTest.dynamicTest(file.nameWithoutExtension) { runTest { check(read(file)) } }
+    }
+
+    private fun writtenWithCampaignVariants(case: JsonObject): Boolean {
+        val set = case["set"] as? JsonObject ?: return false
+        val campaigns = listOf("campaigns", "screen_campaigns").flatMap { (set[it] as? JsonArray).orEmpty() }
+        return "allocations" in set || campaigns.any { it is JsonObject && "variants" in it }
     }
 
     private suspend fun check(json: JsonObject) {
@@ -45,7 +51,6 @@ class SharedCasesTest {
         val expect = json.getValue("expect").jsonObject
         assertEquals(expect["show"], result.show?.let(::JsonPrimitive) ?: JsonNull, "show")
         assertEquals(expect["trigger"], result.trigger?.let(::JsonPrimitive) ?: JsonNull, "trigger")
-        expect["variant"]?.let { assertEquals(it, result.variant?.let(::JsonPrimitive) ?: JsonNull, "variant") }
         expect["values"]?.let { assertEquals(canonical(it), canonical(result.values), "values") }
         assertEquals(
             canonical(expect.getValue("outcomes")),
@@ -59,74 +64,6 @@ class SharedCasesTest {
         )
         expect["server_facts_read"]?.let { read ->
             assertEquals(read.jsonArray.map { it.jsonPrimitive.content }, result.serverFactsRead, "server_facts_read")
-        }
-    }
-
-    private fun vectors(name: String): JsonArray = read(File(directory, "experiment/$name.json")).getValue("vectors").jsonArray
-
-    @Test
-    fun hash32() {
-        for (vector in vectors("hash32")) {
-            val obj = vector.jsonObject
-            assertEquals(obj.getValue("hash32").jsonPrimitive.long, Experiment.hash32(obj.getValue("input").jsonPrimitive.content), obj.toString())
-        }
-    }
-
-    @Test
-    fun holdout() {
-        for (vector in vectors("holdout")) {
-            val obj = vector.jsonObject
-            val input = obj.getValue("input").jsonObject
-            val project = input.getValue("project").jsonPrimitive.content
-            val person = input.getValue("person_id").jsonPrimitive.content
-            val campaign = input.getValue("campaign").jsonPrimitive.content
-            assertEquals(obj.getValue("key").jsonPrimitive.content, Experiment.holdoutKey(project, person, campaign))
-            assertEquals(obj.getValue("hash32").jsonPrimitive.long, Experiment.hash32(Experiment.holdoutKey(project, person, campaign)))
-            val result = Experiment.assign(
-                project, person, campaign,
-                input.getValue("holdout").jsonPrimitive.double,
-                input.getValue("internal").jsonPrimitive.booleanOrNull!!,
-            )
-            val expect = obj.getValue("expect").jsonObject
-            assertEquals(expect.getValue("unit").jsonPrimitive.double, Experiment.round6(result.unit), obj.toString())
-            assertEquals(expect.getValue("side").jsonPrimitive.content, result.side.code, obj.toString())
-        }
-    }
-
-    @Test
-    fun reach() {
-        for (vector in vectors("reach")) {
-            val obj = vector.jsonObject
-            val input = obj.getValue("input").jsonObject
-            val result = Experiment.reach(
-                input.getValue("first_eligible_at").jsonPrimitive.long,
-                input.getValue("within_hours").jsonPrimitive.double,
-                input.getValue("goal_at").jsonArray.map { it.jsonPrimitive.long },
-                input.getValue("now").jsonPrimitive.long,
-            )
-            val expect = obj.getValue("expect").jsonObject
-            val description = obj.getValue("description").jsonPrimitive.content
-            assertEquals(expect.getValue("counted").jsonPrimitive.booleanOrNull, result.counted, description)
-            assertEquals(expect.getValue("reached").jsonPrimitive.booleanOrNull, result.reached, description)
-        }
-    }
-
-    @Test
-    fun compare() {
-        fun arm(json: JsonElement) = json.jsonObject.let { Experiment.Arm(it.getValue("eligible").jsonPrimitive.int, it.getValue("reached").jsonPrimitive.int) }
-        fun number(json: JsonElement?) = (json as? JsonPrimitive)?.takeIf { it !is JsonNull }?.double
-        for (vector in vectors("compare")) {
-            val obj = vector.jsonObject
-            val input = obj.getValue("input").jsonObject
-            val result = Experiment.compare(arm(input.getValue("treatment")), arm(input.getValue("holdout")), input.getValue("min_per_arm").jsonPrimitive.int)
-            val expect = obj.getValue("expect").jsonObject
-            val description = obj.getValue("description").jsonPrimitive.content
-            assertEquals(expect.getValue("status").jsonPrimitive.content, if (result.compared) "compared" else "too_few", description)
-            assertEquals(number(expect["treatment_rate"]), result.treatmentRate, "$description treatment_rate")
-            assertEquals(number(expect["holdout_rate"]), result.holdoutRate, "$description holdout_rate")
-            assertEquals(number(expect["diff"]), result.diff, "$description diff")
-            assertEquals(number(expect["low"]), result.low, "$description low")
-            assertEquals(number(expect["high"]), result.high, "$description high")
         }
     }
 }
@@ -148,7 +85,6 @@ object CaseRunner {
     data class Result(
         var show: String? = null,
         var trigger: String? = null,
-        var variant: String? = null,
         var values: JsonElement = JsonNull,
         val outcomes: MutableMap<String, String> = linkedMapOf(),
         val records: MutableList<JsonElement> = mutableListOf(),
@@ -207,9 +143,10 @@ object CaseRunner {
                 eventJson.getValue("props").jsonObject.mapValues { requireNotNull(CampaignValue.fromJson(it.value)) },
             ),
             texts = { texts[it] },
+            params = FakeCampaignParams(json["params"]?.jsonObject.orEmpty().mapValues { requireNotNull(CampaignValue.fromJson(it.value)) }),
             imagesReady = json.getValue("images_ready").jsonArray.map { it.jsonPrimitive.content }.toSet(),
             sides = json["sides"]?.jsonObject.orEmpty().mapValues { (_, side) ->
-                Experiment.Side.entries.first { it.code == side.jsonPrimitive.content }
+                CampaignSide.entries.first { it.code == side.jsonPrimitive.content }
             },
         )
 
@@ -247,7 +184,6 @@ object CaseRunner {
         if (shown != null) {
             result.show = shown.campaign.id
             result.trigger = shown.trigger.id
-            result.variant = shown.variant
             result.values = JsonObject(shown.values.mapValues { it.value.toJson() })
         }
         return result

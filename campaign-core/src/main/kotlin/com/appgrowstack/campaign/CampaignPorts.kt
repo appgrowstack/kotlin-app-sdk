@@ -20,7 +20,7 @@ public data class CampaignStoredState(
     val reportedRejections: Set<String> = emptySet(),
     val staleReportedVersion: Int? = null,
     val lastAppVersion: String? = null,
-    val sides: Map<String, Experiment.Side> = emptyMap(),
+    val sides: Map<String, CampaignSide> = emptyMap(),
 )
 
 public interface CampaignStorage {

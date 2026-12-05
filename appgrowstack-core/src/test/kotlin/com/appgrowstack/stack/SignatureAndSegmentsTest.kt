@@ -16,6 +16,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -146,4 +147,26 @@ class SignatureAndSegmentsTest {
         assertNull(stack.segments.priceTier())
     }
 
+    @Test
+    fun thePriceExperimentIsExposedOncePerLaunch() {
+        val body = """{"segments":[],"price_tier":"t4800","price_experiment":{"experiment":"pricing-tier-up","variant":"up","layer":"pricing","propensity":0.5}}"""
+        val stack = AppGrowStack("pk_x", installId = "AB", app = app, storage = MemoryAppGrowStackStorage(segments = body), deviceId = "d")
+        assertEquals(AppGrowStackSegments.PriceExperiment("pricing-tier-up", "up", "pricing", 0.5), stack.segments.membership.priceExperiment)
+        val exposed = assertNotNull(stack.segments.priceExposure(setVersion = 12))
+        assertEquals(AppGrowStackSegments.EXPERIMENT_EXPOSED, exposed.name)
+        assertEquals(
+            mapOf(
+                "experiment" to "pricing-tier-up", "variant" to "up", "layer" to "pricing", "key" to "pricing.tier", "set_version" to "12",
+                "propensity" to "0.5", "policy_version" to "12", "assignment_source" to "android_id", "surface" to "price",
+            ),
+            exposed.params.mapValues { (it.value as kotlinx.serialization.json.JsonPrimitive).content },
+        )
+        assertNull(stack.segments.priceExposure(setVersion = 12))
+    }
+
+    @Test
+    fun noPriceExperimentSendsNothing() {
+        val stack = AppGrowStack("pk_x", installId = "AB", app = app, storage = MemoryAppGrowStackStorage(segments = """{"segments":[],"price_tier":"t4800"}"""))
+        assertNull(stack.segments.priceExposure(setVersion = 1))
+    }
 }

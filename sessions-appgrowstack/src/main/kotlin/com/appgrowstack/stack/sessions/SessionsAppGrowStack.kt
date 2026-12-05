@@ -8,6 +8,7 @@ import com.appgrowstack.sessions.SessionReplayMode
 import com.appgrowstack.sessions.SessionReplaySink
 import com.appgrowstack.sessions.SessionReplayUpload
 import com.appgrowstack.sessions.SessionReplayUploadReply
+import com.appgrowstack.sessions.SessionReplayUploadRules
 import com.appgrowstack.sessions.SessionSink
 import com.appgrowstack.sessions.SessionSinkReply
 import com.appgrowstack.sessions.SessionsSdk
@@ -93,12 +94,8 @@ public class AppGrowStackReplaySink(private val stack: AppGrowStack) : SessionRe
             base.body,
         )
         val response = stack.send(request)
-        if (response.status == 403) return SessionReplayUploadReply.FORBIDDEN
-        return when (AppGrowStackAnswer.of(response.status)) {
-            AppGrowStackAnswer.Accepted -> SessionReplayUploadReply.UPLOADED
-            AppGrowStackAnswer.Rejected -> SessionReplayUploadReply.REJECTED
-            AppGrowStackAnswer.RetryLater -> throw AppGrowStackSessionSink.Failure(response.status, "PUT /v1/sessions/:session_id/segments/:seq")
-        }
+        return SessionReplayUploadRules.answer(response.status)
+            ?: throw AppGrowStackSessionSink.Failure(response.status, "PUT /v1/sessions/:session_id/segments/:seq")
     }
 }
 

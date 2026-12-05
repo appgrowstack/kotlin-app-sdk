@@ -94,8 +94,8 @@ public object SessionRules {
         "first_open", "internal_device", "screen_viewed", "tapped", "onboarding_step", "onboarding_completed",
         "signed_in", "experiment_assigned", "paywall_shown", "paywall_loaded", "paywall_scrolled",
         "paywall_plan_selected", "paywall_purchase_tapped", "paywall_purchase_result", "paywall_backgrounded",
-        "paywall_closed", "purchase_completed", "restore_completed", "review_requested", "whats_new_shown",
-        "whats_new_closed",
+        "paywall_closed", "purchase_completed", "restore_completed", "review_requested", "notice_shown",
+        "notice_opened", "notice_link_tapped",
     )
 
     public data class KeptProps(val props: Map<String, SessionValue>, val propsDropped: Boolean)

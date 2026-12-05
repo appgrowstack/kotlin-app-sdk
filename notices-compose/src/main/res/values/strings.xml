@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notices_title">Notices</string>
+    <string name="notices_empty">No notices yet</string>
+    <string name="notices_mark_all_read">Mark all as read</string>
+    <string name="notices_mark_all_read_question">Mark every notice as read?</string>
+    <string name="notices_mark_all_read_confirm">Mark all as read</string>
+    <string name="notices_cancel">Cancel</string>
+    <string name="notices_close">Close</string>
+    <string name="notices_open_link">Open</string>
+    <string name="notices_see">See</string>
+    <string name="notices_ok">OK</string>
+    <string name="notices_yesterday">Yesterday</string>
+    <string name="notices_bell">Notices</string>
+    <string name="notices_unread">%1$d unread</string>
+    <string name="notices_kind_announcement">News</string>
+    <string name="notices_kind_feature">New</string>
+    <string name="notices_kind_maintenance">Maintenance</string>
+    <string name="notices_kind_support_reply">Support</string>
+</resources>

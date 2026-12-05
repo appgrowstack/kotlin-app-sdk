@@ -1,5 +1,8 @@
 package com.appgrowstack.stack
 
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
@@ -15,7 +18,7 @@ public class AppGrowStack(
     public val app: AppGrowStackApp,
     public val clock: Clock = Clock.systemUTC(),
     public val isInternalDevice: () -> Boolean = { false },
-    storage: AppGrowStackStorage = MemoryAppGrowStackStorage(),
+    private val storage: AppGrowStackStorage = MemoryAppGrowStackStorage(),
     deviceId: String? = null,
     private val http: AppGrowStackHttp = UrlConnectionAppGrowStackHttp(),
     signingKeys: List<String> = emptyList(),
@@ -50,7 +53,16 @@ public class AppGrowStack(
 
     public val startMs: Long = (System.nanoTime() - startedNanos) / 1_000_000
 
-    public fun person(): String = installId
+    @Volatile
+    private var adopted: String? = storage.personId?.let(AppGrowStackIdentity::validPersonId)
+
+    public fun person(): String = adopted ?: installId
+
+    public fun adopt(identity: AppGrowStackIdentity) {
+        val id = AppGrowStackIdentity.validPersonId(identity.personId) ?: return
+        adopted = id
+        storage.personId = id
+    }
 
     public fun clientHeader(sdk: String, version: String): String = "${app.platform}/${app.version}/$sdk/$version"
 
@@ -123,6 +135,10 @@ public interface AppGrowStackStorage {
         get() = null
         set(@Suppress("UNUSED_PARAMETER") value) {}
 
+    public var personId: String?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") value) {}
+
     public var segmentsFetchedAt: Instant?
         get() = null
         set(@Suppress("UNUSED_PARAMETER") value) {}
@@ -133,7 +149,24 @@ public class MemoryAppGrowStackStorage(
     override var deviceId: String? = null,
     override var segments: String? = null,
     override var segmentsFetchedAt: Instant? = null,
+    override var personId: String? = null,
 ) : AppGrowStackStorage
+
+public data class AppGrowStackIdentity(
+    val personId: String,
+    val merged: Boolean,
+) {
+    public companion object {
+        private val PERSON_ID = Regex("uid:[A-Za-z0-9._-]{1,128}|[a-z0-9-]{8,64}")
+
+        public fun validPersonId(raw: String): String? = raw.takeIf { PERSON_ID.matches(it) }
+
+        public fun fromJson(json: String): AppGrowStackIdentity? = runCatching {
+            val o = kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject
+            AppGrowStackIdentity(o.getValue("person_id").jsonPrimitive.content, o.getValue("merged").jsonPrimitive.boolean)
+        }.getOrNull()
+    }
+}
 
 public class AppGrowStackRequest(
     public val method: String,

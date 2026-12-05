@@ -8,30 +8,33 @@
     "flags": {
       "paywall_hard": {
         "type": "bool",
-        "default": false,
-        "experiment": {
-          "id": "paywall-hard-vs-soft",
-          "variants": [
-            {
-              "name": "soft",
-              "weight": 50,
-              "value": false
-            },
-            {
-              "name": "hard",
-              "weight": 50,
-              "value": true
-            }
-          ],
-          "metric": {
-            "event": "purchase_completed",
-            "within_hours": 168
-          },
-          "starts_at": "2026-12-01T00:00:00+09:00",
-          "ends_at": null
-        }
+        "default": false
       }
-    }
+    },
+    "experiments": [
+      {
+        "id": "paywall-hard-vs-soft",
+        "layer": "paywall",
+        "variants": [
+          {
+            "name": "soft",
+            "weight": 50,
+            "values": {
+              "paywall_hard": false
+            }
+          },
+          {
+            "name": "hard",
+            "weight": 50,
+            "values": {
+              "paywall_hard": true
+            }
+          }
+        ],
+        "starts_at": "2026-12-01T00:00:00+09:00",
+        "ends_at": null
+      }
+    ]
   },
   "facts": {
     "platform": "ios",
@@ -53,7 +56,8 @@
     {
       "key": "paywall_hard",
       "type": "bool",
-      "fallback": false
+      "fallback": false,
+      "expose": true
     }
   ],
   "expect": {
@@ -67,15 +71,17 @@
     ],
     "records": [
       {
-        "name": "config_exposed",
+        "name": "experiment_exposed",
         "params": {
-          "key": "paywall_hard",
           "experiment": "paywall-hard-vs-soft",
           "variant": "soft",
-          "assignment_source": "app_transaction",
+          "layer": "paywall",
+          "key": "paywall_hard",
           "set_version": 7,
           "propensity": 0.5,
-          "policy_version": 7
+          "policy_version": 7,
+          "assignment_source": "app_transaction",
+          "surface": "param"
         }
       }
     ]

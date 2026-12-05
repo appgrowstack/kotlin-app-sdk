@@ -1,0 +1,102 @@
+{
+  "description": "本人の端末は範囲の外でも最初の案で、露出の確率は1",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796000000000,
+    "flags": {
+      "paywall.cta": {
+        "type": "text",
+        "default": {
+          "ja": "続ける",
+          "en": "Continue"
+        }
+      }
+    },
+    "experiments": [
+      {
+        "id": "paywall-cta-first-half",
+        "layer": "paywall",
+        "variants": [
+          {
+            "name": "control",
+            "weight": 50,
+            "values": {
+              "paywall.cta": {
+                "ja": "続ける",
+                "en": "Continue"
+              }
+            }
+          },
+          {
+            "name": "start_now",
+            "weight": 50,
+            "values": {
+              "paywall.cta": {
+                "ja": "ごほうびを始める",
+                "en": "Start my rewards"
+              }
+            }
+          }
+        ],
+        "starts_at": "2026-12-08T00:00:00+09:00",
+        "ends_at": null,
+        "buckets": [
+          0,
+          500
+        ]
+      }
+    ]
+  },
+  "facts": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "days_since_first_seen": 1
+  },
+  "person_id": "A1B2C3D4-0000-4000-8000-000000000001",
+  "assignment": {
+    "id": "A1B2C3D4-0000-4000-8000-000000000001",
+    "source": "app_transaction"
+  },
+  "internal": true,
+  "now": "2026-12-10T12:00:00+09:00",
+  "reads": [
+    {
+      "key": "paywall.cta",
+      "type": "text",
+      "fallback": "続ける",
+      "expose": true
+    }
+  ],
+  "expect": {
+    "values": [
+      {
+        "key": "paywall.cta",
+        "value": "続ける",
+        "source": "experiment",
+        "variant": "control"
+      }
+    ],
+    "records": [
+      {
+        "name": "experiment_exposed",
+        "params": {
+          "experiment": "paywall-cta-first-half",
+          "variant": "control",
+          "layer": "paywall",
+          "propensity": 1,
+          "key": "paywall.cta",
+          "set_version": 12,
+          "policy_version": 12,
+          "assignment_source": "app_transaction",
+          "surface": "param"
+        }
+      }
+    ]
+  }
+}

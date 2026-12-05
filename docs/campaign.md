@@ -27,22 +27,24 @@ on the same holdout side.
   string `"3"` is not, and comparing it is reported as `type_mismatch`
 - **Server facts asked last.** A fact from your own server is requested only after every device
   condition has passed
-- **A holdout for every campaign.** `hash32("<project>:<person>:<id>:holdout")`, the same as the
-  Swift SDK. Both sides record `campaign_eligible`, so the two groups are comparable, with the
+- **A holdout for every campaign.** Each campaign names a `layer` and a `holdout` range `[from, to)`
+  of that layer, or `null`. The bucket is
+  `floor(hash32("<project>:<assignment id>:<layer>:layer") × 1000 / 2³²)`, the same position
+  experiments use, and the same as the Swift SDK. A bucket inside the range is held out. Both sides record `campaign_eligible`, so the two groups are comparable, with the
   chance of that side (`propensity`) and the set's version (`policy_version`). When the set's policy
-  has `global_holdout: true`, a person with `hash32("<project>:<person>:global_holdout") / 2³² < 0.05`
-  is shown no campaign (outcome `global_holdout`) and records no `campaign_eligible`. Your own devices
+  has `global_holdout: true`, a person whose bucket in the layer `global` (counted on the person id)
+  is in `[0, 50)` is shown no campaign (outcome `global_holdout`) and records no `campaign_eligible`. Your own devices
   are never in it
-- **Two variants of a campaign.** A campaign may list two `variants` (`id`, `values`, optional
-  `text_key`); each variant's values are laid over the campaign's and checked like `show`. On the shown
-  side, the variant comes from `hash32("<project>:<person>:<id>:variant")` and the weights in the set's
-  `allocations` (equal weights when there is none; a weight of 0 is a stopped variant). Your own devices
-  get the first variant that is not stopped. `campaign_eligible`, `campaign_shown`, `campaign_tapped`,
-  `campaign_dismissed` and `campaign_action_completed` carry `variant`, and `propensity` and
-  `policy_version` are then the variant's and the allocation's
+- **Values from config.** A text, string, int or bool field of `show.values` may be
+  `{ "param": "<key>" }`. Pass `params = config.campaignParams()` (`campaign-appgrowstack`) to the
+  engine: the value comes from the config, so an experiment there changes the campaign. When the
+  parameter has no value, a text field falls back to `text_key`. When the campaign is shown, each
+  parameter it used sends `experiment_exposed` (surface `screen`). Campaigns have no variants of their
+  own, and `campaign_eligible` carries only the side
 - **Placements for remote screens.** A campaign of type `screen` answers the placements it lists with
-  one of its `variants` (a screen of the set's `screens`, by weight or `allocation: "auto"`).
-  `engine.place(placement)` gives the screen to show, or why not. Events never trigger it
+  one `screen`: a screen id of the set's `screens`, or `{ "param": "paywall.screen" }` to take the id
+  from the config. `engine.place(placement)` gives the screen to show, or why not. Events never
+  trigger it
 - **Segments.** An audience may test `{ "segment": "<id>", "not": true }` against the ids you pass in
   `segments`. `verify` drops a fetched set whose signature does not match (`bad_signature`)
 - **Fails closed.** Offline, the set on hand is used for `cache_hours`, then nothing is shown. An

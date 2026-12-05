@@ -1,5 +1,6 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.experiment.Assignment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -68,7 +69,7 @@ public class AppConfig(
     private val source: ConfigSetSource,
     private val storage: ConfigStorage = InMemoryConfigStorage(),
     private val bundled: (() -> String)? = null,
-    private val assignment: () -> ConfigAssignment,
+    private val assignment: () -> Assignment,
     private val facts: () -> Map<String, JsonPrimitive>,
     private val isInternalDevice: () -> Boolean = { false },
     private val clock: Clock = Clock.systemUTC(),
@@ -124,7 +125,11 @@ public class AppConfig(
     public val setVersion: Int get() = session?.setVersion ?: 0
 
     public fun read(key: String, type: ConfigFlagType, default: JsonElement): ConfigRead =
-        session?.read(key, type, default) ?: ConfigRead(key, default, ConfigValueSource.FALLBACK, null)
+        session?.read(key, type, default) ?: ConfigRead(key, default, ConfigValueSource.FALLBACK)
+
+    public fun expose(key: String, surface: ConfigExposureSurface = ConfigExposureSurface.PARAM) {
+        session?.expose(key, surface)
+    }
 
     public fun bool(key: String, default: Boolean): Boolean =
         (read(key, ConfigFlagType.BOOL, JsonPrimitive(default)).value as JsonPrimitive).content == "true"
@@ -139,6 +144,12 @@ public class AppConfig(
         (read(key, ConfigFlagType.STRING, JsonPrimitive(default)).value as JsonPrimitive).content
 
     public fun json(key: String, default: JsonElement): JsonElement = read(key, ConfigFlagType.JSON, default).value
+
+    public fun text(key: String, default: String): String =
+        (read(key, ConfigFlagType.TEXT, JsonPrimitive(default)).value as? JsonPrimitive)?.content ?: default
+
+    public fun color(key: String, default: ConfigColor): ConfigColor =
+        ConfigColor.parse(read(key, ConfigFlagType.COLOR, default.toJson()).value) ?: default
 }
 
 internal fun fnv64(bytes: ByteArray): Long {
