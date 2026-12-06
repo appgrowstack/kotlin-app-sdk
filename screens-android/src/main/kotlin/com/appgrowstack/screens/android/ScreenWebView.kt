@@ -26,6 +26,9 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.appgrowstack.screens.ScreenHostRules
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenOrigin
@@ -55,6 +58,9 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
     override var warm: Boolean = false
         internal set
     internal var insets: ScreenPage.Insets = ScreenPage.Insets()
+    internal var contentHeight: Double? by mutableStateOf(null)
+        private set
+    private var fitsContent = false
 
     public val canBridge: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
@@ -91,10 +97,14 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         val origins = setOf(ScreenPage.ORIGIN)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(view, ScreenPage.DOCUMENT_START_SCRIPT, origins)
+            WebViewCompat.addDocumentStartJavaScript(view, ScreenContentHeight.SCRIPT, origins)
         }
         if (canBridge) {
             WebViewCompat.addWebMessageListener(view, ScreenPage.BRIDGE_OBJECT, origins) { _, message, origin, isMainFrame, reply ->
                 onMessage(message, origin, isMainFrame, reply)
+            }
+            WebViewCompat.addWebMessageListener(view, ScreenContentHeight.OBJECT, origins) { _, message, _, isMainFrame, _ ->
+                if (isMainFrame) ScreenContentHeight.parse(message.data)?.let { contentHeight = it }
             }
         }
         view.loadUrl(ScreenPage.url("0".repeat(64)))
@@ -132,6 +142,13 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
             else -> HapticFeedbackConstants.KEYBOARD_TAP
         }
         view.performHapticFeedback(constant)
+    }
+
+    internal fun fitContent() {
+        fitsContent = true
+        view.isVerticalScrollBarEnabled = false
+        view.isNestedScrollingEnabled = false
+        view.scrollTo(0, 0)
     }
 
     internal fun size(width: Int, height: Int) {
@@ -174,7 +191,12 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
 
         override fun onPageFinished(view: WebView, url: String) {
             val current = run ?: return
-            if (ScreenPage.shaOf(url) == current.plan.screen.sha256) current.pageLoaded()
+            if (ScreenPage.shaOf(url) != current.plan.screen.sha256) return
+            if (fitsContent) {
+                view.evaluateJavascript(ScreenContentHeight.NO_SCROLL_SCRIPT, null)
+                view.scrollTo(0, 0)
+            }
+            current.pageLoaded()
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

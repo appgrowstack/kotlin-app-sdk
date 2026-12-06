@@ -153,7 +153,7 @@ public fun RemoteScreenSlot(
         if (width <= 0 || loaded != null || gone) return@LaunchedEffect
         val plan = (screens.open(placement, facts) as? ScreenOpen.Ready)?.plan ?: return@LaunchedEffect
         val tallest = with(density) { (plan.placement.inlineHeight?.max ?: 0.0).toFloat().dp.roundToPx() }
-        val run = screens.load(plan) { webViews.take(it.screen.kind, ScreenPage.Insets(), width, tallest) } ?: return@LaunchedEffect
+        val run = screens.load(plan) { webViews.take(it.screen.kind, ScreenPage.Insets(), width, tallest).apply { fitContent() } } ?: return@LaunchedEffect
         run.onClose = { gone = true }
         loaded = run
     }
@@ -169,7 +169,9 @@ public fun RemoteScreenSlot(
     ) {
         if (up != null) {
             val web = up.surface as ScreenWebView
-            val height = (up.height ?: up.plan.placement.inlineHeight?.min ?: 0.0).toFloat().dp
+            val range = up.plan.placement.inlineHeight
+            val wanted = web.contentHeight ?: up.height ?: range?.min ?: 0.0
+            val height = (range?.let { wanted.coerceIn(it.min, it.max) } ?: wanted).toFloat().dp
             AndroidView(factory = { web.detach(); web.view }, modifier = Modifier.fillMaxWidth().height(height))
         }
     }

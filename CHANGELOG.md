@@ -4,6 +4,14 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-06
+
+### Fixed
+
+- iOS and Android: an inline remote screen (`RemoteScreenSlot`) no longer scrolls inside its frame. The web view does not scroll or bounce, and the frame follows the height of the page as it changes (images, fonts, a new width), within the placement's height range.
+- iOS: a presented remote screen waits until the screen it opens over has finished presenting or dismissing, so opening a paywall right after closing one no longer fails or leaves the host unable to present again. If the system refuses the presentation, `present` returns `skipped` and the app can show its own screen.
+- iOS: closing a presented remote screen dismisses it from the screen that presented it, so a screen the app opened on top of it is closed too. The close button stops taking taps once the screen is closing, and a paywall or full screen opened as a sheet shows the grabber only when it can be swiped down.
+
 ## [0.13.0] - 2026-12-06
 
 ### Added
