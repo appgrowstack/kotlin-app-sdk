@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.2")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.14.0")
 }
 ```
 
@@ -37,6 +37,7 @@ dependencies {
 |---|---|---|
 | Campaigns | `campaign-core` | [docs/campaign.md](docs/campaign.md) |
 | Remote config and experiments | `config-core`, `config-compose`, `experiment-core`, `config-testing` | [docs/config.md](docs/config.md) |
+| Build environment | `environment-core`, `environment-android` | [docs/environment.md](docs/environment.md) |
 | Remote screens | `screens-core`, `screens-android`, `screens-testing` | [docs/screens.md](docs/screens.md) |
 | Session records | `sessions-core`, `sessions-compose` | [docs/sessions.md](docs/sessions.md) |
 | Sign-in | `auth-core`, `auth-android` | [docs/auth.md](docs/auth.md) |

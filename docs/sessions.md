@@ -88,7 +88,7 @@ class App : Application() {
         val store = FileSessionStateStore(noBackupFilesDir)
         val sessions = AppSessions(
             sink = FileSessionSink(noBackupFilesDir), // keep the records on the device
-            deviceInfo = { SessionDeviceInfo.current(this, channel = "play") },
+            deviceInfo = { SessionDeviceInfo.current(this, environment = AppEnvironment.current(this)) },
             store = store,
             // optional: the recording, with where its segments go
             replay = SessionReplayRecorder(noBackupFilesDir, sink = mySegmentSink),

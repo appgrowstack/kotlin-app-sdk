@@ -35,7 +35,7 @@ val analytics = AnalyticsBatchSink(
             installId = installId,
             appVersion = BuildConfig.VERSION_NAME,
             build = BuildConfig.VERSION_CODE.toString(),
-            channel = AnalyticsChannel.PLAY,
+            environment = AppEnvironment.current(context),
             lang = EnvelopeContext.languageTag(Locale.getDefault()),
             region = Locale.getDefault().country,
         )

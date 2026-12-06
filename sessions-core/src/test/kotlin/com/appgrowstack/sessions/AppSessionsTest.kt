@@ -561,7 +561,7 @@ class AppSessionsTest {
         ))
         val json = SessionJson.parse(batch.jsonText()).asMap()
         assertEquals(
-            setOf("session_id", "started_at", "install_id", "uid", "platform", "app_version", "build", "channel", "lang", "region",
+            setOf("session_id", "started_at", "install_id", "uid", "platform", "app_version", "build", "channel", "environment", "environment_reason", "lang", "region",
                 "time_zone", "os_version", "device_model", "screen", "sdk_version"),
             json["session"].asMap().keys,
         )

@@ -24,6 +24,7 @@ public data class CampaignDecisionInput(
     val sides: Map<String, CampaignSide> = emptyMap(),
     val segments: Set<String> = emptySet(),
     val params: CampaignParams = CampaignParams.None,
+    val preview: CampaignPreview = CampaignPreview.None,
 )
 
 public data class CampaignSelection(
@@ -160,6 +161,13 @@ public object CampaignRules {
         val outcomes = linkedMapOf<String, CampaignOutcome>()
         val records = mutableListOf<CampaignEvent>()
         val eligible = mutableListOf<CampaignDecision.Eligible>()
+        previewed(input, placement)?.let { (campaign, choice) ->
+            outcomes[campaign.id] = CampaignOutcome.Show
+            return PlacementResult(
+                CampaignPlacementDecision.Show(campaign.id, choice.screen, version, 1.0, set.screens, choice.params),
+                outcomes, records, eligible,
+            )
+        }
         val reader = FactReader(input, facts)
         val inGlobalHoldout = inGlobalHoldout(input)
         val candidates = mutableListOf<Pair<Campaign, ScreenChoice>>()
@@ -219,6 +227,22 @@ public object CampaignRules {
     }
 
     private class ScreenChoice(val screen: CampaignScreenBundle, val params: List<String>)
+
+    private fun previewed(input: CampaignDecisionInput, placement: String): Pair<Campaign, ScreenChoice>? {
+        val set = input.set
+        for (entry in input.preview.entries) {
+            val campaign = set.campaigns.firstOrNull { it.id == entry.campaign } ?: continue
+            val spec = campaign.screen ?: continue
+            if (placement !in spec.placements) continue
+            val choice = if (entry.screen != null) {
+                set.screens[entry.screen]?.let { ScreenChoice(it, emptyList()) }
+            } else {
+                screenOf(spec.screen, set, input.params)
+            }
+            if (choice != null) return campaign to choice
+        }
+        return null
+    }
 
     private fun screenOf(ref: CampaignScreenRef, set: CampaignSet, params: CampaignParams): ScreenChoice? = when (ref) {
         is CampaignScreenRef.Id -> set.screens[ref.id]?.let { ScreenChoice(it, emptyList()) }

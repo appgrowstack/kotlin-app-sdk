@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.sessions
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionBatch
 import com.appgrowstack.sessions.SessionDevice
@@ -18,7 +20,7 @@ import com.appgrowstack.sessions.testing.SequenceSessionIds
 import com.appgrowstack.sessions.testing.test
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
@@ -29,10 +31,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class SessionsAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.4.0", build = "340", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "3.4.0", build = "340", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Staging, "a1b2c3d4-0000-4000-8000-00000000000f", app = app, http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "a1b2c3d4-0000-4000-8000-00000000000f", app = app, http = http)
 
     private fun answering(status: Int, body: String = ""): Pair<MutableList<AppGrowStackRequest>, AppGrowStack> {
         val sent = mutableListOf<AppGrowStackRequest>()
@@ -45,7 +47,7 @@ class SessionsAppGrowStackTest {
             startedAt = 1_795_230_000_000,
             installId = "a1b2c3d4-0000-4000-8000-00000000000f",
             info = SessionDeviceInfo(
-                appVersion = "3.4.0", build = "340", channel = "play", lang = "ja", region = "JP", timeZone = "Asia/Tokyo",
+                appVersion = "3.4.0", build = "340", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP", timeZone = "Asia/Tokyo",
                 osVersion = "16", deviceModel = "Pixel 9", screen = SessionScreen(412.0, 915.0, 2.625),
             ),
         ),

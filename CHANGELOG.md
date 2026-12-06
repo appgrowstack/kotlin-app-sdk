@@ -4,6 +4,19 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-06
+
+### Added
+
+- A build environment axis decided in one place. Swift: the new leaf module `AppEnvironment` (`AppEnvironment.current`, `AppEnvironment.refresh()` checking `AppTransaction`, and the pure `AppEnvironment.resolve(…)`). Kotlin: `environment-core` (`AppEnvironment`, `AppEnvironment.resolve(debuggable, playTest, installer)`) and `environment-android` (`AppEnvironment.current(context, playTest)`). The value is `production` or `sandbox`, with one of ten reasons; only `app_store` and `play_store` are `production`.
+- Every AppGrowStack request carries `AppGrowStack-Environment: <value>/<reason>`. The analytics envelope and the session device carry `environment` and `environment_reason`.
+- Campaign preview on `sandbox` builds: a listed campaign is shown without its limits, audience, holdout, the product-wide holdout and priority, and `campaign=screen` swaps the screen for one in the set. Swift: `CampaignPreview`, `CampaignEngine.preview`, the launch argument `-AppGrowStackPreview <campaign>[=<screen>][,…]` read by `useRemoteScreens`, and `AppGrowStackRemoteScreens.preview(_:)`. Kotlin: `CampaignPreview`, `CampaignEngine.preview` and `AppGrowStack.preview(engine, raw)`.
+
+### Changed
+
+- The build channel comes from `AppEnvironment`. Apps no longer pass it. Swift: `BuildChannel` is removed; `AppGrowStackApp.current(environment:)`, `EnvelopeContext.current(environment:)`, `SupportContext.current(environment:)` and `SessionDeviceInfo.current(environment:)` default to `AppEnvironment.current`, and `AppGrowStackApp.Channel` and `SupportContext.Channel` are removed. Kotlin: `AnalyticsChannel`, `AppGrowStackApp.Channel` and `SupportContext.Channel` are removed; `EnvelopeContext`, `AppGrowStackApp`, `SupportContext.current` and `SessionDeviceInfo` take an `AppEnvironment`.
+- `AppGrowStackEnvironment` is renamed `AppGrowStackServer`, and `AppGrowStack(environment:)` is now `AppGrowStack(server:)`, in Swift and Kotlin.
+
 ## [0.13.2] - 2026-12-06
 
 ### Added

@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.notifications
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.notifications.InMemoryPendingOpenStore
 import com.appgrowstack.notifications.NotificationOpen
 import com.appgrowstack.notifications.NotificationsSdk
@@ -14,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class NotificationsAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.3.0", build = "1", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "3.3.0", build = "1", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     @Test
     fun anOpenIsPostedAndARetryLaterIsKept() = runTest {

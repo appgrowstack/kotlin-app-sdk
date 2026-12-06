@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.links
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.links.Attribution
 import com.appgrowstack.links.AttributionReporter
 import com.appgrowstack.links.AttributionRequest
@@ -9,7 +11,7 @@ import com.appgrowstack.links.AttributionResolution
 import com.appgrowstack.links.LinksSdk
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
@@ -23,10 +25,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LinksAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "2.1.0", build = "21", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = app, http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = app, http = http)
 
     private val request = AttributionRequest(
         installId = "ignored", appVersion = "2.1.0", firstOpenAt = 1_800_000_000_000,
@@ -69,7 +71,7 @@ class LinksAppGrowStackTest {
         val sent = mutableListOf<AppGrowStackRequest>()
         val answers = ArrayDeque(listOf(503 to "", 200 to """{"matched_by":"organic","source":"organic"}"""))
         val stack = AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
+            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
             firstSeenAt = Instant.ofEpochMilli(1_700_000_000_000), app = app,
             http = { sent += it; val (status, body) = answers.removeFirst(); AppGrowStackResponse(status, body.toByteArray()) },
         )

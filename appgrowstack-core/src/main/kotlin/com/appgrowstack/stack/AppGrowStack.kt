@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.environment.AppEnvironment
+
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -12,7 +14,7 @@ import java.time.Instant
 
 public class AppGrowStack(
     public val publicKey: String,
-    public val environment: AppGrowStackEnvironment = AppGrowStackEnvironment.Production,
+    public val server: AppGrowStackServer = AppGrowStackServer.Production,
     installId: String,
     firstSeenAt: Instant? = null,
     public val app: AppGrowStackApp,
@@ -81,9 +83,10 @@ public class AppGrowStack(
             put("AppGrowStack-Client", clientHeader(sdk, version))
             put("AppGrowStack-Device", deviceHash)
             put("AppGrowStack-Install", installId)
+            put("AppGrowStack-Environment", app.environment.header)
             if (contentType != null) put("Content-Type", contentType)
         }
-        return AppGrowStackRequest(method, environment.baseUrl.trimEnd('/') + path + q, headers, body)
+        return AppGrowStackRequest(method, server.baseUrl.trimEnd('/') + path + q, headers, body)
     }
 
     public fun send(request: AppGrowStackRequest): AppGrowStackResponse = http.send(request)
@@ -99,29 +102,29 @@ public class AppGrowStack(
     }
 }
 
-public sealed interface AppGrowStackEnvironment {
+public sealed interface AppGrowStackServer {
     public val baseUrl: String
 
-    public data object Production : AppGrowStackEnvironment {
+    public data object Production : AppGrowStackServer {
         override val baseUrl: String = "https://api.appgrowstack.com"
     }
 
-    public data object Staging : AppGrowStackEnvironment {
+    public data object Staging : AppGrowStackServer {
         override val baseUrl: String = "https://api-staging.appgrowstack.com"
     }
 
-    public data class Local(override val baseUrl: String) : AppGrowStackEnvironment
+    public data class Local(override val baseUrl: String) : AppGrowStackServer
 }
 
 public data class AppGrowStackApp(
     val version: String,
     val build: String,
-    val channel: Channel,
+    val environment: AppEnvironment,
     val lang: String,
     val region: String? = null,
     val platform: String = "android",
 ) {
-    public enum class Channel(public val wire: String) { Play("play"), PlayTest("play_test"), Debug("debug") }
+    val channel: String get() = environment.channel
 }
 
 public interface AppGrowStackStorage {

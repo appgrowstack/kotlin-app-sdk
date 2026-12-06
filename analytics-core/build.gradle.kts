@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":environment-core"))
     api(libs.coroutines.core)
     implementation(libs.serialization.json)
     testImplementation(kotlin("test"))

@@ -182,13 +182,13 @@ public fun AppGrowStack.supportContext(
     isPremium: () -> Boolean? = { null },
     sessionId: () -> String? = { null },
 ): (screen: String?) -> SupportContext {
-    val channel = SupportContext.Channel.entries.firstOrNull { it.wire == app.channel.wire } ?: SupportContext.Channel.DEBUG
+    val environment = app.environment
     return { screen ->
         SupportContext.current(
             appVersion = app.version,
             build = app.build,
             device = device,
-            channel = channel,
+            environment = environment,
             isPremium = isPremium(),
             sessionId = sessionId(),
             screen = screen,

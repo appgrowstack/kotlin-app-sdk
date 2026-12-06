@@ -41,7 +41,7 @@ val support = SupportCenter(
         SupportContext.current(
             appVersion = BuildConfig.VERSION_NAME, build = BuildConfig.VERSION_CODE.toString(),
             device = SupportDevice(Build.VERSION.RELEASE, Build.MODEL),
-            channel = SupportContext.Channel.PLAY, isPremium = premium.isPremium, screen = screen,
+            environment = AppEnvironment.current(context), isPremium = premium.isPremium, screen = screen,
         )
     },
 )

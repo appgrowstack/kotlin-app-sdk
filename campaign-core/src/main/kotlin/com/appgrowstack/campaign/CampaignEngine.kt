@@ -174,7 +174,7 @@ public class CampaignEngine(
             daysSinceFirstSeen = days(state.firstSeenAt, now), history = state.history, sessionShown = sessionShown,
             event = event, launchEvents = heard.filter { CampaignRules.remembersInLaunch(set, it) },
             sessionSeconds = (now - launchedAt) / 1000, texts = texts, imagesReady = imageCache.snapshot(),
-            sides = state.sides, segments = segments(), params = params,
+            sides = state.sides, segments = segments(), params = params, preview = preview,
         )
     }
 
@@ -272,6 +272,9 @@ public class CampaignEngine(
         } ?: return
         complete(system)
     }
+
+    @Volatile
+    public var preview: CampaignPreview = CampaignPreview.None
 
     public suspend fun place(placement: String): CampaignPlacementDecision {
         prepare()

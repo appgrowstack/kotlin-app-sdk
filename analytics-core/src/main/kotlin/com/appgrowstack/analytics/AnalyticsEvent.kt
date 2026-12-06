@@ -2,7 +2,7 @@ package com.appgrowstack.analytics
 
 public object AnalyticsSdk {
     public const val NAME: String = "kotlin-app-analytics"
-    public const val VERSION: String = "0.13.2"
+    public const val VERSION: String = "0.14.0"
 }
 
 public sealed interface AnalyticsValue {
@@ -33,5 +33,3 @@ public class MultiplexAnalytics(private val clients: List<AnalyticsClient>) : An
         clients.forEach { it.track(event) }
     }
 }
-
-public enum class AnalyticsChannel(public val wire: String) { DEBUG("debug"), PLAY_TEST("play_test"), PLAY("play") }

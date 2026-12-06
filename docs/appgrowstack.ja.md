@@ -11,7 +11,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 - **つなぐ値は1つ。** `AppGrowStack` に公開キー・環境・install id・アプリの時計を1回渡すと、どのコネクタのモジュールもそこから読みます
 - **機能ごとにモジュールが1つ。** 使う機能のコネクタのモジュールだけを足します。どのモジュールも自分の機能のモジュールだけを取り込みます
 - **共通の情報。** install idの小文字への揃えは1か所で行い、初回の日付は知っている中で一番早い物にします。起動をまたいで保存するときは `FileAppGrowStackStorage(context.filesDir)` を渡します（一時のファイルに書いてから古いファイルに置き換えます）。指定しなければメモリーにだけ持ちます
-- **環境。** `AppGrowStackEnvironment.Production`・`Staging`・`Local(baseUrl)`。どのリクエストにも公開キーと `AppGrowStack-Client` のヘッダーを付けます
+- **環境。** `AppGrowStackServer.Production`・`Staging`・`Local(baseUrl)`。どのリクエストにも公開キーと `AppGrowStack-Client` のヘッダーを付けます
 - **本人の端末。**どのリクエストにも`AppGrowStack-Device`（`stack.deviceHash`）と`AppGrowStack-Install`（install id）のヘッダーも付けます。appgrowstackはこれで本人の端末を数から外し、利用者だけを数えます。`deviceId`に`Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)`を渡します。同じ署名のキーで入れ直しても、アカウントを作り直しても変わりません。送るのは`sha256(公開キー+ ":" +端末のid)`だけで、端末のidそのものは端末の外に出ません。本人は、appgrowstackのconsoleの本人のリンク（`https://<製品のドメイン>/app/owner-claim/<token>`）をその端末で開き、端末に1回だけマークを付けます。アプリはApp Linksで受けたURLを`stack.claimOwner(url)`（suspend）に渡します。tokenを1回送り、サーバーが受けたら`true`を返します。本人のリンクとアプリのリンクの見分けは`AppGrowStackOwnerClaim.token(url)`でします。`deviceId`を渡さなければ、乱数を`AppGrowStackStorage.deviceId`に置きます（そのときは入れ直すと変わります）
 - **答えの読み方は1つの表。** `AppGrowStackAnswer` がどのコネクタでも同じに読みます。2xxは終わり、401・403・408・429・5xxは後で再送し、ほかの4xxは捨てます
 - **署名した組。** `AppGrowStack(signingKeys = …)`はEd25519の公開キーを2つまで受けます。`stack.setVerifier`をキャンペーンと設定の`verify`に渡すと、`signature`の合わない組は使いません
@@ -22,7 +22,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 
 | モジュール | 機能 | 足す物 |
 |---|---|---|
-| `appgrowstack-core` | なし | `AppGrowStack`・`AppGrowStackApp`・`AppGrowStackEnvironment`・`AppGrowStackStorage`・`FileAppGrowStackStorage` |
+| `appgrowstack-core` | なし | `AppGrowStack`・`AppGrowStackApp`・`AppGrowStackServer`・`AppGrowStackStorage`・`FileAppGrowStackStorage` |
 | `campaign-appgrowstack` | キャンペーン | `stack.campaignSource(fallback)`: 組をサーバーから取る（ETag・304）。最初の取得が通るまでは同梱した組を使う。`stack.campaignContext`: 初めて見た日を入れたエンジンの文脈。`config.campaignParams()`: エンジンの`params`。キャンペーンの`{ "param": "<key>" }`を設定から読む |
 | `links-appgrowstack` | リンク | `stack.attributionResolver()`: 入れた人の流入元をサーバーで決める（`POST /v1/links/attributions`）。`AttributionReporter` の `firstOpenAt` につなぐ型の `firstSeenAt` を渡す |
 | `notices-appgrowstack` | お知らせ | `stack.noticeSource()`: このインストールの言語・OS・アプリのバージョンに合うお知らせを取り（`GET /v1/notices`）、既読にする（`POST /v1/notices/read`） |
@@ -39,7 +39,9 @@ import android.provider.Settings
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.environment.AppEnvironment
+import com.appgrowstack.environment.android.current
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.campaign.campaignSource
 import com.appgrowstack.stack.config.configSource
 import com.appgrowstack.stack.sessions.sessionReplaySink
@@ -47,13 +49,13 @@ import com.appgrowstack.stack.sessions.sessionSink
 
 val stack = AppGrowStack(
     publicKey = "pk_…",
-    environment = AppGrowStackEnvironment.Production,
+    server = AppGrowStackServer.Production,
     installId = installId,                // the id your analytics uses for this install
     deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
     app = AppGrowStackApp(
         version = BuildConfig.VERSION_NAME,
         build = BuildConfig.VERSION_CODE.toString(),
-        channel = AppGrowStackApp.Channel.Play,
+        environment = AppEnvironment.current(this, playTest = BuildConfig.PLAY_TEST),
         lang = "en",
     ),
 )
@@ -78,7 +80,7 @@ val source = stack.configSource()
 | 型 | 役割 |
 |---|---|
 | `AppGrowStack` | どのコネクタのモジュールも読む1つの値。公開キー・環境・install id・時計・端末のハッシュ・`segments`・`setVerifier` |
-| `AppGrowStackEnvironment`・`AppGrowStackApp` | どのサーバーとやり取りするかと、コネクタが伝えるビルド |
+| `AppGrowStackServer`・`AppGrowStackApp` | どのサーバーとやり取りするかと、コネクタが伝えるビルド |
 | `AppGrowStackStorage` | 起動をまたいで持つ物。`FileAppGrowStackStorage`はファイルに持つ。`MemoryAppGrowStackStorage`はテスト用 |
 | `AppGrowStackHttp` | コネクタの要求を送る（既定は`UrlConnectionAppGrowStackHttp`）。テストではフェイクを渡す |
 | `AppGrowStackAnswer` | どのコネクタも答えの状態をこの表で読む |

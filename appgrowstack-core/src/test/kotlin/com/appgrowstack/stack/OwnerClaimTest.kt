@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.environment.AppEnvironment
+
 import kotlinx.coroutines.test.runTest
 import java.time.Clock
 import java.time.Instant
@@ -12,7 +14,7 @@ import kotlin.test.assertTrue
 
 class OwnerClaimTest {
     private val token = "Ab12Cd34Ef56Gh78Ij90Kl12Mn34Op56"
-    private val app = AppGrowStackApp(version = "3.3.0", build = "120", channel = AppGrowStackApp.Channel.Play, lang = "ja", region = "JP")
+    private val app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     private fun stack(http: AppGrowStackHttp) =
         AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1b2c3d4-0000-4000-8000-00000000000f", app = app,

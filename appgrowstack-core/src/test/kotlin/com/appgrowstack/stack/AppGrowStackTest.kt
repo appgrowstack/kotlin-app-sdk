@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.environment.AppEnvironment
+
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -8,12 +10,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class AppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.3.0", build = "120", channel = AppGrowStackApp.Channel.Play, lang = "ja", region = "JP")
+    private val app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     private fun clock(seconds: Long) = Clock.fixed(Instant.ofEpochSecond(seconds), ZoneOffset.UTC)
 
     private fun stack(
-        environment: AppGrowStackEnvironment = AppGrowStackEnvironment.Production,
+        environment: AppGrowStackServer = AppGrowStackServer.Production,
         firstSeenAt: Instant? = null,
         storage: AppGrowStackStorage = MemoryAppGrowStackStorage(),
         http: AppGrowStackHttp = AppGrowStackHttp { AppGrowStackResponse(200, ByteArray(0)) },
@@ -63,7 +65,7 @@ class AppGrowStackTest {
     @Test
     fun requestsCarryTheKeyAndTheClientHeader() {
         val sent = mutableListOf<AppGrowStackRequest>()
-        val s = stack(AppGrowStackEnvironment.Staging, http = { sent += it; AppGrowStackResponse(200, ByteArray(0)) })
+        val s = stack(AppGrowStackServer.Staging, http = { sent += it; AppGrowStackResponse(200, ByteArray(0)) })
         s.send(s.request("GET", "/v1/support/articles", "kotlin-app-support", "0.2.0", mapOf("lang" to "zh-Hant")))
         val request = assertNotNull(sent.firstOrNull())
         assertEquals("GET", request.method)
@@ -72,6 +74,7 @@ class AppGrowStackTest {
         assertEquals("android/3.3.0/kotlin-app-support/0.2.0", request.headers["AppGrowStack-Client"])
         assertEquals(AppGrowStack.deviceHash("pk_KUdMabcdefghijklmnopqrst", "abc"), request.headers["AppGrowStack-Device"])
         assertEquals("a1b2c3d4-0000-4000-8000-00000000000f", request.headers["AppGrowStack-Install"])
+        assertEquals("production/play_store", request.headers["AppGrowStack-Environment"])
         val pattern = Regex("""^(ios|android)/\d+\.\d+(\.\d+)?/[a-z][a-z0-9-]{1,40}/\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$""")
         assert(pattern.matches(s.clientHeader("kotlin-app-sessions", "0.1.0")))
     }
@@ -103,7 +106,7 @@ class AppGrowStackTest {
 
     @Test
     fun localEnvironmentKeepsItsRoot() {
-        val s = stack(AppGrowStackEnvironment.Local("http://10.0.2.2:8787/"))
+        val s = stack(AppGrowStackServer.Local("http://10.0.2.2:8787/"))
         assertEquals("http://10.0.2.2:8787/v1/notify/opened", s.request("POST", "/v1/notify/opened", "kotlin-app-notifications", "0.1.0").url)
     }
 

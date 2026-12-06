@@ -47,7 +47,7 @@ public fun AppGrowStack.configFacts(): Map<String, JsonPrimitive> = buildMap {
     put("platform", JsonPrimitive(app.platform))
     put("app_version", JsonPrimitive(app.version))
     put("build", JsonPrimitive(app.build))
-    put("channel", JsonPrimitive(app.channel.wire))
+    put("channel", JsonPrimitive(app.channel))
     put("lang", JsonPrimitive(app.lang))
     app.region?.let { put("region", JsonPrimitive(it)) }
     val zone = clock.zone

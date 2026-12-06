@@ -121,6 +121,41 @@ class CampaignPlacementTest {
     }
 
     @Test
+    fun aPreviewSkipsTheAudienceAndTheHoldout() = runTest {
+        val recorder = CampaignEventRecorder()
+        val all = lockedFeature.replace("\"holdout\":null", "\"holdout\":[0,500]")
+        val engine = engine(set(all), segments = setOf("paid"), recorder = recorder)
+        engine.refresh()
+        assertIs<CampaignPlacementDecision.Skip>(engine.place("locked_feature"))
+        engine.preview = CampaignPreview.parse("paywall-locked-feature")
+        val before = recorder.events.count { it.name == "campaign_eligible" }
+        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature"))
+        assertEquals(b, show.screen.sha256)
+        assertEquals(before, recorder.events.count { it.name == "campaign_eligible" })
+        assertIs<CampaignPlacementDecision.Skip>(engine.place("trial_end"))
+    }
+
+    @Test
+    fun aPreviewCanSwapTheScreenButOnlyForAScreenInTheSet() = runTest {
+        val engine = engine(set(lockedFeature))
+        engine.refresh()
+        engine.preview = CampaignPreview.parse("paywall-locked-feature=paywall_current_v1")
+        assertEquals(a, assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature")).screen.sha256)
+        engine.preview = CampaignPreview.parse("paywall-locked-feature=missing_v1")
+        assertEquals(b, assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature")).screen.sha256)
+    }
+
+    @Test
+    fun aPreviewIsReadFromAShortList() {
+        assertEquals(
+            listOf(CampaignPreview.Entry("a"), CampaignPreview.Entry("b", "s_1"), CampaignPreview.Entry("c")),
+            CampaignPreview.parse("a,b=s_1, c ").entries,
+        )
+        assertTrue(CampaignPreview.parse("bad id,=x,a=b=c").isEmpty)
+        assertTrue(CampaignPreview.parse(null).isEmpty)
+    }
+
+    @Test
     fun aSegmentOrAnotherPlacementSkips() = runTest {
         val paid = engine(set(lockedFeature), segments = setOf("paid"))
         paid.refresh()

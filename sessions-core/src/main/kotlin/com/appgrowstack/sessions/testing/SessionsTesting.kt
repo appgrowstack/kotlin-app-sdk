@@ -1,5 +1,7 @@
 package com.appgrowstack.sessions.testing
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.sessions.SessionBatch
 import com.appgrowstack.sessions.SessionClock
 import com.appgrowstack.sessions.SessionDeviceInfo
@@ -111,7 +113,7 @@ public val DirectExecutor: Executor = Executor { it.run() }
 
 public fun SessionDeviceInfo.Companion.test(installId: String? = null, uid: String? = null, platform: SessionPlatform = SessionPlatform.ANDROID): SessionDeviceInfo =
     SessionDeviceInfo(
-        installId = installId, uid = uid, platform = platform, appVersion = "1.8.0", build = "42", channel = "debug",
+        installId = installId, uid = uid, platform = platform, appVersion = "1.8.0", build = "42", environment = AppEnvironment(AppEnvironment.Reason.DEBUGGABLE),
         lang = "ja", region = "JP", timeZone = "Asia/Tokyo", osVersion = "15", deviceModel = "Pixel 9",
         screen = SessionScreen(393.0, 852.0, 3.0),
     )

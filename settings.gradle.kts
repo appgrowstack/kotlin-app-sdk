@@ -22,6 +22,7 @@ include(
     ":campaign-core",
     ":config-core",
     ":config-testing",
+    ":environment-core",
     ":experiment-core",
     ":links-core",
     ":notices-core",
@@ -48,5 +49,5 @@ if (file("flow-cli").isDirectory) {
 
 val sdkDirWritten = file("local.properties").let { it.exists() && it.readLines().any { line -> line.startsWith("sdk.dir=") } }
 if (sdkDirWritten || providers.gradleProperty("sdk.withAndroid").orNull == "true") {
-    include(":auth-android", ":config-compose", ":notices-compose", ":notifications-android", ":notifications-firebase", ":review-android", ":screens-android", ":sessions-compose")
+    include(":auth-android", ":config-compose", ":environment-android", ":notices-compose", ":notifications-android", ":notifications-firebase", ":review-android", ":screens-android", ":sessions-compose")
 }

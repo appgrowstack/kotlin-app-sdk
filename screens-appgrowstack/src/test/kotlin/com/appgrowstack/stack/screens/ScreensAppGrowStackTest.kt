@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.screens
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.campaign.CampaignContext
 import com.appgrowstack.campaign.CampaignEngine
 import com.appgrowstack.campaign.InMemoryCampaignStorage
@@ -34,7 +36,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class ScreensAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.3.0", build = "330", channel = AppGrowStackApp.Channel.Play, lang = "ja", region = "JP")
+    private val app = AppGrowStackApp(version = "3.3.0", build = "330", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
     private val current = "<html>current</html>".toByteArray()
     private val dark = "<html>dark</html>".toByteArray()
     private val currentSha = ScreenBundleStore.sha256(current)

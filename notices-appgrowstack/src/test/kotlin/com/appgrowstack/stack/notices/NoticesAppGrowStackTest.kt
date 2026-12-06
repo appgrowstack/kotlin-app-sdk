@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.notices
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.stack.AppGrowStackRequest
@@ -12,7 +14,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class NoticesAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.4.0", build = "140", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "3.4.0", build = "140", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(answer: (AppGrowStackRequest) -> AppGrowStackResponse) =
         AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = { answer(it) })

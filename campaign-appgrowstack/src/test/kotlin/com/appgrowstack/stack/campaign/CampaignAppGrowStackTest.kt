@@ -1,5 +1,7 @@
 package com.appgrowstack.stack.campaign
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.campaign.CampaignContext
 import com.appgrowstack.campaign.CampaignFetchResult
@@ -7,7 +9,7 @@ import com.appgrowstack.campaign.CampaignSdk
 import com.appgrowstack.campaign.CampaignSetFetchFailure
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
@@ -26,10 +28,10 @@ import kotlin.test.assertTrue
 class CampaignAppGrowStackTest {
     private val clientPattern = Regex("""^(ios|android)/\d+\.\d+(\.\d+)?/[a-z][a-z0-9-]{1,40}/\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$""")
 
-    private val app = AppGrowStackApp(version = "2.1.0", build = "21", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Production, "a1", app = app, deviceId = "abc", http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1", app = app, deviceId = "abc", http = http)
 
     private val bundledJson = """{"version":1,"campaigns":[]}"""
     private val bundled = BundledCampaignSetFetcher { bundledJson }
@@ -63,7 +65,7 @@ class CampaignAppGrowStackTest {
         val earlier = Instant.parse("2023-11-14T22:13:20Z")
         val zone = ZoneId.of("Asia/Tokyo")
         val stack = AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Production, "a1",
+            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1",
             firstSeenAt = earlier,
             app = app.copy(region = "JP"),
             clock = Clock.fixed(Instant.parse("2026-12-10T03:00:00Z"), zone),

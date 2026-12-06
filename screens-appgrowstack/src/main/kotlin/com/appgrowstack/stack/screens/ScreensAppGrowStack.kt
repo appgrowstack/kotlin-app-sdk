@@ -1,6 +1,7 @@
 package com.appgrowstack.stack.screens
 
 import com.appgrowstack.campaign.CampaignEngine
+import com.appgrowstack.campaign.CampaignPreview
 import com.appgrowstack.campaign.CampaignPlacementDecision
 import com.appgrowstack.campaign.CampaignPriceTier
 import com.appgrowstack.campaign.CampaignScreenBundle
@@ -122,6 +123,10 @@ public fun AppGrowStack.remoteScreens(
         clock = clock,
         paywallCount = paywallCount,
     )
+}
+
+public fun AppGrowStack.preview(engine: CampaignEngine, raw: String?) {
+    engine.preview = if (app.environment.isSandbox) CampaignPreview.parse(raw) else CampaignPreview.None
 }
 
 public fun AppGrowStack.startEvent(): ScreenEvent =

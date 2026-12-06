@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.environment.AppEnvironment
+
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -90,7 +92,7 @@ class SignatureAndSegmentsTest {
         assertEquals("""{"a":[1,2.5,true,null],"b":"x\"y"}""", AppGrowStackSignature.canonical(Json.parseToJsonElement("""{ "b": "x\"y", "a": [1.0, 2.50, true, null] }""")))
     }
 
-    private val app = AppGrowStackApp(version = "3.3.0", build = "120", channel = AppGrowStackApp.Channel.Play, lang = "ja", region = "JP")
+    private val app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     @Test
     fun theAssignmentIsTheAndroidIdElseTheInstallId() {

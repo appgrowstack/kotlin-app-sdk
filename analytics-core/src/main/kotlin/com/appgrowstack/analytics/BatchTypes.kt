@@ -1,5 +1,6 @@
 package com.appgrowstack.analytics
 
+import com.appgrowstack.environment.AppEnvironment
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Locale
@@ -8,7 +9,7 @@ public data class EnvelopeContext(
     val installId: String,
     val appVersion: String,
     val build: String,
-    val channel: AnalyticsChannel,
+    val environment: AppEnvironment,
     val lang: String,
     val region: String,
 ) {

@@ -1,9 +1,11 @@
 package com.appgrowstack.stack.support
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackActivity
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
@@ -29,10 +31,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class SupportAppGrowStackTest {
-    private val app = AppGrowStackApp(version = "3.4.0", build = "340", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+    private val app = AppGrowStackApp(version = "3.4.0", build = "340", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackEnvironment.Staging, "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = http)
 
     private fun answering(vararg answers: Pair<Int, String>): Pair<MutableList<AppGrowStackRequest>, AppGrowStack> {
         val sent = mutableListOf<AppGrowStackRequest>()
@@ -188,7 +190,7 @@ class SupportAppGrowStackTest {
     fun theContextTakesTheStacksBuildAndChannel() {
         val (_, stack) = answering()
         val context = stack.supportContext(device, sessionId = { "ses_1" })(null)
-        assertEquals(SupportContext.Channel.PLAY, context.channel)
+        assertEquals("play", context.channel)
         assertEquals("3.4.0", context.appVersion)
         assertEquals("340", context.build)
         assertEquals("ses_1", context.sessionId)

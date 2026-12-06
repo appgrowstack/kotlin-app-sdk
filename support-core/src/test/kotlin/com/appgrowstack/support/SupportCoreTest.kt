@@ -1,5 +1,7 @@
 package com.appgrowstack.support
 
+import com.appgrowstack.environment.AppEnvironment
+
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -41,7 +43,7 @@ private val articles: List<HelpArticle> =
     json.decodeFromString(MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(HelpArticle.serializer())), ARTICLES_JSON).getValue("articles")
 
 private fun context() = SupportContext(
-    appVersion = "3.2.0", build = "120", osVersion = "16", deviceModel = "Pixel 9", channel = SupportContext.Channel.PLAY, isPremium = true, screen = "settings",
+    appVersion = "3.2.0", build = "120", osVersion = "16", deviceModel = "Pixel 9", channel = "play", isPremium = true, screen = "settings",
     recentEvents = List(25) { SupportRecentEvent("habit_achieved", 1_700_000_000_000, mapOf("streak_days" to SupportValue.of(3), "category" to SupportValue.of("health"))) },
     campaignsShown = listOf(SupportCampaignShown("trial-offer", 3, 1_700_000_000_000)),
 )
@@ -102,7 +104,7 @@ class SupportContextTest {
 
     @Test
     fun currentTakesTheBuildAndTheDevice() {
-        val c = SupportContext.current("3.4.0.2", "340", SupportDevice("16", "Pixel 9"), SupportContext.Channel.PLAY_TEST, isPremium = false, screen = "s".repeat(80))
+        val c = SupportContext.current("3.4.0.2", "340", SupportDevice("16", "Pixel 9"), AppEnvironment(AppEnvironment.Reason.PLAY_TEST), isPremium = false, screen = "s".repeat(80))
         assertEquals("3.4.0", c.appVersion)
         assertEquals("Pixel 9", c.deviceModel)
         assertEquals(64, c.screen?.length)

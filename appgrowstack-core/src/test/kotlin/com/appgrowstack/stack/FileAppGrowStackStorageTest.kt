@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.environment.AppEnvironment
+
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
@@ -47,7 +49,7 @@ class FileAppGrowStackStorageTest {
 
     @Test
     fun theStackKeepsItsDeviceAndFirstSeenAcrossLaunches() {
-        val app = AppGrowStackApp(version = "1.0.0", build = "1", channel = AppGrowStackApp.Channel.Play, lang = "ja")
+        val app = AppGrowStackApp(version = "1.0.0", build = "1", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
         val first = AppGrowStack("pk_x", installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
         val second = AppGrowStack("pk_x", installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
         assertEquals(first.deviceHash, second.deviceHash)

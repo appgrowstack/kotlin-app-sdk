@@ -1,5 +1,6 @@
 package com.appgrowstack.support
 
+import com.appgrowstack.environment.AppEnvironment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -12,22 +13,13 @@ public data class SupportContext(
     val build: String,
     @SerialName("os_version") val osVersion: String,
     @SerialName("device_model") val deviceModel: String,
-    val channel: Channel,
+    val channel: String,
     @SerialName("is_premium") val isPremium: Boolean? = null,
     @SerialName("session_id") val sessionId: String? = null,
     val screen: String? = null,
     @SerialName("recent_events") val recentEvents: List<SupportRecentEvent> = emptyList(),
     @SerialName("campaigns_shown") val campaignsShown: List<SupportCampaignShown> = emptyList(),
 ) {
-    @Serializable
-    public enum class Channel(public val wire: String) {
-        @SerialName("appstore") APP_STORE("appstore"),
-        @SerialName("testflight") TEST_FLIGHT("testflight"),
-        @SerialName("debug") DEBUG("debug"),
-        @SerialName("play") PLAY("play"),
-        @SerialName("play_test") PLAY_TEST("play_test"),
-    }
-
     public fun forSending(): SupportContext = copy(
         build = build.take(32),
         osVersion = osVersion.take(32),
@@ -39,7 +31,7 @@ public data class SupportContext(
 
     public val readableLines: List<String>
         get() = buildList {
-            add("App: $appVersion ($build) ${channel.wire}")
+            add("App: $appVersion ($build) $channel")
             add("Device: $platform $osVersion $deviceModel")
             isPremium?.let { add("Premium: ${if (it) "yes" else "no"}") }
             screen?.let { add("Screen: $it") }
@@ -53,7 +45,7 @@ public data class SupportContext(
             appVersion: String,
             build: String,
             device: SupportDevice,
-            channel: Channel,
+            environment: AppEnvironment,
             isPremium: Boolean? = null,
             sessionId: String? = null,
             screen: String? = null,
@@ -64,7 +56,7 @@ public data class SupportContext(
             build = build.take(32),
             osVersion = device.osVersion.take(32),
             deviceModel = device.model.take(64),
-            channel = channel,
+            channel = environment.channel,
             isPremium = isPremium,
             sessionId = sessionId,
             screen = screen?.take(64),

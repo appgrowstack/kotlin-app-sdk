@@ -45,7 +45,7 @@ public val AppGrowStack.campaignContext: CampaignContext
     get() = CampaignContext(
         appVersion = app.version,
         build = app.build,
-        channel = app.channel.wire,
+        channel = app.channel,
         lang = app.lang,
         region = app.region ?: "",
         timeZone = clock.zone,

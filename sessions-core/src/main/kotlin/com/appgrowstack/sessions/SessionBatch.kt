@@ -1,5 +1,7 @@
 package com.appgrowstack.sessions
 
+import com.appgrowstack.environment.AppEnvironment
+
 public data class SessionScreen(val w: Double, val h: Double, val scale: Double)
 
 public data class SessionDeviceInfo(
@@ -8,7 +10,7 @@ public data class SessionDeviceInfo(
     val platform: SessionPlatform = SessionPlatform.ANDROID,
     val appVersion: String,
     val build: String,
-    val channel: String,
+    val environment: AppEnvironment,
     val lang: String,
     val region: String,
     val timeZone: String,
@@ -35,7 +37,9 @@ public data class SessionDevice(
         put("platform", info.platform.wire)
         put("app_version", info.appVersion)
         put("build", info.build)
-        put("channel", info.channel)
+        put("channel", info.environment.channel)
+        put("environment", info.environment.value.wire)
+        put("environment_reason", info.environment.reason.wire)
         put("lang", info.lang)
         put("region", info.region)
         put("time_zone", info.timeZone)
@@ -57,7 +61,7 @@ public data class SessionDevice(
                     platform = SessionPlatform.of(json["platform"] as String),
                     appVersion = json["app_version"] as String,
                     build = json["build"] as String,
-                    channel = json["channel"] as String,
+                    environment = AppEnvironment(AppEnvironment.Reason.of(json["environment_reason"] as String?) ?: AppEnvironment.Reason.DEBUGGABLE),
                     lang = json["lang"] as String,
                     region = json["region"] as String,
                     timeZone = json["time_zone"] as String,

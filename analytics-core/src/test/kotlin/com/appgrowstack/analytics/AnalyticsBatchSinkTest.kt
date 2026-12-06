@@ -1,5 +1,7 @@
 package com.appgrowstack.analytics
 
+import com.appgrowstack.environment.AppEnvironment
+
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -32,7 +34,7 @@ class AnalyticsBatchSinkTest {
         app = "gohobi",
         endpoint = "https://api.example.com/v1/app-events",
         directory = directory,
-        context = { EnvelopeContext("install-1", version, "45", AnalyticsChannel.PLAY, "ja", "JP") },
+        context = { EnvelopeContext("install-1", version, "45", AppEnvironment(AppEnvironment.Reason.PLAY_STORE), "ja", "JP") },
         authorize = { mapOf("Authorization" to "Bearer t") },
         uid = { uid },
         extraProps = { mapOf("session_id" to "ses_1", "screen" to "") },
@@ -52,7 +54,7 @@ class AnalyticsBatchSinkTest {
         val report = sink.flush()
         assertEquals(FlushReport(FlushReport.Status.Emptied, 1, 0, 0), report)
         assertEquals(
-            """{"app":"gohobi","app_version":"1.2.0","build":"45","channel":"play","install_id":"install-1","lang":"ja","region":"JP","schema_version":1,"sent_at":1800000000000,"uid":"u1","events":[{"id":"e1","name":"paywall_shown","occurred_at":1799999999000,"props":{"nth":2,"session_id":"ses_1","source":"onboarding"}}]}""",
+            """{"app":"gohobi","app_version":"1.2.0","build":"45","channel":"play","environment":"production","environment_reason":"play_store","install_id":"install-1","lang":"ja","region":"JP","schema_version":1,"sent_at":1800000000000,"uid":"u1","events":[{"id":"e1","name":"paywall_shown","occurred_at":1799999999000,"props":{"nth":2,"session_id":"ses_1","source":"onboarding"}}]}""",
             sent.single().first,
         )
         assertEquals(mapOf("Content-Type" to "application/json", "Authorization" to "Bearer t"), sent.single().second)
@@ -93,7 +95,7 @@ class AnalyticsBatchSinkTest {
         val failing = BatchTransport { _, _, _ -> error("offline") }
         val sink = AnalyticsBatchSink(
             app = "gohobi", endpoint = "https://x", directory = directory,
-            context = { EnvelopeContext("i", "1", "1", AnalyticsChannel.DEBUG, "en", "US") },
+            context = { EnvelopeContext("i", "1", "1", AppEnvironment(AppEnvironment.Reason.DEBUGGABLE), "en", "US") },
             transport = failing, now = { clock }, scope = backgroundScope,
         )
         sink.track(AnalyticsRecord("a"))

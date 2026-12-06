@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.2")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.14.0")
 }
 ```
 
@@ -37,6 +37,7 @@ dependencies {
 |---|---|---|
 | キャンペーン | `campaign-core` | [docs/campaign.ja.md](docs/campaign.ja.md) |
 | リモートの設定と実験 | `config-core`・`config-compose`・`experiment-core`・`config-testing` | [docs/config.ja.md](docs/config.ja.md) |
+| ビルドの環境 | `environment-core`・`environment-android` | [docs/environment.ja.md](docs/environment.ja.md) |
 | リモートの画面 | `screens-core`・`screens-android`・`screens-testing` | [docs/screens.ja.md](docs/screens.ja.md) |
 | 行動の記録 | `sessions-core`・`sessions-compose` | [docs/sessions.ja.md](docs/sessions.ja.md) |
 | サインイン | `auth-core`・`auth-android` | [docs/auth.ja.md](docs/auth.ja.md) |

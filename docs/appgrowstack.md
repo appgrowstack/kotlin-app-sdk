@@ -17,7 +17,7 @@ feature.
 - **Shared context.** The install id is lowercased in one place, and the first-seen date is the
   earliest one known. Pass `FileAppGrowStackStorage(context.filesDir)` to keep it between launches
   (it writes a temporary file and moves it over the old one); the default keeps it in memory
-- **Environments.** `AppGrowStackEnvironment.Production`, `Staging` and `Local(baseUrl)`. Every
+- **Environments.** `AppGrowStackServer.Production`, `Staging` and `Local(baseUrl)`. Every
   request carries the public key and the `AppGrowStack-Client` header
 - **The owner's own devices.** Every request also carries `AppGrowStack-Device` (`stack.deviceHash`)
   and `AppGrowStack-Install` (the install id), so appgrowstack can count only real users and keep the
@@ -47,7 +47,7 @@ feature.
 
 | Module | Feature | What it adds |
 |---|---|---|
-| `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackEnvironment`, `AppGrowStackStorage`, `FileAppGrowStackStorage` |
+| `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackServer`, `AppGrowStackStorage`, `FileAppGrowStackStorage` |
 | `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config |
 | `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). Give `AttributionReporter` the stack's `firstSeenAt` as `firstOpenAt` |
 | `notices-appgrowstack` | Notices | `stack.noticeSource()`: the notices for this install in its language, platform and app version (`GET /v1/notices`), and marking them as read (`POST /v1/notices/read`) |
@@ -64,7 +64,9 @@ import android.provider.Settings
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.environment.AppEnvironment
+import com.appgrowstack.environment.android.current
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.campaign.campaignSource
 import com.appgrowstack.stack.config.configSource
 import com.appgrowstack.stack.sessions.sessionReplaySink
@@ -72,13 +74,13 @@ import com.appgrowstack.stack.sessions.sessionSink
 
 val stack = AppGrowStack(
     publicKey = "pk_…",
-    environment = AppGrowStackEnvironment.Production,
+    server = AppGrowStackServer.Production,
     installId = installId,                // the id your analytics uses for this install
     deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
     app = AppGrowStackApp(
         version = BuildConfig.VERSION_NAME,
         build = BuildConfig.VERSION_CODE.toString(),
-        channel = AppGrowStackApp.Channel.Play,
+        environment = AppEnvironment.current(this, playTest = BuildConfig.PLAY_TEST),
         lang = "en",
     ),
 )
@@ -103,7 +105,7 @@ Main types.
 | Type | What it is |
 |---|---|
 | `AppGrowStack` | The one value every connector module reads: public key, environment, install id, clock, device hash, `segments` and `setVerifier` |
-| `AppGrowStackEnvironment`, `AppGrowStackApp` | Which server to talk to, and the build the connectors describe |
+| `AppGrowStackServer`, `AppGrowStackApp` | Which server to talk to, and the build the connectors describe |
 | `AppGrowStackStorage` | What is kept between launches. `FileAppGrowStackStorage` keeps it in a file; `MemoryAppGrowStackStorage` is for tests |
 | `AppGrowStackHttp` | Sends the connectors' requests (`UrlConnectionAppGrowStackHttp` by default); pass a fake in tests |
 | `AppGrowStackAnswer` | How every connector reads a response status |

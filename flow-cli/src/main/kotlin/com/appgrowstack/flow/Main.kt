@@ -1,5 +1,7 @@
 package com.appgrowstack.flow
 
+import com.appgrowstack.environment.AppEnvironment
+
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.BundledConfigSetSource
@@ -16,7 +18,7 @@ import com.appgrowstack.sessions.testing.InMemorySessionStateStore
 import com.appgrowstack.sessions.testing.SequenceSessionIds
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
-import com.appgrowstack.stack.AppGrowStackEnvironment
+import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
@@ -134,10 +136,10 @@ class Env {
 
     fun stack(firstSeenMs: Long?): AppGrowStack = AppGrowStack(
         publicKey = "pk_flow",
-        environment = AppGrowStackEnvironment.Staging,
+        server = AppGrowStackServer.Staging,
         installId = "flow-install",
         firstSeenAt = firstSeenMs?.let { Instant.ofEpochMilli(it) },
-        app = AppGrowStackApp("2.0.0", "200", AppGrowStackApp.Channel.Debug, "ja", "JP", platform = "ios"),
+        app = AppGrowStackApp("2.0.0", "200", AppEnvironment(AppEnvironment.Reason.SIMULATOR), "ja", "JP", platform = "ios"),
         clock = FlowClock { clock.nowMs() },
         storage = stackStorage,
         http = http,
@@ -258,7 +260,7 @@ class SessionsStore(private val env: Env) : Store {
                     platform = SessionPlatform.of(device["platform"].string ?: "ios"),
                     appVersion = device["app_version"].string ?: "2.0.0",
                     build = device["build"].string ?: "200",
-                    channel = device["channel"].string ?: "debug",
+                    environment = AppEnvironment(AppEnvironment.Reason.of(device["environment_reason"].string ?: "simulator") ?: AppEnvironment.Reason.SIMULATOR),
                     lang = device["lang"].string ?: "ja",
                     region = device["region"].string ?: "JP",
                     timeZone = device["time_zone"].string ?: "UTC",

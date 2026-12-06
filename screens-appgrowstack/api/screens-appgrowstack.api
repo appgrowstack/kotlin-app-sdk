@@ -19,6 +19,7 @@ public final class com/appgrowstack/stack/screens/ScreenBundleFetchFailure : jav
 public final class com/appgrowstack/stack/screens/ScreensAppGrowStackKt {
 	public static final fun offeringFor (Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 	public static final fun prefetch (Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/ScreenBundleSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun preview (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;)V
 	public static final fun remoteScreens (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/screens/ScreenStore;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/screens/RemoteScreens;
 	public static synthetic fun remoteScreens$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/screens/ScreenStore;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/screens/RemoteScreens;
 	public static final fun screenBundleSource (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/screens/AppGrowStackScreenBundleSource;

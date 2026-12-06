@@ -191,8 +191,8 @@ public final class com/appgrowstack/support/SupportCenter {
 
 public final class com/appgrowstack/support/SupportContext {
 	public static final field Companion Lcom/appgrowstack/support/SupportContext$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/util/List;
 	public final fun component11 ()Ljava/util/List;
@@ -200,18 +200,18 @@ public final class com/appgrowstack/support/SupportContext {
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/String;
-	public final fun component6 ()Lcom/appgrowstack/support/SupportContext$Channel;
+	public final fun component6 ()Ljava/lang/String;
 	public final fun component7 ()Ljava/lang/Boolean;
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
-	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun forSending ()Lcom/appgrowstack/support/SupportContext;
 	public final fun getAppVersion ()Ljava/lang/String;
 	public final fun getBuild ()Ljava/lang/String;
 	public final fun getCampaignsShown ()Ljava/util/List;
-	public final fun getChannel ()Lcom/appgrowstack/support/SupportContext$Channel;
+	public final fun getChannel ()Ljava/lang/String;
 	public final fun getDeviceModel ()Ljava/lang/String;
 	public final fun getOsVersion ()Ljava/lang/String;
 	public final fun getPlatform ()Ljava/lang/String;
@@ -235,26 +235,9 @@ public final synthetic class com/appgrowstack/support/SupportContext$$serializer
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class com/appgrowstack/support/SupportContext$Channel : java/lang/Enum {
-	public static final field APP_STORE Lcom/appgrowstack/support/SupportContext$Channel;
-	public static final field Companion Lcom/appgrowstack/support/SupportContext$Channel$Companion;
-	public static final field DEBUG Lcom/appgrowstack/support/SupportContext$Channel;
-	public static final field PLAY Lcom/appgrowstack/support/SupportContext$Channel;
-	public static final field PLAY_TEST Lcom/appgrowstack/support/SupportContext$Channel;
-	public static final field TEST_FLIGHT Lcom/appgrowstack/support/SupportContext$Channel;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getWire ()Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/support/SupportContext$Channel;
-	public static fun values ()[Lcom/appgrowstack/support/SupportContext$Channel;
-}
-
-public final class com/appgrowstack/support/SupportContext$Channel$Companion {
-	public final fun serializer ()Lkotlinx/serialization/KSerializer;
-}
-
 public final class com/appgrowstack/support/SupportContext$Companion {
-	public final fun current (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
-	public static synthetic fun current$default (Lcom/appgrowstack/support/SupportContext$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
+	public final fun current (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/environment/AppEnvironment;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
+	public static synthetic fun current$default (Lcom/appgrowstack/support/SupportContext$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/environment/AppEnvironment;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
 	public final fun normalizedVersion (Ljava/lang/String;)Ljava/lang/String;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }

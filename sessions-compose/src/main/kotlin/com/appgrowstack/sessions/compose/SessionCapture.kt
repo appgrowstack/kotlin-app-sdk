@@ -1,5 +1,7 @@
 package com.appgrowstack.sessions.compose
 
+import com.appgrowstack.environment.AppEnvironment
+
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -219,7 +221,7 @@ internal class SessionWindowCallback(
     }
 }
 
-public fun SessionDeviceInfo.Companion.current(context: Context, channel: String, uid: String? = null, installId: String? = null): SessionDeviceInfo {
+public fun SessionDeviceInfo.Companion.current(context: Context, environment: AppEnvironment, uid: String? = null, installId: String? = null): SessionDeviceInfo {
     val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
     val code = info?.let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode.toString() else @Suppress("DEPRECATION") it.versionCode.toString() }
     val locale = Locale.getDefault()
@@ -227,7 +229,7 @@ public fun SessionDeviceInfo.Companion.current(context: Context, channel: String
     return SessionDeviceInfo(
         installId = installId, uid = uid, platform = SessionPlatform.ANDROID,
         appVersion = SessionRules.appVersion(info?.versionName), build = SessionRules.build(code),
-        channel = channel, lang = SessionRules.lang(locale.language, locale.script), region = SessionRules.region(locale.country),
+        environment = environment, lang = SessionRules.lang(locale.language, locale.script), region = SessionRules.region(locale.country),
         timeZone = TimeZone.getDefault().id,
         osVersion = Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString(),
         deviceModel = SessionRules.deviceModel(Build.MODEL),

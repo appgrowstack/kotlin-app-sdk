@@ -9,16 +9,6 @@ public final class com/appgrowstack/analytics/AnalyticsBatchSink : com/appgrowst
 	public fun track (Lcom/appgrowstack/analytics/AnalyticsEvent;)V
 }
 
-public final class com/appgrowstack/analytics/AnalyticsChannel : java/lang/Enum {
-	public static final field DEBUG Lcom/appgrowstack/analytics/AnalyticsChannel;
-	public static final field PLAY Lcom/appgrowstack/analytics/AnalyticsChannel;
-	public static final field PLAY_TEST Lcom/appgrowstack/analytics/AnalyticsChannel;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getWire ()Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/analytics/AnalyticsChannel;
-	public static fun values ()[Lcom/appgrowstack/analytics/AnalyticsChannel;
-}
-
 public abstract interface class com/appgrowstack/analytics/AnalyticsClient {
 	public abstract fun track (Lcom/appgrowstack/analytics/AnalyticsEvent;)V
 }
@@ -148,19 +138,19 @@ public abstract interface class com/appgrowstack/analytics/BatchTransport {
 
 public final class com/appgrowstack/analytics/EnvelopeContext {
 	public static final field Companion Lcom/appgrowstack/analytics/EnvelopeContext$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/analytics/AnalyticsChannel;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/environment/AppEnvironment;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Lcom/appgrowstack/analytics/AnalyticsChannel;
+	public final fun component4 ()Lcom/appgrowstack/environment/AppEnvironment;
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/analytics/AnalyticsChannel;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/analytics/EnvelopeContext;
-	public static synthetic fun copy$default (Lcom/appgrowstack/analytics/EnvelopeContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/analytics/AnalyticsChannel;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/analytics/EnvelopeContext;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/environment/AppEnvironment;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/analytics/EnvelopeContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/analytics/EnvelopeContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/environment/AppEnvironment;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/analytics/EnvelopeContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAppVersion ()Ljava/lang/String;
 	public final fun getBuild ()Ljava/lang/String;
-	public final fun getChannel ()Lcom/appgrowstack/analytics/AnalyticsChannel;
+	public final fun getEnvironment ()Lcom/appgrowstack/environment/AppEnvironment;
 	public final fun getInstallId ()Ljava/lang/String;
 	public final fun getLang ()Ljava/lang/String;
 	public final fun getRegion ()Ljava/lang/String;
