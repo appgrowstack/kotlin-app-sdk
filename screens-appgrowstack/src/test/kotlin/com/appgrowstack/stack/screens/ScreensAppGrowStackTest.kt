@@ -7,6 +7,7 @@ import com.appgrowstack.campaign.testing.CampaignEventRecorder
 import com.appgrowstack.campaign.testing.FakeCampaignClock
 import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import com.appgrowstack.screens.ScreenBundleStore
+import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenInput
 import com.appgrowstack.screens.ScreenKind
@@ -44,11 +45,14 @@ class ScreensAppGrowStackTest {
         {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{},"targets":{},
          "screens":{
            "paywall_current_v1":{"sha256":"$currentSha","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":20,"script_sha256":"$script"},
-           "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script","presentation":"sheet"}
+           "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script","presentation":"sheet","close":"end"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
+         "placement_offerings":{"after_close":"offer_after_close"},
          "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
-           "screen":"paywall_dark_gold_v1","layer":"paywall-locked-feature","holdout":null}]}
+           "screen":"paywall_dark_gold_v1","layer":"paywall-locked-feature","holdout":null},
+           {"id":"offer-after-close","type":"screen","status":"active","placements":["after_close"],
+           "screen":"paywall_current_v1","layer":"offer-after-close","holdout":null}]}
     """.trimIndent()
 
     private fun engine() = CampaignEngine(
@@ -104,6 +108,23 @@ class ScreensAppGrowStackTest {
         assertEquals("sdk_start", recorder.events.first().name)
         assertEquals(JsonPrimitive("appgrowstack"), recorder.events.first().params["sdk"])
         assertEquals(JsonPrimitive(stack.startMs), recorder.events.first().params["ms"])
+    }
+
+    @Test
+    fun aPlacementWithItsOwnOfferingSellsThatOfferingInsteadOfThePersonsTier() = runTest {
+        val engine = engine().also { it.refresh() }
+        val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("after_close"))
+        assertEquals("offer_after_close", decision.offering)
+        assertNull(decision.priceTier)
+        assertEquals("tier_4800", assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("locked_feature")).offering)
+    }
+
+    @Test
+    fun theScreenKeepsItsCloseSide() = runTest {
+        val engine = engine().also { it.refresh() }
+        val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine).decide("locked_feature"))
+        assertEquals(ScreenClose.END, decision.screen.close)
+        assertNull(decision.screens.getValue("paywall_current_v1").close)
     }
 
     @Test

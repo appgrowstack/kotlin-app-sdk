@@ -1,0 +1,9 @@
+public final class com/appgrowstack/stack/links/AppGrowStackAttributionResolver : com/appgrowstack/links/AttributionResolver {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun resolve (Lcom/appgrowstack/links/AttributionRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/links/LinksAppGrowStackKt {
+	public static final fun attributionResolver (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/links/AppGrowStackAttributionResolver;
+}
+

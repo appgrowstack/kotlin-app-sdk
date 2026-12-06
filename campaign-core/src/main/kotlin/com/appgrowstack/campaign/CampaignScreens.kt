@@ -11,6 +11,7 @@ public data class CampaignScreenBundle(
     val scriptSha256: String,
     val swipeToDismiss: Boolean = true,
     val presentation: String = "full",
+    val close: String? = null,
 )
 
 public data class CampaignPriceTier(val id: String, val offering: String, val default: Boolean = false)

@@ -146,6 +146,8 @@ public class RemoteScreens(
         ScreenOpen.Skipped
     }
 
+    public fun closeCorner(plan: ScreenPlan): ScreenClose.Corner = ScreenClose.corner(plan.screen.close, lang())
+
     public fun session(plan: ScreenPlan): ScreenSession =
         ScreenSession(plan, lang(), region(), actions, urlHosts, store, paywallNth, clock)
 

@@ -10,6 +10,7 @@ import com.appgrowstack.screens.ScreenAction
 import com.appgrowstack.screens.ScreenBundleRef
 import com.appgrowstack.screens.ScreenBundleSource
 import com.appgrowstack.screens.ScreenBundleStore
+import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenDecider
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenEvent
@@ -43,7 +44,9 @@ public fun AppGrowStack.screenBundleSource(): AppGrowStackScreenBundleSource = A
 
 public fun CampaignScreenBundle.toScreenBundle(): ScreenBundleRef? {
     val kind = ScreenKind.of(kind) ?: return null
-    return ScreenBundleRef(id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss, ScreenPresentationStyle.of(presentation))
+    return ScreenBundleRef(
+        id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss, ScreenPresentationStyle.of(presentation), ScreenClose.of(close),
+    )
 }
 
 public fun List<CampaignPriceTier>.offeringFor(tier: String?): String? =
@@ -61,14 +64,16 @@ public class CampaignScreenDecider(
             if (screen == null) {
                 ScreenDecision.Skip("unknown_kind")
             } else {
-                val tier = priceTier()
+                val set = engine.set
+                val placementOffering = set?.placementOfferings?.get(placement)
+                val tier = if (placementOffering == null) priceTier() else null
                 ScreenDecision.Show(
                     campaign = decision.campaign,
                     screen = screen,
                     screens = decision.screens.values.mapNotNull { it.toScreenBundle() }.associateBy { it.id },
                     setVersion = decision.setVersion,
                     priceTier = tier,
-                    offering = engine.set?.pricing.orEmpty().offeringFor(tier),
+                    offering = placementOffering ?: set?.pricing.orEmpty().offeringFor(tier),
                     params = decision.params,
                 )
             }

@@ -1,0 +1,469 @@
+public final class com/appgrowstack/notices/AppNotices {
+	public static final field Companion Lcom/appgrowstack/notices/AppNotices$Companion;
+	public static final field REFRESH_INTERVAL_MS J
+	public fun <init> (Lcom/appgrowstack/notices/NoticeSource;Lcom/appgrowstack/notices/NoticeStore;Lcom/appgrowstack/notices/NoticeEvents;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/notices/NoticeSource;Lcom/appgrowstack/notices/NoticeStore;Lcom/appgrowstack/notices/NoticeEvents;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun cardDismissed (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun cardShown (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun closeDetail ()V
+	public final fun getCard ()Lcom/appgrowstack/notices/Notice;
+	public final fun getNotices ()Ljava/util/List;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getUnreadCount ()I
+	public final fun linkTapped (Lcom/appgrowstack/notices/Notice;)V
+	public final fun markAllRead (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun markRead (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notice (Ljava/lang/String;)Lcom/appgrowstack/notices/Notice;
+	public final fun open (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeOpenSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun open$default (Lcom/appgrowstack/notices/AppNotices;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeOpenSource;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun refresh (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun refresh$default (Lcom/appgrowstack/notices/AppNotices;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun shown (Lcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/NoticeSurface;)V
+	public static synthetic fun shown$default (Lcom/appgrowstack/notices/AppNotices;Lcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/NoticeSurface;ILjava/lang/Object;)V
+}
+
+public final class com/appgrowstack/notices/AppNotices$Companion {
+}
+
+public final class com/appgrowstack/notices/MemoryNoticeStore : com/appgrowstack/notices/NoticeStore {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/notices/SavedNoticeFeed;)V
+	public synthetic fun <init> (Lcom/appgrowstack/notices/SavedNoticeFeed;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getSaved ()Lcom/appgrowstack/notices/SavedNoticeFeed;
+	public fun setSaved (Lcom/appgrowstack/notices/SavedNoticeFeed;)V
+}
+
+public final class com/appgrowstack/notices/Notice {
+	public static final field Companion Lcom/appgrowstack/notices/Notice$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeImportance;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeImage;Lcom/appgrowstack/notices/NoticeLink;JJZ)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeImportance;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeImage;Lcom/appgrowstack/notices/NoticeLink;JJZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component2 ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun component3 ()Lcom/appgrowstack/notices/NoticeImportance;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lcom/appgrowstack/notices/NoticeImage;
+	public final fun component7 ()Lcom/appgrowstack/notices/NoticeLink;
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeImportance;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeImage;Lcom/appgrowstack/notices/NoticeLink;JJZ)Lcom/appgrowstack/notices/Notice;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/Notice;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeImportance;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeImage;Lcom/appgrowstack/notices/NoticeLink;JJZILjava/lang/Object;)Lcom/appgrowstack/notices/Notice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getEndsAt ()J
+	public final fun getId ()Ljava/lang/String;
+	public final fun getImage ()Lcom/appgrowstack/notices/NoticeImage;
+	public final fun getImportance ()Lcom/appgrowstack/notices/NoticeImportance;
+	public final fun getKind ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun getLink ()Lcom/appgrowstack/notices/NoticeLink;
+	public final fun getPublishedAt ()J
+	public final fun getRead ()Z
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/notices/Notice$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/notices/Notice$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/notices/Notice;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/notices/Notice;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/Notice$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeCardStyle : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeCardStyle$Companion;
+	public static final field MODAL Lcom/appgrowstack/notices/NoticeCardStyle;
+	public static final field SHEET Lcom/appgrowstack/notices/NoticeCardStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeCardStyle;
+	public static fun values ()[Lcom/appgrowstack/notices/NoticeCardStyle;
+}
+
+public final class com/appgrowstack/notices/NoticeCardStyle$Companion {
+	public final fun of (Lcom/appgrowstack/notices/Notice;)Lcom/appgrowstack/notices/NoticeCardStyle;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeDateLabel {
+}
+
+public final class com/appgrowstack/notices/NoticeDateLabel$MonthDay : com/appgrowstack/notices/NoticeDateLabel {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeDateLabel$MonthDay;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeDateLabel$MonthDay;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeDateLabel$MonthDay;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeDateLabel$Time : com/appgrowstack/notices/NoticeDateLabel {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeDateLabel$Time;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeDateLabel$Time;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeDateLabel$Time;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeDateLabel$Weekday : com/appgrowstack/notices/NoticeDateLabel {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeDateLabel$Weekday;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeDateLabel$Weekday;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeDateLabel$Weekday;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeDateLabel$Yesterday : com/appgrowstack/notices/NoticeDateLabel {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeDateLabel$Yesterday;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeEvent {
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getProps ()Ljava/util/Map;
+}
+
+public final class com/appgrowstack/notices/NoticeEvent$LinkTapped : com/appgrowstack/notices/NoticeEvent {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeEvent$LinkTapped;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeEvent$LinkTapped;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeEvent$LinkTapped;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun getLink ()Ljava/lang/String;
+	public fun getName ()Ljava/lang/String;
+	public final fun getNotice ()Ljava/lang/String;
+	public fun getProps ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeEvent$Opened : com/appgrowstack/notices/NoticeEvent {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeOpenSource;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun component3 ()Lcom/appgrowstack/notices/NoticeOpenSource;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeOpenSource;)Lcom/appgrowstack/notices/NoticeEvent$Opened;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeEvent$Opened;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeOpenSource;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeEvent$Opened;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Lcom/appgrowstack/notices/NoticeOpenSource;
+	public final fun getKind ()Lcom/appgrowstack/notices/NoticeKind;
+	public fun getName ()Ljava/lang/String;
+	public final fun getNotice ()Ljava/lang/String;
+	public fun getProps ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeEvent$Shown : com/appgrowstack/notices/NoticeEvent {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeSurface;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/notices/NoticeKind;
+	public final fun component3 ()Lcom/appgrowstack/notices/NoticeSurface;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeSurface;)Lcom/appgrowstack/notices/NoticeEvent$Shown;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeEvent$Shown;Ljava/lang/String;Lcom/appgrowstack/notices/NoticeKind;Lcom/appgrowstack/notices/NoticeSurface;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeEvent$Shown;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/appgrowstack/notices/NoticeKind;
+	public fun getName ()Ljava/lang/String;
+	public final fun getNotice ()Ljava/lang/String;
+	public fun getProps ()Ljava/util/Map;
+	public final fun getSurface ()Lcom/appgrowstack/notices/NoticeSurface;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeEvents {
+	public abstract fun record (Lcom/appgrowstack/notices/NoticeEvent;)V
+}
+
+public final class com/appgrowstack/notices/NoticeFeed {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeFeed$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;ILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;ILjava/lang/String;)Lcom/appgrowstack/notices/NoticeFeed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeFeed;Ljava/util/List;ILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeFeed;
+	public final fun encode ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCard ()Ljava/lang/String;
+	public final fun getNotices ()Ljava/util/List;
+	public final fun getUnread ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/notices/NoticeFeed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeFeed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/notices/NoticeFeed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/notices/NoticeFeed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeFeed$Companion {
+	public final fun decode (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeFeed;
+	public final fun getEMPTY ()Lcom/appgrowstack/notices/NoticeFeed;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeFormat {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeFormat;
+	public final fun badge (I)Ljava/lang/String;
+	public final fun date (JJLjava/time/ZoneId;Ljava/util/Locale;)Lcom/appgrowstack/notices/NoticeDateLabel;
+	public static synthetic fun date$default (Lcom/appgrowstack/notices/NoticeFormat;JJLjava/time/ZoneId;Ljava/util/Locale;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeDateLabel;
+	public final fun excerpt (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeImage {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeImage$Companion;
+	public fun <init> (Ljava/lang/String;IILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;IILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IILjava/lang/String;)Lcom/appgrowstack/notices/NoticeImage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeImage;Ljava/lang/String;IILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeImage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlt ()Ljava/lang/String;
+	public final fun getAspectRatio ()F
+	public final fun getHeight ()I
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/notices/NoticeImage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeImage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/notices/NoticeImage;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/notices/NoticeImage;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeImage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeImportance : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeImportance$Companion;
+	public static final field IMPORTANT Lcom/appgrowstack/notices/NoticeImportance;
+	public static final field NORMAL Lcom/appgrowstack/notices/NoticeImportance;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeImportance;
+	public static fun values ()[Lcom/appgrowstack/notices/NoticeImportance;
+}
+
+public final class com/appgrowstack/notices/NoticeImportance$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeImportance;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeKind : java/lang/Enum {
+	public static final field ANNOUNCEMENT Lcom/appgrowstack/notices/NoticeKind;
+	public static final field Companion Lcom/appgrowstack/notices/NoticeKind$Companion;
+	public static final field FEATURE Lcom/appgrowstack/notices/NoticeKind;
+	public static final field MAINTENANCE Lcom/appgrowstack/notices/NoticeKind;
+	public static final field SUPPORT_REPLY Lcom/appgrowstack/notices/NoticeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeKind;
+	public static fun values ()[Lcom/appgrowstack/notices/NoticeKind;
+}
+
+public final class com/appgrowstack/notices/NoticeKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeKind;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeLink {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeLink$Companion;
+	public abstract fun getKindName ()Ljava/lang/String;
+	public abstract fun getLabel ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticeLink$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeLink$Route : com/appgrowstack/notices/NoticeLink {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeLink$Route$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeLink$Route;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeLink$Route;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeLink$Route;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKindName ()Ljava/lang/String;
+	public fun getLabel ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/notices/NoticeLink$Route$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeLink$Route$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/notices/NoticeLink$Route;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/notices/NoticeLink$Route;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeLink$Route$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeLink$Url : com/appgrowstack/notices/NoticeLink {
+	public static final field Companion Lcom/appgrowstack/notices/NoticeLink$Url$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeLink$Url;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticeLink$Url;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticeLink$Url;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKindName ()Ljava/lang/String;
+	public fun getLabel ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/notices/NoticeLink$Url$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeLink$Url$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/notices/NoticeLink$Url;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/notices/NoticeLink$Url;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeLink$Url$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/notices/NoticeOpenSource : java/lang/Enum {
+	public static final field CARD Lcom/appgrowstack/notices/NoticeOpenSource;
+	public static final field LIST Lcom/appgrowstack/notices/NoticeOpenSource;
+	public static final field PUSH Lcom/appgrowstack/notices/NoticeOpenSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeOpenSource;
+	public static fun values ()[Lcom/appgrowstack/notices/NoticeOpenSource;
+}
+
+public final class com/appgrowstack/notices/NoticeRoute {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticeRoute;
+	public static final field PREFIX Ljava/lang/String;
+	public final fun noticeId (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeSource {
+	public abstract fun feed (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun markRead (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/notices/NoticeStore {
+	public abstract fun getSaved ()Lcom/appgrowstack/notices/SavedNoticeFeed;
+	public abstract fun setSaved (Lcom/appgrowstack/notices/SavedNoticeFeed;)V
+}
+
+public final class com/appgrowstack/notices/NoticeSurface : java/lang/Enum {
+	public static final field CARD Lcom/appgrowstack/notices/NoticeSurface;
+	public static final field LIST Lcom/appgrowstack/notices/NoticeSurface;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notices/NoticeSurface;
+	public static fun values ()[Lcom/appgrowstack/notices/NoticeSurface;
+}
+
+public final class com/appgrowstack/notices/NoticesSdk {
+	public static final field INSTANCE Lcom/appgrowstack/notices/NoticesSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/NoticesState {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;ILcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/Notice;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;ILcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/Notice;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/appgrowstack/notices/Notice;
+	public final fun component4 ()Lcom/appgrowstack/notices/Notice;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;ILcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/Notice;ZLjava/lang/String;)Lcom/appgrowstack/notices/NoticesState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/NoticesState;Ljava/util/List;ILcom/appgrowstack/notices/Notice;Lcom/appgrowstack/notices/Notice;ZLjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notices/NoticesState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCard ()Lcom/appgrowstack/notices/Notice;
+	public final fun getLastError ()Ljava/lang/String;
+	public final fun getNotices ()Ljava/util/List;
+	public final fun getPresented ()Lcom/appgrowstack/notices/Notice;
+	public final fun getUnreadCount ()I
+	public fun hashCode ()I
+	public final fun isRefreshing ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/SavedNoticeFeed {
+	public fun <init> (Lcom/appgrowstack/notices/NoticeFeed;J)V
+	public final fun component1 ()Lcom/appgrowstack/notices/NoticeFeed;
+	public final fun component2 ()J
+	public final fun copy (Lcom/appgrowstack/notices/NoticeFeed;J)Lcom/appgrowstack/notices/SavedNoticeFeed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notices/SavedNoticeFeed;Lcom/appgrowstack/notices/NoticeFeed;JILjava/lang/Object;)Lcom/appgrowstack/notices/SavedNoticeFeed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFeed ()Lcom/appgrowstack/notices/NoticeFeed;
+	public final fun getFetchedAt ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notices/StaticNoticeSource : com/appgrowstack/notices/NoticeSource {
+	public fun <init> (Ljava/util/List;)V
+	public fun feed (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun markRead (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notices/TextNoticeStore : com/appgrowstack/notices/NoticeStore {
+	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+	public fun getSaved ()Lcom/appgrowstack/notices/SavedNoticeFeed;
+	public fun setSaved (Lcom/appgrowstack/notices/SavedNoticeFeed;)V
+}
+

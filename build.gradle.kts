@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
@@ -16,6 +17,8 @@ subprojects {
 
         extensions.configure<KotlinJvmProjectExtension> {
             explicitApi()
+            @OptIn(ExperimentalAbiValidation::class)
+            abiValidation()
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_17)
                 freeCompilerArgs.add("-Xjdk-release=17")

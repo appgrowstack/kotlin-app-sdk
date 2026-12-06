@@ -36,14 +36,16 @@ public class FakeScreenStore(
 ) : ScreenStore {
     public val bought: MutableList<ScreenProduct> = CopyOnWriteArrayList()
     public val askedOfferings: MutableList<String?> = CopyOnWriteArrayList()
+    public val boughtFrom: MutableList<String?> = CopyOnWriteArrayList()
 
     override suspend fun products(offering: String?): List<ScreenProduct> {
         askedOfferings += offering
         return products[offering].orEmpty()
     }
 
-    override suspend fun purchase(product: ScreenProduct): ScreenPurchaseResult {
+    override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
         bought += product
+        boughtFrom += offering
         return purchaseResult
     }
 

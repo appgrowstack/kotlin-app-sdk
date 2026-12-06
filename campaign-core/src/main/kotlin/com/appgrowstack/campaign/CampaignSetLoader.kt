@@ -68,7 +68,8 @@ public object CampaignSetLoader {
             }
         }
         return Result.Loaded(
-            CampaignSet(project, version, policy(root["policy"]), targets, campaigns, releasesOf(root["releases"]), screens, pricingOf(root["pricing"])),
+            CampaignSet(project, version, policy(root["policy"]), targets, campaigns, releasesOf(root["releases"]), screens, pricingOf(root["pricing"]),
+                placementOfferingsOf(root["placement_offerings"])),
             rejections,
         )
     }
@@ -76,6 +77,14 @@ public object CampaignSetLoader {
     private val SHA256 = Regex("^[0-9a-f]{64}$")
     private val SCREEN_KINDS = setOf("paywall", "fullscreen", "sheet", "modal", "card", "banner")
     private val SCRIPT_SHA256 = Regex("^[A-Za-z0-9+/]{43}=$")
+
+    private fun placementOfferingsOf(json: JsonElement?): Map<String, String> {
+        val obj = json as? JsonObject ?: return emptyMap()
+        return obj.mapNotNull { (placement, value) ->
+            val offering = string(value)?.takeIf { it.length in 1..100 } ?: return@mapNotNull null
+            if (CampaignNames.isName(placement)) placement to offering else null
+        }.toMap()
+    }
 
     private fun pricingOf(json: JsonElement?): List<CampaignPriceTier> {
         val tiers = (json as? JsonObject)?.get("tiers") as? JsonArray ?: return emptyList()
@@ -102,7 +111,8 @@ public object CampaignSetLoader {
             val script = string(entry["script_sha256"])?.takeIf { SCRIPT_SHA256.matches(it) } ?: return@mapNotNull null
             val swipe = ((entry["dismiss"] as? JsonObject)?.get("swipe") as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: true
             val presentation = if (string(entry["presentation"]) == "sheet") "sheet" else "full"
-            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation)
+            val close = string(entry["close"])?.takeIf { it == "start" || it == "end" }
+            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation, close)
         }.toMap()
     }
 

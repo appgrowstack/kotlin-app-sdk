@@ -1,0 +1,34 @@
+public final class com/appgrowstack/stack/support/AppGrowStackSupportTransport : com/appgrowstack/support/HelpArticleSource, com/appgrowstack/support/SupportTransport {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/support/SupportTokenStore;)V
+	public fun articles (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getCapabilities ()Lcom/appgrowstack/support/SupportCapabilities;
+	public final fun getHasOwnerToken ()Z
+	public final fun ownerToken ()Ljava/lang/String;
+	public fun reply (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun sendFeedback (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun sendFeedback$default (Lcom/appgrowstack/stack/support/AppGrowStackSupportTransport;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun submit (Lcom/appgrowstack/support/SupportRequest;Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun tickets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun uploadImage (Lcom/appgrowstack/support/SupportImage;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/support/MemorySupportTokenStore : com/appgrowstack/stack/support/SupportTokenStore {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun load ()Ljava/lang/String;
+	public fun save (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/stack/support/SupportAppGrowStackKt {
+	public static final fun supportContext (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/support/SupportDevice;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lkotlin/jvm/functions/Function1;
+	public static synthetic fun supportContext$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/support/SupportDevice;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lkotlin/jvm/functions/Function1;
+	public static final fun supportTransport (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/support/SupportTokenStore;)Lcom/appgrowstack/stack/support/AppGrowStackSupportTransport;
+	public static synthetic fun supportTransport$default (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/support/SupportTokenStore;ILjava/lang/Object;)Lcom/appgrowstack/stack/support/AppGrowStackSupportTransport;
+}
+
+public abstract interface class com/appgrowstack/stack/support/SupportTokenStore {
+	public abstract fun load ()Ljava/lang/String;
+	public abstract fun save (Ljava/lang/String;)V
+}
+

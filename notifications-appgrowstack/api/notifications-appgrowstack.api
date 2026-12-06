@@ -1,0 +1,16 @@
+public final class com/appgrowstack/stack/notifications/AppGrowStackNotificationOpenReporter {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public final fun report (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/notifications/NotificationOpenFailure : java/lang/Exception {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/stack/notifications/NotificationsAppGrowStackKt {
+	public static final fun notificationOpenReporter (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/notifications/AppGrowStackNotificationOpenReporter;
+	public static final fun notificationOpens (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/notifications/PendingOpenStore;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/notifications/NotificationOpens;
+	public static synthetic fun notificationOpens$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/notifications/PendingOpenStore;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/notifications/NotificationOpens;
+}
+

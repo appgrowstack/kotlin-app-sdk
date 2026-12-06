@@ -10,10 +10,12 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 - **バンドルは2回検証する。** 中身のsha256が名前と合う物だけを保存し、開くたびに検証し直す。無い・変わった・ホストが古い・1.5秒で`ready`が来ない・ブリッジが動かない時は`fallback`（別の画面かアプリの画面）を出す
 - **外へ出られないWebView。** ページは保存したファイルから`default-src 'none'`で出し、`connect-src`を持たず、`script-src`は組の`script_sha256`だけを許す。ほかのリクエストは404、遷移は全部止める。Cookie・保存・ファイルの読み込みは無く、許可は全部断り、JSのダイアログは出さない
 - **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は9つ。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に入れる。`screen`と`action`の名前のpropsは断る）
+- **プレースメントのOffering。** 組の`placement_offerings`にあるプレースメントは、その人の値段の段階の代わりにそのOfferingを売る。`ScreenStore.products(offering)`と`purchase(product, offering)`にそのidが来る
+- **プランの値段。** `ScreenProduct`は`pricePerDay`（`price_per_day`）と、自動で更新しないパスの`period = ScreenProduct.PASS`と`passLength`（`pass_length`）を持つ。`ScreenProduct.pricePerDay(micros, currencyCode, days)`がストアの値段を1日あたりの文字にする
 - **購入は1回に1つ。** 購入の途中に来た2回目の`purchase`は同じ答えを返し、何も記録しない。2回タップしても買うのは1回で、`paywall_purchase_result`も1つだけ。メッセージは1つずつ順に扱う
 - **ホストの判断は純粋な関数。** `ScreenSession.step(input)`がメッセージ・時刻・ネイティブの閉じる操作から、返事・すること・計測・状態を返す。WebViewなしでブリッジを全部テストできる
 - **速い。** 起動の後にWebViewを1つ温める。画面の外で読み込み、`ready`の後に出す。値段はページと並行して読む。`screen_shown`に`register`からの`prepare_ms`・`webview_ms`・`page_ms`・`bridge_ms`・`ready_ms`と`warm`が付く
-- **ネイティブの枠。** ペイウォールと全画面はページの上にネイティブの×を重ねる。シートは`ModalBottomSheet`。戻るで閉じる。`presentation: "sheet"`のペイウォールと全画面は、開ききった`ModalBottomSheet`に×を付けて出す。safe areaはCSSの変数（`--ags-safe-area-inset-top`ほか）、文字の大きさはWebViewのtext zoom、ダークモードは`prefers-color-scheme`で渡す
+- **ネイティブの枠。** ペイウォールと全画面はページの上にネイティブの×を重ねる。×の位置は画面の`close`で決める（`start`は左から右の言語で左上・右から左の言語で右上、`end`はその逆、無い時は右上）。シートは`ModalBottomSheet`。戻るで閉じる。`presentation: "sheet"`のペイウォールと全画面は、開ききった`ModalBottomSheet`に×を付けて出す。safe areaはCSSの変数（`--ags-safe-area-inset-top`ほか）、文字の大きさはWebViewのtext zoom、ダークモードは`prefers-color-scheme`で渡す
 - **測るが送らない。** `screen_shown`・`screen_action`・`screen_closed`・`screen_failed`と、ペイウォールの`paywall_shown`・`paywall_purchase_tapped`・`paywall_purchase_result`（`sheet_s`付き）・`paywall_closed`はアプリの`record`に渡す。欄はSwiftのSDKと同じ。`paywall_shown.nth`は`RemoteScreens(paywallCount = …)`から取る。起動をまたいで数えるならインストールの回数を渡す。SDKは自分では送らない
 - **決まりは純粋。** `screens-core`はKotlin/JVMなので、ブリッジとfallbackの決まりをheadlessのテストで回せる
 
@@ -25,7 +27,7 @@ val screens = RemoteScreens(
     decider = myDecider,               // which screen a placement shows
     placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
     bundles = ScreenBundleStore(filesDir),
-    store = myStore,                   // your billing: products(offering), purchase, restore
+    store = myStore,                   // your billing: products(offering), purchase(product, offering), restore
     record = { event -> analytics.log(event.name, event.params) },
     lang = { "ja" },
     actions = mapOf("start_trial" to ScreenAction()),

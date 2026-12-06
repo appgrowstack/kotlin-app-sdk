@@ -211,7 +211,7 @@ public class ScreenSession(
         val pending = CompletableDeferred<ScreenPurchaseResult>()
         buying = pending
         val result = try {
-            runCatching { store.purchase(product) }.getOrDefault(ScreenPurchaseResult.FAILED)
+            runCatching { store.purchase(product, plan.decision.offering) }.getOrDefault(ScreenPurchaseResult.FAILED)
         } finally {
             buying = null
         }

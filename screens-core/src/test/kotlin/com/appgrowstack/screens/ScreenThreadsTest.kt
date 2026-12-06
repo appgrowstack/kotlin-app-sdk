@@ -41,7 +41,7 @@ class ScreenThreadsTest {
         val release = CompletableDeferred<ScreenPurchaseResult>()
         val bought: MutableList<ScreenProduct> = CopyOnWriteArrayList()
         override suspend fun products(offering: String?): List<ScreenProduct> = listOf(product)
-        override suspend fun purchase(product: ScreenProduct): ScreenPurchaseResult {
+        override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
             bought += product
             return release.await()
         }

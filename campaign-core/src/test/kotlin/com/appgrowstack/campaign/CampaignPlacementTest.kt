@@ -21,9 +21,10 @@ class CampaignPlacementTest {
         {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{"max_per_session":1},"targets":{},
          "screens":{
            "paywall_current_v1":{"sha256":"$a","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":100,"script_sha256":"$script"},
-           "paywall_dark_gold_v1":{"sha256":"$b","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":100,"script_sha256":"$script","presentation":"sheet"}
+           "paywall_dark_gold_v1":{"sha256":"$b","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":100,"script_sha256":"$script","presentation":"sheet","close":"end"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
+         "placement_offerings":{"after_close":"offer_after_close","Bad-Name":"x","empty":""},
          "campaigns":[],"screen_campaigns":[$campaigns]}
     """.trimIndent()
 
@@ -62,6 +63,9 @@ class CampaignPlacementTest {
         assertEquals(script, read.set.screens.getValue("paywall_dark_gold_v1").scriptSha256)
         assertEquals("sheet", read.set.screens.getValue("paywall_dark_gold_v1").presentation)
         assertEquals("full", read.set.screens.getValue("paywall_current_v1").presentation)
+        assertEquals("end", read.set.screens.getValue("paywall_dark_gold_v1").close)
+        assertEquals(null, read.set.screens.getValue("paywall_current_v1").close)
+        assertEquals(mapOf("after_close" to "offer_after_close"), read.set.placementOfferings)
         assertEquals(listOf(CampaignPriceTier("t4800", "tier_4800"), CampaignPriceTier("t6000", "no_trial", default = true)), read.set.pricing)
     }
 

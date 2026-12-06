@@ -1,0 +1,2186 @@
+public final class com/appgrowstack/sessions/AppSessions {
+	public static final field Companion Lcom/appgrowstack/sessions/AppSessions$Companion;
+	public fun <init> (Lcom/appgrowstack/sessions/SessionSink;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/sessions/SessionStateStore;Lcom/appgrowstack/sessions/SessionClock;Lcom/appgrowstack/sessions/SessionIdGenerator;Lcom/appgrowstack/sessions/AppSessions$Configuration;Ljava/util/concurrent/Executor;Lcom/appgrowstack/sessions/SessionReplayRecorder;Lcom/appgrowstack/sessions/SessionLiveTransport;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionSink;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/sessions/SessionStateStore;Lcom/appgrowstack/sessions/SessionClock;Lcom/appgrowstack/sessions/SessionIdGenerator;Lcom/appgrowstack/sessions/AppSessions$Configuration;Ljava/util/concurrent/Executor;Lcom/appgrowstack/sessions/SessionReplayRecorder;Lcom/appgrowstack/sessions/SessionLiveTransport;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun closePrevious (Lcom/appgrowstack/sessions/SessionExitInfo;)V
+	public static synthetic fun closePrevious$default (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionExitInfo;ILjava/lang/Object;)V
+	public final fun enterBackground ()V
+	public final fun enterForeground ()V
+	public final fun flush ()V
+	public final fun getConfiguration ()Lcom/appgrowstack/sessions/AppSessions$Configuration;
+	public final fun getCurrentScreen ()Ljava/lang/String;
+	public final fun getCurrentSessionId ()Ljava/lang/String;
+	public final fun getCurrentSessionStartedAt ()Ljava/lang/Long;
+	public final fun getLiveOpen ()Z
+	public final fun getNetwork ()Lcom/appgrowstack/sessions/SessionNetwork;
+	public final fun getNoCaptureHeld ()Z
+	public final fun getPreviousSessionStartedAt ()Ljava/lang/Long;
+	public final fun getReplay ()Lcom/appgrowstack/sessions/SessionReplayRecorder;
+	public final fun getReplayActive ()Z
+	public final fun getReplayGaps ()Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;
+	public final fun getReplayLowPower ()Z
+	public final fun getReplayMode ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun getReplayStopped ()Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public final fun getReplayStopsOnSlowFrames ()Z
+	public final fun getSink ()Lcom/appgrowstack/sessions/SessionSink;
+	public final fun getWaitingBatches ()I
+	public final fun hang (JJ)V
+	public final fun holdNoCapture ()Lcom/appgrowstack/sessions/NoCaptureHold;
+	public final fun isCapturing ()Z
+	public final fun keyboard (Z)V
+	public final fun mark (Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun mark$default (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun noteBack (Lcom/appgrowstack/sessions/SessionBackVia;)V
+	public final fun noteDismissByApp ()V
+	public final fun observe (Ljava/lang/String;Ljava/util/Map;Lcom/appgrowstack/sessions/SessionRules$EventSource;)V
+	public static synthetic fun observe$default (Lcom/appgrowstack/sessions/AppSessions;Ljava/lang/String;Ljava/util/Map;Lcom/appgrowstack/sessions/SessionRules$EventSource;ILjava/lang/Object;)V
+	public final fun previousSessionCrashReported ()V
+	public final fun recordUncaughtCrash ()V
+	public final fun replayBlank (IILcom/appgrowstack/sessions/SessionBlankReason;D)V
+	public static synthetic fun replayBlank$default (Lcom/appgrowstack/sessions/AppSessions;IILcom/appgrowstack/sessions/SessionBlankReason;DILjava/lang/Object;)V
+	public final fun replayImage (IIZLjava/lang/String;DLjava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun replayPaused (Lcom/appgrowstack/sessions/SessionReplayStopReason;)V
+	public final fun screen (Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRules$NavigationOp;Lcom/appgrowstack/sessions/SessionBackVia;)V
+	public static synthetic fun screen$default (Lcom/appgrowstack/sessions/AppSessions;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRules$NavigationOp;Lcom/appgrowstack/sessions/SessionBackVia;ILjava/lang/Object;)V
+	public final fun scroll (Lcom/appgrowstack/sessions/SessionRules$ScrollSample;Ljava/lang/String;)V
+	public static synthetic fun scroll$default (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionRules$ScrollSample;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun scrollRow (ILjava/lang/String;)V
+	public final fun setNetwork (Lcom/appgrowstack/sessions/SessionNetwork;)V
+	public final fun setReplayLowPower (Z)V
+	public final fun setReplayStopsOnSlowFrames (Z)V
+	public final fun start (Lcom/appgrowstack/sessions/SessionExitInfo;)V
+	public static synthetic fun start$default (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionExitInfo;ILjava/lang/Object;)V
+	public final fun tap (DDLcom/appgrowstack/sessions/SessionRect;Ljava/lang/String;)V
+	public static synthetic fun tap$default (Lcom/appgrowstack/sessions/AppSessions;DDLcom/appgrowstack/sessions/SessionRect;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun tick ()V
+	public final fun updateWindow (Lcom/appgrowstack/sessions/SessionRect;)V
+	public final fun uploadToken (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/AppSessions$Companion {
+	public final fun getCurrent ()Lcom/appgrowstack/sessions/AppSessions;
+}
+
+public final class com/appgrowstack/sessions/AppSessions$Configuration {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Lcom/appgrowstack/sessions/SessionMarkRules;JIIIJJ)V
+	public synthetic fun <init> (Ljava/util/Map;Lcom/appgrowstack/sessions/SessionMarkRules;JIIIJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionMarkRules;
+	public final fun component3 ()J
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun copy (Ljava/util/Map;Lcom/appgrowstack/sessions/SessionMarkRules;JIIIJJ)Lcom/appgrowstack/sessions/AppSessions$Configuration;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/AppSessions$Configuration;Ljava/util/Map;Lcom/appgrowstack/sessions/SessionMarkRules;JIIIJJILjava/lang/Object;)Lcom/appgrowstack/sessions/AppSessions$Configuration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackHintMs ()J
+	public final fun getFlushIntervalMs ()J
+	public final fun getKeepProps ()Ljava/util/Map;
+	public final fun getLiveFlushIntervalMs ()J
+	public final fun getMarks ()Lcom/appgrowstack/sessions/SessionMarkRules;
+	public final fun getMaxEventsPerBatch ()I
+	public final fun getMaxOutboxBatches ()I
+	public final fun getMaxPendingEvents ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/ClosedSessionRecord {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionDevice;IJLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;ZLjava/lang/Long;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionDevice;IJLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;ZLjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionDevice;
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/lang/Long;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionDevice;IJLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;ZLjava/lang/Long;)Lcom/appgrowstack/sessions/ClosedSessionRecord;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/ClosedSessionRecord;Lcom/appgrowstack/sessions/SessionDevice;IJLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;ZLjava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/sessions/ClosedSessionRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDevice ()Lcom/appgrowstack/sessions/SessionDevice;
+	public final fun getEndT ()J
+	public final fun getForegroundMs ()Ljava/lang/Long;
+	public final fun getLastKind ()Ljava/lang/String;
+	public final fun getNextSeq ()I
+	public final fun getReason ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun getRunningFlag ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/DebugSessionSink : com/appgrowstack/sessions/SessionSink {
+	public fun <init> ()V
+	public fun <init> (ILkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBatches ()Ljava/util/List;
+	public final fun removeAll ()V
+	public fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
+}
+
+public final class com/appgrowstack/sessions/FileSessionSink : com/appgrowstack/sessions/SessionSink {
+	public fun <init> (Ljava/io/File;J)V
+	public synthetic fun <init> (Ljava/io/File;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun batches ()Ljava/util/List;
+	public final fun files ()Ljava/util/List;
+	public final fun getDirectory ()Ljava/io/File;
+	public final fun getMaxBytes ()J
+	public final fun removeAll ()V
+	public fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
+}
+
+public final class com/appgrowstack/sessions/FileSessionStateStore : com/appgrowstack/sessions/SessionStateStore {
+	public fun <init> (Ljava/io/File;)V
+	public final fun getDirectory ()Ljava/io/File;
+	public fun hangMarker ()Z
+	public fun load ()Lcom/appgrowstack/sessions/SessionStoredState;
+	public fun save (Lcom/appgrowstack/sessions/SessionStoredState;)V
+	public fun setHangMarker (Z)V
+}
+
+public final class com/appgrowstack/sessions/HangMonitor {
+	public fun <init> (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionStateStore;Lkotlin/jvm/functions/Function1;J)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/sessions/SessionStateStore;Lkotlin/jvm/functions/Function1;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/sessions/SessionStateStore;Lkotlin/jvm/functions/Function2;JJLcom/appgrowstack/sessions/SessionClock;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/sessions/SessionStateStore;Lkotlin/jvm/functions/Function2;JJLcom/appgrowstack/sessions/SessionClock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getIntervalMs ()J
+	public final fun getThresholdMs ()J
+	public final fun start ()V
+	public final fun stop ()V
+}
+
+public final class com/appgrowstack/sessions/Navigator {
+	public fun <init> ()V
+	public final fun enter (Ljava/lang/String;J)V
+	public final fun getCurrent ()Ljava/lang/String;
+	public final fun getEnteredAt ()Ljava/lang/Long;
+	public final fun move (Lcom/appgrowstack/sessions/SessionRules$NavigationStep;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/sessions/NoCaptureHold {
+	public final fun getEnded ()Z
+	public final fun left (Z)V
+	public final fun ownerDestroyed ()V
+	public final fun ownerResumed ()V
+}
+
+public final class com/appgrowstack/sessions/OpenSessionRecord {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionDevice;ILjava/lang/String;JLjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionDevice;ILjava/lang/String;JLjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionDevice;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/lang/Long;
+	public final fun component9 ()Ljava/lang/Long;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionDevice;ILjava/lang/String;JLjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;)Lcom/appgrowstack/sessions/OpenSessionRecord;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/OpenSessionRecord;Lcom/appgrowstack/sessions/SessionDevice;ILjava/lang/String;JLjava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/sessions/OpenSessionRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun foregroundMsAt (J)Ljava/lang/Long;
+	public final fun getDevice ()Lcom/appgrowstack/sessions/SessionDevice;
+	public final fun getForegroundMs ()Ljava/lang/Long;
+	public final fun getForegroundSince ()Ljava/lang/Long;
+	public final fun getLastKind ()Ljava/lang/String;
+	public final fun getLastT ()J
+	public final fun getNextSeq ()I
+	public final fun getPending ()Ljava/util/List;
+	public final fun getPriorityEvents ()Ljava/util/List;
+	public final fun getScrolls ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/RageDetector {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionSize;)V
+	public final fun add (Lcom/appgrowstack/sessions/SessionRules$Tap;)Lcom/appgrowstack/sessions/SessionRules$Rage;
+	public final fun expire (J)Lcom/appgrowstack/sessions/SessionRules$Rage;
+	public final fun finish ()Lcom/appgrowstack/sessions/SessionRules$Rage;
+	public final fun getWindow ()Lcom/appgrowstack/sessions/SessionSize;
+	public final fun setWindow (Lcom/appgrowstack/sessions/SessionSize;)V
+}
+
+public final class com/appgrowstack/sessions/RandomSessionIds : com/appgrowstack/sessions/SessionIdGenerator {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/RandomSessionIds;
+	public fun makeInstallId ()Ljava/lang/String;
+	public fun makeSessionId ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionBackVia : java/lang/Enum {
+	public static final field BUTTON Lcom/appgrowstack/sessions/SessionBackVia;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionBackVia$Companion;
+	public static final field GESTURE Lcom/appgrowstack/sessions/SessionBackVia;
+	public static final field SYSTEM Lcom/appgrowstack/sessions/SessionBackVia;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionBackVia;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionBackVia;
+}
+
+public final class com/appgrowstack/sessions/SessionBackVia$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionBackVia;
+}
+
+public final class com/appgrowstack/sessions/SessionBatch {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionBatch$Companion;
+	public fun <init> (Lcom/appgrowstack/sessions/SessionDevice;ILjava/util/List;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionDevice;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionDevice;ILjava/util/List;)Lcom/appgrowstack/sessions/SessionBatch;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionBatch;Lcom/appgrowstack/sessions/SessionDevice;ILjava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionBatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getSeq ()I
+	public final fun getSession ()Lcom/appgrowstack/sessions/SessionDevice;
+	public fun hashCode ()I
+	public final fun jsonText ()Ljava/lang/String;
+	public final fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionBatch$Companion {
+	public final fun fromJson (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionBatch;
+}
+
+public final class com/appgrowstack/sessions/SessionBlankReason : java/lang/Enum {
+	public static final field MASKING_FAILED Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static final field NO_CAPTURE Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static final field SECURE Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static final field UNSUPPORTED Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionBlankReason;
+}
+
+public final class com/appgrowstack/sessions/SessionCaptureScene {
+	public fun <init> ()V
+	public fun <init> (ZZZLjava/lang/String;)V
+	public synthetic fun <init> (ZZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ZZZLjava/lang/String;)Lcom/appgrowstack/sessions/SessionCaptureScene;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionCaptureScene;ZZZLjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionCaptureScene;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNoCaptureHeld ()Z
+	public final fun getOverlayShown ()Z
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getSecure ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionClock {
+	public abstract fun nowMs ()J
+}
+
+public final class com/appgrowstack/sessions/SessionDevice {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionDevice$Companion;
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionDeviceInfo;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionDeviceInfo;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionDeviceInfo;)Lcom/appgrowstack/sessions/SessionDevice;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionDevice;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionDeviceInfo;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInfo ()Lcom/appgrowstack/sessions/SessionDeviceInfo;
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getStartedAt ()J
+	public fun hashCode ()I
+	public final fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionDevice$Companion {
+	public final fun fromJson (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionDevice;
+}
+
+public final class com/appgrowstack/sessions/SessionDeviceInfo {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionDeviceInfo$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionScreen;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionScreen;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Lcom/appgrowstack/sessions/SessionScreen;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionPlatform;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionScreen;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionDeviceInfo;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionDeviceInfo;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionScreen;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionDeviceInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getBuild ()Ljava/lang/String;
+	public final fun getChannel ()Ljava/lang/String;
+	public final fun getDeviceModel ()Ljava/lang/String;
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getOsVersion ()Ljava/lang/String;
+	public final fun getPlatform ()Lcom/appgrowstack/sessions/SessionPlatform;
+	public final fun getRegion ()Ljava/lang/String;
+	public final fun getScreen ()Lcom/appgrowstack/sessions/SessionScreen;
+	public final fun getSdkVersion ()Ljava/lang/String;
+	public final fun getTimeZone ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionDeviceInfo$Companion {
+}
+
+public final class com/appgrowstack/sessions/SessionEndReason : java/lang/Enum {
+	public static final field BACKGROUND_TIMEOUT Lcom/appgrowstack/sessions/SessionEndReason;
+	public static final field CRASHED Lcom/appgrowstack/sessions/SessionEndReason;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionEndReason$Companion;
+	public static final field HUNG Lcom/appgrowstack/sessions/SessionEndReason;
+	public static final field KILLED Lcom/appgrowstack/sessions/SessionEndReason;
+	public static final field UNKNOWN Lcom/appgrowstack/sessions/SessionEndReason;
+	public static final field USER_CLOSED Lcom/appgrowstack/sessions/SessionEndReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionEndReason;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionEndReason;
+}
+
+public final class com/appgrowstack/sessions/SessionEndReason$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionEndReason;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionEvent {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionEvent$Companion;
+	public abstract fun getKind ()Ljava/lang/String;
+	public abstract fun getT ()J
+	public fun toJson ()Ljava/util/Map;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$App : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/String;Ljava/util/Map;Z)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Z
+	public final fun copy (JLjava/lang/String;Ljava/util/Map;Z)Lcom/appgrowstack/sessions/SessionEvent$App;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$App;JLjava/lang/String;Ljava/util/Map;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$App;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getProps ()Ljava/util/Map;
+	public final fun getPropsDropped ()Z
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Back : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public final fun copy (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)Lcom/appgrowstack/sessions/SessionEvent$Back;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Back;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Back;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public final fun getVia ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Background : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/Long;)V
+	public synthetic fun <init> (JLjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (JLjava/lang/Long;)Lcom/appgrowstack/sessions/SessionEvent$Background;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Background;JLjava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Background;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getForegroundMs ()Ljava/lang/Long;
+	public fun getKind ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Companion {
+	public final fun fromJson (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionEvent;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Dead : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JIILjava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (JIILjava/lang/String;)Lcom/appgrowstack/sessions/SessionEvent$Dead;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Dead;JIILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Dead;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$DefaultImpls {
+	public static fun toJson (Lcom/appgrowstack/sessions/SessionEvent;)Ljava/util/Map;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$End : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/Long;)V
+	public synthetic fun <init> (JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/Long;)Lcom/appgrowstack/sessions/SessionEvent$End;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$End;JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$End;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getForegroundMs ()Ljava/lang/Long;
+	public fun getKind ()Ljava/lang/String;
+	public final fun getReason ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Foreground : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/appgrowstack/sessions/SessionEvent$Foreground;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Foreground;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Foreground;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Hang : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lcom/appgrowstack/sessions/SessionEvent$Hang;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Hang;JJILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Hang;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getMs ()J
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Keyboard : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JZ)V
+	public final fun component1 ()J
+	public final fun component2 ()Z
+	public final fun copy (JZ)Lcom/appgrowstack/sessions/SessionEvent$Keyboard;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Keyboard;JZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Keyboard;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getShown ()Z
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Mark : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionMarkKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (JLcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionEvent$Mark;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Mark;JLcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Mark;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getMarkKind ()Lcom/appgrowstack/sessions/SessionMarkKind;
+	public final fun getRef ()Ljava/lang/String;
+	public final fun getSide ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$QuickBack : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/String;J)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun copy (JLjava/lang/String;J)Lcom/appgrowstack/sessions/SessionEvent$QuickBack;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$QuickBack;JLjava/lang/String;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$QuickBack;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getMs ()J
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Rage : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JIIILjava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (JIIILjava/lang/String;)Lcom/appgrowstack/sessions/SessionEvent$Rage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Rage;JIIILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Rage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public fun getKind ()Ljava/lang/String;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$ReplayStats : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JILcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;DDLcom/appgrowstack/sessions/SessionReplayStopReason;)V
+	public synthetic fun <init> (JILcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;DDLcom/appgrowstack/sessions/SessionReplayStopReason;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public final fun copy (JILcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;DDLcom/appgrowstack/sessions/SessionReplayStopReason;)Lcom/appgrowstack/sessions/SessionEvent$ReplayStats;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$ReplayStats;JILcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;DDLcom/appgrowstack/sessions/SessionReplayStopReason;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$ReplayStats;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaptured ()I
+	public final fun getDropped ()Lcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;
+	public fun getKind ()Ljava/lang/String;
+	public final fun getMainMsP50 ()D
+	public final fun getMainMsP95 ()D
+	public final fun getStopped ()Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped {
+	public fun <init> ()V
+	public fun <init> (IIII)V
+	public synthetic fun <init> (IIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;IIIIILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$ReplayStats$Dropped;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaskingFailed ()I
+	public final fun getNoCapture ()I
+	public final fun getSame ()I
+	public final fun getSecure ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Screen : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;DDLcom/appgrowstack/sessions/SessionOrientation;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionScreenVia;
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()Lcom/appgrowstack/sessions/SessionOrientation;
+	public final fun copy (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;DDLcom/appgrowstack/sessions/SessionOrientation;)Lcom/appgrowstack/sessions/SessionEvent$Screen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Screen;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;DDLcom/appgrowstack/sessions/SessionOrientation;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Screen;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()D
+	public fun getKind ()Ljava/lang/String;
+	public final fun getOrientation ()Lcom/appgrowstack/sessions/SessionOrientation;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public final fun getVia ()Lcom/appgrowstack/sessions/SessionScreenVia;
+	public final fun getW ()D
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Scroll : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;ILjava/lang/Integer;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;ILjava/lang/Integer;)Lcom/appgrowstack/sessions/SessionEvent$Scroll;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Scroll;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Integer;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Scroll;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getList ()Ljava/lang/String;
+	public final fun getMaxRatio ()I
+	public final fun getMaxRow ()Ljava/lang/Integer;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Start : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;Z)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun copy (JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;Z)Lcom/appgrowstack/sessions/SessionEvent$Start;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Start;JLcom/appgrowstack/sessions/SessionEndReason;Ljava/lang/String;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Start;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirst ()Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getPreviousEnd ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun getPreviousSessionId ()Ljava/lang/String;
+	public fun getT ()J
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionEvent$Tap : com/appgrowstack/sessions/SessionEvent {
+	public fun <init> (JIILjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (JIILjava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionEvent$Tap;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionEvent$Tap;JIILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionEvent$Tap;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Ljava/lang/String;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun getT ()J
+	public final fun getTarget ()Ljava/lang/String;
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionExitInfo {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionExitInfo$Companion;
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionExitInfo;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionExitInfo;ZLjava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionExitInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAndroidApi ()Ljava/lang/Integer;
+	public final fun getCurrentPid ()Ljava/lang/Integer;
+	public final fun getCurrentProcessName ()Ljava/lang/String;
+	public final fun getExitReason ()Ljava/lang/String;
+	public final fun getExits ()Ljava/util/List;
+	public final fun getMetricKitCrash ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionExitInfo$Companion {
+	public final fun getNONE ()Lcom/appgrowstack/sessions/SessionExitInfo;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionIdGenerator {
+	public abstract fun makeInstallId ()Ljava/lang/String;
+	public abstract fun makeSessionId ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionJson {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionJson;
+	public final fun encode (Ljava/lang/Object;)Ljava/lang/String;
+	public final fun parse (Ljava/lang/String;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionLiveConnection {
+	public abstract fun close ()V
+	public abstract fun sendBinary ([B)Z
+	public abstract fun sendText (Ljava/lang/String;)Z
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionLiveListener {
+	public abstract fun closed ()V
+	public abstract fun message (Ljava/lang/String;)V
+	public abstract fun opened ()V
+}
+
+public final class com/appgrowstack/sessions/SessionLiveOffer {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionLiveOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionLiveOffer;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionLiveOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionLiveTransport {
+	public abstract fun open (Lcom/appgrowstack/sessions/SessionLiveOffer;Lcom/appgrowstack/sessions/SessionLiveListener;)Lcom/appgrowstack/sessions/SessionLiveConnection;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkBoard {
+	public fun <init> ()V
+	public final fun masks (Ljava/lang/Object;)Ljava/util/List;
+	public final fun nextOrder ()J
+	public final fun put (Ljava/lang/Object;Lcom/appgrowstack/sessions/SessionMarkBoard$Placed;)V
+	public final fun remove (Ljava/lang/Object;)V
+	public final fun target (Ljava/lang/Object;DD)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkBoard$Placed {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionViewMarkKind;Ljava/lang/Object;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;J)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionViewMarkKind;Ljava/lang/Object;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionViewMarkKind;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionRect;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()J
+	public final fun copy (Lcom/appgrowstack/sessions/SessionViewMarkKind;Ljava/lang/Object;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;J)Lcom/appgrowstack/sessions/SessionMarkBoard$Placed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionMarkBoard$Placed;Lcom/appgrowstack/sessions/SessionViewMarkKind;Ljava/lang/Object;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionMarkBoard$Placed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lcom/appgrowstack/sessions/SessionRect;
+	public final fun getKind ()Lcom/appgrowstack/sessions/SessionViewMarkKind;
+	public final fun getLayers ()Ljava/util/List;
+	public final fun getOrder ()J
+	public final fun getRoot ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkKind : java/lang/Enum {
+	public static final field CAMPAIGN_ELIGIBLE Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field CAMPAIGN_SHOWN Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionMarkKind$Companion;
+	public static final field NOTIFY_OPENED Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field ONBOARDING_STEP Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field PAYWALL_SHOWN Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field PURCHASE_COMPLETED Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static final field TICKET Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionMarkKind;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionMarkKind;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionMarkKind;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkRules {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionMarkRules$Companion;
+	public fun <init> (Ljava/util/Map;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionMarkRules;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionMarkRules;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionMarkRules;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRules ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun mark (Ljava/lang/String;Ljava/util/Map;J)Lcom/appgrowstack/sessions/SessionEvent$Mark;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkRules$Companion {
+	public final fun getSTANDARD ()Lcom/appgrowstack/sessions/SessionMarkRules;
+}
+
+public final class com/appgrowstack/sessions/SessionMarkRules$Rule {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionMarkKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionMarkRules$Rule;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionMarkRules$Rule;Lcom/appgrowstack/sessions/SessionMarkKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionMarkRules$Rule;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFixedRef ()Ljava/lang/String;
+	public final fun getKind ()Lcom/appgrowstack/sessions/SessionMarkKind;
+	public final fun getRefProp ()Ljava/lang/String;
+	public final fun getSideProp ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionMaskMode : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionMaskMode$Companion;
+	public static final field MARKED Lcom/appgrowstack/sessions/SessionMaskMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionMaskMode;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionMaskMode;
+}
+
+public final class com/appgrowstack/sessions/SessionMaskMode$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionMaskMode;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionMaskNode {
+	public abstract fun getBounds ()Lcom/appgrowstack/sessions/SessionRect;
+	public abstract fun getChildren ()Ljava/util/List;
+	public abstract fun getHidesWhole ()Z
+	public abstract fun getShown ()Z
+}
+
+public final class com/appgrowstack/sessions/SessionMaskPlan {
+	public fun <init> (ZLjava/util/List;Lcom/appgrowstack/sessions/SessionBlankReason;)V
+	public synthetic fun <init> (ZLjava/util/List;Lcom/appgrowstack/sessions/SessionBlankReason;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionBlankReason;
+	public final fun copy (ZLjava/util/List;Lcom/appgrowstack/sessions/SessionBlankReason;)Lcom/appgrowstack/sessions/SessionMaskPlan;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionMaskPlan;ZLjava/util/List;Lcom/appgrowstack/sessions/SessionBlankReason;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionMaskPlan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDrop ()Z
+	public final fun getReason ()Lcom/appgrowstack/sessions/SessionBlankReason;
+	public final fun getRects ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionNetwork {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionNetwork$Companion;
+	public abstract fun current ()Lcom/appgrowstack/sessions/SessionNetworkKind;
+}
+
+public final class com/appgrowstack/sessions/SessionNetwork$Companion {
+	public final fun getUNMETERED ()Lcom/appgrowstack/sessions/SessionNetwork;
+}
+
+public final class com/appgrowstack/sessions/SessionNetworkKind : java/lang/Enum {
+	public static final field METERED Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static final field NONE Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static final field UNMETERED Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionNetworkKind;
+}
+
+public final class com/appgrowstack/sessions/SessionOrientation : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionOrientation$Companion;
+	public static final field LANDSCAPE Lcom/appgrowstack/sessions/SessionOrientation;
+	public static final field PORTRAIT Lcom/appgrowstack/sessions/SessionOrientation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionOrientation;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionOrientation;
+}
+
+public final class com/appgrowstack/sessions/SessionOrientation$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionOrientation;
+}
+
+public final class com/appgrowstack/sessions/SessionPixelRect {
+	public fun <init> (IIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lcom/appgrowstack/sessions/SessionPixelRect;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionPixelRect;IIIIILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionPixelRect;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()I
+	public final fun getW ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionPixelSize {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lcom/appgrowstack/sessions/SessionPixelSize;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionPixelSize;IIILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionPixelSize;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()I
+	public final fun getW ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionPlatform : java/lang/Enum {
+	public static final field ANDROID Lcom/appgrowstack/sessions/SessionPlatform;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionPlatform$Companion;
+	public static final field IOS Lcom/appgrowstack/sessions/SessionPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionPlatform;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionPlatform;
+}
+
+public final class com/appgrowstack/sessions/SessionPlatform$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionPlatform;
+}
+
+public final class com/appgrowstack/sessions/SessionPowerReading {
+	public fun <init> ()V
+	public fun <init> (J)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun reason (JLkotlin/jvm/functions/Function0;)Lcom/appgrowstack/sessions/SessionReplayStopReason;
+}
+
+public final class com/appgrowstack/sessions/SessionProcessExit {
+	public fun <init> (Ljava/lang/String;JILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;JILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;JILjava/lang/String;)Lcom/appgrowstack/sessions/SessionProcessExit;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionProcessExit;Ljava/lang/String;JILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionProcessExit;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPid ()I
+	public final fun getProcessName ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getTimestampMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRect {
+	public fun <init> (DDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (DDDD)Lcom/appgrowstack/sessions/SessionRect;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRect;DDDDILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRect;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()D
+	public final fun getSize ()Lcom/appgrowstack/sessions/SessionSize;
+	public final fun getW ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionReplayFrame {
+	public abstract fun getH ()I
+	public abstract fun getMasked ()Z
+	public abstract fun getT ()J
+	public abstract fun getW ()I
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrame$Blank : com/appgrowstack/sessions/SessionReplayFrame {
+	public fun <init> (JIILcom/appgrowstack/sessions/SessionBlankReason;Z)V
+	public synthetic fun <init> (JIILcom/appgrowstack/sessions/SessionBlankReason;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionBlankReason;
+	public final fun component5 ()Z
+	public final fun copy (JIILcom/appgrowstack/sessions/SessionBlankReason;Z)Lcom/appgrowstack/sessions/SessionReplayFrame$Blank;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayFrame$Blank;JIILcom/appgrowstack/sessions/SessionBlankReason;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayFrame$Blank;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getH ()I
+	public fun getMasked ()Z
+	public final fun getReason ()Lcom/appgrowstack/sessions/SessionBlankReason;
+	public fun getT ()J
+	public fun getW ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrame$Image : com/appgrowstack/sessions/SessionReplayFrame {
+	public fun <init> (JIIZLjava/lang/String;[B)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public fun getH ()I
+	public fun getMasked ()Z
+	public final fun getMime ()Ljava/lang/String;
+	public fun getT ()J
+	public fun getW ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrame$Same : com/appgrowstack/sessions/SessionReplayFrame {
+	public fun <init> (JIIZ)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun copy (JIIZ)Lcom/appgrowstack/sessions/SessionReplayFrame$Same;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayFrame$Same;JIIZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayFrame$Same;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getH ()I
+	public fun getMasked ()Z
+	public fun getT ()J
+	public fun getW ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrameCost {
+	public fun <init> ()V
+	public fun <init> (DDLjava/lang/Double;III)V
+	public synthetic fun <init> (DDLjava/lang/Double;IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun add (D)Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public final fun getMinFrames ()I
+	public final fun getPercentiles ()Lcom/appgrowstack/sessions/SessionReplayFrameCost$Percentiles;
+	public final fun getSlowP95Ms ()D
+	public final fun getStopP95Ms ()Ljava/lang/Double;
+	public final fun getVerdict ()Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public final fun getVerySlowP95Ms ()D
+	public final fun getWarmUpFrames ()I
+	public final fun getWindow ()I
+	public final fun reset ()V
+	public final fun setStopP95Ms (Ljava/lang/Double;)V
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrameCost$Percentiles {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lcom/appgrowstack/sessions/SessionReplayFrameCost$Percentiles;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayFrameCost$Percentiles;DDILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayFrameCost$Percentiles;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getP50 ()D
+	public final fun getP95 ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayFrameCost$Verdict : java/lang/Enum {
+	public static final field DEGRADED Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public static final field NORMAL Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public static final field SLOW Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public static final field VERY_SLOW Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplayFrameCost$Verdict;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayMode : java/lang/Enum {
+	public static final field BUFFER Lcom/appgrowstack/sessions/SessionReplayMode;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplayMode$Companion;
+	public static final field NONE Lcom/appgrowstack/sessions/SessionReplayMode;
+	public static final field RECORD Lcom/appgrowstack/sessions/SessionReplayMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayMode;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplayMode;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayMode$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayMode;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayPace {
+	public static final field BUDGET_WINDOW_MS J
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplayPace$Companion;
+	public static final field EVENT_GAP_MS J
+	public static final field IDLE_MS J
+	public static final field LIVE_MS J
+	public static final field LONGEST_MS J
+	public fun <init> ()V
+	public fun <init> (DDJI)V
+	public synthetic fun <init> (DDJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun eventGapMs (ZJ)J
+	public final fun getBurstShare ()D
+	public final fun getBytesPerMinute ()J
+	public final fun getLowPower ()Z
+	public final fun getMainThreadShare ()D
+	public final fun getSamples ()I
+	public final fun intervalMs (Z)J
+	public final fun reset ()V
+	public final fun sent (JJ)V
+	public final fun setLowPower (Z)V
+	public final fun spent (DJ)V
+}
+
+public final class com/appgrowstack/sessions/SessionReplayPace$Companion {
+}
+
+public final class com/appgrowstack/sessions/SessionReplayRecord {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplayRecord$Companion;
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Z
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/String;Z)Lcom/appgrowstack/sessions/SessionReplayRecord;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayRecord;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/String;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswered ()Z
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getMode ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun getPriority ()Z
+	public final fun getSends ()Z
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getStartedAt ()J
+	public final fun getUploadToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayRecord$Companion {
+	public final fun fromJson (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionReplayRecord;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayRecorder {
+	public fun <init> (Ljava/io/File;Lcom/appgrowstack/sessions/SessionReplaySink;Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;)V
+	public synthetic fun <init> (Ljava/io/File;Lcom/appgrowstack/sessions/SessionReplaySink;Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDirectory ()Ljava/io/File;
+	public final fun getLimits ()Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;
+	public final fun getOpenFrames ()I
+	public final fun getSink ()Lcom/appgrowstack/sessions/SessionReplaySink;
+	public final fun segments (Ljava/lang/String;)Ljava/util/List;
+	public final fun sessionIds ()Ljava/util/List;
+	public final fun totalBytes ()J
+}
+
+public final class com/appgrowstack/sessions/SessionReplayRecorder$Limits {
+	public fun <init> ()V
+	public fun <init> (JIIJJJJJJ)V
+	public synthetic fun <init> (JIIJJJJJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (JIIJJJJJJ)Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;JIIJJJJJJILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayRecorder$Limits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBufferMs ()J
+	public final fun getMaxAgeMs ()J
+	public final fun getMeteredDailyBytes ()J
+	public final fun getSegmentFrames ()I
+	public final fun getSegmentImageBytes ()I
+	public final fun getSegmentMs ()J
+	public final fun getSessionBytes ()J
+	public final fun getSessionMs ()J
+	public final fun getTotalBytes ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplaySegment {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplaySegment$Companion;
+	public static final field MAX_BYTES I
+	public static final field MAX_FRAMES I
+	public static final field PREAMBLE I
+	public static final field VERSION I
+	public fun <init> (Ljava/lang/String;ILjava/util/List;)V
+	public final fun encode ()[B
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrames ()Ljava/util/List;
+	public final fun getImageBytes ()I
+	public final fun getSeq ()I
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getTFrom ()J
+	public final fun getTTo ()J
+	public fun hashCode ()I
+	public final fun header ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplaySegment$Companion {
+	public final fun decode ([B)Lcom/appgrowstack/sessions/SessionReplaySegment;
+}
+
+public final class com/appgrowstack/sessions/SessionReplaySegment$Error : java/lang/Enum {
+	public static final field BAD_FRAME_RANGE Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static final field BAD_HEADER Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static final field BAD_LENGTH Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static final field BAD_MAGIC Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static final field BAD_VERSION Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static final field TOO_LARGE Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+}
+
+public final class com/appgrowstack/sessions/SessionReplaySegment$Invalid : java/lang/IllegalArgumentException {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionReplaySegment$Error;)V
+	public final fun getError ()Lcom/appgrowstack/sessions/SessionReplaySegment$Error;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplayShots$Companion;
+	public static final field LONGEST_TRANSITION_MS J
+	public static final field SCREEN_DELAY_MS J
+	public static final field SETTLE_MS J
+	public static final field TAP_DELAY_MS J
+	public fun <init> ()V
+	public final fun attached (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;)Ljava/lang/Long;
+	public final fun detached ()V
+	public final fun drawn (JZLjava/lang/String;Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;)Ljava/lang/Long;
+	public final fun due (JZLcom/appgrowstack/sessions/SessionReplayShots$Gaps;)Lcom/appgrowstack/sessions/SessionReplayShots$Step;
+	public final fun enteredForeground ()V
+	public final fun getLastShotAt ()J
+	public final fun getScheduledAt ()Ljava/lang/Long;
+	public final fun getSettling ()Z
+	public final fun getTouching ()Z
+	public final fun took (JLcom/appgrowstack/sessions/SessionReplayShots$Gaps;)J
+	public final fun touchDown ()V
+	public final fun touchUp (JZLcom/appgrowstack/sessions/SessionReplayShots$Gaps;)J
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots$Companion {
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots$Gaps {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;JJILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayShots$Gaps;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventMs ()J
+	public final fun getIntervalMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionReplayShots$Step {
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots$Step$Later : com/appgrowstack/sessions/SessionReplayShots$Step {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/appgrowstack/sessions/SessionReplayShots$Step$Later;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionReplayShots$Step$Later;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionReplayShots$Step$Later;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAtMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots$Step$Skip : com/appgrowstack/sessions/SessionReplayShots$Step {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionReplayShots$Step$Skip;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayShots$Step$Take : com/appgrowstack/sessions/SessionReplayShots$Step {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionReplayShots$Step$Take;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionReplaySink {
+	public abstract fun upload (Lcom/appgrowstack/sessions/SessionReplayUpload;)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayStopReason : java/lang/Enum {
+	public static final field BATTERY Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionReplayStopReason$Companion;
+	public static final field DEGRADED Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static final field DISABLED Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static final field SESSION_LIMIT Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static final field STORAGE Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static final field THERMAL Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayStopReason;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplayStopReason;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayStopReason$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayStopReason;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayUpload {
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;[B)V
+	public final fun getBytes ()[B
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getSeq ()I
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getUploadToken ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayUploadReply : java/lang/Enum {
+	public static final field FORBIDDEN Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+	public static final field REJECTED Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+	public static final field UPLOADED Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayUploadRules {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionReplayUploadRules;
+	public final fun answer (I)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+	public final fun step (Lcom/appgrowstack/sessions/SessionReplayRecord;Lcom/appgrowstack/sessions/SessionNetworkKind;JJJ)Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+}
+
+public final class com/appgrowstack/sessions/SessionReplayUploadRules$Step : java/lang/Enum {
+	public static final field SEND Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+	public static final field SKIP_SESSION Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+	public static final field STOP Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionReplayUploadRules$Step;
+}
+
+public final class com/appgrowstack/sessions/SessionRules {
+	public static final field BACKGROUND_TIMEOUT_MS J
+	public static final field DEAD_WINDOW_MS J
+	public static final field FINGERPRINT_COLUMNS I
+	public static final field FINGERPRINT_ROWS I
+	public static final field GRID_COLUMNS I
+	public static final field GRID_ROWS I
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionRules;
+	public static final field MAX_PROP_LENGTH I
+	public static final field QUICK_BACK_MS J
+	public static final field RAGE_MIN_TAPS I
+	public static final field RAGE_RADIUS D
+	public static final field RAGE_WINDOW_MS J
+	public final fun getCOMMON_CATALOG ()Ljava/util/Set;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$After {
+	public fun <init> (JLcom/appgrowstack/sessions/SessionRules$AfterKind;Ljava/lang/String;)V
+	public synthetic fun <init> (JLcom/appgrowstack/sessions/SessionRules$AfterKind;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (JLcom/appgrowstack/sessions/SessionRules$AfterKind;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$After;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$After;JLcom/appgrowstack/sessions/SessionRules$AfterKind;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$After;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFingerprint ()Ljava/lang/String;
+	public final fun getK ()Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public final fun getT ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$AfterKind : java/lang/Enum {
+	public static final field EVENT Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public static final field FRAME Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public static final field SCREEN Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$AfterKind;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$EndDecision {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionEndReason;Lcom/appgrowstack/sessions/SessionEndReason;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionEndReason;Lcom/appgrowstack/sessions/SessionEndReason;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionEndReason;Lcom/appgrowstack/sessions/SessionEndReason;)Lcom/appgrowstack/sessions/SessionRules$EndDecision;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$EndDecision;Lcom/appgrowstack/sessions/SessionEndReason;Lcom/appgrowstack/sessions/SessionEndReason;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$EndDecision;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public final fun getRevised ()Lcom/appgrowstack/sessions/SessionEndReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$EndInput {
+	public fun <init> (Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/Integer;ZZLjava/lang/String;ZZLjava/lang/String;Z)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/Integer;ZZLjava/lang/String;ZZLjava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionPlatform;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Z
+	public final fun copy (Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/Integer;ZZLjava/lang/String;ZZLjava/lang/String;Z)Lcom/appgrowstack/sessions/SessionRules$EndInput;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$EndInput;Lcom/appgrowstack/sessions/SessionPlatform;Ljava/lang/Integer;ZZLjava/lang/String;ZZLjava/lang/String;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$EndInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAndroidApi ()Ljava/lang/Integer;
+	public final fun getCrashHandler ()Z
+	public final fun getExitReason ()Ljava/lang/String;
+	public final fun getLastEvent ()Ljava/lang/String;
+	public final fun getLateMetricKitCrash ()Z
+	public final fun getMetricKitCrash ()Z
+	public final fun getPlatform ()Lcom/appgrowstack/sessions/SessionPlatform;
+	public final fun getPreviousRecord ()Z
+	public final fun getRunningFlag ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$EventSource : java/lang/Enum {
+	public static final field APP Lcom/appgrowstack/sessions/SessionRules$EventSource;
+	public static final field COMMON Lcom/appgrowstack/sessions/SessionRules$EventSource;
+	public static final field Companion Lcom/appgrowstack/sessions/SessionRules$EventSource$Companion;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$EventSource;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$EventSource;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$EventSource$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$EventSource;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Feature : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionRules$Feature$Companion;
+	public static final field OFF Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public static final field ON Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public static final field PAUSED Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$Feature;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Feature$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$Feature;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$KeptProps {
+	public fun <init> (Ljava/util/Map;Z)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/Map;Z)Lcom/appgrowstack/sessions/SessionRules$KeptProps;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$KeptProps;Ljava/util/Map;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$KeptProps;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProps ()Ljava/util/Map;
+	public final fun getPropsDropped ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$LifecycleStep : java/lang/Enum {
+	public static final field BACKGROUND Lcom/appgrowstack/sessions/SessionRules$LifecycleStep;
+	public static final field FOREGROUND Lcom/appgrowstack/sessions/SessionRules$LifecycleStep;
+	public static final field LAUNCH Lcom/appgrowstack/sessions/SessionRules$LifecycleStep;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$LifecycleStep;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$LifecycleStep;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionRules$NavigationEvent {
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationEvent$Back : com/appgrowstack/sessions/SessionRules$NavigationEvent {
+	public fun <init> (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public final fun copy (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Back;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Back;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Back;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getT ()J
+	public final fun getVia ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationEvent$QuickBack : com/appgrowstack/sessions/SessionRules$NavigationEvent {
+	public fun <init> (JLjava/lang/String;J)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun copy (JLjava/lang/String;J)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$QuickBack;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$QuickBack;JLjava/lang/String;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$QuickBack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMs ()J
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getT ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationEvent$Screen : com/appgrowstack/sessions/SessionRules$NavigationEvent {
+	public fun <init> (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionScreenVia;
+	public final fun copy (JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Screen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Screen;JLjava/lang/String;Lcom/appgrowstack/sessions/SessionScreenVia;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$NavigationEvent$Screen;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getT ()J
+	public final fun getVia ()Lcom/appgrowstack/sessions/SessionScreenVia;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationOp : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionRules$NavigationOp$Companion;
+	public static final field DISMISS Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static final field LAUNCH Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static final field POP Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static final field PUSH Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static final field SHEET Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static final field TAB Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationOp$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NavigationStep {
+	public fun <init> (JLcom/appgrowstack/sessions/SessionRules$NavigationOp;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)V
+	public synthetic fun <init> (JLcom/appgrowstack/sessions/SessionRules$NavigationOp;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public final fun copy (JLcom/appgrowstack/sessions/SessionRules$NavigationOp;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;)Lcom/appgrowstack/sessions/SessionRules$NavigationStep;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$NavigationStep;JLcom/appgrowstack/sessions/SessionRules$NavigationOp;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionBackVia;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$NavigationStep;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBy ()Lcom/appgrowstack/sessions/SessionBackVia;
+	public final fun getOp ()Lcom/appgrowstack/sessions/SessionRules$NavigationOp;
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getT ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$NormalizedTap {
+	public fun <init> (IILcom/appgrowstack/sessions/SessionOrientation;III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionOrientation;
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun copy (IILcom/appgrowstack/sessions/SessionOrientation;III)Lcom/appgrowstack/sessions/SessionRules$NormalizedTap;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$NormalizedTap;IILcom/appgrowstack/sessions/SessionOrientation;IIIILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$NormalizedTap;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCell ()I
+	public final fun getCol ()I
+	public final fun getOrientation ()Lcom/appgrowstack/sessions/SessionOrientation;
+	public final fun getRow ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$PriorityReason : java/lang/Enum {
+	public static final field CAMPAIGN_QUICK_END Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field DEAD Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field HANG Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field ONBOARDING_UNFINISHED Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field PAYWALL_NO_PURCHASE Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field RAGE Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static final field TICKET Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$PriorityReason;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Rage {
+	public fun <init> (JIII)V
+	public final fun component1 ()J
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (JIII)Lcom/appgrowstack/sessions/SessionRules$Rage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$Rage;JIIIILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$Rage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getT ()J
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Sampling {
+	public fun <init> (ZLcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$Upload;Ljava/lang/Long;Ljava/util/List;ZLcom/appgrowstack/sessions/SessionRules$SessionReplayState;)V
+	public synthetic fun <init> (ZLcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$Upload;Ljava/lang/Long;Ljava/util/List;ZLcom/appgrowstack/sessions/SessionRules$SessionReplayState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Z
+	public final fun component9 ()Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public final fun copy (ZLcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$Upload;Ljava/lang/Long;Ljava/util/List;ZLcom/appgrowstack/sessions/SessionRules$SessionReplayState;)Lcom/appgrowstack/sessions/SessionRules$Sampling;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$Sampling;ZLcom/appgrowstack/sessions/SessionReplayMode;ZLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$Upload;Ljava/lang/Long;Ljava/util/List;ZLcom/appgrowstack/sessions/SessionRules$SessionReplayState;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$Sampling;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccept ()Z
+	public final fun getAnswer ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun getCapture ()Z
+	public final fun getHash ()Ljava/lang/Long;
+	public final fun getPreviousSessionUpload ()Z
+	public final fun getPriority ()Ljava/util/List;
+	public final fun getSessionReplay ()Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public final fun getUpload ()Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public final fun getUploadFromT ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$SamplingInput {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRules$Feature;ZDIZILjava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public final fun component4 ()Z
+	public final fun component5 ()D
+	public final fun component6 ()I
+	public final fun component7 ()Z
+	public final fun component8 ()I
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRules$Feature;ZDIZILjava/util/List;)Lcom/appgrowstack/sessions/SessionRules$SamplingInput;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$SamplingInput;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRules$Feature;ZDIZILjava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$SamplingInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDailyCap ()I
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getFeature ()Lcom/appgrowstack/sessions/SessionRules$Feature;
+	public final fun getInternalDevice ()Z
+	public final fun getProject ()Ljava/lang/String;
+	public final fun getRecordedToday ()I
+	public final fun getReplayEnabled ()Z
+	public final fun getSample ()D
+	public final fun getSessionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$ScrollDepth {
+	public fun <init> (ILjava/lang/Integer;)V
+	public synthetic fun <init> (ILjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun copy (ILjava/lang/Integer;)Lcom/appgrowstack/sessions/SessionRules$ScrollDepth;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$ScrollDepth;ILjava/lang/Integer;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$ScrollDepth;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxRatio ()I
+	public final fun getMaxRow ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$ScrollSample {
+	public fun <init> (DDDLjava/lang/Integer;)V
+	public synthetic fun <init> (DDDLjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun copy (DDDLjava/lang/Integer;)Lcom/appgrowstack/sessions/SessionRules$ScrollSample;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$ScrollSample;DDDLjava/lang/Integer;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$ScrollSample;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentHeight ()D
+	public final fun getHeight ()D
+	public final fun getOffsetY ()D
+	public final fun getRatio ()I
+	public final fun getRow ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$SessionReplayState : java/lang/Enum {
+	public static final field BUFFER Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public static final field NONE Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public static final field PRIORITY Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public static final field RECORD Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$SessionReplayState;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Split {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/sessions/SessionRules$Split;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$Split;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$Split;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSessionOfStep ()Ljava/util/List;
+	public final fun getSessions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$SplitBy : java/lang/Enum {
+	public static final field BACKGROUND_TIMEOUT Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+	public static final field LAUNCH Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$SplitSession {
+	public fun <init> (JLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$SplitBy;)V
+	public synthetic fun <init> (JLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$SplitBy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+	public final fun copy (JLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$SplitBy;)Lcom/appgrowstack/sessions/SessionRules$SplitSession;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$SplitSession;JLjava/lang/Long;Lcom/appgrowstack/sessions/SessionRules$SplitBy;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$SplitSession;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBy ()Lcom/appgrowstack/sessions/SessionRules$SplitBy;
+	public final fun getEnd ()Ljava/lang/Long;
+	public final fun getStart ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Tap {
+	public fun <init> (JDD)V
+	public final fun component1 ()J
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (JDD)Lcom/appgrowstack/sessions/SessionRules$Tap;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$Tap;JDDILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$Tap;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getT ()J
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$TapMark {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/sessions/SessionRect;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;)Lcom/appgrowstack/sessions/SessionRules$TapMark;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionRules$TapMark;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionRect;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionRules$TapMark;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrame ()Lcom/appgrowstack/sessions/SessionRect;
+	public final fun getLayers ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionRules$Upload : java/lang/Enum {
+	public static final field ALL Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public static final field BUFFERED Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public static final field NONE Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionRules$Upload;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionRules$Upload;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesCaptureKt {
+	public static final fun blankReason (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionCaptureScene;Ljava/util/Set;)Lcom/appgrowstack/sessions/SessionBlankReason;
+	public static synthetic fun blankReason$default (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionCaptureScene;Ljava/util/Set;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionBlankReason;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesDeviceKt {
+	public static final field REPLAY_FRAME_WIDTH I
+	public static final field TAP_SLOP_DP D
+	public static final fun appVersion (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun build (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun columnScroll (Lcom/appgrowstack/sessions/SessionRules;III)Lcom/appgrowstack/sessions/SessionRules$ScrollSample;
+	public static final fun deviceModel (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun getUnreadableNetwork (Lcom/appgrowstack/sessions/SessionRules;)Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static final fun isDrag (Lcom/appgrowstack/sessions/SessionRules;DDD)Z
+	public static final fun isMainProcess (Lcom/appgrowstack/sessions/SessionRules;ILjava/lang/String;Ljava/lang/String;)Z
+	public static final fun lang (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun listScroll (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/Integer;Ljava/lang/Integer;I)Lcom/appgrowstack/sessions/SessionRules$ScrollSample;
+	public static final fun networkKind (Lcom/appgrowstack/sessions/SessionRules;ZZ)Lcom/appgrowstack/sessions/SessionNetworkKind;
+	public static final fun region (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun replayFrameSize (Lcom/appgrowstack/sessions/SessionRules;IIF)Lcom/appgrowstack/sessions/SessionPixelSize;
+	public static final fun replayRest (Lcom/appgrowstack/sessions/SessionRules;ZIZ)Lcom/appgrowstack/sessions/SessionReplayStopReason;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesEndReasonKt {
+	public static final fun endReason (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionRules$EndInput;)Lcom/appgrowstack/sessions/SessionRules$EndDecision;
+	public static final fun previousExit (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;JLjava/lang/Integer;Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionProcessExit;
+	public static synthetic fun previousExit$default (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;JLjava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionProcessExit;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesNavigationKt {
+	public static final fun navigate (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesPropsKt {
+	public static final fun keepProps (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionRules$EventSource;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionRules$KeptProps;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesReplayKt {
+	public static final field SESSION_MASK_BUDGET_MS D
+	public static final fun frameFingerprint (Lcom/appgrowstack/sessions/SessionRules;[I)Ljava/lang/String;
+	public static final fun isPasswordHint (Lcom/appgrowstack/sessions/SessionRules;Ljava/lang/String;)Z
+	public static final fun isPasswordInputType (Lcom/appgrowstack/sessions/SessionRules;I)Z
+	public static final fun luma (Lcom/appgrowstack/sessions/SessionRules;I)I
+	public static final fun maskRects (Lcom/appgrowstack/sessions/SessionRules;DLcom/appgrowstack/sessions/SessionPixelSize;DLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/sessions/SessionMaskPlan;
+	public static final fun maskRects (Lcom/appgrowstack/sessions/SessionRules;DLcom/appgrowstack/sessions/SessionPixelSize;Ljava/util/List;)Lcom/appgrowstack/sessions/SessionMaskPlan;
+	public static synthetic fun maskRects$default (Lcom/appgrowstack/sessions/SessionRules;DLcom/appgrowstack/sessions/SessionPixelSize;DLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionMaskPlan;
+	public static final fun partsToHide (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionMaskNode;I)Ljava/util/List;
+	public static synthetic fun partsToHide$default (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionMaskNode;IILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesSamplingKt {
+	public static final fun priorityHits (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;)Ljava/util/Map;
+	public static final fun sampling (Lcom/appgrowstack/sessions/SessionRules;Lcom/appgrowstack/sessions/SessionRules$SamplingInput;)Lcom/appgrowstack/sessions/SessionRules$Sampling;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesScrollKt {
+	public static final fun scrollDepth (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;)Lcom/appgrowstack/sessions/SessionRules$ScrollDepth;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesSplitKt {
+	public static final fun split (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;)Lcom/appgrowstack/sessions/SessionRules$Split;
+}
+
+public final class com/appgrowstack/sessions/SessionRulesTapsKt {
+	public static final fun isDead (Lcom/appgrowstack/sessions/SessionRules;ZJLjava/lang/String;Ljava/util/List;)Z
+	public static final fun normalizeTap (Lcom/appgrowstack/sessions/SessionRules;DDLcom/appgrowstack/sessions/SessionRect;)Lcom/appgrowstack/sessions/SessionRules$NormalizedTap;
+	public static final fun rage (Lcom/appgrowstack/sessions/SessionRules;Ljava/util/List;Lcom/appgrowstack/sessions/SessionSize;)Ljava/util/List;
+	public static final fun tapTarget (Lcom/appgrowstack/sessions/SessionRules;DDLjava/util/List;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionScreen {
+	public fun <init> (DDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (DDD)Lcom/appgrowstack/sessions/SessionScreen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionScreen;DDDILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionScreen;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()D
+	public final fun getScale ()D
+	public final fun getW ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionScreenVia : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionScreenVia$Companion;
+	public static final field LAUNCH Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static final field POP Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static final field PUSH Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static final field SHEET Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static final field TAB Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static final field UNKNOWN Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionScreenVia;
+	public static fun values ()[Lcom/appgrowstack/sessions/SessionScreenVia;
+}
+
+public final class com/appgrowstack/sessions/SessionScreenVia$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionScreenVia;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionSink {
+	public abstract fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionSinkReply {
+}
+
+public final class com/appgrowstack/sessions/SessionSinkReply$Accepted : com/appgrowstack/sessions/SessionSinkReply {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/sessions/SessionReplayMode;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionLiveOffer;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionReplayMode;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionLiveOffer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/sessions/SessionLiveOffer;
+	public final fun copy (Lcom/appgrowstack/sessions/SessionReplayMode;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionLiveOffer;)Lcom/appgrowstack/sessions/SessionSinkReply$Accepted;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionSinkReply$Accepted;Lcom/appgrowstack/sessions/SessionReplayMode;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionLiveOffer;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionSinkReply$Accepted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeepProps ()Ljava/util/Map;
+	public final fun getLive ()Lcom/appgrowstack/sessions/SessionLiveOffer;
+	public final fun getReplay ()Lcom/appgrowstack/sessions/SessionReplayMode;
+	public final fun getUploadToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionSinkReply$Disabled : com/appgrowstack/sessions/SessionSinkReply {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionSinkReply$Disabled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionSize {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lcom/appgrowstack/sessions/SessionSize;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionSize;DDILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionSize;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getH ()D
+	public final fun getOrientation ()Lcom/appgrowstack/sessions/SessionOrientation;
+	public final fun getW ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionStateStore {
+	public abstract fun hangMarker ()Z
+	public abstract fun load ()Lcom/appgrowstack/sessions/SessionStoredState;
+	public abstract fun save (Lcom/appgrowstack/sessions/SessionStoredState;)V
+	public abstract fun setHangMarker (Z)V
+}
+
+public final class com/appgrowstack/sessions/SessionStoredState {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionStoredState$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;ZZZLcom/appgrowstack/sessions/OpenSessionRecord;Lcom/appgrowstack/sessions/ClosedSessionRecord;Ljava/util/List;Ljava/util/List;JJ)V
+	public synthetic fun <init> (Ljava/lang/String;ZZZLcom/appgrowstack/sessions/OpenSessionRecord;Lcom/appgrowstack/sessions/ClosedSessionRecord;Ljava/util/List;Ljava/util/List;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()J
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Lcom/appgrowstack/sessions/OpenSessionRecord;
+	public final fun component6 ()Lcom/appgrowstack/sessions/ClosedSessionRecord;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;ZZZLcom/appgrowstack/sessions/OpenSessionRecord;Lcom/appgrowstack/sessions/ClosedSessionRecord;Ljava/util/List;Ljava/util/List;JJ)Lcom/appgrowstack/sessions/SessionStoredState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionStoredState;Ljava/lang/String;ZZZLcom/appgrowstack/sessions/OpenSessionRecord;Lcom/appgrowstack/sessions/ClosedSessionRecord;Ljava/util/List;Ljava/util/List;JJILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionStoredState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCrashRecorded ()Z
+	public final fun getHadSession ()Z
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getLastClosed ()Lcom/appgrowstack/sessions/ClosedSessionRecord;
+	public final fun getMeteredBytes ()J
+	public final fun getMeteredDay ()J
+	public final fun getOpen ()Lcom/appgrowstack/sessions/OpenSessionRecord;
+	public final fun getOutbox ()Ljava/util/List;
+	public final fun getReplays ()Ljava/util/List;
+	public final fun getRunning ()Z
+	public fun hashCode ()I
+	public final fun toJson ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionStoredState$Companion {
+	public final fun fromJson (Ljava/util/Map;)Lcom/appgrowstack/sessions/SessionStoredState;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionValue {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionValue$Companion;
+	public fun getJson ()Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$Companion {
+	public final fun of (Ljava/lang/Object;)Lcom/appgrowstack/sessions/SessionValue;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$Decimal : com/appgrowstack/sessions/SessionValue {
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lcom/appgrowstack/sessions/SessionValue$Decimal;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionValue$Decimal;DILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionValue$Decimal;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getJson ()Ljava/lang/Object;
+	public final fun getValue ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$DefaultImpls {
+	public static fun getJson (Lcom/appgrowstack/sessions/SessionValue;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$Flag : com/appgrowstack/sessions/SessionValue {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/appgrowstack/sessions/SessionValue$Flag;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionValue$Flag;ZILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionValue$Flag;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getJson ()Ljava/lang/Object;
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$Integer : com/appgrowstack/sessions/SessionValue {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/appgrowstack/sessions/SessionValue$Integer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionValue$Integer;JILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionValue$Integer;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getJson ()Ljava/lang/Object;
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionValue$Text : com/appgrowstack/sessions/SessionValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionValue$Text;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionValue$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionValue$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getJson ()Ljava/lang/Object;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/sessions/SessionViewMarkKind {
+}
+
+public final class com/appgrowstack/sessions/SessionViewMarkKind$Layer : com/appgrowstack/sessions/SessionViewMarkKind {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionViewMarkKind$Layer;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionViewMarkKind$Mask : com/appgrowstack/sessions/SessionViewMarkKind {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionViewMarkKind$Mask;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionViewMarkKind$Target : com/appgrowstack/sessions/SessionViewMarkKind {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/sessions/SessionViewMarkKind$Target;
+	public static synthetic fun copy$default (Lcom/appgrowstack/sessions/SessionViewMarkKind$Target;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionViewMarkKind$Target;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionsSdk {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionsSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SystemSessionClock : com/appgrowstack/sessions/SessionClock {
+	public static final field INSTANCE Lcom/appgrowstack/sessions/SystemSessionClock;
+	public fun nowMs ()J
+}
+
+public final class com/appgrowstack/sessions/testing/FakeSessionClock : com/appgrowstack/sessions/SessionClock {
+	public fun <init> ()V
+	public fun <init> (J)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun advance (J)V
+	public fun nowMs ()J
+	public final fun set (J)V
+}
+
+public final class com/appgrowstack/sessions/testing/InMemorySessionStateStore : com/appgrowstack/sessions/SessionStateStore {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/sessions/SessionStoredState;)V
+	public synthetic fun <init> (Lcom/appgrowstack/sessions/SessionStoredState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getStored ()Lcom/appgrowstack/sessions/SessionStoredState;
+	public fun hangMarker ()Z
+	public fun load ()Lcom/appgrowstack/sessions/SessionStoredState;
+	public fun save (Lcom/appgrowstack/sessions/SessionStoredState;)V
+	public fun setHangMarker (Z)V
+}
+
+public final class com/appgrowstack/sessions/testing/RecordingLiveTransport : com/appgrowstack/sessions/SessionLiveTransport {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun connect ()V
+	public final fun getBinaries ()Ljava/util/List;
+	public final fun getClosed ()Z
+	public final fun getListener ()Lcom/appgrowstack/sessions/SessionLiveListener;
+	public final fun getOffers ()Ljava/util/List;
+	public final fun getTexts ()Ljava/util/List;
+	public fun open (Lcom/appgrowstack/sessions/SessionLiveOffer;Lcom/appgrowstack/sessions/SessionLiveListener;)Lcom/appgrowstack/sessions/SessionLiveConnection;
+	public final fun receive (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/sessions/testing/RecordingSessionReplaySink : com/appgrowstack/sessions/SessionReplaySink {
+	public fun <init> ()V
+	public final fun enqueue (Lcom/appgrowstack/sessions/SessionReplayUploadReply;)V
+	public final fun getFailing ()Z
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getUploads ()Ljava/util/List;
+	public final fun setFailing (Z)V
+	public fun upload (Lcom/appgrowstack/sessions/SessionReplayUpload;)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+}
+
+public final class com/appgrowstack/sessions/testing/RecordingSessionSink : com/appgrowstack/sessions/SessionSink {
+	public fun <init> ()V
+	public final fun enqueue (Lcom/appgrowstack/sessions/SessionSinkReply;)V
+	public final fun getBatches ()Ljava/util/List;
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getFailing ()Z
+	public fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
+	public final fun setFailing (Z)V
+}
+
+public final class com/appgrowstack/sessions/testing/SequenceSessionIds : com/appgrowstack/sessions/SessionIdGenerator {
+	public fun <init> ()V
+	public fun makeInstallId ()Ljava/lang/String;
+	public fun makeSessionId ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/testing/SessionsTestingKt {
+	public static final fun getDirectExecutor ()Ljava/util/concurrent/Executor;
+	public static final fun test (Lcom/appgrowstack/sessions/SessionDeviceInfo$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;)Lcom/appgrowstack/sessions/SessionDeviceInfo;
+	public static synthetic fun test$default (Lcom/appgrowstack/sessions/SessionDeviceInfo$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/sessions/SessionPlatform;ILjava/lang/Object;)Lcom/appgrowstack/sessions/SessionDeviceInfo;
+}
+

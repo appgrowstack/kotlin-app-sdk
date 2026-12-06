@@ -23,6 +23,12 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   `{id, ok, result | error}` with nine refusal codes. `purchase` sells only packages of the assigned
   Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
   with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused)
+- **Offering by placement.** A placement listed in the set's `placement_offerings` sells that Offering
+  instead of the person's price tier. `ScreenStore.products(offering)` and `purchase(product, offering)`
+  get its id
+- **Plan prices.** `ScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
+  renew, `period = ScreenProduct.PASS` with `passLength` (`pass_length`). `ScreenProduct.pricePerDay(micros,
+  currencyCode, days)` formats the store price per day
 - **One purchase at a time.** A second `purchase` while one is running gets the same answer and
   records nothing, so a double tap buys once and sends one `paywall_purchase_result`. Messages are
   handled one at a time
@@ -31,7 +37,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after
   `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
   `bridge_ms` and `ready_ms` (each since `register`) and `warm`
-- **Native chrome.** Paywalls and full screens get a native close button over the page; sheets use
+- **Native chrome.** Paywalls and full screens get a native close button over the page, at the top of
+  the side the screen's `close` names (`start`: top left in left-to-right languages, top right in
+  right-to-left ones; `end`: the other side; without `close`: top right); sheets use
   `ModalBottomSheet`; back closes. A paywall or full screen with `presentation: "sheet"` opens as a
   fully expanded `ModalBottomSheet` with the close button on it. The safe area is passed as CSS variables
   (`--ags-safe-area-inset-top` and the rest), the font scale as the WebView's text zoom, and dark
@@ -50,7 +58,7 @@ val screens = RemoteScreens(
     decider = myDecider,               // which screen a placement shows
     placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
     bundles = ScreenBundleStore(filesDir),
-    store = myStore,                   // your billing: products(offering), purchase, restore
+    store = myStore,                   // your billing: products(offering), purchase(product, offering), restore
     record = { event -> analytics.log(event.name, event.params) },
     lang = { "ja" },
     actions = mapOf("start_trial" to ScreenAction()),

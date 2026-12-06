@@ -142,6 +142,7 @@ public data class CampaignSet(
     val releases: Map<String, List<CampaignRelease>> = emptyMap(),
     val screens: Map<String, CampaignScreenBundle> = emptyMap(),
     val pricing: List<CampaignPriceTier> = emptyList(),
+    val placementOfferings: Map<String, String> = emptyMap(),
 )
 
 public data class CampaignRelease(val version: CampaignVersion, val releasedAt: Long, val halted: Boolean)

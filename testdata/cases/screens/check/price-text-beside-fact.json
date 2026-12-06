@@ -1,0 +1,10 @@
+{
+  "description": "本人の値のお金の文字の隣に、作った値段を書く",
+  "kind": "paywall",
+  "fixture": "gohobi-person-money",
+  "expect": {
+    "failures": [
+      "price_text"
+    ]
+  }
+}

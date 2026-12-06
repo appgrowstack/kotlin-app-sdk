@@ -1,0 +1,266 @@
+public final class com/appgrowstack/notifications/DeviceContext {
+	public static final field Companion Lcom/appgrowstack/notifications/DeviceContext$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/notifications/DeviceContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/DeviceContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notifications/DeviceContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getTimeZone ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notifications/DeviceContext$Companion {
+	public final fun current (Ljava/lang/String;)Lcom/appgrowstack/notifications/DeviceContext;
+}
+
+public final class com/appgrowstack/notifications/DeviceRegistration {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notifications/NotificationAuthorization;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notifications/NotificationAuthorization;)Lcom/appgrowstack/notifications/DeviceRegistration;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/DeviceRegistration;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notifications/NotificationAuthorization;ILjava/lang/Object;)Lcom/appgrowstack/notifications/DeviceRegistration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getAuthorization ()Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getTimeZone ()Ljava/lang/String;
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notifications/FilePendingOpenStore : com/appgrowstack/notifications/PendingOpenStore {
+	public fun <init> (Ljava/io/File;)V
+	public final fun getFile ()Ljava/io/File;
+	public fun load ()Ljava/util/List;
+	public fun save (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/notifications/FileRegistrationStore : com/appgrowstack/notifications/RegistrationStore {
+	public fun <init> (Ljava/io/File;)V
+	public fun getAccount ()Ljava/lang/String;
+	public final fun getFile ()Ljava/io/File;
+	public fun getRegistered ()Lcom/appgrowstack/notifications/RegisteredDevice;
+	public fun getToken ()Ljava/lang/String;
+	public fun getTokenToUnregister ()Ljava/lang/String;
+	public fun setAccount (Ljava/lang/String;)V
+	public fun setRegistered (Lcom/appgrowstack/notifications/RegisteredDevice;)V
+	public fun setToken (Ljava/lang/String;)V
+	public fun setTokenToUnregister (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/notifications/InMemoryPendingOpenStore : com/appgrowstack/notifications/PendingOpenStore {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun load ()Ljava/util/List;
+	public fun save (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/notifications/InMemoryRegistrationStore : com/appgrowstack/notifications/RegistrationStore {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notifications/RegisteredDevice;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/notifications/RegisteredDevice;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getAccount ()Ljava/lang/String;
+	public fun getRegistered ()Lcom/appgrowstack/notifications/RegisteredDevice;
+	public fun getToken ()Ljava/lang/String;
+	public fun getTokenToUnregister ()Ljava/lang/String;
+	public fun setAccount (Ljava/lang/String;)V
+	public fun setRegistered (Lcom/appgrowstack/notifications/RegisteredDevice;)V
+	public fun setToken (Ljava/lang/String;)V
+	public fun setTokenToUnregister (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/notifications/LocalNotification {
+	public fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/notifications/LocalNotification;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/LocalNotification;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/notifications/LocalNotification;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getData ()Ljava/util/Map;
+	public final fun getFireAtMs ()J
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/notifications/LocalNotificationScheduler {
+	public abstract fun replace (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notifications/NotificationAuthorization : java/lang/Enum {
+	public static final field AUTHORIZED Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public static final field Companion Lcom/appgrowstack/notifications/NotificationAuthorization$Companion;
+	public static final field DENIED Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public static final field NOT_DETERMINED Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public final fun getAllowsDelivery ()Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/notifications/NotificationAuthorization;
+	public static fun values ()[Lcom/appgrowstack/notifications/NotificationAuthorization;
+}
+
+public final class com/appgrowstack/notifications/NotificationAuthorization$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/notifications/NotificationAuthorization;
+}
+
+public final class com/appgrowstack/notifications/NotificationCodec {
+	public static final field INSTANCE Lcom/appgrowstack/notifications/NotificationCodec;
+	public final fun decode (Ljava/lang/String;)Ljava/util/List;
+	public final fun encode (Ljava/util/List;)Ljava/lang/String;
+	public final fun json (Lcom/appgrowstack/notifications/DeviceRegistration;)Lkotlinx/serialization/json/JsonObject;
+	public final fun json (Lcom/appgrowstack/notifications/LocalNotification;)Lkotlinx/serialization/json/JsonObject;
+	public final fun localNotification (Lkotlinx/serialization/json/JsonObject;)Lcom/appgrowstack/notifications/LocalNotification;
+	public final fun registration (Lkotlinx/serialization/json/JsonObject;)Lcom/appgrowstack/notifications/DeviceRegistration;
+}
+
+public final class com/appgrowstack/notifications/NotificationFiles {
+	public static final field INSTANCE Lcom/appgrowstack/notifications/NotificationFiles;
+	public final fun readObject (Ljava/io/File;)Ljava/util/Map;
+	public final fun write (Ljava/io/File;Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/notifications/NotificationOpen {
+	public static final field Companion Lcom/appgrowstack/notifications/NotificationOpen$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/notifications/NotificationOpen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/NotificationOpen;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notifications/NotificationOpen;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getSendId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notifications/NotificationOpen$Companion {
+	public final fun of (Ljava/util/Map;Lcom/appgrowstack/notifications/PayloadKeys;)Lcom/appgrowstack/notifications/NotificationOpen;
+	public static synthetic fun of$default (Lcom/appgrowstack/notifications/NotificationOpen$Companion;Ljava/util/Map;Lcom/appgrowstack/notifications/PayloadKeys;ILjava/lang/Object;)Lcom/appgrowstack/notifications/NotificationOpen;
+}
+
+public final class com/appgrowstack/notifications/NotificationOpens {
+	public static final field Companion Lcom/appgrowstack/notifications/NotificationOpens$Companion;
+	public static final field DEFAULT_PENDING_LIMIT I
+	public fun <init> (Lkotlin/jvm/functions/Function2;Lcom/appgrowstack/notifications/PendingOpenStore;ILkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function2;Lcom/appgrowstack/notifications/PendingOpenStore;ILkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPendingSendIds ()Ljava/util/List;
+	public final fun opened (Lcom/appgrowstack/notifications/NotificationOpen;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun retryPending (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notifications/NotificationOpens$Companion {
+}
+
+public abstract interface class com/appgrowstack/notifications/NotificationPermission {
+	public abstract fun authorization (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun request (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notifications/NotificationRegistration {
+	public fun <init> (Lcom/appgrowstack/notifications/RegistrationStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/notifications/NotificationPermission;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/notifications/RegistrationStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/notifications/NotificationPermission;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun authorization (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun didReceiveToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun forgetAccount ()V
+	public final fun getAccount ()Ljava/lang/String;
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun requestAuthorization (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signIn (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notifications/NotificationsSdk {
+	public static final field INSTANCE Lcom/appgrowstack/notifications/NotificationsSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notifications/PayloadKeys {
+	public static final field Companion Lcom/appgrowstack/notifications/PayloadKeys$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/notifications/PayloadKeys;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/PayloadKeys;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/notifications/PayloadKeys;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getSendId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/notifications/PayloadKeys$Companion {
+	public final fun getSTANDARD ()Lcom/appgrowstack/notifications/PayloadKeys;
+}
+
+public abstract interface class com/appgrowstack/notifications/PendingOpenStore {
+	public abstract fun load ()Ljava/util/List;
+	public abstract fun save (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/notifications/RecordingLocalNotificationScheduler : com/appgrowstack/notifications/LocalNotificationScheduler {
+	public fun <init> ()V
+	public final fun getScheduled ()Ljava/util/List;
+	public fun replace (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/notifications/RegisteredDevice {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/notifications/DeviceRegistration;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/notifications/DeviceRegistration;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/notifications/DeviceRegistration;)Lcom/appgrowstack/notifications/RegisteredDevice;
+	public static synthetic fun copy$default (Lcom/appgrowstack/notifications/RegisteredDevice;Ljava/lang/String;Lcom/appgrowstack/notifications/DeviceRegistration;ILjava/lang/Object;)Lcom/appgrowstack/notifications/RegisteredDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccount ()Ljava/lang/String;
+	public final fun getRegistration ()Lcom/appgrowstack/notifications/DeviceRegistration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/appgrowstack/notifications/RegistrationFailure : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/notifications/RegistrationFailure$Send : com/appgrowstack/notifications/RegistrationFailure {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class com/appgrowstack/notifications/RegistrationFailure$Token : com/appgrowstack/notifications/RegistrationFailure {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public final class com/appgrowstack/notifications/RegistrationFailure$Unregister : com/appgrowstack/notifications/RegistrationFailure {
+	public fun <init> (Ljava/lang/Throwable;)V
+}
+
+public abstract interface class com/appgrowstack/notifications/RegistrationStore {
+	public abstract fun getAccount ()Ljava/lang/String;
+	public abstract fun getRegistered ()Lcom/appgrowstack/notifications/RegisteredDevice;
+	public abstract fun getToken ()Ljava/lang/String;
+	public abstract fun getTokenToUnregister ()Ljava/lang/String;
+	public abstract fun setAccount (Ljava/lang/String;)V
+	public abstract fun setRegistered (Lcom/appgrowstack/notifications/RegisteredDevice;)V
+	public abstract fun setToken (Ljava/lang/String;)V
+	public abstract fun setTokenToUnregister (Ljava/lang/String;)V
+}
+

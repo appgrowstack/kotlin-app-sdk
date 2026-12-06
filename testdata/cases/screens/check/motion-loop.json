@@ -1,0 +1,10 @@
+{
+  "description": "ずっと繰り返す動き（脈打つ見出し）",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "motion"
+    ]
+  }
+}

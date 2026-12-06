@@ -25,7 +25,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -40,6 +40,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.appgrowstack.screens.RemoteScreens
+import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPage
@@ -94,6 +95,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     val up = loaded ?: return
     val web = up.surface as ScreenWebView
     val screen = up.plan.screen
+    val closeCorner = if (screens.closeCorner(up.plan) == ScreenClose.Corner.TOP_LEFT) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
     val page: @Composable (Modifier) -> Unit = { modifier ->
         AndroidView(factory = { web.detach(); web.view }, modifier = modifier)
     }
@@ -106,7 +108,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
                 if (tall) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                        modifier = Modifier.align(closeCorner).padding(12.dp),
                     )
                 }
             }
@@ -126,7 +128,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
                 if (full) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
-                        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
+                        modifier = Modifier.align(closeCorner).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
                     )
                 }
             }

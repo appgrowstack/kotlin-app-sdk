@@ -1,0 +1,8 @@
+{
+  "description": "値段をボタンの下の小さい文にする（Finch の形）。ボタンの字と Free の見出しは値段の要素でないので、請求額より大きくてよい",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "左上の×の場所（close が start の左から右の画面）にボタンを置く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "close_area"
+    ]
+  }
+}

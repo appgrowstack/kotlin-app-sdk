@@ -1,0 +1,569 @@
+public abstract interface class com/appgrowstack/auth/AccessTokenProvider {
+	public abstract fun accessToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/AppleWebCode : com/appgrowstack/auth/SignInCredential {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/auth/AppleWebCode;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AppleWebCode;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/AppleWebCode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getCodeVerifier ()Ljava/lang/String;
+	public fun getProvider ()Lcom/appgrowstack/auth/Provider;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AppleWebFailure : java/lang/Enum {
+	public static final field AppleError Lcom/appgrowstack/auth/AppleWebFailure;
+	public static final field Companion Lcom/appgrowstack/auth/AppleWebFailure$Companion;
+	public static final field InvalidAppleToken Lcom/appgrowstack/auth/AppleWebFailure;
+	public static final field InvalidState Lcom/appgrowstack/auth/AppleWebFailure;
+	public static final field Unknown Lcom/appgrowstack/auth/AppleWebFailure;
+	public static final field UserCancelled Lcom/appgrowstack/auth/AppleWebFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/auth/AppleWebFailure;
+	public static fun values ()[Lcom/appgrowstack/auth/AppleWebFailure;
+}
+
+public final class com/appgrowstack/auth/AppleWebFailure$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lcom/appgrowstack/auth/AppleWebFailure;
+}
+
+public abstract interface class com/appgrowstack/auth/AppleWebReturn {
+}
+
+public final class com/appgrowstack/auth/AppleWebReturn$Code : com/appgrowstack/auth/AppleWebReturn {
+	public fun <init> (Lcom/appgrowstack/auth/AppleWebCode;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/AppleWebCode;
+	public final fun copy (Lcom/appgrowstack/auth/AppleWebCode;)Lcom/appgrowstack/auth/AppleWebReturn$Code;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AppleWebReturn$Code;Lcom/appgrowstack/auth/AppleWebCode;ILjava/lang/Object;)Lcom/appgrowstack/auth/AppleWebReturn$Code;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCredential ()Lcom/appgrowstack/auth/AppleWebCode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AppleWebReturn$Failed : com/appgrowstack/auth/AppleWebReturn {
+	public fun <init> (Lcom/appgrowstack/auth/AppleWebFailure;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/AppleWebFailure;
+	public final fun copy (Lcom/appgrowstack/auth/AppleWebFailure;)Lcom/appgrowstack/auth/AppleWebReturn$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AppleWebReturn$Failed;Lcom/appgrowstack/auth/AppleWebFailure;ILjava/lang/Object;)Lcom/appgrowstack/auth/AppleWebReturn$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/appgrowstack/auth/AppleWebFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AppleWebSignIn {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AppleWebSignIn;
+	public final fun codeChallenge (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isReturn (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun newCodeVerifier (Ljava/security/SecureRandom;)Ljava/lang/String;
+	public static synthetic fun newCodeVerifier$default (Lcom/appgrowstack/auth/AppleWebSignIn;Ljava/security/SecureRandom;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun parseReturn (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/auth/AppleWebReturn;
+	public final fun startUrl (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/auth/AuthApi {
+	public abstract fun anonymous (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun apple (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun appleWebExchange (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun firebase (Lcom/appgrowstack/auth/LegacyCredential;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun google (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun refresh (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun signOut (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun unlink (Lcom/appgrowstack/auth/Provider;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/AuthApiClient : com/appgrowstack/auth/AuthApi, java/lang/AutoCloseable {
+	public static final field ACCOUNT_DELETED Ljava/lang/String;
+	public static final field ACCOUNT_NOT_FOUND Ljava/lang/String;
+	public static final field CREDENTIAL_ALREADY_IN_USE Ljava/lang/String;
+	public static final field Companion Lcom/appgrowstack/auth/AuthApiClient$Companion;
+	public static final field DEFAULT_TIMEOUT_MS J
+	public static final field INVALID_FIREBASE_REFRESH_TOKEN Ljava/lang/String;
+	public static final field INVALID_FIREBASE_TOKEN Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngine;J)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/ktor/client/engine/HttpClientEngine;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun anonymous (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun apple (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun appleWebExchange (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun close ()V
+	public fun firebase (Lcom/appgrowstack/auth/LegacyCredential;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun google (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/auth/SignInMode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun refresh (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun signOut (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun unlink (Lcom/appgrowstack/auth/Provider;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/AuthApiClient$Companion {
+}
+
+public final class com/appgrowstack/auth/AuthApiKt {
+	public static final fun requireSecureBaseUrl (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract class com/appgrowstack/auth/AuthError : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/auth/AuthError$AccountNotFound : com/appgrowstack/auth/AuthError {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthError$AccountNotFound;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$CredentialAlreadyInUse : com/appgrowstack/auth/AuthError {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthError$CredentialAlreadyInUse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$LegacyUnreadable : com/appgrowstack/auth/AuthError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/auth/AuthError$LegacyUnreadable;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AuthError$LegacyUnreadable;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/AuthError$LegacyUnreadable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$MalformedResponse : com/appgrowstack/auth/AuthError {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthError$MalformedResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$Offline : com/appgrowstack/auth/AuthError {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthError$Offline;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$Server : com/appgrowstack/auth/AuthError {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;)Lcom/appgrowstack/auth/AuthError$Server;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AuthError$Server;ILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/AuthError$Server;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$SignedOut : com/appgrowstack/auth/AuthError {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthError$SignedOut;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$Storage : com/appgrowstack/auth/AuthError {
+	public fun <init> (Ljava/lang/Throwable;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthError$Unauthorized : com/appgrowstack/auth/AuthError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/auth/AuthError$Unauthorized;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AuthError$Unauthorized;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/AuthError$Unauthorized;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/AuthUser {
+	public static final field Companion Lcom/appgrowstack/auth/AuthUser$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;Ljava/util/List;J)Lcom/appgrowstack/auth/AuthUser;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/AuthUser;Ljava/lang/String;Ljava/util/List;JILjava/lang/Object;)Lcom/appgrowstack/auth/AuthUser;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()J
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLinkedProviders ()Ljava/util/List;
+	public final fun getProviders ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/auth/AuthUser$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/auth/AuthUser$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/auth/AuthUser;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/auth/AuthUser;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/auth/AuthUser$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/auth/FirebaseAuthPrefs {
+	public abstract fun keys (Ljava/lang/String;)Ljava/util/Set;
+	public abstract fun remove (Ljava/lang/String;Ljava/util/Collection;)V
+	public abstract fun string (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/FirebaseStoredUser {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/auth/FirebaseStoredUser;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/FirebaseStoredUser;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/auth/FirebaseStoredUser;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getEmail ()Ljava/lang/String;
+	public final fun getFirebaseProviderIds ()Ljava/util/List;
+	public final fun getProviders ()Ljava/util/Set;
+	public final fun getRefreshToken ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isAnonymous ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/FirebaseStoredUserLegacySource : com/appgrowstack/auth/LegacySessionSource {
+	public static final field CRYPTO_FILE_PREFIX Ljava/lang/String;
+	public static final field Companion Lcom/appgrowstack/auth/FirebaseStoredUserLegacySource$Companion;
+	public static final field DEFAULT_APP_NAME Ljava/lang/String;
+	public static final field DEFAULT_USER_TYPE Ljava/lang/String;
+	public static final field ENCRYPTED_PREFIX Ljava/lang/String;
+	public static final field FIREBASE_PROVIDER_ID Ljava/lang/String;
+	public static final field KEY_KEYSET Ljava/lang/String;
+	public static final field KEY_TOKEN_RESPONSE_PREFIX Ljava/lang/String;
+	public static final field KEY_USER Ljava/lang/String;
+	public static final field MASTER_KEY_ALIAS_PREFIX Ljava/lang/String;
+	public static final field STORE_FILE_PREFIX Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/auth/FirebaseAuthPrefs;Lcom/appgrowstack/auth/StorageMasterKey;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/FirebaseAuthPrefs;Lcom/appgrowstack/auth/StorageMasterKey;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clearLegacy (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun legacyCredential (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun storedUser ()Lcom/appgrowstack/auth/FirebaseStoredUser;
+}
+
+public final class com/appgrowstack/auth/FirebaseStoredUserLegacySource$Companion {
+	public final fun persistenceKey (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/FirebaseStoredUserUnreadable : com/appgrowstack/auth/LegacyCredentialUnreadable {
+	public fun <init> (Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+}
+
+public final class com/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind : java/lang/Enum {
+	public static final field KeysetMalformed Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field KeysetMissing Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field KeysetUndecryptable Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field MasterKeyMissing Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field RefreshTokenMissing Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field UserMalformed Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static final field ValueUndecryptable Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+	public static fun values ()[Lcom/appgrowstack/auth/FirebaseStoredUserUnreadable$Kind;
+}
+
+public final class com/appgrowstack/auth/InMemorySessionStore : com/appgrowstack/auth/SessionStore {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/auth/Session;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/Session;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Lcom/appgrowstack/auth/Session;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/auth/LegacyCredential {
+}
+
+public final class com/appgrowstack/auth/LegacyCredential$IdToken : com/appgrowstack/auth/LegacyCredential {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/auth/LegacyCredential$IdToken;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/LegacyCredential$IdToken;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/LegacyCredential$IdToken;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/LegacyCredential$RefreshToken : com/appgrowstack/auth/LegacyCredential {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/auth/LegacyCredential$RefreshToken;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/LegacyCredential$RefreshToken;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/LegacyCredential$RefreshToken;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public class com/appgrowstack/auth/LegacyCredentialUnreadable : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getReason ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/auth/LegacySessionSource {
+	public fun clearLegacy (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun legacyCredential (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/LegacySessionSource$DefaultImpls {
+	public static fun clearLegacy (Lcom/appgrowstack/auth/LegacySessionSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/auth/LinkResult {
+}
+
+public final class com/appgrowstack/auth/LinkResult$AlreadyInUse : com/appgrowstack/auth/LinkResult {
+	public fun <init> (Lcom/appgrowstack/auth/SignInCredential;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/SignInCredential;
+	public final fun copy (Lcom/appgrowstack/auth/SignInCredential;)Lcom/appgrowstack/auth/LinkResult$AlreadyInUse;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/LinkResult$AlreadyInUse;Lcom/appgrowstack/auth/SignInCredential;ILjava/lang/Object;)Lcom/appgrowstack/auth/LinkResult$AlreadyInUse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCredential ()Lcom/appgrowstack/auth/SignInCredential;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/LinkResult$Linked : com/appgrowstack/auth/LinkResult {
+	public fun <init> (Lcom/appgrowstack/auth/AuthUser;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/AuthUser;
+	public final fun copy (Lcom/appgrowstack/auth/AuthUser;)Lcom/appgrowstack/auth/LinkResult$Linked;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/LinkResult$Linked;Lcom/appgrowstack/auth/AuthUser;ILjava/lang/Object;)Lcom/appgrowstack/auth/LinkResult$Linked;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUser ()Lcom/appgrowstack/auth/AuthUser;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/PendingAppleWebSignIn {
+	public static final field Companion Lcom/appgrowstack/auth/PendingAppleWebSignIn$Companion;
+	public static final field MAX_AGE_MS J
+	public fun <init> (Lcom/appgrowstack/auth/SessionFile;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/security/SecureRandom;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/SessionFile;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/security/SecureRandom;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun receive (Ljava/lang/String;)Lcom/appgrowstack/auth/AppleWebReturn;
+	public final fun start (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/PendingAppleWebSignIn$Companion {
+}
+
+public final class com/appgrowstack/auth/PendingSwitch {
+	public final fun cancel (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun commit (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getUser ()Lcom/appgrowstack/auth/AuthUser;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/Provider : java/lang/Enum {
+	public static final field Apple Lcom/appgrowstack/auth/Provider;
+	public static final field Companion Lcom/appgrowstack/auth/Provider$Companion;
+	public static final field Google Lcom/appgrowstack/auth/Provider;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/auth/Provider;
+	public static fun values ()[Lcom/appgrowstack/auth/Provider;
+}
+
+public final class com/appgrowstack/auth/Provider$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lcom/appgrowstack/auth/Provider;
+}
+
+public final class com/appgrowstack/auth/ProviderCredential : com/appgrowstack/auth/SignInCredential {
+	public fun <init> (Lcom/appgrowstack/auth/Provider;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/Provider;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/auth/Provider;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/auth/ProviderCredential;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/ProviderCredential;Lcom/appgrowstack/auth/Provider;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/auth/ProviderCredential;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getProvider ()Lcom/appgrowstack/auth/Provider;
+	public final fun getRawNonce ()Ljava/lang/String;
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/SealedSessionStore : com/appgrowstack/auth/SessionStore {
+	public static final field Companion Lcom/appgrowstack/auth/SealedSessionStore$Companion;
+	public static final field KEY_INSTALL_ID Ljava/lang/String;
+	public static final field KEY_SESSION Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/auth/SessionFile;Lcom/appgrowstack/auth/SessionSealingKey;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/SessionFile;Lcom/appgrowstack/auth/SessionSealingKey;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun installId (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Lcom/appgrowstack/auth/Session;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/SealedSessionStore$Companion {
+}
+
+public final class com/appgrowstack/auth/Session {
+	public static final field Companion Lcom/appgrowstack/auth/Session$Companion;
+	public fun <init> (Lcom/appgrowstack/auth/AuthUser;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/auth/SessionPerson;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/AuthUser;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/auth/SessionPerson;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/auth/AuthUser;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/appgrowstack/auth/SessionPerson;
+	public final fun copy (Lcom/appgrowstack/auth/AuthUser;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/auth/SessionPerson;)Lcom/appgrowstack/auth/Session;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/Session;Lcom/appgrowstack/auth/AuthUser;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/auth/SessionPerson;ILjava/lang/Object;)Lcom/appgrowstack/auth/Session;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccessToken ()Ljava/lang/String;
+	public final fun getAccessTokenExpiresAt ()J
+	public final fun getPerson ()Lcom/appgrowstack/auth/SessionPerson;
+	public final fun getRefreshToken ()Ljava/lang/String;
+	public final fun getUser ()Lcom/appgrowstack/auth/AuthUser;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/auth/Session$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/auth/Session$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/auth/Session;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/auth/Session;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/auth/Session$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/auth/SessionFile {
+	public abstract fun keys ()Ljava/util/Set;
+	public abstract fun read (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun remove (Ljava/util/Collection;)V
+	public abstract fun write (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/auth/SessionKt {
+	public static final fun getAuthJson ()Lkotlinx/serialization/json/Json;
+}
+
+public final class com/appgrowstack/auth/SessionManager : com/appgrowstack/auth/AccessTokenProvider {
+	public static final field Companion Lcom/appgrowstack/auth/SessionManager$Companion;
+	public static final field REFRESH_MARGIN_MS J
+	public fun <init> (Lcom/appgrowstack/auth/AuthApi;Lcom/appgrowstack/auth/SessionStore;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/auth/LegacySessionSource;ZLkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/auth/AuthApi;Lcom/appgrowstack/auth/SessionStore;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/auth/LegacySessionSource;ZLkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun abandonLegacy (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun accessToken (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun authorized (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun currentUser (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun findExisting (Lcom/appgrowstack/auth/SignInCredential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getUser ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun link (Lcom/appgrowstack/auth/SignInCredential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun session (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signIn (Lcom/appgrowstack/auth/SignInCredential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signInExisting (Lcom/appgrowstack/auth/SignInCredential;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signInWith (Lcom/appgrowstack/auth/Session;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun unlink (Lcom/appgrowstack/auth/Provider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/auth/SessionManager$Companion {
+}
+
+public final class com/appgrowstack/auth/SessionPerson {
+	public static final field Companion Lcom/appgrowstack/auth/SessionPerson$Companion;
+	public fun <init> (Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/appgrowstack/auth/SessionPerson;
+	public static synthetic fun copy$default (Lcom/appgrowstack/auth/SessionPerson;Ljava/lang/String;ZILjava/lang/Object;)Lcom/appgrowstack/auth/SessionPerson;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMerged ()Z
+	public final fun getPersonId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/auth/SessionPerson$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/auth/SessionPerson$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/auth/SessionPerson;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/auth/SessionPerson;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/auth/SessionPerson$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/auth/SessionSealingKey {
+	public abstract fun create ()Ljavax/crypto/SecretKey;
+	public abstract fun existing ()Ljavax/crypto/SecretKey;
+}
+
+public abstract interface class com/appgrowstack/auth/SessionStore {
+	public abstract fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Lcom/appgrowstack/auth/Session;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/auth/SignInCredential {
+	public abstract fun getProvider ()Lcom/appgrowstack/auth/Provider;
+}
+
+public final class com/appgrowstack/auth/SignInMode : java/lang/Enum {
+	public static final field LinkOrSignIn Lcom/appgrowstack/auth/SignInMode;
+	public static final field SignInExisting Lcom/appgrowstack/auth/SignInMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/auth/SignInMode;
+	public static fun values ()[Lcom/appgrowstack/auth/SignInMode;
+}
+
+public final class com/appgrowstack/auth/SignInNonce {
+	public static final field Companion Lcom/appgrowstack/auth/SignInNonce$Companion;
+	public final fun getHashed ()Ljava/lang/String;
+	public final fun getRaw ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/auth/SignInNonce$Companion {
+	public final fun create (Ljava/security/SecureRandom;)Lcom/appgrowstack/auth/SignInNonce;
+	public static synthetic fun create$default (Lcom/appgrowstack/auth/SignInNonce$Companion;Ljava/security/SecureRandom;ILjava/lang/Object;)Lcom/appgrowstack/auth/SignInNonce;
+}
+
+public abstract interface class com/appgrowstack/auth/StorageMasterKey {
+	public abstract fun decrypt (Ljava/lang/String;[B)[B
+}
+

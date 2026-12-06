@@ -1,0 +1,27 @@
+public final class com/appgrowstack/stack/notices/AppGrowStackNoticeSource : com/appgrowstack/notices/NoticeSource {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun feed (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun markRead (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class com/appgrowstack/stack/notices/NoticesAppGrowStackException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/stack/notices/NoticesAppGrowStackException$Rejected : com/appgrowstack/stack/notices/NoticesAppGrowStackException {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/stack/notices/NoticesAppGrowStackException$Transport : com/appgrowstack/stack/notices/NoticesAppGrowStackException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/stack/notices/NoticesAppGrowStackException$Unreadable : com/appgrowstack/stack/notices/NoticesAppGrowStackException {
+	public fun <init> ()V
+}
+
+public final class com/appgrowstack/stack/notices/NoticesAppGrowStackKt {
+	public static final fun noticeSource (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/notices/AppGrowStackNoticeSource;
+}
+

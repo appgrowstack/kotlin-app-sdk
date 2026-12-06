@@ -1,0 +1,10 @@
+{
+  "description": "選び場所の外で、月割りの値段が請求額より大きい",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_largest"
+    ]
+  }
+}

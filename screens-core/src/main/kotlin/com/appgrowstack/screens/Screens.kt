@@ -2,10 +2,13 @@ package com.appgrowstack.screens
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.text.NumberFormat
+import java.util.Currency
+import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.12.8"
+    public const val VERSION: String = "0.13.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -25,6 +28,25 @@ public enum class ScreenPresentationStyle(public val wire: String) {
 
     public companion object {
         public fun of(wire: String): ScreenPresentationStyle = entries.firstOrNull { it.wire == wire } ?: FULL
+    }
+}
+
+public enum class ScreenClose(public val wire: String) {
+    START("start"), END("end");
+
+    public enum class Corner { TOP_LEFT, TOP_RIGHT }
+
+    public companion object {
+        public val RIGHT_TO_LEFT_LANGS: Set<String> = setOf("ar", "ur", "fa", "he", "iw", "ps", "sd", "ug", "yi", "dv", "ckb")
+
+        public fun of(wire: String?): ScreenClose? = entries.firstOrNull { it.wire == wire }
+
+        public fun isRightToLeft(lang: String): Boolean = lang.lowercase().split('-', '_').first() in RIGHT_TO_LEFT_LANGS
+
+        public fun corner(close: ScreenClose?, lang: String): Corner {
+            if (close == null) return Corner.TOP_RIGHT
+            return if ((close == START) != isRightToLeft(lang)) Corner.TOP_LEFT else Corner.TOP_RIGHT
+        }
     }
 }
 
@@ -49,6 +71,7 @@ public data class ScreenBundleRef(
     val facts: List<String> = emptyList(),
     val swipeToDismiss: Boolean = true,
     val presentation: ScreenPresentationStyle = ScreenPresentationStyle.FULL,
+    val close: ScreenClose? = null,
 ) {
     val presentsAsSheet: Boolean
         get() = kind == ScreenKind.SHEET || (kind.needsCloseButton && presentation == ScreenPresentationStyle.SHEET)
@@ -154,6 +177,21 @@ public data class ScreenCommitment(
     })
 }
 
+public data class ScreenPassLength(val unit: String, val count: Int) {
+    public val days: Int get() = count.coerceAtLeast(1) * when (unit) {
+        "week" -> 7
+        "month" -> 30
+        "year" -> 365
+        else -> 1
+    }
+
+    public fun toJson(): JsonObject = JsonObject(mapOf("unit" to JsonPrimitive(unit), "count" to JsonPrimitive(count.coerceAtLeast(1))))
+
+    public companion object {
+        public val UNITS: Set<String> = setOf("day", "week", "month", "year")
+    }
+}
+
 public data class ScreenProduct(
     val packageId: String,
     val productId: String,
@@ -163,12 +201,23 @@ public data class ScreenProduct(
     val pricePerMonth: String? = null,
     val introOffer: ScreenIntroOffer? = null,
     val commitment: ScreenCommitment? = null,
+    val pricePerDay: String? = null,
+    val passLength: ScreenPassLength? = null,
 ) {
     public val planPeriod: String get() = when (period) {
         "year" -> "yearly"
         "month" -> "monthly"
         "week" -> "weekly"
+        PASS -> PASS
         else -> "lifetime"
+    }
+
+    public val days: Int? get() = when (period) {
+        "year" -> 365
+        "month" -> 30
+        "week" -> 7
+        PASS -> passLength?.days
+        else -> null
     }
 
     public fun toJson(): JsonObject = JsonObject(buildMap {
@@ -176,11 +225,23 @@ public data class ScreenProduct(
         put("product_id", JsonPrimitive(productId))
         put("price", JsonPrimitive(price))
         pricePerMonth?.let { put("price_per_month", JsonPrimitive(it)) }
+        pricePerDay?.let { put("price_per_day", JsonPrimitive(it)) }
         put("period", JsonPrimitive(period))
+        passLength?.takeIf { period == PASS && it.unit in ScreenPassLength.UNITS }?.let { put("pass_length", it.toJson()) }
         put("has_intro_offer", JsonPrimitive(hasIntroOffer))
         introOffer?.let { put("intro_offer", it.toJson()) }
         commitment?.let { put("commitment", it.toJson()) }
     })
+
+    public companion object {
+        public const val PASS: String = "pass"
+
+        public fun pricePerDay(priceAmountMicros: Long, currencyCode: String, days: Int, locale: Locale = Locale.getDefault()): String {
+            val format = NumberFormat.getCurrencyInstance(locale)
+            format.currency = Currency.getInstance(currencyCode)
+            return format.format(priceAmountMicros / 1_000_000.0 / days.coerceAtLeast(1))
+        }
+    }
 }
 
 public enum class ScreenPurchaseResult(public val wire: String) { PURCHASED("purchased"), CANCELLED("cancelled"), PENDING("pending"), FAILED("failed") }
@@ -189,7 +250,7 @@ public enum class ScreenRestoreResult(public val wire: String) { RESTORED("resto
 
 public interface ScreenStore {
     public suspend fun products(offering: String?): List<ScreenProduct>
-    public suspend fun purchase(product: ScreenProduct): ScreenPurchaseResult
+    public suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult
     public suspend fun restore(): ScreenRestoreResult
 }
 

@@ -166,6 +166,7 @@ class RemoteScreensTest {
         val session = screens.session(plan)
         screens.step(session, ScreenInput.Message(200, """{"id":1,"method":"ready"}"""))
         screens.step(session, ScreenInput.Message(4_200, """{"id":2,"method":"purchase","args":{"packageId":"${'$'}rc_annual"}}"""))
+        assertEquals(listOf<String?>("tier_4800"), store.boughtFrom)
         assertEquals(listOf("paywall-locked-feature"), decider.shown)
         assertEquals(listOf("paywall-locked-feature" to true), decider.closed)
         assertEquals(

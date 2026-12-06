@@ -1,0 +1,27 @@
+public final class com/appgrowstack/stack/sessions/AppGrowStackReplaySink : com/appgrowstack/sessions/SessionReplaySink {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun upload (Lcom/appgrowstack/sessions/SessionReplayUpload;)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
+}
+
+public final class com/appgrowstack/stack/sessions/AppGrowStackSessionSink : com/appgrowstack/sessions/SessionSink {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
+}
+
+public final class com/appgrowstack/stack/sessions/AppGrowStackSessionSink$Failure : java/io/IOException {
+	public fun <init> (ILjava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/stack/sessions/SessionsAppGrowStackKt {
+	public static final field SCREEN_PROP Ljava/lang/String;
+	public static final field SESSION_ID_PROP Ljava/lang/String;
+	public static final field SESSION_INSTALL_HEADER Ljava/lang/String;
+	public static final field SESSION_SEGMENT_CONTENT_TYPE Ljava/lang/String;
+	public static final field SESSION_UPLOAD_HEADER Ljava/lang/String;
+	public static final fun sessionEventProps (Lcom/appgrowstack/sessions/AppSessions;)Ljava/util/Map;
+	public static final fun sessionReplaySink (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/sessions/AppGrowStackReplaySink;
+	public static final fun sessionSink (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/sessions/AppGrowStackSessionSink;
+}
+

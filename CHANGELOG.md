@@ -4,6 +4,22 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-06
+
+### Added
+
+- The native close button of a remote screen follows the screen's `close` in the set (`start`: top left in left-to-right languages and top right in right-to-left ones such as Arabic and Hebrew; `end`: the other side). The side is read from the screen's language. Without `close` it stays at the top right, as before. Swift: `RemoteScreenSpec.close`, `RemoteScreenClose.corner(_:lang:)` and `RemoteScreenRun.closeCorner`; `CampaignScreen.close`. Kotlin: `ScreenBundleRef.close`, `ScreenClose.corner(close, lang)` and `RemoteScreens.closeCorner(plan)`; `CampaignScreenBundle.close`.
+- The set's `placement_offerings` (placement → RevenueCat Offering) is read. A placement listed there sells that Offering instead of the person's price tier, and its paywall carries no `price_tier`. Swift: `CampaignSet.placementOfferings`; the Offering reaches `RemoteScreenPurchasing.products(offering:)` and `purchase(packageID:offering:)`. Kotlin: `CampaignSet.placementOfferings`; the Offering reaches `ScreenStore.products(offering)` and `purchase(product, offering)`.
+- Products handed to a screen carry `price_per_day` and, for a pass that does not renew, `period: "pass"` with `pass_length` (`unit`, `count`). Swift: `RemoteScreenProduct.pricePerDay`, `.pass`, `passLength` (`RemoteScreenPassLength`); `RemoteScreenProduct.storeKit(_:packageID:passLength:)` fills the price per day and takes the length of a non-renewing product. Kotlin: `ScreenProduct.pricePerDay`, `ScreenProduct.PASS`, `passLength` (`ScreenPassLength`) and `ScreenProduct.pricePerDay(micros, currencyCode, days)`. A pass is recorded as `product: "pass"` in `paywall_*`.
+
+### Changed
+
+- Kotlin: `ScreenStore.purchase(product)` is now `purchase(product, offering)`, so the app buys from the Offering the screen showed.
+
+### Fixed
+
+- Swift: a second `purchase` from a remote screen while one is running no longer buys again; it gets the same answer and `paywall_purchase_result` is recorded once, as in Kotlin.
+
 ## [0.12.8] - 2026-12-06
 
 ### Changed

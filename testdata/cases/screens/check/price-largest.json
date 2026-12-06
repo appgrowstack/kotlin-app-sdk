@@ -1,5 +1,5 @@
 {
-  "description": "見出しが請求額より大きい",
+  "description": "プランの選び場所の中に、請求額より大きい文字がある",
   "kind": "paywall",
   "fixture": "gohobi",
   "expect": {

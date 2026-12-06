@@ -1,0 +1,10 @@
+{
+  "description": "購入のボタンと請求額が遅れて薄く出る",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "motion"
+    ]
+  }
+}

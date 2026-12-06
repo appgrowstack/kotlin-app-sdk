@@ -1,0 +1,53 @@
+public final class com/appgrowstack/review/ReviewAbandonment : java/lang/Enum {
+	public static final field ALREADY_PENDING Lcom/appgrowstack/review/ReviewAbandonment;
+	public static final field FAILED Lcom/appgrowstack/review/ReviewAbandonment;
+	public static final field INTERRUPTED Lcom/appgrowstack/review/ReviewAbandonment;
+	public static final field NO_HOST Lcom/appgrowstack/review/ReviewAbandonment;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/review/ReviewAbandonment;
+	public static fun values ()[Lcom/appgrowstack/review/ReviewAbandonment;
+}
+
+public abstract interface class com/appgrowstack/review/ReviewAskOutcome {
+}
+
+public final class com/appgrowstack/review/ReviewAskOutcome$Abandoned : com/appgrowstack/review/ReviewAskOutcome {
+	public fun <init> (Lcom/appgrowstack/review/ReviewAbandonment;)V
+	public final fun component1 ()Lcom/appgrowstack/review/ReviewAbandonment;
+	public final fun copy (Lcom/appgrowstack/review/ReviewAbandonment;)Lcom/appgrowstack/review/ReviewAskOutcome$Abandoned;
+	public static synthetic fun copy$default (Lcom/appgrowstack/review/ReviewAskOutcome$Abandoned;Lcom/appgrowstack/review/ReviewAbandonment;ILjava/lang/Object;)Lcom/appgrowstack/review/ReviewAskOutcome$Abandoned;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/appgrowstack/review/ReviewAbandonment;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/review/ReviewAskOutcome$Requested : com/appgrowstack/review/ReviewAskOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/review/ReviewAskOutcome$Requested;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/review/ReviewPrompt {
+	public abstract fun show (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/review/ReviewRequests {
+	public fun <init> (Lcom/appgrowstack/review/ReviewPrompt;)V
+	public final fun request (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/review/ReviewSdk {
+	public static final field INSTANCE Lcom/appgrowstack/review/ReviewSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/review/WriteReviewLink {
+	public static final field INSTANCE Lcom/appgrowstack/review/WriteReviewLink;
+	public final fun market (Ljava/lang/String;)Ljava/lang/String;
+	public final fun web (Ljava/lang/String;)Ljava/lang/String;
+}
+

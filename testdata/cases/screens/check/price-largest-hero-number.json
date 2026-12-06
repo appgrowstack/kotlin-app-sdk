@@ -1,0 +1,8 @@
+{
+  "description": "値段でない本人の数が、選び場所の外で請求額より大きい（通る）",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

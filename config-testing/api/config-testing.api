@@ -1,0 +1,13 @@
+public final class com/appgrowstack/config/testing/ConfigEventRecorder {
+	public fun <init> ()V
+	public final fun getEvents ()Ljava/util/List;
+	public final fun named (Ljava/lang/String;)Ljava/util/List;
+	public final fun record (Lcom/appgrowstack/config/ConfigEvent;)V
+}
+
+public final class com/appgrowstack/config/testing/FakeConfigSetSource : com/appgrowstack/config/ConfigSetSource {
+	public fun <init> ([Lcom/appgrowstack/config/ConfigFetchResult;)V
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAsked ()Ljava/util/List;
+}
+

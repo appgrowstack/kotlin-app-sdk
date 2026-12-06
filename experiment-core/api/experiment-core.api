@@ -1,0 +1,157 @@
+public final class com/appgrowstack/experiment/Assignment {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/experiment/AssignmentSource;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/experiment/AssignmentSource;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/experiment/AssignmentSource;)Lcom/appgrowstack/experiment/Assignment;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/Assignment;Ljava/lang/String;Lcom/appgrowstack/experiment/AssignmentSource;ILjava/lang/Object;)Lcom/appgrowstack/experiment/Assignment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSource ()Lcom/appgrowstack/experiment/AssignmentSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/AssignmentSource : java/lang/Enum {
+	public static final field ANDROID_ID Lcom/appgrowstack/experiment/AssignmentSource;
+	public static final field APP_TRANSACTION Lcom/appgrowstack/experiment/AssignmentSource;
+	public static final field Companion Lcom/appgrowstack/experiment/AssignmentSource$Companion;
+	public static final field INSTALL_ID Lcom/appgrowstack/experiment/AssignmentSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/experiment/AssignmentSource;
+	public static fun values ()[Lcom/appgrowstack/experiment/AssignmentSource;
+}
+
+public final class com/appgrowstack/experiment/AssignmentSource$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/experiment/AssignmentSource;
+}
+
+public final class com/appgrowstack/experiment/Experiment {
+	public static final field GLOBAL_HOLDOUT_LAYER Ljava/lang/String;
+	public static final field INSTANCE Lcom/appgrowstack/experiment/Experiment;
+	public static final field LAYER_BUCKETS I
+	public static final field MAX_HOLDOUT_BUCKETS I
+	public final fun assign (Ljava/lang/String;Lcom/appgrowstack/experiment/Assignment;Lcom/appgrowstack/experiment/ExperimentSpec;Z)Lcom/appgrowstack/experiment/ExperimentAssignment;
+	public final fun getGLOBAL_HOLDOUT_BUCKETS ()Lcom/appgrowstack/experiment/ExperimentBuckets;
+	public final fun getLAYER_NAME ()Lkotlin/text/Regex;
+	public final fun globalHoldoutSide (Ljava/lang/String;Ljava/lang/String;Z)Lcom/appgrowstack/experiment/HoldoutSide;
+	public final fun hash32 (Ljava/lang/String;)J
+	public final fun holdoutSide (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/experiment/ExperimentBuckets;Z)Lcom/appgrowstack/experiment/HoldoutSide;
+	public final fun isHoldoutBuckets (II)Z
+	public final fun layerBucket (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+	public final fun layerKey (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun propensity (Ljava/util/List;I)D
+	public final fun round6 (D)D
+	public final fun share (Lcom/appgrowstack/experiment/ExperimentBuckets;)D
+	public final fun variant (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Z)Lcom/appgrowstack/experiment/VariantPick;
+	public final fun variantKey (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/experiment/ExperimentAssignment {
+	public abstract fun getBucket ()I
+}
+
+public final class com/appgrowstack/experiment/ExperimentAssignment$In : com/appgrowstack/experiment/ExperimentAssignment {
+	public fun <init> (IIDZ)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()D
+	public final fun component4 ()Z
+	public final fun copy (IIDZ)Lcom/appgrowstack/experiment/ExperimentAssignment$In;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentAssignment$In;IIDZILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentAssignment$In;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBucket ()I
+	public final fun getIndex ()I
+	public final fun getPinned ()Z
+	public final fun getPropensity ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/ExperimentAssignment$Out : com/appgrowstack/experiment/ExperimentAssignment {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/appgrowstack/experiment/ExperimentAssignment$Out;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentAssignment$Out;IILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentAssignment$Out;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBucket ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/ExperimentBuckets {
+	public static final field Companion Lcom/appgrowstack/experiment/ExperimentBuckets$Companion;
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun contains (I)Z
+	public final fun copy (II)Lcom/appgrowstack/experiment/ExperimentBuckets;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentBuckets;IIILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentBuckets;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()I
+	public final fun getShare ()D
+	public final fun getTo ()I
+	public fun hashCode ()I
+	public final fun overlaps (Lcom/appgrowstack/experiment/ExperimentBuckets;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/ExperimentBuckets$Companion {
+	public final fun getFULL ()Lcom/appgrowstack/experiment/ExperimentBuckets;
+}
+
+public final class com/appgrowstack/experiment/ExperimentSide : java/lang/Enum {
+	public static final field HOLDOUT Lcom/appgrowstack/experiment/ExperimentSide;
+	public static final field TREATMENT Lcom/appgrowstack/experiment/ExperimentSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/experiment/ExperimentSide;
+	public static fun values ()[Lcom/appgrowstack/experiment/ExperimentSide;
+}
+
+public final class com/appgrowstack/experiment/ExperimentSpec {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/appgrowstack/experiment/ExperimentBuckets;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;Z)Lcom/appgrowstack/experiment/ExperimentSpec;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentSpec;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBuckets ()Lcom/appgrowstack/experiment/ExperimentBuckets;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLayer ()Ljava/lang/String;
+	public final fun getPriceTest ()Z
+	public final fun getWeights ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/HoldoutSide {
+	public fun <init> (ILcom/appgrowstack/experiment/ExperimentSide;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/appgrowstack/experiment/ExperimentSide;
+	public final fun copy (ILcom/appgrowstack/experiment/ExperimentSide;)Lcom/appgrowstack/experiment/HoldoutSide;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/HoldoutSide;ILcom/appgrowstack/experiment/ExperimentSide;ILjava/lang/Object;)Lcom/appgrowstack/experiment/HoldoutSide;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBucket ()I
+	public final fun getSide ()Lcom/appgrowstack/experiment/ExperimentSide;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/VariantPick {
+	public fun <init> (DI)V
+	public final fun component1 ()D
+	public final fun component2 ()I
+	public final fun copy (DI)Lcom/appgrowstack/experiment/VariantPick;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/VariantPick;DIILjava/lang/Object;)Lcom/appgrowstack/experiment/VariantPick;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public final fun getUnit ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

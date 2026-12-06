@@ -1,0 +1,10 @@
+{
+  "description": "動きを減らす設定でも見出しが動く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "motion"
+    ]
+  }
+}

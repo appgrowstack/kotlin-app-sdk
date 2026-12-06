@@ -1,0 +1,686 @@
+public final class com/appgrowstack/support/BundledHelpArticles : com/appgrowstack/support/HelpArticleSource {
+	public static final field Companion Lcom/appgrowstack/support/BundledHelpArticles$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public fun articles (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/support/BundledHelpArticles$Companion {
+	public final fun fromJson (Ljava/lang/String;)Lcom/appgrowstack/support/BundledHelpArticles;
+}
+
+public final class com/appgrowstack/support/HelpArticle {
+	public static final field Companion Lcom/appgrowstack/support/HelpArticle$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;J)Lcom/appgrowstack/support/HelpArticle;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/HelpArticle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;JILjava/lang/Object;)Lcom/appgrowstack/support/HelpArticle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getSlug ()Ljava/lang/String;
+	public final fun getSummary ()Ljava/lang/String;
+	public final fun getTags ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUpdatedAt ()J
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/HelpArticle$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/HelpArticle$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/HelpArticle;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/HelpArticle;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/HelpArticle$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/support/HelpArticleSource {
+	public abstract fun articles (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/support/HelpSearch {
+	public static final field INSTANCE Lcom/appgrowstack/support/HelpSearch;
+	public final fun search (Ljava/lang/String;Ljava/util/List;I)Ljava/util/List;
+	public static synthetic fun search$default (Lcom/appgrowstack/support/HelpSearch;Ljava/lang/String;Ljava/util/List;IILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/support/InMemorySupportSeenStore : com/appgrowstack/support/SupportSeenStore {
+	public fun <init> ()V
+	public fun markSeen (Ljava/lang/String;J)V
+	public fun seenAt (Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/appgrowstack/support/MailSupportTransport : com/appgrowstack/support/SupportTransport {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public fun getCapabilities ()Lcom/appgrowstack/support/SupportCapabilities;
+	public final fun getTo ()Ljava/lang/String;
+	public final fun mailtoUri (Lcom/appgrowstack/support/SupportRequest;Lcom/appgrowstack/support/SupportContext;)Ljava/lang/String;
+	public fun reply (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun submit (Lcom/appgrowstack/support/SupportRequest;Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun tickets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/support/SupportAttachment {
+	public static final field Companion Lcom/appgrowstack/support/SupportAttachment$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;IJ)Lcom/appgrowstack/support/SupportAttachment;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportAttachment;Ljava/lang/String;Ljava/lang/String;IJILjava/lang/Object;)Lcom/appgrowstack/support/SupportAttachment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()J
+	public final fun getBytes ()I
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportAttachment$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportAttachment$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportAttachment;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportAttachment;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportAttachment$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportCampaignShown {
+	public static final field Companion Lcom/appgrowstack/support/SupportCampaignShown$Companion;
+	public fun <init> (Ljava/lang/String;IJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;IJ)Lcom/appgrowstack/support/SupportCampaignShown;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportCampaignShown;Ljava/lang/String;IJILjava/lang/Object;)Lcom/appgrowstack/support/SupportCampaignShown;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()J
+	public final fun getCampaign ()Ljava/lang/String;
+	public final fun getSetVersion ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportCampaignShown$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportCampaignShown$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportCampaignShown;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportCampaignShown;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportCampaignShown$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportCapabilities {
+	public fun <init> (ZZ)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lcom/appgrowstack/support/SupportCapabilities;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportCapabilities;ZZILjava/lang/Object;)Lcom/appgrowstack/support/SupportCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getImages ()Z
+	public final fun getReplies ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportCategory : java/lang/Enum {
+	public static final field ACCOUNT Lcom/appgrowstack/support/SupportCategory;
+	public static final field BILLING Lcom/appgrowstack/support/SupportCategory;
+	public static final field BUG Lcom/appgrowstack/support/SupportCategory;
+	public static final field Companion Lcom/appgrowstack/support/SupportCategory$Companion;
+	public static final field OTHER Lcom/appgrowstack/support/SupportCategory;
+	public static final field QUESTION Lcom/appgrowstack/support/SupportCategory;
+	public static final field REQUEST Lcom/appgrowstack/support/SupportCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/support/SupportCategory;
+	public static fun values ()[Lcom/appgrowstack/support/SupportCategory;
+}
+
+public final class com/appgrowstack/support/SupportCategory$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportCenter {
+	public fun <init> (Lcom/appgrowstack/support/SupportTransport;Lcom/appgrowstack/support/HelpArticleSource;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/support/SupportSeenStore;)V
+	public synthetic fun <init> (Lcom/appgrowstack/support/SupportTransport;Lcom/appgrowstack/support/HelpArticleSource;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/support/SupportSeenStore;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCapabilities ()Lcom/appgrowstack/support/SupportCapabilities;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getTransport ()Lcom/appgrowstack/support/SupportTransport;
+	public final fun isUnread (Lcom/appgrowstack/support/SupportTicket;)Z
+	public final fun loadArticles (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun markRead (Lcom/appgrowstack/support/SupportTicket;)V
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reply (Ljava/lang/String;Lcom/appgrowstack/support/SupportTicket;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setLang (Ljava/lang/String;)V
+	public final fun submit (Lcom/appgrowstack/support/SupportRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun submit$default (Lcom/appgrowstack/support/SupportCenter;Lcom/appgrowstack/support/SupportRequest;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun suggestions (Ljava/lang/String;I)Ljava/util/List;
+	public static synthetic fun suggestions$default (Lcom/appgrowstack/support/SupportCenter;Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/support/SupportContext {
+	public static final field Companion Lcom/appgrowstack/support/SupportContext$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lcom/appgrowstack/support/SupportContext$Channel;
+	public final fun component7 ()Ljava/lang/Boolean;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun forSending ()Lcom/appgrowstack/support/SupportContext;
+	public final fun getAppVersion ()Ljava/lang/String;
+	public final fun getBuild ()Ljava/lang/String;
+	public final fun getCampaignsShown ()Ljava/util/List;
+	public final fun getChannel ()Lcom/appgrowstack/support/SupportContext$Channel;
+	public final fun getDeviceModel ()Ljava/lang/String;
+	public final fun getOsVersion ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getReadableLines ()Ljava/util/List;
+	public final fun getRecentEvents ()Ljava/util/List;
+	public final fun getScreen ()Ljava/lang/String;
+	public final fun getSessionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isPremium ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportContext$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportContext$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportContext;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportContext;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportContext$Channel : java/lang/Enum {
+	public static final field APP_STORE Lcom/appgrowstack/support/SupportContext$Channel;
+	public static final field Companion Lcom/appgrowstack/support/SupportContext$Channel$Companion;
+	public static final field DEBUG Lcom/appgrowstack/support/SupportContext$Channel;
+	public static final field PLAY Lcom/appgrowstack/support/SupportContext$Channel;
+	public static final field PLAY_TEST Lcom/appgrowstack/support/SupportContext$Channel;
+	public static final field TEST_FLIGHT Lcom/appgrowstack/support/SupportContext$Channel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/support/SupportContext$Channel;
+	public static fun values ()[Lcom/appgrowstack/support/SupportContext$Channel;
+}
+
+public final class com/appgrowstack/support/SupportContext$Channel$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportContext$Companion {
+	public final fun current (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/support/SupportContext;
+	public static synthetic fun current$default (Lcom/appgrowstack/support/SupportContext$Companion;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/support/SupportDevice;Lcom/appgrowstack/support/SupportContext$Channel;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportContext;
+	public final fun normalizedVersion (Ljava/lang/String;)Ljava/lang/String;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportDevice {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/support/SupportDevice;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportDevice;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getModel ()Ljava/lang/String;
+	public final fun getOsVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/appgrowstack/support/SupportError : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/support/SupportError$NotFound : com/appgrowstack/support/SupportError {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportError$NotFound;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportError$RateLimited : com/appgrowstack/support/SupportError {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportError$RateLimited;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportError$Rejected : com/appgrowstack/support/SupportError {
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/support/SupportError$Rejected;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportError$Rejected;ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportError$Rejected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportError$Transport : com/appgrowstack/support/SupportError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/support/SupportError$Transport;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportError$Transport;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportError$Transport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportError$Unsupported : com/appgrowstack/support/SupportError {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportError$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportImage {
+	public static final field Companion Lcom/appgrowstack/support/SupportImage$Companion;
+	public static final field MAX_BYTES I
+	public fun <init> ([BLjava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getData ()[B
+	public fun hashCode ()I
+}
+
+public final class com/appgrowstack/support/SupportImage$Companion {
+}
+
+public final class com/appgrowstack/support/SupportMessage {
+	public static final field Companion Lcom/appgrowstack/support/SupportMessage$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/support/SupportMessage$Author;Ljava/lang/String;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/support/SupportMessage$Author;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/support/SupportMessage$Author;Ljava/lang/String;J)Lcom/appgrowstack/support/SupportMessage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportMessage;Ljava/lang/String;Lcom/appgrowstack/support/SupportMessage$Author;Ljava/lang/String;JILjava/lang/Object;)Lcom/appgrowstack/support/SupportMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()J
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getFrom ()Lcom/appgrowstack/support/SupportMessage$Author;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportMessage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportMessage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportMessage;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportMessage;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportMessage$Author : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/support/SupportMessage$Author$Companion;
+	public static final field SUPPORT Lcom/appgrowstack/support/SupportMessage$Author;
+	public static final field USER Lcom/appgrowstack/support/SupportMessage$Author;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/support/SupportMessage$Author;
+	public static fun values ()[Lcom/appgrowstack/support/SupportMessage$Author;
+}
+
+public final class com/appgrowstack/support/SupportMessage$Author$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportMessage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportRecentEvent {
+	public static final field Companion Lcom/appgrowstack/support/SupportRecentEvent$Companion;
+	public fun <init> (Ljava/lang/String;JLjava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;JLjava/util/Map;)Lcom/appgrowstack/support/SupportRecentEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportRecentEvent;Ljava/lang/String;JLjava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportRecentEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getProps ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportRecentEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportRecentEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportRecentEvent;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportRecentEvent;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportRecentEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportRequest {
+	public fun <init> (Lcom/appgrowstack/support/SupportCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/support/SupportCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/support/SupportCategory;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/support/SupportCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/support/SupportRequest;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportRequest;Lcom/appgrowstack/support/SupportCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getCategory ()Lcom/appgrowstack/support/SupportCategory;
+	public final fun getEmail ()Ljava/lang/String;
+	public final fun getImages ()Ljava/util/List;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportSdk {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/support/SupportSeenStore {
+	public abstract fun markSeen (Ljava/lang/String;J)V
+	public abstract fun seenAt (Ljava/lang/String;)Ljava/lang/Long;
+}
+
+public final class com/appgrowstack/support/SupportState {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;ZLcom/appgrowstack/support/SupportError;I)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ZLcom/appgrowstack/support/SupportError;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Z
+	public final fun component4 ()Lcom/appgrowstack/support/SupportError;
+	public final fun component5 ()I
+	public final fun copy (Ljava/util/List;Ljava/util/List;ZLcom/appgrowstack/support/SupportError;I)Lcom/appgrowstack/support/SupportState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportState;Ljava/util/List;Ljava/util/List;ZLcom/appgrowstack/support/SupportError;IILjava/lang/Object;)Lcom/appgrowstack/support/SupportState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArticles ()Ljava/util/List;
+	public final fun getLastError ()Lcom/appgrowstack/support/SupportError;
+	public final fun getTickets ()Ljava/util/List;
+	public final fun getUnreadCount ()I
+	public fun hashCode ()I
+	public final fun isLoading ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportStrings {
+	public static final field Companion Lcom/appgrowstack/support/SupportStrings$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()Ljava/lang/String;
+	public final fun component24 ()Ljava/lang/String;
+	public final fun component25 ()Ljava/lang/String;
+	public final fun component26 ()Ljava/lang/String;
+	public final fun component27 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/support/SupportStrings;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportStrings;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportStrings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddImages ()Ljava/lang/String;
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getBodyPlaceholder ()Ljava/lang/String;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getCategoryNames ()Ljava/util/Map;
+	public final fun getContact ()Ljava/lang/String;
+	public final fun getContextFooter ()Ljava/lang/String;
+	public final fun getEmail ()Ljava/lang/String;
+	public final fun getEmailFooter ()Ljava/lang/String;
+	public final fun getFailed ()Ljava/lang/String;
+	public final fun getFormTitle ()Ljava/lang/String;
+	public final fun getHelpTitle ()Ljava/lang/String;
+	public final fun getImages ()Ljava/lang/String;
+	public final fun getMaybeHelpful ()Ljava/lang/String;
+	public final fun getNoHelpMatches ()Ljava/lang/String;
+	public final fun getNoRequests ()Ljava/lang/String;
+	public final fun getRateLimited ()Ljava/lang/String;
+	public final fun getReplyPlaceholder ()Ljava/lang/String;
+	public final fun getReplySend ()Ljava/lang/String;
+	public final fun getRequestsTitle ()Ljava/lang/String;
+	public final fun getSearchHelp ()Ljava/lang/String;
+	public final fun getSend ()Ljava/lang/String;
+	public final fun getSending ()Ljava/lang/String;
+	public final fun getSent ()Ljava/lang/String;
+	public final fun getSentDetail ()Ljava/lang/String;
+	public final fun getStatusNames ()Ljava/util/Map;
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportStrings$Companion {
+	public final fun forLanguage (Ljava/lang/String;)Lcom/appgrowstack/support/SupportStrings;
+	public final fun getBuiltIn ()Ljava/util/Map;
+	public final fun getChineseSimplified ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getChineseTraditional ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getEnglish ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getFrench ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getGerman ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getJapanese ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getKorean ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getPortugueseBrazil ()Lcom/appgrowstack/support/SupportStrings;
+	public final fun getSpanish ()Lcom/appgrowstack/support/SupportStrings;
+}
+
+public final class com/appgrowstack/support/SupportSubmission {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/support/SupportSubmission;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportSubmission;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportSubmission;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTicketId ()Ljava/lang/String;
+	public final fun getUnsentImages ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportTicket {
+	public static final field Companion Lcom/appgrowstack/support/SupportTicket$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/support/SupportTicketStatus;Ljava/lang/String;JJLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/support/SupportTicketStatus;Ljava/lang/String;JJLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/support/SupportTicketStatus;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/support/SupportTicketStatus;Ljava/lang/String;JJLjava/util/List;)Lcom/appgrowstack/support/SupportTicket;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportTicket;Ljava/lang/String;Lcom/appgrowstack/support/SupportTicketStatus;Ljava/lang/String;JJLjava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportTicket;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()J
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLatestReply ()Lcom/appgrowstack/support/SupportMessage;
+	public final fun getMessages ()Ljava/util/List;
+	public final fun getStatus ()Lcom/appgrowstack/support/SupportTicketStatus;
+	public final fun getSubject ()Ljava/lang/String;
+	public final fun getUpdatedAt ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/support/SupportTicket$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportTicket$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportTicket;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportTicket;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportTicket$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportTicketStatus : java/lang/Enum {
+	public static final field ANSWERED Lcom/appgrowstack/support/SupportTicketStatus;
+	public static final field Companion Lcom/appgrowstack/support/SupportTicketStatus$Companion;
+	public static final field RESOLVED Lcom/appgrowstack/support/SupportTicketStatus;
+	public static final field WAITING Lcom/appgrowstack/support/SupportTicketStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/support/SupportTicketStatus;
+	public static fun values ()[Lcom/appgrowstack/support/SupportTicketStatus;
+}
+
+public final class com/appgrowstack/support/SupportTicketStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/support/SupportTransport {
+	public abstract fun getCapabilities ()Lcom/appgrowstack/support/SupportCapabilities;
+	public abstract fun reply (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun submit (Lcom/appgrowstack/support/SupportRequest;Lcom/appgrowstack/support/SupportContext;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun tickets (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class com/appgrowstack/support/SupportValue {
+	public static final field Companion Lcom/appgrowstack/support/SupportValue$Companion;
+}
+
+public final class com/appgrowstack/support/SupportValue$Companion {
+	public final fun of (D)Lcom/appgrowstack/support/SupportValue;
+	public final fun of (I)Lcom/appgrowstack/support/SupportValue;
+	public final fun of (J)Lcom/appgrowstack/support/SupportValue;
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/support/SupportValue;
+	public final fun of (Z)Lcom/appgrowstack/support/SupportValue;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/support/SupportValue$Decimal : com/appgrowstack/support/SupportValue {
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lcom/appgrowstack/support/SupportValue$Decimal;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportValue$Decimal;DILjava/lang/Object;)Lcom/appgrowstack/support/SupportValue$Decimal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportValue$Flag : com/appgrowstack/support/SupportValue {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/appgrowstack/support/SupportValue$Flag;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportValue$Flag;ZILjava/lang/Object;)Lcom/appgrowstack/support/SupportValue$Flag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportValue$Integer : com/appgrowstack/support/SupportValue {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/appgrowstack/support/SupportValue$Integer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportValue$Integer;JILjava/lang/Object;)Lcom/appgrowstack/support/SupportValue$Integer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/support/SupportValue$Serializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/support/SupportValue$Serializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/support/SupportValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/support/SupportValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/appgrowstack/support/SupportValue$Text : com/appgrowstack/support/SupportValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/support/SupportValue$Text;
+	public static synthetic fun copy$default (Lcom/appgrowstack/support/SupportValue$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/support/SupportValue$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

@@ -34,7 +34,7 @@ class PaywallParityTest {
 
     private val slowStore = object : ScreenStore {
         override suspend fun products(offering: String?): List<ScreenProduct> = listOf(annual)
-        override suspend fun purchase(product: ScreenProduct): ScreenPurchaseResult {
+        override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
             now = now.plusSeconds(seconds("result_s") - seconds("tapped_s"))
             return result
         }
