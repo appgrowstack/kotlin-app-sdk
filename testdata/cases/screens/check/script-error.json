@@ -1,0 +1,10 @@
+{
+  "description": "準備の合図の後に、画面の JS が undefined を読んで落ちる",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "script_error"
+    ]
+  }
+}

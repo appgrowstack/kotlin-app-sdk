@@ -27,6 +27,10 @@ public enum class CampaignSkipReason(public val code: String) {
     UNKNOWN_SCREEN("unknown_screen"),
 }
 
+internal enum class CampaignsLoadResult(val code: String) {
+    FETCHED("fetched"), NOT_MODIFIED("not_modified"), CACHED("cached"), NONE("none")
+}
+
 public enum class CampaignDismissal(public val code: String) {
     SECONDARY("secondary"), CLOSE_BUTTON("close_button"), SWIPE_DOWN("swipe_down"), OUTSIDE("outside")
 }
@@ -58,6 +62,13 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
 
         public fun stale(setVersion: Int, hours: Int): CampaignEvent =
             CampaignEvent("campaigns_stale", mapOf("set_version" to CampaignValue.of(setVersion), "hours" to CampaignValue.of(hours)))
+
+        internal fun loaded(setVersion: Int, result: CampaignsLoadResult, ageSeconds: Long): CampaignEvent =
+            CampaignEvent("campaigns_loaded", mapOf(
+                "set_version" to CampaignValue.of(setVersion),
+                "result" to CampaignValue.of(result.code),
+                "age_seconds" to CampaignValue.of(ageSeconds),
+            ))
 
         public fun shown(campaign: String, setVersion: Int, trigger: String, placement: String): CampaignEvent =
             CampaignEvent("campaign_shown", base(campaign, setVersion, trigger) + ("placement" to CampaignValue.of(placement)))

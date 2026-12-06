@@ -1,0 +1,10 @@
+{
+  "description": "画面の JS がコンソールにエラーを出す",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "script_error"
+    ]
+  }
+}

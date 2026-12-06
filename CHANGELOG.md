@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-07
+
+### Added
+
+- iOS and Android: the campaign engine records `campaigns_loaded` (`set_version`, `result`, `age_seconds`) when it reads the campaign set. `result` is `fetched`, `not_modified`, `cached` or `none`. It is recorded on the first read of each launch and again only when the version or the result changes, so a run of `304` responses for the same version is recorded once. The common catalog is version 7.
+
 ## [0.14.0] - 2026-12-06
 
 ### Added

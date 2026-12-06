@@ -1,0 +1,10 @@
+{
+  "description": "ネイティブの×と別に、画面の中にアイコンだけの <Close> を置く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "close_double"
+    ]
+  }
+}

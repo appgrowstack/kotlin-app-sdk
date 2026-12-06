@@ -61,7 +61,11 @@ public class CampaignEngine(
     private var waiting: Waiting? = null
     private val launchEvents = java.util.concurrent.CopyOnWriteArrayList<ObservedEvent>()
 
+    private var lastLoad: LoadReport? = null
+
     private class Waiting(val campaign: Campaign, val trigger: String)
+
+    private data class LoadReport(val version: Int, val result: CampaignsLoadResult)
 
     public suspend fun refresh() {
         prepare()
@@ -72,17 +76,23 @@ public class CampaignEngine(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+                reportLoad(if (set == null) CampaignsLoadResult.NONE else CampaignsLoadResult.CACHED, current)
                 return@withLock null
             }
             var next = current
             var loaded: CampaignSet? = null
+            var load = if (set == null) CampaignsLoadResult.NONE else CampaignsLoadResult.CACHED
             when (result) {
-                CampaignFetchResult.NotModified -> if (set != null) next = next.copy(fetchedAt = clock.now())
+                CampaignFetchResult.NotModified -> if (set != null) {
+                    next = next.copy(fetchedAt = clock.now())
+                    load = CampaignsLoadResult.NOT_MODIFIED
+                }
                 is CampaignFetchResult.Fetched -> if (verify != null && !verify.invoke(result.body)) {
                     next = report(CampaignEvent.rejected("_set", CampaignSetLoader.versionOf(result.body), CampaignRejectReason.BAD_SIGNATURE), next)
                 } else when (val read = CampaignSetLoader.load(result.body, registry)) {
                     is CampaignSetLoader.Result.Unusable -> next = report(CampaignEvent.rejected("_set", read.version, read.reason), next)
                     is CampaignSetLoader.Result.Loaded -> {
+                        load = CampaignsLoadResult.FETCHED
                         read.rejections.forEach { next = report(CampaignEvent.rejected(it.campaign, read.set.version, it.reason), next) }
                         set = read.set
                         loaded = read.set
@@ -93,6 +103,7 @@ public class CampaignEngine(
             }
             state = next
             storage.saveState(next)
+            reportLoad(load, next)
             loaded
         }
         fetched?.let { imageCache.prefetch(it) }
@@ -102,6 +113,16 @@ public class CampaignEngine(
                 receive(update)
             }
         }
+    }
+
+    private fun reportLoad(result: CampaignsLoadResult, state: CampaignStoredState) {
+        val version = if (result == CampaignsLoadResult.NONE) 0 else set?.version ?: 0
+        val report = LoadReport(version, result)
+        if (report == lastLoad) return
+        lastLoad = report
+        val fetchedAt = if (result == CampaignsLoadResult.NONE) null else state.fetchedAt
+        val age = fetchedAt?.let { maxOf(0L, (clock.now() - it) / 1000) } ?: 0L
+        record(CampaignEvent.loaded(version, result, age))
     }
 
     private suspend fun prepare() {

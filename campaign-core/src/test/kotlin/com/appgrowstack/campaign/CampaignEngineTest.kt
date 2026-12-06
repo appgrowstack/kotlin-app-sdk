@@ -136,7 +136,7 @@ class CampaignEngineTest {
 
         val offer = assertNotNull(h.engine.offer(trialOffer))
         assertEquals("プレミアムを2日間、無料で", offer.values.headline)
-        assertEquals(listOf("campaign_eligible", "campaign_shown"), h.recorder.events.map { it.name })
+        assertEquals(listOf("campaigns_loaded", "campaign_eligible", "campaign_shown"), h.recorder.events.map { it.name })
 
         h.engine.tap(offer.presentation)
         assertNull(h.engine.presenting.value)
@@ -146,7 +146,7 @@ class CampaignEngineTest {
         assertEquals(1, record.shownCount)
         assertEquals(mapOf("3.3.0" to 1), record.shownByAppVersion)
         assertNotNull(record.actionCompletedAt)
-        assertEquals(listOf("campaign_eligible", "campaign_shown", "campaign_tapped", "campaign_action_completed"), h.recorder.events.map { it.name })
+        assertEquals(listOf("campaigns_loaded", "campaign_eligible", "campaign_shown", "campaign_tapped", "campaign_action_completed"), h.recorder.events.map { it.name })
     }
 
     private fun headlineFromParam(set: JsonObject): JsonObject {
@@ -191,7 +191,7 @@ class CampaignEngineTest {
         val offer = assertNotNull(h.engine.offer(trialOffer))
         h.trialThrows = CancellationException("the screen went away")
         assertFailsWith<CancellationException> { h.engine.tap(offer.presentation) }
-        assertEquals(listOf("campaign_eligible", "campaign_shown", "campaign_tapped"), h.recorder.events.map { it.name })
+        assertEquals(listOf("campaigns_loaded", "campaign_eligible", "campaign_shown", "campaign_tapped"), h.recorder.events.map { it.name })
     }
 
     @Test
@@ -306,7 +306,7 @@ class CampaignEngineTest {
 
         assertNull(h.engine.presenting.value)
         assertEquals(1, h.reviews.size)
-        assertEquals(listOf("campaign_eligible", "campaign_shown", "campaign_action_completed"), h.recorder.events.map { it.name })
+        assertEquals(listOf("campaigns_loaded", "campaign_eligible", "campaign_shown", "campaign_action_completed"), h.recorder.events.map { it.name })
         assertEquals(1, h.engine.history.record("review-after-third-exchange").shownByAppVersion["3.3.0"])
     }
 
@@ -338,6 +338,53 @@ class CampaignEngineTest {
         assertEquals(listOf("aaa-offer"), h.engine.set?.campaigns?.map { it.id })
         h.engine.receive(paywallClosed)
         assertEquals("banner", h.engine.presenting.value?.placement)
+    }
+
+    private fun Harness.loads(): List<Map<String, CampaignValue>> = recorder.named("campaigns_loaded").map { it.params }
+
+    private fun loaded(version: Int, result: String, age: Long = 0): Map<String, CampaignValue> = mapOf(
+        "set_version" to CampaignValue.of(version), "result" to CampaignValue.of(result), "age_seconds" to CampaignValue.of(age),
+    )
+
+    @Test
+    fun theFirstLoadOfALaunchIsRecorded() = runTest {
+        val h = Harness()
+        h.load(caseSet("show-after-paywall"))
+        assertEquals(listOf(loaded(7, "fetched")), h.loads())
+
+        h.recorder.events.clear()
+        h.clock.advance(3_600_000L)
+        h.engine("3.3.0").refresh()
+        assertEquals(listOf(loaded(7, "cached", 3_600)), h.loads())
+    }
+
+    @Test
+    fun aNewVersionIsRecordedAgain() = runTest {
+        val h = Harness()
+        h.load(caseSet("show-after-paywall"))
+        h.fetcher.enqueueSet(caseSet("show-after-paywall") { JsonObject(it + ("version" to JsonPrimitive(8))) }, "\"v8\"")
+        h.engine.refresh()
+        assertEquals(listOf(loaded(7, "fetched"), loaded(8, "fetched")), h.loads())
+    }
+
+    @Test
+    fun repeated304sOfTheSameVersionAreRecordedOnce() = runTest {
+        val h = Harness()
+        h.load(caseSet("show-after-paywall"))
+        repeat(3) {
+            h.clock.advance(600_000L)
+            h.fetcher.enqueueNotModified()
+            h.engine.refresh()
+        }
+        assertEquals(listOf(loaded(7, "fetched"), loaded(7, "not_modified")), h.loads())
+    }
+
+    @Test
+    fun aLaunchWithNothingOnHandRecordsNone() = runTest {
+        val h = Harness()
+        h.engine.refresh()
+        h.engine.refresh()
+        assertEquals(listOf(loaded(0, "none")), h.loads())
     }
 
     @Test
@@ -427,7 +474,7 @@ class CampaignEngineTest {
             JsonObject(set + ("campaigns" to JsonArray(campaigns)))
         })
         h.engine.receive(ObservedEvent("campaign_shown"))
-        assertTrue(h.recorder.events.isEmpty())
+        assertEquals(listOf("campaigns_loaded"), h.recorder.events.map { it.name })
     }
 
     private val bookAdded = ObservedEvent("book_added")
