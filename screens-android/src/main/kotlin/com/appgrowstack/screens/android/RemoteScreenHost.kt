@@ -41,7 +41,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenCloseHow
-import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPage
 import com.appgrowstack.screens.ScreenResult
@@ -98,10 +97,19 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     val page: @Composable (Modifier) -> Unit = { modifier ->
         AndroidView(factory = { web.detach(); web.view }, modifier = modifier)
     }
-    if (screen.kind == ScreenKind.SHEET) {
+    if (screen.presentsAsSheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
+        val tall = screen.kind.needsCloseButton
         ModalBottomSheet(onDismissRequest = { up.close(ScreenCloseHow.SWIPE) }, sheetState = state) {
-            page(Modifier.fillMaxWidth())
+            Box(if (tall) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+                page(if (tall) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                if (tall) {
+                    CloseButton(
+                        onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                    )
+                }
+            }
         }
     } else {
         val full = screen.kind.needsCloseButton

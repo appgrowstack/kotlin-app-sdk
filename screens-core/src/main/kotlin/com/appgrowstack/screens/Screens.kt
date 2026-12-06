@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.12.5"
+    public const val VERSION: String = "0.12.6"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -17,6 +17,14 @@ public enum class ScreenKind(public val wire: String) {
 
     public companion object {
         public fun of(wire: String): ScreenKind? = entries.firstOrNull { it.wire == wire }
+    }
+}
+
+public enum class ScreenPresentationStyle(public val wire: String) {
+    FULL("full"), SHEET("sheet");
+
+    public companion object {
+        public fun of(wire: String): ScreenPresentationStyle = entries.firstOrNull { it.wire == wire } ?: FULL
     }
 }
 
@@ -40,7 +48,11 @@ public data class ScreenBundleRef(
     val minHost: String? = null,
     val facts: List<String> = emptyList(),
     val swipeToDismiss: Boolean = true,
+    val presentation: ScreenPresentationStyle = ScreenPresentationStyle.FULL,
 ) {
+    val presentsAsSheet: Boolean
+        get() = kind == ScreenKind.SHEET || (kind.needsCloseButton && presentation == ScreenPresentationStyle.SHEET)
+
     public companion object {
         public const val APP: String = "app"
     }

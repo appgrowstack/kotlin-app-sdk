@@ -101,7 +101,8 @@ public object CampaignSetLoader {
             val bytes = int(entry["bytes"])?.takeIf { it in 1..4_194_304 } ?: return@mapNotNull null
             val script = string(entry["script_sha256"])?.takeIf { SCRIPT_SHA256.matches(it) } ?: return@mapNotNull null
             val swipe = ((entry["dismiss"] as? JsonObject)?.get("swipe") as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: true
-            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe)
+            val presentation = if (string(entry["presentation"]) == "sheet") "sheet" else "full"
+            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation)
         }.toMap()
     }
 

@@ -12,6 +12,7 @@ import com.appgrowstack.screens.ScreenInput
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPlacement
+import com.appgrowstack.screens.ScreenPresentationStyle
 import com.appgrowstack.screens.ScreensSdk
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenStore
@@ -43,7 +44,7 @@ class ScreensAppGrowStackTest {
         {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{},"targets":{},
          "screens":{
            "paywall_current_v1":{"sha256":"$currentSha","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":20,"script_sha256":"$script"},
-           "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script"}
+           "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script","presentation":"sheet"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
          "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
@@ -76,6 +77,8 @@ class ScreensAppGrowStackTest {
         val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("locked_feature"))
         assertEquals(ScreenKind.PAYWALL, decision.screen.kind)
         assertEquals("0.1.0", decision.screen.minHost)
+        assertEquals(ScreenPresentationStyle.SHEET, decision.screen.presentation)
+        assertEquals(ScreenPresentationStyle.FULL, decision.screens.getValue("paywall_current_v1").presentation)
         assertEquals("t4800", decision.priceTier)
         assertEquals("tier_4800", decision.offering)
         assertEquals("no_trial", (CampaignScreenDecider(engine, priceTier = { "t9999" }).decide("locked_feature") as ScreenDecision.Show).offering)

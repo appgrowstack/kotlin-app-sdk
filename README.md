@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/logo-dark.svg">
+  <img src="./docs/brand/logo.svg" alt="appgrowstack" height="36">
+</picture>
+
 # kotlin-app-sdk
 
 On-device SDK for Android and Kotlin/JVM apps: in-app campaigns, remote config, remote screens, session records, support, links and notices. Each feature is a separate module that works on its own. The `*-appgrowstack` modules connect a feature to an AppGrowStack server.
@@ -22,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.5")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.6")
 }
 ```
 

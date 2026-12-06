@@ -15,6 +15,7 @@ import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenEvent
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenPlacement
+import com.appgrowstack.screens.ScreenPresentationStyle
 import com.appgrowstack.screens.ScreenStore
 import com.appgrowstack.screens.ScreensSdk
 import com.appgrowstack.stack.AppGrowStack
@@ -42,7 +43,7 @@ public fun AppGrowStack.screenBundleSource(): AppGrowStackScreenBundleSource = A
 
 public fun CampaignScreenBundle.toScreenBundle(): ScreenBundleRef? {
     val kind = ScreenKind.of(kind) ?: return null
-    return ScreenBundleRef(id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss)
+    return ScreenBundleRef(id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss, ScreenPresentationStyle.of(presentation))
 }
 
 public fun List<CampaignPriceTier>.offeringFor(tier: String?): String? =

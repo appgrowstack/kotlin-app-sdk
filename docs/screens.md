@@ -27,7 +27,8 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
   `bridge_ms` and `ready_ms` (each since `register`) and `warm`
 - **Native chrome.** Paywalls and full screens get a native close button over the page; sheets use
-  `ModalBottomSheet`; back closes. The safe area is passed as CSS variables
+  `ModalBottomSheet`; back closes. A paywall or full screen with `presentation: "sheet"` opens as a
+  fully expanded `ModalBottomSheet` with the close button on it. The safe area is passed as CSS variables
   (`--ags-safe-area-inset-top` and the rest), the font scale as the WebView's text zoom, and dark
   mode through `prefers-color-scheme`
 - **Measured, not sent.** `screen_shown`, `screen_action`, `screen_closed`, `screen_failed`, and for

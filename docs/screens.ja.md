@@ -12,7 +12,7 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 - **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は9つ。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に並べる。`screen`と`action`の名前のpropsは断る）
 - **ホストの判断は純粋な関数。** `ScreenSession.step(input)`がメッセージ・時刻・ネイティブの閉じる操作から、返事・すること・計測・状態を返す。WebViewなしでブリッジを全部テストできる
 - **速い。** 起動の後にWebViewを1つ温める。画面の外で読み込み、`ready`の後に出す。値段はページと並べて読む。`screen_shown`に`register`からの`prepare_ms`・`webview_ms`・`page_ms`・`bridge_ms`・`ready_ms`と`warm`が付く
-- **ネイティブの枠。** ペイウォールと全画面はページの上にネイティブの×を重ねる。シートは`ModalBottomSheet`。戻るで閉じる。safe areaはCSSの変数（`--ags-safe-area-inset-top`ほか）、文字の大きさはWebViewのtext zoom、ダークモードは`prefers-color-scheme`で渡す
+- **ネイティブの枠。** ペイウォールと全画面はページの上にネイティブの×を重ねる。シートは`ModalBottomSheet`。戻るで閉じる。`presentation: "sheet"`のペイウォールと全画面は、開ききった`ModalBottomSheet`に×を付けて出す。safe areaはCSSの変数（`--ags-safe-area-inset-top`ほか）、文字の大きさはWebViewのtext zoom、ダークモードは`prefers-color-scheme`で渡す
 - **測るが送らない。** `screen_shown`・`screen_action`・`screen_closed`・`screen_failed`と、ペイウォールの`paywall_shown`・`paywall_purchase_tapped`・`paywall_purchase_result`・`paywall_closed`はアプリの`record`に渡す。SDKは自分では送らない
 - **決まりは純粋。** `screens-core`はKotlin/JVMなので、ブリッジとfallbackの決まりをheadlessのテストで回せる
 

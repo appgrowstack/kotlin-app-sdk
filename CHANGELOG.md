@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.6] - 2026-12-06
+
+### Added
+
+- A paywall or full screen can open as a sheet. A screen in the set with `"presentation": "sheet"` opens on iOS as a large page sheet (rounded top corners, a grabber, the screen behind showing at the top) and on Android as a fully expanded `ModalBottomSheet`, both with the native close button. Swiping down closes it as `dismiss.swipe` says. Without the field, or with `"full"`, it opens full screen as before. `RemoteScreenSpec.presentation` and `presentsAsSheet` (Swift), `ScreenBundleRef.presentation` (`ScreenPresentationStyle`) and `presentsAsSheet` (Kotlin), and `presentation` on `CampaignScreen` and `CampaignScreenBundle` carry it.
+
 ## [0.12.5] - 2026-12-05
 
 ### Added

@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/logo-dark.svg">
+  <img src="./docs/brand/logo.svg" alt="appgrowstack" height="36">
+</picture>
+
 # kotlin-app-sdk
 
 Android と Kotlin/JVM のアプリに入れる SDK。アプリの中のキャンペーン・リモートの設定・リモートの画面・行動の記録・問い合わせ・リンクを持つ。機能ごとに別のモジュールで、それぞれ単独で動く。`*-appgrowstack` のモジュールは、機能を AppGrowStack のサーバーにつなぐ。
@@ -22,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.5")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.6")
 }
 ```
 
