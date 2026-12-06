@@ -6,8 +6,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 
 ## Features
 
-- **Placements.** `screens.register("locked_feature", facts) { result -> }` gives `purchased`, `closed`
-  or `skipped` (nothing to show: show your own screen). The result and `onAction` come on the main
+- **Placements.** `screens.register("locked_feature", facts, source = "limit") { result -> }` gives `purchased`, `closed`
+  or `skipped` (nothing to show: show your own screen). `source` is what opened the paywall (the catalog's
+  `PaywallSource`) and goes into every `paywall_*` record; without it the placement is used. The result and `onAction` come on the main
   thread (`RemoteScreens(callbacks = …)` changes it), so they can update the UI. Cards and banners go in your layout with
   `RemoteScreenSlot(placement = "home_top")`, which takes no room until the bundle is ready
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
@@ -36,8 +37,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   (`--ags-safe-area-inset-top` and the rest), the font scale as the WebView's text zoom, and dark
   mode through `prefers-color-scheme`
 - **Measured, not sent.** `screen_shown`, `screen_action`, `screen_closed`, `screen_failed`, and for
-  paywalls `paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result` and `paywall_closed`
-  go to your `record`. The SDK sends nothing itself
+  paywalls `paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result` (with `sheet_s`) and `paywall_closed`
+  go to your `record`, with the same fields as the Swift SDK. `paywall_shown.nth` comes from
+  `RemoteScreens(paywallCount = …)`; pass the install's count to keep it across launches. The SDK sends nothing itself
 - **Pure rules.** `screens-core` is Kotlin/JVM, so the bridge and fallback rules run in headless tests
 
 ## Quick Start
@@ -62,7 +64,7 @@ setContent {
     }
 }
 
-screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name))) { result ->
+screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name)), source = "limit") { result ->
     if (result == ScreenResult.SKIPPED) showOwnPaywall()
 }
 ```

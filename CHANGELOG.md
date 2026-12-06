@@ -4,6 +4,19 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.8] - 2026-12-06
+
+### Changed
+
+- `source` of the remote screens' `paywall_*` records is now what opened the paywall (the catalog's `PaywallSource`), not the placement. Swift: `stack.register(placement:source:facts:completion:)`, `RemoteScreenRequest(source:)` and `RemoteScreenPlan.source`; the placement handler gets `(placement, source, facts, completion)`. Kotlin: `RemoteScreens.register(placement, facts, source)`, `open(placement, facts, source)` and `ScreenPlan.source`. Without a source the placement is used, as before.
+- `paywall_shown.nth` comes from the app's count. Swift: `RemoteScreenHost(paywallCount:)`, `RemoteScreenOpener(paywallCount:)` and `stack.remoteScreenHost(paywallCount:)`; `RemoteScreenPaywallRecorder.shown(at:nth:)`. Kotlin: `RemoteScreens(paywallCount = …)` and `remoteScreens(paywallCount = …)`; `ScreenSession(paywallNth = { … })`. Without it each launch counts from 1, and only paywalls that appear are counted.
+
+### Fixed
+
+- Swift: `paywall_shown` from a remote screen carries `nth`, as the common catalog and Kotlin do.
+- Kotlin: `paywall_purchase_result` from a remote screen carries `sheet_s` (seconds from the tap to the result), as Swift does, and `paywall_closed.open_s` after a purchase counts up to the result, not the tap.
+- Swift and Kotlin read one fixture of the expected paywall records (`swift/Tests/Parity` and `kotlin/testdata/parity`), and `scripts/tests` checks both copies are the same and follow the common catalog.
+
 ## [0.12.7] - 2026-12-06
 
 ### Added

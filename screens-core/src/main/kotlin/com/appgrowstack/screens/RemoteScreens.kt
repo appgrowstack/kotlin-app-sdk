@@ -29,6 +29,7 @@ public data class ScreenPlan(
     val registeredAtMs: Long,
     val preparedAtMs: Long = registeredAtMs,
     val tried: Set<String> = emptySet(),
+    val source: String = placement.name,
 )
 
 public sealed interface ScreenOpen {
@@ -55,19 +56,25 @@ public class RemoteScreens(
     private val urlHosts: Set<String> = emptySet(),
     public val onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
     public val clock: Clock = Clock.systemUTC(),
+    paywallCount: (() -> Int)? = null,
     private val callbacks: CoroutineContext = Dispatchers.Main,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     public val placements: Map<String, ScreenPlacement> = placements.associateBy { it.name }
-    private val paywallCount = AtomicInteger()
+    private val paywallNth: () -> Int = paywallCount ?: AtomicInteger().let { shown -> { shown.incrementAndGet() } }
     private val presentingFlow = MutableStateFlow<ScreenPresentation?>(null)
 
     public val presenting: StateFlow<ScreenPresentation?> = presentingFlow.asStateFlow()
 
-    public fun register(placement: String, facts: Map<String, JsonPrimitive> = emptyMap(), onResult: (ScreenResult) -> Unit = {}) {
+    public fun register(
+        placement: String,
+        facts: Map<String, JsonPrimitive> = emptyMap(),
+        source: String = placement,
+        onResult: (ScreenResult) -> Unit = {},
+    ) {
         val registeredAt = clock.millis()
         scope.launch {
-            val open = if (presentingFlow.value != null) ScreenOpen.Skipped else open(placement, facts, registeredAt)
+            val open = if (presentingFlow.value != null) ScreenOpen.Skipped else open(placement, facts, source, registeredAt)
             when (open) {
                 ScreenOpen.Skipped -> deliver(onResult, ScreenResult.SKIPPED)
                 is ScreenOpen.Ready -> {
@@ -78,18 +85,23 @@ public class RemoteScreens(
         }
     }
 
-    public suspend fun open(placement: String, facts: Map<String, JsonPrimitive> = emptyMap(), registeredAtMs: Long = clock.millis()): ScreenOpen {
+    public suspend fun open(
+        placement: String,
+        facts: Map<String, JsonPrimitive> = emptyMap(),
+        source: String = placement,
+        registeredAtMs: Long = clock.millis(),
+    ): ScreenOpen {
         val spec = placements[placement] ?: return ScreenOpen.Skipped
         val decision = decider.decide(placement) as? ScreenDecision.Show ?: return ScreenOpen.Skipped
         if (decision.screen.kind.isInline != spec.inline || decision.screen.kind !in spec.kinds) return ScreenOpen.Skipped
         val products = if (decision.screen.kind.isInline) CompletableDeferred(emptyList()) else scope.async { runCatching { store.products(decision.offering) }.getOrDefault(emptyList()) }
         val allowed = facts.filterKeys { it in spec.facts }
-        return resolve(spec, decision, decision.screen, products, allowed, registeredAtMs, emptySet())
+        return resolve(spec, source, decision, decision.screen, products, allowed, registeredAtMs, emptySet())
     }
 
     public suspend fun fallback(plan: ScreenPlan): ScreenOpen {
         val next = plan.decision.screens[plan.screen.fallback] ?: return ScreenOpen.Skipped
-        return resolve(plan.placement, plan.decision, next, plan.products, plan.facts, plan.registeredAtMs, plan.tried + plan.screen.id)
+        return resolve(plan.placement, plan.source, plan.decision, next, plan.products, plan.facts, plan.registeredAtMs, plan.tried + plan.screen.id)
     }
 
     public suspend fun load(first: ScreenPlan, surface: (ScreenPlan) -> ScreenSurface): ScreenRun? {
@@ -107,6 +119,7 @@ public class RemoteScreens(
 
     private suspend fun resolve(
         spec: ScreenPlacement,
+        source: String,
         decision: ScreenDecision.Show,
         first: ScreenBundleRef,
         products: Deferred<List<ScreenProduct>>,
@@ -123,7 +136,7 @@ public class RemoteScreens(
                 when (val opened = bundles.open(screen.sha256)) {
                     is ScreenBundleOpen.Failed -> opened.reason
                     is ScreenBundleOpen.Ready -> return@withContext ScreenOpen.Ready(
-                        ScreenPlan(spec, decision, screen, opened.file, products, facts, registeredAtMs, clock.millis(), tried),
+                        ScreenPlan(spec, decision, screen, opened.file, products, facts, registeredAtMs, clock.millis(), tried, source),
                     )
                 }
             }
@@ -134,7 +147,7 @@ public class RemoteScreens(
     }
 
     public fun session(plan: ScreenPlan): ScreenSession =
-        ScreenSession(plan, lang(), region(), actions, urlHosts, store, if (plan.screen.kind == ScreenKind.PAYWALL) paywallCount.incrementAndGet() else 0)
+        ScreenSession(plan, lang(), region(), actions, urlHosts, store, paywallNth, clock)
 
     public suspend fun step(session: ScreenSession, input: ScreenInput): ScreenStep {
         val step = session.step(input)

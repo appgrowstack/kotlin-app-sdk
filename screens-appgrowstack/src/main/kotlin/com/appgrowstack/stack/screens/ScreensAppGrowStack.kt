@@ -96,6 +96,7 @@ public fun AppGrowStack.remoteScreens(
     urlHosts: Set<String> = emptySet(),
     onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
     config: RemoteConfigValues? = null,
+    paywallCount: (() -> Int)? = null,
 ): RemoteScreens {
     record(startEvent())
     return RemoteScreens(
@@ -114,6 +115,7 @@ public fun AppGrowStack.remoteScreens(
         urlHosts = urlHosts,
         onAction = onAction,
         clock = clock,
+        paywallCount = paywallCount,
     )
 }
 

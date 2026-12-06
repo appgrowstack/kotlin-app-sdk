@@ -13,6 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.net.URI
 import java.security.SecureRandom
+import java.time.Clock
 
 public sealed interface ScreenInput {
     public val atMs: Long
@@ -65,7 +66,8 @@ public class ScreenSession(
     private val actions: Map<String, ScreenAction>,
     private val urlHosts: Set<String>,
     private val store: ScreenStore,
-    private val paywallNth: Int = 1,
+    private val paywallNth: () -> Int = { 1 },
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     public val paywallId: String = ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
@@ -183,7 +185,7 @@ public class ScreenSession(
         val height = range?.let { (asked ?: it.min).coerceIn(it.min, it.max) }
         effects += ScreenEffect.Show(height)
         events += ScreenEvents.shown(plan, at)
-        if (isPaywall) paywallEvents += ScreenEvents.paywallShown(plan, paywallId, paywallNth)
+        if (isPaywall) paywallEvents += ScreenEvents.paywallShown(plan, paywallId, paywallNth())
         return JsonNull
     }
 
@@ -205,6 +207,7 @@ public class ScreenSession(
         lastProduct = product
         effects += ScreenEffect.Purchase(packageId)
         if (isPaywall) paywallEvents += ScreenEvents.purchaseTapped(plan, paywallId, product, seconds(shownAt, at))
+        val tappedAtMs = clock.millis()
         val pending = CompletableDeferred<ScreenPurchaseResult>()
         buying = pending
         val result = try {
@@ -213,8 +216,9 @@ public class ScreenSession(
             buying = null
         }
         pending.complete(result)
-        if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result)
-        if (result == ScreenPurchaseResult.PURCHASED) close(at, ScreenCloseHow.PURCHASED)
+        val sheetMs = maxOf(0L, clock.millis() - tappedAtMs)
+        if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result, sheetMs / 1000)
+        if (result == ScreenPurchaseResult.PURCHASED) close(at + sheetMs, ScreenCloseHow.PURCHASED)
         return JsonPrimitive(result.wire)
     }
 
@@ -349,7 +353,7 @@ public object ScreenEvents {
     })
 
     private fun paywall(plan: ScreenPlan, pwId: String) = buildJsonObject {
-        put("source", plan.placement.name)
+        put("source", plan.source)
         put("pw_id", pwId)
         put("screen", plan.screen.id)
     }
@@ -360,8 +364,10 @@ public object ScreenEvents {
     internal fun purchaseTapped(plan: ScreenPlan, pwId: String, product: ScreenProduct, openSeconds: Long): ScreenEvent =
         ScreenEvent("paywall_purchase_tapped", JsonObject(paywall(plan, pwId) + mapOf("product" to JsonPrimitive(product.planPeriod), "open_s" to JsonPrimitive(openSeconds))))
 
-    internal fun purchaseResult(plan: ScreenPlan, pwId: String, product: ScreenProduct, result: ScreenPurchaseResult): ScreenEvent =
-        ScreenEvent("paywall_purchase_result", JsonObject(paywall(plan, pwId) + mapOf("product" to JsonPrimitive(product.planPeriod), "result" to JsonPrimitive(result.wire))))
+    internal fun purchaseResult(plan: ScreenPlan, pwId: String, product: ScreenProduct, result: ScreenPurchaseResult, sheetSeconds: Long): ScreenEvent =
+        ScreenEvent("paywall_purchase_result", JsonObject(paywall(plan, pwId) + mapOf(
+            "product" to JsonPrimitive(product.planPeriod), "result" to JsonPrimitive(result.wire), "sheet_s" to JsonPrimitive(sheetSeconds),
+        )))
 
     internal fun paywallClosed(plan: ScreenPlan, pwId: String, how: ScreenCloseHow, restored: Boolean, product: ScreenProduct?, openSeconds: Long): ScreenEvent =
         ScreenEvent("paywall_closed", JsonObject(paywall(plan, pwId) + buildMap {

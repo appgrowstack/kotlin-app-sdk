@@ -130,6 +130,27 @@ class RemoteScreensTest {
     }
 
     @Test
+    fun theSourceIsWhereTheAppOpenedThePaywallAndFallsBackToThePlacement() = runTest {
+        val screens = screens(stored())
+        val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature", source = "limit")).plan
+        assertEquals("limit", plan.source)
+        assertEquals("locked_feature", plan.placement.name)
+        assertEquals("limit", assertIs<ScreenOpen.Ready>(screens.fallback(plan)).plan.source)
+        assertEquals("locked_feature", assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan.source)
+    }
+
+    @Test
+    fun theAppCountsTheShownPaywalls() = runTest {
+        val screens = RemoteScreens(
+            decider = decider, placements = placements, bundles = stored(), store = store, record = recorder.record,
+            lang = { "ja" }, region = { "JP" }, clock = clock, paywallCount = { 12 },
+        )
+        val session = screens.session(assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan)
+        screens.step(session, ScreenInput.Message(200, """{"id":1,"method":"ready"}"""))
+        assertEquals(JsonPrimitive(12), recorder.named("paywall_shown").single().params["nth"])
+    }
+
+    @Test
     fun noCampaignOrAnUnknownPlacementIsSkipped() = runTest {
         val screens = screens(stored())
         assertEquals(ScreenOpen.Skipped, screens.open("trial_end"))
