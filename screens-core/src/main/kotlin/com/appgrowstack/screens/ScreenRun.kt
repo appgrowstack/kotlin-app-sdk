@@ -100,10 +100,9 @@ public class ScreenRun internal constructor(
     }
 
     private suspend fun input(input: ScreenInput): String? {
-        val before = session.phase
         val step = session.step(input)
-        if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) timings = timings.copy(readyAtMs = screens.clock.millis())
-        screens.recordStep(session, before, step, timings)
+        if (step.previous == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) timings = timings.copy(readyAtMs = screens.clock.millis())
+        screens.recordStep(session, step, timings)
         for (effect in step.effects) {
             when (effect) {
                 is ScreenEffect.Show -> {
@@ -111,7 +110,7 @@ public class ScreenRun internal constructor(
                     shown.complete(effect.height)
                 }
                 is ScreenEffect.Close -> onClose(effect.result)
-                is ScreenEffect.Action -> scope.launch { runCatching { screens.onAction(effect.name, effect.args) } }
+                is ScreenEffect.Action -> screens.act(effect.name, effect.args)
                 is ScreenEffect.OpenUrl -> runCatching { surface.openUrl(effect.url) }
                 is ScreenEffect.Haptic -> surface.haptic(effect.kind)
                 is ScreenEffect.Fallback -> failed.complete(Unit)

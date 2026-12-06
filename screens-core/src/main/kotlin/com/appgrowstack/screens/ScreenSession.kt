@@ -1,5 +1,8 @@
 package com.appgrowstack.screens
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -52,6 +55,7 @@ public data class ScreenStep(
     val events: List<ScreenEvent>,
     val phase: ScreenPhase,
     val paywallEvents: List<ScreenEvent> = emptyList(),
+    val previous: ScreenPhase = phase,
 )
 
 public class ScreenSession(
@@ -76,9 +80,28 @@ public class ScreenSession(
     private val events = mutableListOf<ScreenEvent>()
     private val paywallEvents = mutableListOf<ScreenEvent>()
 
+    private val turn = Mutex()
+    private var buying: CompletableDeferred<ScreenPurchaseResult>? = null
+
     private class Refused(val code: String) : Exception(code)
 
     public suspend fun step(input: ScreenInput): ScreenStep {
+        val inFlight = buying
+        if (inFlight != null && input is ScreenInput.Message) {
+            val id = purchaseId(input.text)
+            if (id != null) return ScreenStep(answer(id, result = JsonPrimitive(inFlight.await().wire)), emptyList(), emptyList(), phase)
+        }
+        return turn.withLock { take(input) }
+    }
+
+    private fun purchaseId(text: String): JsonElement? {
+        val obj = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
+        if ((obj["method"] as? JsonPrimitive)?.takeIf { it.isString }?.content != "purchase") return null
+        return (obj["id"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it >= 1 }?.let { JsonPrimitive(it) }
+    }
+
+    private suspend fun take(input: ScreenInput): ScreenStep {
+        val previous = phase
         effects.clear()
         events.clear()
         paywallEvents.clear()
@@ -97,7 +120,7 @@ public class ScreenSession(
                 null
             }
         }
-        return ScreenStep(reply, effects.toList(), events.toList(), phase, paywallEvents.toList())
+        return ScreenStep(reply, effects.toList(), events.toList(), phase, paywallEvents.toList(), previous)
     }
 
     private suspend fun message(input: ScreenInput.Message): String {
@@ -182,7 +205,14 @@ public class ScreenSession(
         lastProduct = product
         effects += ScreenEffect.Purchase(packageId)
         if (isPaywall) paywallEvents += ScreenEvents.purchaseTapped(plan, paywallId, product, seconds(shownAt, at))
-        val result = runCatching { store.purchase(product) }.getOrDefault(ScreenPurchaseResult.FAILED)
+        val pending = CompletableDeferred<ScreenPurchaseResult>()
+        buying = pending
+        val result = try {
+            runCatching { store.purchase(product) }.getOrDefault(ScreenPurchaseResult.FAILED)
+        } finally {
+            buying = null
+        }
+        pending.complete(result)
         if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result)
         if (result == ScreenPurchaseResult.PURCHASED) close(at, ScreenCloseHow.PURCHASED)
         return JsonPrimitive(result.wire)

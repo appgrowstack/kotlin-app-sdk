@@ -82,7 +82,7 @@ class ConfigSegmentsTest {
     fun aSetThatFailsTheSignatureIsNotStored() = runTest {
         val storage = InMemoryConfigStorage()
         val events = mutableListOf<ConfigEvent>()
-        val config = AppConfig(
+        val config = RemoteConfigValues(
             source = ConfigSetSource { ConfigFetchResult.Fetched(set, "\"v4\"") }, storage = storage,
             assignment = { Assignment("x", AssignmentSource.ANDROID_ID) }, facts = { emptyMap() },
             record = { events += it }, verify = { false },

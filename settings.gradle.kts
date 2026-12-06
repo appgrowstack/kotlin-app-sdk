@@ -17,6 +17,7 @@ dependencyResolutionManagement {
 rootProject.name = "kotlin-app-sdk"
 
 include(
+    ":analytics-core",
     ":auth-core",
     ":campaign-core",
     ":config-core",
@@ -24,6 +25,8 @@ include(
     ":experiment-core",
     ":links-core",
     ":notices-core",
+    ":notifications-core",
+    ":review-core",
     ":screens-core",
     ":screens-testing",
     ":sessions-core",
@@ -33,6 +36,7 @@ include(
     ":config-appgrowstack",
     ":links-appgrowstack",
     ":notices-appgrowstack",
+    ":notifications-appgrowstack",
     ":screens-appgrowstack",
     ":sessions-appgrowstack",
     ":support-appgrowstack",
@@ -44,5 +48,5 @@ if (file("flow-cli").isDirectory) {
 
 val sdkDirWritten = file("local.properties").let { it.exists() && it.readLines().any { line -> line.startsWith("sdk.dir=") } }
 if (sdkDirWritten || providers.gradleProperty("sdk.withAndroid").orNull == "true") {
-    include(":auth-android", ":config-compose", ":notices-compose", ":screens-android", ":sessions-compose")
+    include(":auth-android", ":config-compose", ":notices-compose", ":notifications-android", ":review-android", ":screens-android", ":sessions-compose")
 }

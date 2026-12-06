@@ -7,6 +7,9 @@ compose-bom = "2026.09.00"
 webkit = "1.12.1"
 ktor = "3.6.1"
 browser = "1.8.0"
+activity = "1.13.0"
+androidx-core = "1.19.1"
+play-review = "2.0.2"
 
 [libraries]
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -22,6 +25,9 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
+activity = { module = "androidx.activity:activity", version.ref = "activity" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

@@ -8,7 +8,7 @@ Androidで入れた人がどこから来たかを推し量らずに決め、自�
 
 ## できること
 
-- **確かな手がかりだけ。** 最初の起動で使うのはPlay Install Referrerと、起動を開いたApp Linkだけ。IPアドレス・端末の指紋・タップの時刻・クリップボードは使わない。どちらも無ければ答えは `organic`
+- **確かな手がかりだけ。** 最初の起動で使うのはPlay Install Referrerと、起動を開いたApp Linkだけ。IPアドレス・端末のフィンガープリント・タップの時刻・クリップボードは使わない。どちらも無ければ答えは `organic`
 - **端末で決める。** `DeviceAttributionResolver` はreferrerのutmと短いリンクのcode、次に自分のドメインで開いたURLの短いリンクとutmを読む。Playの既定（`google-play`・`organic`）は手がかりにしない。サーバーに問い合わせるresolverに差し替えられる（`AttributionResolver`）
 - **入れた人ごとに1回・決まるまでやり直す。** 最初の起動では開いたURLを少し待ってから決める。Playが答えない・通信できないときは次の起動でもう一度決める。最初の答えを持ち続けるので、後で開いたリンクで流入元は変わらない
 - **自分のドメインの短いリンク。** `ShortLink` は `https://<domain>/l/<code>`（作った物）と `https://<domain>/go/<code>`（名前を付けた物）を作って読む。リンクを作るのはサーバーで、端末は作らない

@@ -18,15 +18,15 @@ Androidのアプリの値を、新しいビルドを出さずに変える。型�
 - **読むことは露出ではない。** 読む関数は何も送らない。`expose(key)`は、そのキーの値が実験から来たとき、`experiment_exposed`（`experiment`・`variant`・`layer`・`key`・`set_version`・`propensity`・`policy_version`・`assignment_source`・`surface`）を起動ごと実験ごとに1回送る。値で変わる物を見せた時に呼ぶ。`ParamText`と`paramColor`は自分で呼ぶ
 - **製品全体のholdout。** 組の`global_holdout`が`true`のとき、人のidで数えたレイヤー`global`の位置が`[0, 50)`の人は最初の案の値になり（sourceは`GLOBAL_HOLDOUT`）、露出を送らない
 - **群れ。** 規則と実験に`{ "segment": "power_free", "not": true }`を書け、`segments`で渡した群れのidと比べる
-- **署名した組。** `verify`を渡すと取った組を確かめる。合わない組は保存せず`config_rejected`（`bad_signature`）を送る
-- **起動の間は変わらない。** 組は起動の最初に読む。後で取れた組は次の起動から使う
-- **Compose。** `config-compose`に`ParamText(param, default)`・`paramText(key, default)`・`paramColor(key, default)`がある。`LocalAppConfig`から読み、入っていなければアプリの既定の値を使い、表示した時に露出を送る
+- **署名した組。** `verify`を渡すと取った組を検証する。合わない組は保存せず`config_rejected`（`bad_signature`）を送る
+- **起動中は変わらない。** 組は起動の最初に読む。後で取れた組は次の起動から使う
+- **Compose。** `config-compose`に`ParamText(param, default)`・`paramText(key, default)`・`paramColor(key, default)`がある。`LocalRemoteConfigValues`から読み、入っていなければアプリの既定の値を使い、表示した時に露出を送る
 - **本体はAndroidに頼らない。** `config-core`と`experiment-core`はKotlin/JVM
 
 ## はじめに
 
 ```kotlin
-val config = AppConfig(
+val config = RemoteConfigValues(
     source = BundledConfigSetSource { assets.open("config.json").bufferedReader().use { it.readText() } },
     storage = FileConfigStorage(context.filesDir),
     bundled = { assets.open("config.json").bufferedReader().use { it.readText() } },
@@ -46,10 +46,10 @@ val paywall = config.json("paywall", default = defaultPaywall)
 config.expose("paywall")
 ```
 
-Composeでは、`LocalAppConfig`に1回入れ、見せる所でパラメーターを読む。
+Composeでは、`LocalRemoteConfigValues`に1回入れ、見せる所でパラメーターを読む。
 
 ```kotlin
-CompositionLocalProvider(LocalAppConfig provides config) {
+CompositionLocalProvider(LocalRemoteConfigValues provides config) {
     Button(
         onClick = onContinue,
         colors = ButtonDefaults.buttonColors(containerColor = paramColor("paywall.cta_bg", Color(0xFFFF7A00))),
@@ -65,13 +65,13 @@ CompositionLocalProvider(LocalAppConfig provides config) {
 
 | 型 | 役割 |
 |---|---|
-| `AppConfig` | キーごとの`bool`・`int`・`double`・`string`・`json`・`text`・`color`・`read`。起動の間は変わらない。`expose(key, surface)`が露出を送る |
+| `RemoteConfigValues` | キーごとの`bool`・`int`・`double`・`string`・`json`・`text`・`color`・`read`。起動中は変わらない。`expose(key, surface)`が露出を送る |
 | `ConfigColor` | 明るい時と暗い時の色（ARGBの`light`・`dark`、`argb(dark)`） |
-| `ConfigSetSource` | 組の取り先。`BundledConfigSetSource`かコネクタ |
+| `ConfigSetSource` | 組の取得元。`BundledConfigSetSource`かコネクタ |
 | `ConfigStorage` | 起動をまたいで持つ最後の組とETag（`FileConfigStorage`・`InMemoryConfigStorage`） |
 | `ConfigRead`・`ConfigValueSource`・`ConfigExposure` | 値と、その出どころ（`FALLBACK`・`FALLBACK_LANG`・`RULE`・`EXPERIMENT`・`GLOBAL_HOLDOUT`・`DEFAULT`）と、元の実験 |
 | `ConfigExposureSurface` | 見せた所。`PARAM`・`SCREEN`・`PRICE` |
 | `ConfigEvent` | SDKがアプリの計測に渡す物。`experiment_exposed`と`config_rejected` |
 | `Assignment`・`AssignmentSource`・`Experiment`（`experiment-core`） | 案を割り当てるidと、式（`hash32`・`layerBucket`・`variant`・`assign`・`holdoutSide`・`globalHoldoutSide`） |
-| `LocalAppConfig`・`ParamText`・`paramText`・`paramColor`（`config-compose`） | Composeの文と色。`default`は`String`か`@StringRes`のid |
+| `LocalRemoteConfigValues`・`ParamText`・`paramText`・`paramColor`（`config-compose`） | Composeの文と色。`default`は`String`か`@StringRes`のid |
 | `config-testing` | `FakeConfigSetSource`・`ConfigEventRecorder` |

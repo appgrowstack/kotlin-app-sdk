@@ -21,4 +21,15 @@ class CampaignSdkTest {
         assertEquals(CampaignFetchResult.NotModified, bundled.fetch(etag))
         assertEquals(1, reads)
     }
+
+    @Test
+    fun requestReviewRunsTheAppsPromptAndCompletes() = runTest {
+        var asked = 0
+        val action = CampaignAction.requestReview { asked += 1 }
+        assertEquals(CampaignAction.REQUEST_REVIEW, action.name)
+        assertEquals(emptyMap(), action.arguments)
+        val result = action.run(CampaignActionRequest("review-ask", 1, "habit_achieved", ObservedEvent("habit_achieved"), emptyMap()))
+        assertEquals(CampaignActionResult.COMPLETED, result)
+        assertEquals(1, asked)
+    }
 }

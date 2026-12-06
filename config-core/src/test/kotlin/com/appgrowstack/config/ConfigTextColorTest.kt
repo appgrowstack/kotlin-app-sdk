@@ -17,7 +17,7 @@ class ConfigTextColorTest {
         }}
     """.trimIndent()
 
-    private suspend fun config(lang: String) = AppConfig(
+    private suspend fun config(lang: String) = RemoteConfigValues(
         source = BundledConfigSetSource { set },
         bundled = { set },
         assignment = { Assignment("p", AssignmentSource.ANDROID_ID) },

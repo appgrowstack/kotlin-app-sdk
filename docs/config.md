@@ -51,14 +51,14 @@ Android.
 - **Stable while the app runs.** The set is read at launch; a set fetched later is used from the next
   launch
 - **Compose.** `config-compose` has `ParamText(param, default)`, `paramText(key, default)` and
-  `paramColor(key, default)`. They read `LocalAppConfig`, fall back to your default when it is not
+  `paramColor(key, default)`. They read `LocalRemoteConfigValues`, fall back to your default when it is not
   set, and send the exposure when they are shown
 - **No Android dependency in the core.** `config-core` and `experiment-core` are Kotlin/JVM
 
 ## Quick Start
 
 ```kotlin
-val config = AppConfig(
+val config = RemoteConfigValues(
     source = BundledConfigSetSource { assets.open("config.json").bufferedReader().use { it.readText() } },
     storage = FileConfigStorage(context.filesDir),
     bundled = { assets.open("config.json").bufferedReader().use { it.readText() } },
@@ -78,10 +78,10 @@ val paywall = config.json("paywall", default = defaultPaywall)
 config.expose("paywall")
 ```
 
-In Compose, put the config in `LocalAppConfig` once and read parameters where they are shown:
+In Compose, put the config in `LocalRemoteConfigValues` once and read parameters where they are shown:
 
 ```kotlin
-CompositionLocalProvider(LocalAppConfig provides config) {
+CompositionLocalProvider(LocalRemoteConfigValues provides config) {
     Button(
         onClick = onContinue,
         colors = ButtonDefaults.buttonColors(containerColor = paramColor("paywall.cta_bg", Color(0xFFFF7A00))),
@@ -97,7 +97,7 @@ Main types.
 
 | Type | What it is |
 |---|---|
-| `AppConfig` | `bool`, `int`, `double`, `string`, `json`, `text`, `color` and `read` by key, fixed for the launch. `expose(key, surface)` sends the exposure |
+| `RemoteConfigValues` | `bool`, `int`, `double`, `string`, `json`, `text`, `color` and `read` by key, fixed for the launch. `expose(key, surface)` sends the exposure |
 | `ConfigColor` | A color for light and dark (`light`, `dark` as ARGB, `argb(dark)`) |
 | `ConfigSetSource` | Where sets come from: `BundledConfigSetSource` or a connector |
 | `ConfigStorage` | The last set and its ETag between launches (`FileConfigStorage`, `InMemoryConfigStorage`) |
@@ -105,5 +105,5 @@ Main types.
 | `ConfigExposureSurface` | Where it was shown: `PARAM`, `SCREEN` or `PRICE` |
 | `ConfigEvent` | What the SDK hands to your analytics: `experiment_exposed` and `config_rejected` |
 | `Assignment`, `AssignmentSource`, `Experiment` (`experiment-core`) | The id variants follow, and the formulas: `hash32`, `layerBucket`, `variant`, `assign`, `holdoutSide`, `globalHoldoutSide` |
-| `LocalAppConfig`, `ParamText`, `paramText`, `paramColor` (`config-compose`) | Text and colors in Compose. `default` is a `String` or a `@StringRes` id |
+| `LocalRemoteConfigValues`, `ParamText`, `paramText`, `paramColor` (`config-compose`) | Text and colors in Compose. `default` is a `String` or a `@StringRes` id |
 | `config-testing` | `FakeConfigSetSource` and `ConfigEventRecorder` |

@@ -16,14 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.ConfigColor
 
-public val LocalAppConfig: ProvidableCompositionLocal<AppConfig?> = staticCompositionLocalOf { null }
+public val LocalRemoteConfigValues: ProvidableCompositionLocal<RemoteConfigValues?> = staticCompositionLocalOf { null }
 
 @Composable
 public fun paramText(key: String, default: String): String {
-    val config = LocalAppConfig.current ?: return default
+    val config = LocalRemoteConfigValues.current ?: return default
     val text = remember(config, key, default) { config.text(key, default) }
     SideEffect { config.expose(key) }
     return text
@@ -34,7 +34,7 @@ public fun paramText(key: String, @StringRes default: Int): String = paramText(k
 
 @Composable
 public fun paramColor(key: String, default: Color): Color {
-    val config = LocalAppConfig.current ?: return default
+    val config = LocalRemoteConfigValues.current ?: return default
     val color = remember(config, key, default) { config.color(key, default.toConfigColor()) }
     SideEffect { config.expose(key) }
     return color.toColor(isSystemInDarkTheme())

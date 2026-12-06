@@ -16,16 +16,16 @@ Androidアプリの中で人が何をしたかを、セッションごとに記�
 - **アプリの出来事は残す物を絞る。** 共通のカタログの出来事は値を残す。アプリ独自の出来事は`keepProps`に書いたプロパティだけを残す
 - **再起動やオフラインでも消えない。** 送れていない物は保存し、同じ`seq`で後から送る。受ける側は重なりを捨てられる
 - **iOSと同じ判定。** `SessionRules`は共通の表でSwiftの`SessionsCore`と同じ答えを出す
-- **マークした所を隠す画面の録画。** 窓を`PixelCopy`で1秒に1枚まで撮り、縮める前に黒く塗ってから1dp＝1pxにしてWebPで持つ。塗るのは`Modifier.sessionMask()`とパスワードの欄だけ（`SessionMaskMode.MARKED`。モードはこれだけ）。ほかは全部写るので、人が書いた文にはマークを付ける。SurfaceViewとTextureViewは丸ごと塗る。塗れなかったコマは捨てる
+- **マークした所を隠す画面の録画。** ウィンドウを`PixelCopy`で1秒に1枚まで撮り、縮める前に黒く塗ってから1dp＝1pxにしてWebPで持つ。塗るのは`Modifier.sessionMask()`とパスワードの欄だけ（`SessionMaskMode.MARKED`。モードはこれだけ）。ほかは全部写るので、人が書いた文にはマークを付ける。SurfaceViewとTextureViewは丸ごと塗る。塗れなかったコマは捨てる
 - **送る価値がある時だけ送る。** サーバーの答えで決める。`RECORD`は塊を全部送る。`BUFFER`は直近60秒だけを端末に残し、優先の条件（rage tapやdead tap・止まり・クラッシュ・問い合わせ・買わずに閉じたペイウォールなど）に当たったら、残した分とその後を送る。`NONE`は撮らない。塊は従量でない回線で送り、優先のセッションは従量の回線でも1日3MBまで送る
-- **端末に軽い。** 撮るのにメインスレッドを使うコマは間を空ける。それでも長いとそのセッションの録画を止める。指が触れている間・リストの惰性の間・省電力・発熱・電池20%未満で充電していない時は撮らない。前と同じに見えるコマは画像を持たない。溜める量と日数には上限がある
+- **端末に軽い。** 撮るのにメインスレッドを使うコマは間隔を空ける。それでも長いとそのセッションの録画を止める。指が触れている間・リストの惰性の間・省電力・発熱・電池20%未満で充電していない時は撮らない。前と同じに見えるコマは画像を持たない。溜める量と日数には上限がある
 - **依存が少ない。** `sessions-core`はKotlinの標準ライブラリだけ。`sessions-compose`はAndroidのSDKとComposeのuiとfoundationを足す
 
-軽い記録は画素を持たない。録画は`AppSessions(replay = …)`を渡した時だけ撮る。`Modifier.sessionNoCapture()`を付けた画面は、見えている間と、Navigation Composeでその上に別の画面を開いている間（戻って閉じるまで）、録画を撮らない。ダイアログ・`ModalBottomSheet`など窓のフォーカスを取る物が出ている間も撮らない。今撮ると撮らない理由は`SessionCapture.blankReason(window, sessions, noCaptureScreens)`で分かる。
+軽い記録は画素を持たない。録画は`AppSessions(replay = …)`を渡した時だけ撮る。`Modifier.sessionNoCapture()`を付けた画面は、見えている間と、Navigation Composeでその上に別の画面を開いている間（戻って閉じるまで）、録画を撮らない。ダイアログ・`ModalBottomSheet`などウィンドウのフォーカスを取る物が出ている間も撮らない。今撮ると撮らない理由は`SessionCapture.blankReason(window, sessions, noCaptureScreens)`で分かる。
 
 ### タップした物の名前
 
-タップには、指の下にある一番小さい`Modifier.sessionTarget("…")`の名前が付く。名前は指が触れた時に取る。長押しでシートが開いても、短いタップと同じ名前が付く。`Dialog`と`Popup`は別の窓なので、その下の行の名前は付かない。同じ窓の中に重ねて表示したレイヤー（`Box`で上に置くダイアログ・オンボーディング・ピッカー）は`SessionLayer { }`で包む。大きさは、そのレイヤーが覆う範囲（暗くした背景も含む）にする。指の下にレイヤーがある間は、その中の名前だけを見る。レイヤーの中で名前の無い所のタップは、下の行の名前でなく、名前なしになる。
+タップには、指の下にある一番小さい`Modifier.sessionTarget("…")`の名前が付く。名前は指が触れた時に取る。長押しでシートが開いても、短いタップと同じ名前が付く。`Dialog`と`Popup`は別のウィンドウなので、その下の行の名前は付かない。同じウィンドウの中に重ねて表示したレイヤー（`Box`で上に置くダイアログ・オンボーディング・ピッカー）は`SessionLayer { }`で包む。大きさは、そのレイヤーが覆う範囲（暗くした背景も含む）にする。指の下にレイヤーがある間は、その中の名前だけを見る。レイヤーの中で名前の無い所のタップは、下の行の名前でなく、名前なしになる。
 
 ```kotlin
 Box {
@@ -58,9 +58,9 @@ Modifier.combinedClickable(onClick = {}, onLongClick = {
 |---|---|
 | `FileSessionSink` | セッションごとのファイルに、バッチを1行のJSONで足す。大きさの上限を超えたら古い物から消す。テスター向けの画面は`files()`を共有できる |
 | `DebugSessionSink` | 直近のバッチをメモリに持ち（`batches`）、1つずつ出力もする |
-| 自前の物 | `fun send(batch: SessionBatch): SessionSinkReply`。投げるとバッチを残して後で送り直す。`SessionSinkReply.Disabled`を返すとそのセッションを止める |
+| 自前の物 | `fun send(batch: SessionBatch): SessionSinkReply`。投げるとバッチを残して後で再送する。`SessionSinkReply.Disabled`を返すとそのセッションを止める |
 
-録画の塊（`.agsr`。JSONの頭と画像を並べた物。`SessionReplaySegment`）は`<directory>/sessions/replay/<session_id>/<seq>.agsr`で待ち、`SessionReplayRecorder`の`SessionReplaySink`に渡る。`fun upload(segment: SessionReplayUpload): SessionReplayUploadReply`。`UPLOADED`か`REJECTED`を返すとその塊を消し、`FORBIDDEN`はそのセッションの塊を全部消す。投げると後で送り直す。最初の答えの`uploadToken`（`SessionSinkReply.Accepted.uploadToken`）は再起動してもセッションと一緒に残り、塊ごとに付く。`sessions.uploadToken(sessionId)`で読める。
+録画の塊（`.agsr`。JSONの頭と画像をつなげた物。`SessionReplaySegment`）は`<directory>/sessions/replay/<session_id>/<seq>.agsr`で待ち、`SessionReplayRecorder`の`SessionReplaySink`に渡る。`fun upload(segment: SessionReplayUpload): SessionReplayUploadReply`。`UPLOADED`か`REJECTED`を返すとその塊を消し、`FORBIDDEN`はそのセッションの塊を全部消す。投げると後で再送する。最初の答えの`uploadToken`（`SessionSinkReply.Accepted.uploadToken`）は再起動してもセッションと一緒に残り、塊ごとに付く。`sessions.uploadToken(sessionId)`で読める。
 
 答えに`live`があると、`AppSessions(liveTransport = …)`に渡した`SessionLiveTransport`でライブを開く（SDKはWebSocketを持たない。OkHttpなど手元のクライアントを包んで渡す）。
 

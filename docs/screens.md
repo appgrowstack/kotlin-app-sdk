@@ -7,7 +7,8 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 ## Features
 
 - **Placements.** `screens.register("locked_feature", facts) { result -> }` gives `purchased`, `closed`
-  or `skipped` (nothing to show: show your own screen). Cards and banners go in your layout with
+  or `skipped` (nothing to show: show your own screen). The result and `onAction` come on the main
+  thread (`RemoteScreens(callbacks = …)` changes it), so they can update the UI. Cards and banners go in your layout with
   `RemoteScreenSlot(placement = "home_top")`, which takes no room until the bundle is ready
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
@@ -21,6 +22,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   `{id, ok, result | error}` with nine refusal codes. `purchase` sells only packages of the assigned
   Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
   with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused)
+- **One purchase at a time.** A second `purchase` while one is running gets the same answer and
+  records nothing, so a double tap buys once and sends one `paywall_purchase_result`. Messages are
+  handled one at a time
 - **A pure host step.** `ScreenSession.step(input)` turns a message, a tick or a native close into
   the reply, the effects, the events and the phase, so the whole bridge is tested without a WebView
 - **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after

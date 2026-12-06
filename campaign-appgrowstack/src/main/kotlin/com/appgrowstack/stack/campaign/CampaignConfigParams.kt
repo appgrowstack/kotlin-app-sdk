@@ -3,14 +3,14 @@ package com.appgrowstack.stack.campaign
 import com.appgrowstack.campaign.CampaignParamType
 import com.appgrowstack.campaign.CampaignParams
 import com.appgrowstack.campaign.CampaignValue
-import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.ConfigExposureSurface
 import com.appgrowstack.config.ConfigFlagType
 import com.appgrowstack.config.ConfigValueSource
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 
-public class ConfigCampaignParams(private val config: AppConfig) : CampaignParams {
+public class ConfigCampaignParams(private val config: RemoteConfigValues) : CampaignParams {
     override fun read(key: String, type: CampaignParamType): CampaignValue? {
         val flagType = when (type) {
             CampaignParamType.TEXT -> ConfigFlagType.TEXT
@@ -32,4 +32,4 @@ public class ConfigCampaignParams(private val config: AppConfig) : CampaignParam
     }
 }
 
-public fun AppConfig.campaignParams(): CampaignParams = ConfigCampaignParams(this)
+public fun RemoteConfigValues.campaignParams(): CampaignParams = ConfigCampaignParams(this)

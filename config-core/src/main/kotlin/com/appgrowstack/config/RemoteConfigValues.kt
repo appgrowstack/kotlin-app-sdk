@@ -65,7 +65,7 @@ public class InMemoryConfigStorage(private var stored: Pair<String, String?>? = 
     override suspend fun save(text: String, etag: String?): Unit = lock.withLock { stored = text to etag }
 }
 
-public class AppConfig(
+public class RemoteConfigValues(
     private val source: ConfigSetSource,
     private val storage: ConfigStorage = InMemoryConfigStorage(),
     private val bundled: (() -> String)? = null,

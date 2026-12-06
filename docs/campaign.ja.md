@@ -1,6 +1,6 @@
 # Campaign
 
-Androidのアプリを出し直さずに、合う人に合う物をアプリの中で出す。出すかどうかは端末が決める。
+Androidのアプリを再提出せずに、合う人に合う物をアプリの中で出す。出すかどうかは端末が決める。
 
 [English](campaign.md)
 
@@ -80,7 +80,7 @@ fun CampaignHost(campaigns: CampaignEngine) {
 }
 ```
 
-アプリのテストでは、登録した物を `campaigns/manifest.json` と比べて確かめます。
+アプリのテストでは、登録した物を `campaigns/manifest.json` と比べて確認します。
 
 ```kotlin
 assertEquals(emptyList(), CampaignManifest.verify(campaigns.registry, manifestText))
@@ -99,8 +99,8 @@ assertEquals(emptyList(), CampaignManifest.verify(campaigns.registry, manifestTe
 | `CampaignEngine` | 組を取り、出来事を聞き、決め、アプリに`CampaignPresentation`を渡す |
 | `CampaignPlacement` | キャンペーンを出せるアプリの中の場所。画面は`CampaignOffer`を受ける |
 | `CampaignAction` | キャンペーンの`on_tap`が名指す動き。エンジンに登録する |
-| `CampaignSetFetcher` | 組の取り先。`BundledCampaignSetFetcher`かコネクタ |
+| `CampaignSetFetcher` | 組の取得元。`BundledCampaignSetFetcher`かコネクタ |
 | `CampaignStorage`・`CampaignClock`・`CampaignImagePrefetcher` | 保存（`FileCampaignStorage`）・時刻・画像のinterface |
 | `ObservedEvent`・`CampaignEvent` | エンジンが聞く出来事と、アプリの計測に渡す記録 |
-| `CampaignManifest` | アプリの`campaigns/manifest.json`。アプリが登録した物と比べて確かめる |
+| `CampaignManifest` | アプリの`campaigns/manifest.json`。アプリが登録した物と比べて確認する |
 | テスト用のフェイク | `FakeCampaignSetFetcher`・`FakeCampaignClock`・`InMemoryCampaignStorage`・`CampaignEventRecorder`・`FakeImagePrefetcher` |

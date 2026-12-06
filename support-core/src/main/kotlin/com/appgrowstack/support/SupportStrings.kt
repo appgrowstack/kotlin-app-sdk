@@ -86,7 +86,7 @@ public data class SupportStrings(
             searchHelp = "ヘルプを検索",
             noHelpMatches = "当てはまる記事がありません。",
             contact = "お問い合わせ",
-            failed = "送れませんでした。通信を確かめて、もう一度送ってください。",
+            failed = "送れませんでした。通信を確認して、もう一度送ってください。",
             rateLimited = "続けて送られています。少し時間をおいてから送ってください。",
         )
 
@@ -134,6 +134,7 @@ public data class SupportStrings(
             send = "发送",
             sending = "正在发送…",
             sent = "已发送",
+            // ja-lint-disable-next-line
             sentDetail = "开发者会阅读每一条消息。回复会显示在应用的这个页面。",
             maybeHelpful = "这些文章也许能直接解答",
             contextFooter = "为了更快回复，会一并发送应用版本、设备和订阅状态。",
@@ -164,6 +165,7 @@ public data class SupportStrings(
             send = "傳送",
             sending = "正在傳送…",
             sent = "已傳送",
+            // ja-lint-disable-next-line
             sentDetail = "開發者會閱讀每一則訊息。回覆會顯示在 App 的這個畫面。",
             maybeHelpful = "這些文章或許能馬上解答",
             contextFooter = "為了更快回覆，會一併傳送 App 版本、裝置和訂閱狀態。",

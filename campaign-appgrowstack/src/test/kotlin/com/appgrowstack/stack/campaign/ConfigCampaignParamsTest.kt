@@ -2,7 +2,7 @@ package com.appgrowstack.stack.campaign
 
 import com.appgrowstack.campaign.CampaignParamType
 import com.appgrowstack.campaign.CampaignValue
-import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.BundledConfigSetSource
 import com.appgrowstack.config.ConfigEvent
 import com.appgrowstack.experiment.Assignment
@@ -29,7 +29,7 @@ class ConfigCampaignParamsTest {
           "starts_at":"2026-12-01T00:00:00Z","ends_at":null}]}
     """.trimIndent()
 
-    private suspend fun params(lang: String, events: MutableList<ConfigEvent>) = AppConfig(
+    private suspend fun params(lang: String, events: MutableList<ConfigEvent>) = RemoteConfigValues(
         source = BundledConfigSetSource { set }, bundled = { set },
         assignment = { Assignment("A1B2C3D4-0000-4000-8000-000000000001", AssignmentSource.ANDROID_ID) },
         facts = { mapOf("lang" to JsonPrimitive(lang)) },

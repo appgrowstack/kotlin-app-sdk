@@ -5,7 +5,7 @@
 
 # kotlin-app-sdk
 
-On-device SDK for Android and Kotlin/JVM apps: in-app campaigns, remote config, remote screens, session records, support, links and notices. Each feature is a separate module that works on its own. The `*-appgrowstack` modules connect a feature to an AppGrowStack server.
+On-device SDK for Android and Kotlin/JVM apps: in-app campaigns, remote config, remote screens, session records, support, links, notices, notifications, review and analytics. Each feature is a separate module that works on its own. The `*-appgrowstack` modules connect a feature to an AppGrowStack server.
 
 [Japanese](README.ja.md)
 
@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.6")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.12.7")
 }
 ```
 
@@ -43,7 +43,10 @@ dependencies {
 | Support | `support-core` | [docs/support.md](docs/support.md) |
 | Links | `links-core` | [docs/links.md](docs/links.md) |
 | Notices | `notices-core`, `notices-compose` | [docs/notices.md](docs/notices.md) |
-| AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `notices-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
+| Notifications | `notifications-core`, `notifications-android` | [docs/notifications.md](docs/notifications.md) |
+| Review | `review-core`, `review-android` | [docs/review.md](docs/review.md) |
+| Analytics | `analytics-core` | [docs/analytics.md](docs/analytics.md) |
+| AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `notices-appgrowstack`, `notifications-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
 
 ## Requirements
 

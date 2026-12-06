@@ -4,6 +4,26 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.12.7] - 2026-12-06
+
+### Added
+
+- Kotlin: `notifications-core`, `notifications-android` and `notifications-appgrowstack`. `NotificationRegistration` registers the push token for the signed-in account through the app's `send` and unregisters it on `signOut()`, as on iOS. `AndroidNotificationPermission` asks for `POST_NOTIFICATIONS`. `AlarmLocalNotifications` schedules local notifications with `replace(list)` and arms them again after a reboot. `NotificationOpens` (`stack.notificationOpens(store)`) reports opened pushes to `POST /v1/notify/opened` and keeps the failed ones. `FileRegistrationStore` and `FilePendingOpenStore` keep their state in files.
+- Kotlin: `review-core` and `review-android`. `ReviewRequests` with `PlayReviewPrompt` shows Google Play's in-app review one at a time; `WriteReviewLink` opens the Play page. `CampaignAction.requestReview { … }` is the `request_review` action of the `review_ask` template, which decides when to ask.
+- Kotlin: `analytics-core` with `AnalyticsBatchSink`, the same envelope, endpoint rules, batching (100 events, 64 KB, 500 kept, 60 seconds apart) and keeping of failed batches as iOS. Events are kept in a file.
+- Kotlin: `FileAppGrowStackStorage` keeps the first-seen date, device id, person and segments in a file, written atomically.
+
+### Changed
+
+- Swift: `AppConfig` in `ConfigCore` is now `RemoteConfigValues`, so it no longer clashes with an app's own `AppConfig` type. `RemoteConfigValues.current`, `stack.startConfig(…)` and `CampaignParams.config()` use the new name. There is no alias; replace `AppConfig` (and `ConfigCore.AppConfig`) with `RemoteConfigValues`.
+- Kotlin: `AppConfig` in `config-core` is now `RemoteConfigValues`, and `LocalAppConfig` in `config-compose` is now `LocalRemoteConfigValues`, the same name as Swift. There is no alias.
+- Kotlin: `RemoteScreens` returns `register` results and runs `onAction` on the main thread (`callbacks`, `Dispatchers.Main` by default), so the app can update the UI from them. `ScreenStep.previous` gives the phase before the step.
+
+### Fixed
+
+- Kotlin: a second `purchase` from a remote screen while one is running no longer buys again; it gets the same answer and `paywall_purchase_result` is recorded once. Bridge messages are handled one at a time, so events of one message no longer mix with another's.
+- `scripts/strip-comments.py` reads a Kotlin raw string that ends with four or more quotes (`""""`).
+
 ## [0.12.6] - 2026-12-06
 
 ### Added

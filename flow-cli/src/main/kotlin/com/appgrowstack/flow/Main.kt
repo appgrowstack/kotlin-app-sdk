@@ -1,7 +1,7 @@
 package com.appgrowstack.flow
 
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
-import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.BundledConfigSetSource
 import com.appgrowstack.config.ConfigFlagType
 import com.appgrowstack.config.InMemoryConfigStorage
@@ -173,7 +173,7 @@ class EnvStore(private val env: Env) : Store {
 }
 
 class ConfigStore(private val env: Env) : Store {
-    private var config: AppConfig? = null
+    private var config: RemoteConfigValues? = null
     private var lastRead: JsonElement = JsonNull
     private var lastRefresh: JsonElement = JsonNull
     override val name = "config"
@@ -194,7 +194,7 @@ class ConfigStore(private val env: Env) : Store {
                 val bundledText = args["bundled"]?.takeIf { it !is JsonNull }?.let { text(it) }
                 val bundled = bundledText?.let { t -> BundledConfigSetSource { t } }
                 val fallback = if (args["fallback"].bool == true) bundled else null
-                val created = AppConfig(
+                val created = RemoteConfigValues(
                     source = stack.configSource(fallback),
                     storage = env.configStorage,
                     bundled = bundledText?.let { t -> { t } },
@@ -219,7 +219,7 @@ class ConfigStore(private val env: Env) : Store {
         }
     }
 
-    private fun require(): AppConfig = config ?: throw FlowError("op_failed", "launch first")
+    private fun require(): RemoteConfigValues = config ?: throw FlowError("op_failed", "launch first")
 }
 
 class BundledStore : Store {

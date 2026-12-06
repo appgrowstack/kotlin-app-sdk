@@ -141,6 +141,13 @@ public class CampaignAction(
 ) {
     public companion object {
         public const val SUBMIT_ANSWER: String = "submit_answer"
+        public const val REQUEST_REVIEW: String = "request_review"
+
+        public fun requestReview(request: suspend () -> Unit): CampaignAction =
+            CampaignAction(REQUEST_REVIEW) {
+                request()
+                CampaignActionResult.COMPLETED
+            }
 
         public fun submitAnswer(sent: suspend (CampaignActionRequest) -> Unit = {}): CampaignAction =
             CampaignAction(SUBMIT_ANSWER) { request ->

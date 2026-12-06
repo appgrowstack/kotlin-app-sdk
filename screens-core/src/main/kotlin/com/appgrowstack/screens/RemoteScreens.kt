@@ -6,6 +6,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,7 @@ public class RemoteScreens(
     private val urlHosts: Set<String> = emptySet(),
     public val onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
     public val clock: Clock = Clock.systemUTC(),
+    private val callbacks: CoroutineContext = Dispatchers.Main,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     public val placements: Map<String, ScreenPlacement> = placements.associateBy { it.name }
@@ -67,10 +69,10 @@ public class RemoteScreens(
         scope.launch {
             val open = if (presentingFlow.value != null) ScreenOpen.Skipped else open(placement, facts, registeredAt)
             when (open) {
-                ScreenOpen.Skipped -> onResult(ScreenResult.SKIPPED)
+                ScreenOpen.Skipped -> deliver(onResult, ScreenResult.SKIPPED)
                 is ScreenOpen.Ready -> {
                     val presentation = ScreenPresentation(open.plan, onResult)
-                    if (!presentingFlow.compareAndSet(null, presentation)) onResult(ScreenResult.SKIPPED)
+                    if (!presentingFlow.compareAndSet(null, presentation)) deliver(onResult, ScreenResult.SKIPPED)
                 }
             }
         }
@@ -135,13 +137,13 @@ public class RemoteScreens(
         ScreenSession(plan, lang(), region(), actions, urlHosts, store, if (plan.screen.kind == ScreenKind.PAYWALL) paywallCount.incrementAndGet() else 0)
 
     public suspend fun step(session: ScreenSession, input: ScreenInput): ScreenStep {
-        val before = session.phase
         val step = session.step(input)
-        recordStep(session, before, step, null)
+        recordStep(session, step, null)
         return step
     }
 
-    internal suspend fun recordStep(session: ScreenSession, before: ScreenPhase, step: ScreenStep, timings: ScreenTimings?) {
+    internal suspend fun recordStep(session: ScreenSession, step: ScreenStep, timings: ScreenTimings?) {
+        val before = step.previous
         val campaign = session.plan.decision.campaign
         if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) {
             runCatching { decider.shown(session.plan.decision) }.getOrDefault(emptyList()).forEach(record)
@@ -156,6 +158,14 @@ public class RemoteScreens(
 
     public fun finish(presentation: ScreenPresentation, result: ScreenResult) {
         presentingFlow.compareAndSet(presentation, null)
-        if (presentation.finished.compareAndSet(false, true)) presentation.onResult(result)
+        if (presentation.finished.compareAndSet(false, true)) deliver(presentation.onResult, result)
+    }
+
+    internal fun act(name: String, args: JsonObject) {
+        scope.launch(callbacks) { runCatching { onAction(name, args) } }
+    }
+
+    private fun deliver(onResult: (ScreenResult) -> Unit, result: ScreenResult) {
+        scope.launch(callbacks) { onResult(result) }
     }
 }

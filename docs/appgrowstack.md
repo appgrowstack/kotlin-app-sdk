@@ -15,8 +15,8 @@ feature.
 - **One module per feature.** Add only the connector modules of the features you use; each pulls in
   only its own feature's modules
 - **Shared context.** The install id is lowercased in one place, and the first-seen date is the
-  earliest one known. Pass an `AppGrowStackStorage` to keep it between launches; the default keeps
-  it in memory
+  earliest one known. Pass `FileAppGrowStackStorage(context.filesDir)` to keep it between launches
+  (it writes a temporary file and moves it over the old one); the default keeps it in memory
 - **Environments.** `AppGrowStackEnvironment.Production`, `Staging` and `Local(baseUrl)`. Every
   request carries the public key and the `AppGrowStack-Client` header
 - **The owner's own devices.** Every request also carries `AppGrowStack-Device` (`stack.deviceHash`)
@@ -47,10 +47,11 @@ feature.
 
 | Module | Feature | What it adds |
 |---|---|---|
-| `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackEnvironment`, `AppGrowStackStorage` |
+| `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackEnvironment`, `AppGrowStackStorage`, `FileAppGrowStackStorage` |
 | `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config |
 | `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). Give `AttributionReporter` the stack's `firstSeenAt` as `firstOpenAt` |
 | `notices-appgrowstack` | Notices | `stack.noticeSource()`: the notices for this install in its language, platform and app version (`GET /v1/notices`), and marking them as read (`POST /v1/notices/read`) |
+| `notifications-appgrowstack` | Notifications | `stack.notificationOpens(store)`: reports the `send_id` of an opened push (`POST /v1/notify/opened`) and keeps the ones the server asked to send later. `stack.notificationOpenReporter()` sends one |
 | `support-appgrowstack` | Support | `stack.supportTransport(uid, tokens)`: requests, screenshots, replies with the owner token and help articles on `/v1/support/*`, and `sendFeedback(text, campaign, choice, context, lang)` for what a person wrote in a survey or a feedback screen (`POST /v1/support/feedback`). `stack.supportContext(device)`: the context with the stack's recent activity |
 | `sessions-appgrowstack` | Session records | `stack.sessionSink()`: the `SessionSink` that sends the light record's batches (`POST /v1/sessions/batches`) and hands back the server's replay decision, kept properties, `upload_token` and live offer. `stack.sessionReplaySink()`: the `SessionReplaySink` that sends the recording's segments (`PUT /v1/sessions/<session_id>/segments/<seq>`). `sessionEventProps(sessions)`: `session_id` and `screen` to add to each analytics event's props, so the server joins events to sessions |
 | `config-appgrowstack` | Remote config | `stack.configSource()`: the config set fetched from the server (`GET /v1/config/sets/<public key>`, ETag, 304). `stack.configFacts()`: the device values for the rules. `stack.configAssignment()`: the id variants follow (ANDROID_ID, else the install id) and its source |
@@ -91,7 +92,7 @@ val fetcher = stack.campaignSource(
 val sink = stack.sessionSink()
 val replaySink = stack.sessionReplaySink()
 
-// config-appgrowstack: pass it as AppConfig(source = …)
+// config-appgrowstack: pass it as RemoteConfigValues(source = …)
 val source = stack.configSource()
 ```
 
@@ -103,7 +104,7 @@ Main types.
 |---|---|
 | `AppGrowStack` | The one value every connector module reads: public key, environment, install id, clock, device hash, `segments` and `setVerifier` |
 | `AppGrowStackEnvironment`, `AppGrowStackApp` | Which server to talk to, and the build the connectors describe |
-| `AppGrowStackStorage` | What is kept between launches. `MemoryAppGrowStackStorage` is for tests |
+| `AppGrowStackStorage` | What is kept between launches. `FileAppGrowStackStorage` keeps it in a file; `MemoryAppGrowStackStorage` is for tests |
 | `AppGrowStackHttp` | Sends the connectors' requests (`UrlConnectionAppGrowStackHttp` by default); pass a fake in tests |
 | `AppGrowStackAnswer` | How every connector reads a response status |
-| Connector types | `AppGrowStackCampaignSetFetcher`, `AppGrowStackConfigSetSource`, `AppGrowStackAttributionResolver`, `AppGrowStackSessionSink`, `AppGrowStackReplaySink`, `AppGrowStackSupportTransport` and `AppGrowStackScreenBundleSource`, each made by the `stack.…` call in the table above |
+| Connector types | `AppGrowStackCampaignSetFetcher`, `AppGrowStackConfigSetSource`, `AppGrowStackAttributionResolver`, `AppGrowStackSessionSink`, `AppGrowStackReplaySink`, `AppGrowStackSupportTransport`, `AppGrowStackScreenBundleSource` and `AppGrowStackNotificationOpenReporter`, each made by the `stack.…` call in the table above |

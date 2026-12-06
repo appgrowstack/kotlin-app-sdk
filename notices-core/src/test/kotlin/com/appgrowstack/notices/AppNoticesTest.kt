@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 private const val BASE = 1_765_000_000_000L
 
 private fun notice(id: String, importance: NoticeImportance = NoticeImportance.NORMAL, read: Boolean = false, ago: Long = 3_600_000, kind: NoticeKind = NoticeKind.FEATURE) =
-    Notice(id, kind, importance, "題 $id", "本文", publishedAt = BASE - ago, endsAt = BASE + 30L * 86_400_000, read = read)
+    Notice(id, kind, importance, "タイトル $id", "本文", publishedAt = BASE - ago, endsAt = BASE + 30L * 86_400_000, read = read)
 
 private class FakeSource(var answer: NoticeFeed) : NoticeSource {
     var feeds = 0

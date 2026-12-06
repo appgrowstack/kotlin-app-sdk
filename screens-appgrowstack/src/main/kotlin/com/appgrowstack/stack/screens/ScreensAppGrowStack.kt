@@ -4,7 +4,7 @@ import com.appgrowstack.campaign.CampaignEngine
 import com.appgrowstack.campaign.CampaignPlacementDecision
 import com.appgrowstack.campaign.CampaignPriceTier
 import com.appgrowstack.campaign.CampaignScreenBundle
-import com.appgrowstack.config.AppConfig
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenAction
 import com.appgrowstack.screens.ScreenBundleRef
@@ -95,7 +95,7 @@ public fun AppGrowStack.remoteScreens(
     actions: Map<String, ScreenAction> = emptyMap(),
     urlHosts: Set<String> = emptySet(),
     onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
-    config: AppConfig? = null,
+    config: RemoteConfigValues? = null,
 ): RemoteScreens {
     record(startEvent())
     return RemoteScreens(
