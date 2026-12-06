@@ -4,6 +4,13 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-07
+
+### Changed
+
+- iOS and Android: a remote `paywall` screen is no longer opened when no product of its offering could be loaded. The screen records `screen_failed` with the new reason `no_products` and the next screen in its `fallback` chain is tried, ending in the app's own paywall. Inline screens still open without asking for products. The common catalog is version 8.
+- Swift: `RemoteScreenFailure` has the new case `noProducts`; Kotlin: `ScreenFailure` has `NO_PRODUCTS`. A `switch` over every case needs the new one.
+
 ## [0.14.1] - 2026-12-07
 
 ### Added

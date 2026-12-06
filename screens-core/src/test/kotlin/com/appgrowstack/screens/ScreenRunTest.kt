@@ -34,6 +34,7 @@ class ScreenRunTest {
     private val refA = ScreenBundleRef("a", shaA, ScreenKind.PAYWALL, script, "b", "0.1.0")
     private val decider = FakeScreenDecider(mapOf("locked" to ScreenDecision.Show("c1", refA, mapOf("a" to refA, "b" to refB), 3, offering = "o")))
     private val recorder = ScreenEventRecorder()
+    private val annual = ScreenProduct("p1", "pro.annual", "¥4,800", "year")
     private var now = 1_000L
     private val clock = object : Clock() {
         override fun getZone(): ZoneId = ZoneOffset.UTC
@@ -43,12 +44,12 @@ class ScreenRunTest {
 
     private suspend fun TestScope.screens(
         stored: Map<String, ByteArray> = mapOf(shaA to pageA, shaB to pageB),
-        store: ScreenStore = FakeScreenStore(),
+        store: ScreenStore = FakeScreenStore(products = mapOf("o" to listOf(annual))),
     ): RemoteScreens {
         val bundles = ScreenBundleStore(Files.createTempDirectory("run").toFile())
         bundles.prefetch(stored.keys.toList(), FakeScreenBundleSource(stored))
         return RemoteScreens(
-            decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL), emptySet())), bundles = bundles,
+            decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL, ScreenKind.FULLSCREEN), emptySet())), bundles = bundles,
             store = store, record = recorder.record, lang = { "ja" }, clock = clock, scope = backgroundScope,
         )
     }
@@ -141,9 +142,10 @@ class ScreenRunTest {
     }
 
     @Test
-    fun thePageLoadsBeforePricesArriveAndContextWaitsForThem() = runTest {
+    fun aScreenThatSellsNothingLoadsBeforePricesArriveAndContextWaitsForThem() = runTest {
+        val welcome = refA.copy(kind = ScreenKind.FULLSCREEN)
+        decider.decisions = mapOf("locked" to ScreenDecision.Show("c1", welcome, mapOf("a" to welcome, "b" to refB), 3, offering = "o"))
         val prices = CompletableDeferred<Unit>()
-        val annual = ScreenProduct("p1", "pro.annual", "¥4,800", "year")
         val store = object : ScreenStore by FakeScreenStore() {
             override suspend fun products(offering: String?): List<ScreenProduct> {
                 prices.await()

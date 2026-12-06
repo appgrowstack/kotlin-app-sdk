@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.14.1"
+    public const val VERSION: String = "0.15.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -268,7 +268,7 @@ public enum class ScreenCloseHow(public val wire: String) {
 }
 
 public enum class ScreenFailure(public val wire: String) {
-    HOST_TOO_OLD("host_too_old"), BUNDLE_MISSING("bundle_missing"), HASH_MISMATCH("hash_mismatch"), TIMEOUT("timeout"), BRIDGE_ERROR("bridge_error"),
+    HOST_TOO_OLD("host_too_old"), BUNDLE_MISSING("bundle_missing"), HASH_MISMATCH("hash_mismatch"), TIMEOUT("timeout"), BRIDGE_ERROR("bridge_error"), NO_PRODUCTS("no_products"),
 }
 
 public enum class ScreenArgType(public val wire: String) {

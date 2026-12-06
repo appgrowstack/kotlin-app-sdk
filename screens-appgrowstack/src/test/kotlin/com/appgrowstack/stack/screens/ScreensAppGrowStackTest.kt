@@ -13,6 +13,7 @@ import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenInput
 import com.appgrowstack.screens.ScreenKind
+import com.appgrowstack.screens.ScreenProduct
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPlacement
 import com.appgrowstack.screens.ScreenPresentationStyle
@@ -93,7 +94,7 @@ class ScreensAppGrowStackTest {
 
         val storage = MemoryAppGrowStackStorage(segments = """{"segments":[],"price_tier":"t4800","computed_at":"2026-12-10T00:00:00Z"}""")
         val stack = AppGrowStack("pk_x", installId = "A1", app = app, storage = storage, deviceId = "9774d56d682e549c")
-        val store = FakeScreenStore()
+        val store = FakeScreenStore(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year"))))
         val recorder = ScreenEventRecorder()
         val screens = stack.remoteScreens(
             engine = engine,
@@ -138,7 +139,7 @@ class ScreensAppGrowStackTest {
         val screens = stack.remoteScreens(
             engine = engine,
             placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("habit_name"))),
-            store = FakeScreenStore(),
+            store = FakeScreenStore(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year")))),
             directory = Files.createTempDirectory("screens").toFile(),
             record = recorder.record,
         )

@@ -99,6 +99,26 @@ class RemoteScreensTest {
     }
 
     @Test
+    fun aPaywallWithoutProductsIsNeverOpenedAndEndsInTheApp() = runTest {
+        store.products = emptyMap()
+        assertEquals(ScreenOpen.Skipped, screens(stored()).open("locked_feature"))
+        assertEquals(
+            listOf("paywall_dark_gold_v1:no_products", "paywall_current_v1:no_products"),
+            recorder.events.map { "${it.params["screen"]!!.jsonPrimitive.content}:${it.params["reason"]!!.jsonPrimitive.content}" },
+        )
+    }
+
+    @Test
+    fun aPaywallWithoutProductsFallsBackToAScreenThatSellsNothing() = runTest {
+        store.products = emptyMap()
+        val welcome = currentRef.copy(kind = ScreenKind.FULLSCREEN)
+        decider.decisions = mapOf("locked_feature" to show().copy(screens = mapOf(welcome.id to welcome, darkRef.id to darkRef)))
+        val plan = assertIs<ScreenOpen.Ready>(screens(stored()).open("locked_feature")).plan
+        assertEquals("paywall_current_v1", plan.screen.id)
+        assertEquals(listOf(JsonPrimitive("no_products")), recorder.events.map { it.params["reason"] })
+    }
+
+    @Test
     fun aTimedOutScreenFallsBackOnceAndNeverLoops() = runTest {
         val screens = screens(stored())
         val first = assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan

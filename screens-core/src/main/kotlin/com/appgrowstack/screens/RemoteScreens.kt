@@ -135,9 +135,13 @@ public class RemoteScreens(
             } else {
                 when (val opened = bundles.open(screen.sha256)) {
                     is ScreenBundleOpen.Failed -> opened.reason
-                    is ScreenBundleOpen.Ready -> return@withContext ScreenOpen.Ready(
-                        ScreenPlan(spec, decision, screen, opened.file, products, facts, registeredAtMs, clock.millis(), tried, source),
-                    )
+                    is ScreenBundleOpen.Ready -> if (screen.kind == ScreenKind.PAYWALL && products.await().isEmpty()) {
+                        ScreenFailure.NO_PRODUCTS
+                    } else {
+                        return@withContext ScreenOpen.Ready(
+                            ScreenPlan(spec, decision, screen, opened.file, products, facts, registeredAtMs, clock.millis(), tried, source),
+                        )
+                    }
                 }
             }
             record(ScreenEvents.failed(screen.id, failure))

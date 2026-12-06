@@ -372,6 +372,7 @@ public final class com/appgrowstack/screens/ScreenFailure : java/lang/Enum {
 	public static final field BUNDLE_MISSING Lcom/appgrowstack/screens/ScreenFailure;
 	public static final field HASH_MISMATCH Lcom/appgrowstack/screens/ScreenFailure;
 	public static final field HOST_TOO_OLD Lcom/appgrowstack/screens/ScreenFailure;
+	public static final field NO_PRODUCTS Lcom/appgrowstack/screens/ScreenFailure;
 	public static final field TIMEOUT Lcom/appgrowstack/screens/ScreenFailure;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getWire ()Ljava/lang/String;
