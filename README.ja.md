@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.2")
 }
 ```
 
@@ -43,7 +43,7 @@ dependencies {
 | 問い合わせ | `support-core` | [docs/support.ja.md](docs/support.ja.md) |
 | リンク | `links-core` | [docs/links.ja.md](docs/links.ja.md) |
 | お知らせ | `notices-core`・`notices-compose` | [docs/notices.ja.md](docs/notices.ja.md) |
-| 通知 | `notifications-core`・`notifications-android` | [docs/notifications.ja.md](docs/notifications.ja.md) |
+| 通知 | `notifications-core`・`notifications-android`・`notifications-firebase` | [docs/notifications.ja.md](docs/notifications.ja.md) |
 | 評価 | `review-core`・`review-android` | [docs/review.ja.md](docs/review.ja.md) |
 | 計測 | `analytics-core` | [docs/analytics.ja.md](docs/analytics.ja.md) |
 | AppGrowStackのコネクタ | `appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`notices-appgrowstack`・`notifications-appgrowstack`・`screens-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |

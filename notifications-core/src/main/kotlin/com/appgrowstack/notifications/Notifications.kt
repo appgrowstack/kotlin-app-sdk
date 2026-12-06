@@ -5,7 +5,7 @@ import java.util.TimeZone
 
 public object NotificationsSdk {
     public const val NAME: String = "kotlin-app-notifications"
-    public const val VERSION: String = "0.13.1"
+    public const val VERSION: String = "0.13.2"
 }
 
 public enum class NotificationAuthorization(public val wire: String) {

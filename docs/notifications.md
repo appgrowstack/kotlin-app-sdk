@@ -14,7 +14,14 @@ schedule local notifications and report opened pushes.
   locale, app version, permission) through the `send` you pass, only when something changed, and
   only for a signed-in account. `signOut()` unregisters the token. A failed send is tried again on
   the next `refresh()`. The token comes from the `fetchToken` you pass (for example Firebase
-  Messaging) and from `didReceiveToken(token)`
+  Messaging) and from `didReceiveToken(token)`. The JSON (`NotificationCodec.json`) carries
+  `"platform": "android"` so the server can tell an FCM token from an APNs token
+- **Firebase Cloud Messaging.** `FirebasePush` (`notifications-firebase`) gives the FCM token with
+  `FirebasePush.token()`. `FirebasePush.install(...)` makes the `push` channel and hands new tokens to
+  `NotificationRegistration.didReceiveToken`. Its `FirebasePushService` shows a push that arrives while
+  the app is open, with the push's `data` (`send_id`, `route`) as extras of the intent it opens. A push
+  that arrives while the app is closed is shown by Android on the same channel. The app needs
+  `google-services.json` and the Google services Gradle plugin
 - **Kept in a file.** `FileRegistrationStore` and `FilePendingOpenStore` write a temporary file and
   move it over the old one
 - **Local notifications.** `AlarmLocalNotifications` replaces the whole schedule with
@@ -39,10 +46,13 @@ class App : Application() {
             store = FileRegistrationStore(filesDir),
             context = { DeviceContext.current(BuildConfig.VERSION_NAME) },
             permission = permission,
-            fetchToken = { FirebaseMessaging.getInstance().token.await() },
+            fetchToken = { FirebasePush.token() },
             send = { device -> api.registerDevice(device) },
             unregister = { token -> api.unregisterDevice(token) },
         )
+        FirebasePush.install(this, registration, PushChannel(getString(R.string.push)), R.drawable.ic_stat_reminder) {
+            Intent(this, MainActivity::class.java)
+        }
         reminders = AlarmLocalNotifications.install(
             context = this,
             channel = LocalNotificationChannel("reminders", getString(R.string.reminders)),
@@ -71,4 +81,5 @@ lifecycleScope.launch {
 | `LocalNotification`, `LocalNotificationScheduler` | A local notification and `replace(all)`. `AlarmLocalNotifications` and `RecordingLocalNotificationScheduler` |
 | `NotificationOpen`, `PayloadKeys` | The `send_id` and `route` of an opened notification. `NotificationOpen.of(data)` and `intent.notificationOpen()` |
 | `NotificationOpens` | Reports opens and keeps the failed ones (`FilePendingOpenStore`) |
+| `FirebasePush`, `PushChannel`, `FirebasePushService` (`notifications-firebase`) | The FCM token, the `push` channel, new tokens and pushes that arrive while the app is open |
 | `stack.notificationOpens(store)` (`notifications-appgrowstack`) | `NotificationOpens` that sends to `POST /v1/notify/opened` |

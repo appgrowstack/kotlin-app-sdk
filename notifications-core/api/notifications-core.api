@@ -123,6 +123,7 @@ public final class com/appgrowstack/notifications/NotificationAuthorization$Comp
 
 public final class com/appgrowstack/notifications/NotificationCodec {
 	public static final field INSTANCE Lcom/appgrowstack/notifications/NotificationCodec;
+	public static final field PLATFORM Ljava/lang/String;
 	public final fun decode (Ljava/lang/String;)Ljava/util/List;
 	public final fun encode (Ljava/util/List;)Ljava/lang/String;
 	public final fun json (Lcom/appgrowstack/notifications/DeviceRegistration;)Lkotlinx/serialization/json/JsonObject;

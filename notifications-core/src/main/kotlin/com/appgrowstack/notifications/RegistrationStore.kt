@@ -92,8 +92,11 @@ public class FilePendingOpenStore(directory: File) : PendingOpenStore {
 }
 
 public object NotificationCodec {
+    public const val PLATFORM: String = "android"
+
     public fun json(registration: DeviceRegistration): JsonObject = JsonObject(mapOf(
         "token" to (registration.token?.let(::JsonPrimitive) ?: JsonNull),
+        "platform" to JsonPrimitive(PLATFORM),
         "tz" to JsonPrimitive(registration.timeZone),
         "locale" to JsonPrimitive(registration.locale),
         "appVersion" to JsonPrimitive(registration.appVersion),

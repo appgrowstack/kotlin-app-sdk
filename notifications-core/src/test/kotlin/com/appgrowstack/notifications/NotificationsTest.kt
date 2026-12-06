@@ -127,4 +127,15 @@ class NotificationsTest {
         assertEquals(all, NotificationCodec.decode(NotificationCodec.encode(all)))
         assertEquals(emptyList(), NotificationCodec.decode("{broken"))
     }
+
+    @Test
+    fun registrationJsonSaysAndroidForTheServer() {
+        val registration = DeviceRegistration("fcm:token", "Asia/Tokyo", "ja-JP", "3.3.4", NotificationAuthorization.AUTHORIZED)
+        val json = NotificationCodec.json(registration)
+        assertEquals(
+            """{"token":"fcm:token","platform":"android","tz":"Asia/Tokyo","locale":"ja-JP","appVersion":"3.3.4","authorization":"authorized"}""",
+            json.toString(),
+        )
+        assertEquals(registration, NotificationCodec.registration(json))
+    }
 }

@@ -4,6 +4,16 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-06
+
+### Added
+
+- Kotlin: `notifications-firebase` gets the device's Firebase Cloud Messaging token for `NotificationRegistration`. `FirebasePush.token()` reads the token, `FirebasePush.install(context, registration, PushChannel(name), smallIcon, open)` makes the `push` channel and hands new tokens to `didReceiveToken`, and `FirebasePushService` shows a push that arrives while the app is open, with its `data` (`send_id`, `route`) as extras of the intent it opens.
+
+### Changed
+
+- Kotlin: `NotificationCodec.json(registration)` adds `"platform": "android"`, so the app's server can register the token with notify as an FCM token instead of an APNs token.
+
 ## [0.13.1] - 2026-12-06
 
 ### Fixed

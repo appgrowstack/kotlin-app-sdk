@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.13.2")
 }
 ```
 
@@ -43,7 +43,7 @@ dependencies {
 | Support | `support-core` | [docs/support.md](docs/support.md) |
 | Links | `links-core` | [docs/links.md](docs/links.md) |
 | Notices | `notices-core`, `notices-compose` | [docs/notices.md](docs/notices.md) |
-| Notifications | `notifications-core`, `notifications-android` | [docs/notifications.md](docs/notifications.md) |
+| Notifications | `notifications-core`, `notifications-android`, `notifications-firebase` | [docs/notifications.md](docs/notifications.md) |
 | Review | `review-core`, `review-android` | [docs/review.md](docs/review.md) |
 | Analytics | `analytics-core` | [docs/analytics.md](docs/analytics.md) |
 | AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `notices-appgrowstack`, `notifications-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
