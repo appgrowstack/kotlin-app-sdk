@@ -11,6 +11,10 @@ import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import com.appgrowstack.screens.ScreenBundleStore
 import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenFallbackReason
+import com.appgrowstack.screens.ScreenHeldMiss
+import com.appgrowstack.screens.ScreenPresented
+import com.appgrowstack.screens.ScreenRender
 import com.appgrowstack.screens.ScreenInput
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenProduct
@@ -152,5 +156,15 @@ class ScreensAppGrowStackTest {
         assertEquals(JsonPrimitive("price"), exposed["surface"])
         assertEquals(JsonPrimitive("pricing.tier"), exposed["key"])
         assertNull(recorder.named("screen_shown").single().params["variant"])
+    }
+
+    @Test
+    fun everyWayAScreenIsPresentedReachesTheCampaign() {
+        for (render in ScreenRender.entries) assertEquals(render.code, ScreenPresented("a", render, ScreenHeldMiss.NONE, 0, 0).toCampaign().render.code)
+        for (miss in ScreenHeldMiss.entries) assertEquals(miss.code, ScreenPresented("a", ScreenRender.OPENED, miss, 0, 0).toCampaign().miss.code)
+        for (reason in ScreenFallbackReason.entries) {
+            val presented = ScreenPresented("a", ScreenRender.FALLBACK, ScreenHeldMiss.NOT_PREPARED, 0, 0, fallbackReason = reason)
+            assertEquals(reason.code, presented.toCampaign().fallbackReason?.code)
+        }
     }
 }

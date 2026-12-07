@@ -4,6 +4,30 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-07
+
+### Added
+
+- iOS and Android: the web view of a remote screen is held per screen content, language and Offering (up to three) and is not thrown away after it is shown. Closing it pauses the page and sends `{push: "reset"}`; the next tap shows the same page again without loading. Another placement with the same screen uses the same page, and its `screen_shown` carries that placement, campaign, price tier and set version. New facts or prices go to the page as `{push: "update", context}` instead of a reload. The visible screens and then the most shown are kept; screens are dropped on low memory and when a new set changes their content.
+- iOS and Android: the page's values are in `window.agsScreenContext` before its script runs, so the page draws prices on its first frame.
+- iOS and Android: a tap opens the sheet at once. A page that is not `ready` within 300 ms after the sheet starts is closed and the app's own paywall is shown (`skipped`); the page stays held. `campaign_presented` has the new `fallback_reason` (`not_ready`, `failed` or `no_presenter`) when `render` is `fallback`.
+- Swift: `AppGrowStackRemoteScreens.visible(_:source:facts:)`, `RemoteScreenHost.visible(_:source:facts:)`, `hold(_:)`, `visibleResolver`, `heldKeys`, `dropHeld()`, `dropStale(keeping:)`, the SwiftUI modifier `.remoteScreenVisible(_:source:facts:)`, `RemoteScreenHeld`, `RemoteScreenHeldKey`, `RemoteScreenHeldMiss`, `RemoteScreenFallbackReason`, `RemoteScreenHostInput.update` and `.reset`, `RemoteScreenHostPush`, `RemoteScreenRun.waitReady(untilMs:)`, `update(facts:products:)`, `reset()` and `RemoteScreenSurface.pause()`. `CampaignScreenPresented.FallbackReason`.
+- Kotlin: `RemoteScreens.visible(placement, facts, source)`, `heldKeys`, `dropHeld()`, `dropStale(keeping)`, `awaitReady(presentation)` (called by `RemoteScreenHost`), `NOT_READY_WAIT_MILLIS`, the composable `RemoteScreenVisible(screens, placement, facts, source)`, `ScreenHeld`, `ScreenHeldKey`, `ScreenHeldMiss`, `ScreenFallbackReason`, `ScreenInput.Update` and `Reset`, `ScreenPush`, `ScreenStep.push`, `ScreenRun.waitReady(untilMs)`, `update(facts, products)`, `context()`, `isReady`, `isDone`, and `ScreenSurface.deliver(message)`, `pause()` and `isGone`. `ScreenPresented.fallbackReason` and `CampaignScreenPresented.FallbackReason`.
+- Android: a held `ScreenWebView` keeps `RENDERER_PRIORITY_IMPORTANT` while it is not visible, and the SDK does not call `onPause` or `pauseTimers` on it, so the page keeps running off screen.
+
+### Changed
+
+- iOS and Android: the bridge no longer has the `context` method; a page that calls it gets `unknown_method`. Read `window.agsScreenContext` instead.
+- iOS and Android: `ready_ms` in `screen_shown` and the ready time-out count from the last `reset` of the page.
+- Kotlin: `ScreenPresentation` has `run` instead of `prepared`, and a tap with no `RemoteScreenHost` in the composition answers `skipped` at once. A screen whose products are still loading gets them as an `update` push.
+- Android: a `ScreenWebView` needs the `DOCUMENT_START_SCRIPT` feature as well as `WEB_MESSAGE_LISTENER`; without it the screen falls back.
+
+### Removed
+
+- iOS and Android: `miss` no longer has `expired`; a held screen is not dropped by age.
+- Swift: `prepare(_:source:facts:)`, `RemoteScreenHost.prepare(_:)`, `prepareResolver`, `preparedCount`, `dropPrepared()` and `dropPrepared(otherThan:)`, `.preparesRemoteScreen(_:source:facts:)`, `RemoteScreenPrepared`, `RemoteScreenPreparedKey` and `RemoteScreenPreparedMiss`.
+- Kotlin: `RemoteScreens.prepare`, `preparedCount`, `dropPrepared()` and `dropPrepared(otherThan)`, `RemoteScreens.ready`, `ScreenPresentation.prepared`, the composable `PrepareRemoteScreen`, `ScreenPrepared`, `ScreenPreparedKey` and `ScreenPreparedMiss`.
+
 ## [0.17.0] - 2026-12-07
 
 ### Added

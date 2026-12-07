@@ -1,6 +1,7 @@
 package com.appgrowstack.screens
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -22,6 +23,20 @@ public sealed interface ScreenInput {
     public data class Tick(override val atMs: Long) : ScreenInput
     public data class NativeClose(override val atMs: Long, val how: ScreenCloseHow) : ScreenInput
     public data class Broken(override val atMs: Long) : ScreenInput
+    public data class Update(override val atMs: Long, val facts: Map<String, JsonPrimitive>, val products: List<ScreenProduct>) : ScreenInput
+    public data class Reset(override val atMs: Long) : ScreenInput
+}
+
+public sealed interface ScreenPush {
+    public val json: JsonObject
+
+    public data class Update(val context: JsonObject) : ScreenPush {
+        override val json: JsonObject get() = buildJsonObject { put("push", "update"); put("context", context) }
+    }
+
+    public data object Reset : ScreenPush {
+        override val json: JsonObject get() = buildJsonObject { put("push", "reset") }
+    }
 }
 
 public sealed interface ScreenEffect {
@@ -57,10 +72,11 @@ public data class ScreenStep(
     val phase: ScreenPhase,
     val paywallEvents: List<ScreenEvent> = emptyList(),
     val previous: ScreenPhase = phase,
+    val push: ScreenPush? = null,
 )
 
 public class ScreenSession(
-    public val plan: ScreenPlan,
+    plan: ScreenPlan,
     private val lang: String,
     private val region: String?,
     private val actions: Map<String, ScreenAction>,
@@ -69,7 +85,14 @@ public class ScreenSession(
     private val paywallNth: () -> Int = { 1 },
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    public val paywallId: String = ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    public var plan: ScreenPlan = plan
+        private set
+
+    public var paywallId: String = newPaywallId()
+        private set
+
+    public var startedAtMs: Long = 0
+        private set
 
     public var phase: ScreenPhase = ScreenPhase.LOADING
         private set
@@ -109,10 +132,11 @@ public class ScreenSession(
         effects.clear()
         events.clear()
         paywallEvents.clear()
+        var push: ScreenPush? = null
         val reply = when (input) {
             is ScreenInput.Message -> message(input)
             is ScreenInput.Tick -> {
-                if (phase == ScreenPhase.LOADING && input.atMs >= ScreenHostRules.READY_TIMEOUT_MILLIS) fail(ScreenFailure.TIMEOUT)
+                if (phase == ScreenPhase.LOADING && input.atMs - startedAtMs >= ScreenHostRules.READY_TIMEOUT_MILLIS) fail(ScreenFailure.TIMEOUT)
                 null
             }
             is ScreenInput.Broken -> {
@@ -123,8 +147,25 @@ public class ScreenSession(
                 if (phase == ScreenPhase.LOADING || phase == ScreenPhase.SHOWN) close(input.atMs, input.how)
                 null
             }
+            is ScreenInput.Update -> {
+                plan = plan.copy(facts = input.facts, products = CompletableDeferred(input.products))
+                if (phase == ScreenPhase.LOADING || phase == ScreenPhase.SHOWN) push = ScreenPush.Update(context())
+                null
+            }
+            is ScreenInput.Reset -> {
+                if (phase == ScreenPhase.CLOSED) {
+                    phase = ScreenPhase.LOADING
+                    startedAtMs = input.atMs
+                    shownAt = 0
+                    lastProduct = null
+                    paywallShownLater = false
+                    paywallId = newPaywallId()
+                    push = ScreenPush.Reset
+                }
+                null
+            }
         }
-        return ScreenStep(reply, effects.toList(), events.toList(), phase, paywallEvents.toList(), previous)
+        return ScreenStep(reply, effects.toList(), events.toList(), phase, paywallEvents.toList(), previous, push)
     }
 
     private suspend fun message(input: ScreenInput.Message): String {
@@ -150,7 +191,6 @@ public class ScreenSession(
 
     private suspend fun call(method: String, args: JsonObject, at: Long): JsonElement = when (method) {
         "ready" -> ready(args, at)
-        "context" -> context()
         "purchase" -> purchase(args, at)
         "restore" -> restore(at)
         "close" -> {
@@ -186,7 +226,7 @@ public class ScreenSession(
         val range = plan.placement.inlineHeight
         val height = range?.let { (asked ?: it.min).coerceIn(it.min, it.max) }
         effects += ScreenEffect.Show(height)
-        events += ScreenEvents.shown(plan, at)
+        events += ScreenEvents.shown(plan, at - startedAtMs)
         if (isPaywall) {
             if (holding) paywallShownLater = true else paywallEvents += ScreenEvents.paywallShown(plan, paywallId, paywallNth())
         }
@@ -201,12 +241,26 @@ public class ScreenSession(
         return listOf(ScreenEvents.paywallShown(plan, paywallId, paywallNth()))
     }
 
-    public suspend fun context(): JsonObject {
-        val products = plan.products.await()
+    internal fun retarget(next: ScreenPlan) {
+        plan = next
+    }
+
+    public suspend fun changes(facts: Map<String, JsonPrimitive>, products: List<ScreenProduct>): Boolean =
+        screenFacts(facts) != screenFacts(plan.facts) || products != plan.products.await()
+
+    private fun screenFacts(facts: Map<String, JsonPrimitive>) = facts.filterKeys { it in plan.screen.facts }
+
+    public suspend fun context(): JsonObject = context(plan.products.await())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public fun contextNow(): JsonObject = context(if (plan.products.isCompleted) plan.products.getCompleted() else emptyList())
+
+    private fun context(products: List<ScreenProduct>): JsonObject {
+        val plan = plan
         return buildJsonObject {
             put("lang", lang)
             put("region", region)
-            put("facts", JsonObject(plan.facts.filterKeys { it in plan.screen.facts }))
+            put("facts", JsonObject(screenFacts(plan.facts)))
             put("products", JsonArray(products.map { it.toJson() }))
             put("placement", plan.placement.name)
             put("screen", plan.screen.id)
@@ -330,9 +384,11 @@ public class ScreenSession(
     }.toString()
 
     private companion object {
-        val METHODS = setOf("ready", "context", "purchase", "restore", "close", "action", "openURL", "haptic", "track")
+        val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track")
     }
 }
+
+private fun newPaywallId(): String = ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
 private fun JsonElement.stringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 

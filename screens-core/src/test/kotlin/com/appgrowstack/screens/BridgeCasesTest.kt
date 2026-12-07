@@ -23,7 +23,7 @@ class BridgeCasesTest {
     @Test
     fun everyBridgeCase() = runTest {
         val files = directory.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
-        assertEquals(16, files.size)
+        assertEquals(18, files.size)
         for (file in files) run(file)
     }
 
@@ -54,7 +54,53 @@ class BridgeCasesTest {
             setVersion = p.getValue("set_version").str().toInt(),
             priceTier = p.getValue("price_tier").strOrNull(),
         )
-        val products = setup.getValue("products").jsonArray.map { it.jsonObject }.map {
+        val products = products(setup.getValue("products"))
+        val facts = setup.getValue("facts").jsonObject.mapValues { it.value.jsonPrimitive }
+        val plan = ScreenPlan(placement, decision, screen, File(""), CompletableDeferred(products), facts, 0)
+        val manifest = setup.getValue("manifest").jsonObject
+        val actions = manifest.getValue("actions").jsonObject.mapValues { (_, action) ->
+            ScreenAction(action.jsonObject.getValue("args").jsonObject.mapValues { (_, arg) ->
+                ScreenActionArg(ScreenArgType.of(arg.jsonObject.getValue("type").str())!!, arg.jsonObject.getValue("required").str().toBoolean())
+            })
+        }
+        val urlHosts = manifest.getValue("url_hosts").jsonArray.map { it.str() }.toSet()
+        val storeAnswers = setup.getValue("store").jsonObject
+        val store = FakeScreenStore(
+            purchaseResult = ScreenPurchaseResult.entries.first { it.wire == storeAnswers.getValue("purchase").str() },
+            restoreResult = ScreenRestoreResult.entries.first { it.wire == storeAnswers.getValue("restore").str() },
+        )
+        val session = ScreenSession(plan, setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store)
+        case["context"]?.let { assertEquals(it, session.context(), "${file.name} context") }
+
+        for ((index, stepJson) in case.getValue("steps").jsonArray.withIndex()) {
+            val input = stepJson.jsonObject.getValue("input").jsonObject
+            val expect = stepJson.jsonObject.getValue("expect").jsonObject
+            val at = input.getValue("at_ms").str().toLong()
+            val step = session.step(when (input.getValue("kind").str()) {
+                "message" -> ScreenInput.Message(at, input.getValue("message").str())
+                "tick" -> ScreenInput.Tick(at)
+                "reset" -> ScreenInput.Reset(at)
+                "update" -> ScreenInput.Update(
+                    at, input.getValue("facts").jsonObject.mapValues { it.value.jsonPrimitive }, products(input.getValue("products")),
+                )
+                else -> ScreenInput.NativeClose(at, ScreenCloseHow.entries.first { it.wire == input.getValue("how").str() })
+            })
+            val where = "${file.name} step $index"
+            val reply = expect.getValue("reply")
+            if (reply is JsonNull) assertEquals(null, step.reply, where) else assertEquals(withoutCampaignVariant(reply), Json.parseToJsonElement(step.reply!!), where)
+            assertEquals(expect["push"] ?: JsonNull, step.push?.json ?: JsonNull, "$where push")
+            assertEquals(expect.getValue("effects"), JsonArray(step.effects.map { it.toJson() }), where)
+            assertEquals(
+                withoutCampaignVariant(expect.getValue("events")),
+                JsonArray(step.events.map { JsonObject(mapOf("name" to JsonPrimitive(it.name), "props" to it.params)) }),
+                where,
+            )
+            assertEquals(expect.getValue("phase").str(), step.phase.wire, where)
+            assertTrue(step.paywallEvents.all { it.name.startsWith("paywall_") }, where)
+        }
+    }
+
+    private fun products(json: JsonElement): List<ScreenProduct> = json.jsonArray.map { it.jsonObject }.map {
             ScreenProduct(
                 packageId = it.getValue("package_id").str(),
                 productId = it.getValue("product_id").str(),
@@ -76,42 +122,4 @@ class BridgeCasesTest {
                 },
             )
         }
-        val facts = setup.getValue("facts").jsonObject.mapValues { it.value.jsonPrimitive }
-        val plan = ScreenPlan(placement, decision, screen, File(""), CompletableDeferred(products), facts, 0)
-        val manifest = setup.getValue("manifest").jsonObject
-        val actions = manifest.getValue("actions").jsonObject.mapValues { (_, action) ->
-            ScreenAction(action.jsonObject.getValue("args").jsonObject.mapValues { (_, arg) ->
-                ScreenActionArg(ScreenArgType.of(arg.jsonObject.getValue("type").str())!!, arg.jsonObject.getValue("required").str().toBoolean())
-            })
-        }
-        val urlHosts = manifest.getValue("url_hosts").jsonArray.map { it.str() }.toSet()
-        val storeAnswers = setup.getValue("store").jsonObject
-        val store = FakeScreenStore(
-            purchaseResult = ScreenPurchaseResult.entries.first { it.wire == storeAnswers.getValue("purchase").str() },
-            restoreResult = ScreenRestoreResult.entries.first { it.wire == storeAnswers.getValue("restore").str() },
-        )
-        val session = ScreenSession(plan, setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store)
-
-        for ((index, stepJson) in case.getValue("steps").jsonArray.withIndex()) {
-            val input = stepJson.jsonObject.getValue("input").jsonObject
-            val expect = stepJson.jsonObject.getValue("expect").jsonObject
-            val at = input.getValue("at_ms").str().toLong()
-            val step = session.step(when (input.getValue("kind").str()) {
-                "message" -> ScreenInput.Message(at, input.getValue("message").str())
-                "tick" -> ScreenInput.Tick(at)
-                else -> ScreenInput.NativeClose(at, ScreenCloseHow.entries.first { it.wire == input.getValue("how").str() })
-            })
-            val where = "${file.name} step $index"
-            val reply = expect.getValue("reply")
-            if (reply is JsonNull) assertEquals(null, step.reply, where) else assertEquals(withoutCampaignVariant(reply), Json.parseToJsonElement(step.reply!!), where)
-            assertEquals(expect.getValue("effects"), JsonArray(step.effects.map { it.toJson() }), where)
-            assertEquals(
-                withoutCampaignVariant(expect.getValue("events")),
-                JsonArray(step.events.map { JsonObject(mapOf("name" to JsonPrimitive(it.name), "props" to it.params)) }),
-                where,
-            )
-            assertEquals(expect.getValue("phase").str(), step.phase.wire, where)
-            assertTrue(step.paywallEvents.all { it.name.startsWith("paywall_") }, where)
-        }
-    }
 }

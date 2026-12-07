@@ -580,4 +580,20 @@ class CampaignEngineTest {
             h.recorder.named("campaign_presented").single().params,
         )
     }
+
+    @Test
+    fun aFallbackSaysWhyAndOnlyAFallbackDoes() = runTest {
+        val h = Harness()
+        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+            "a", CampaignScreenPresented.Render.FALLBACK, CampaignScreenPresented.Miss.NOT_PREPARED, registerMs = 30, decideMs = 45,
+            presentMs = 60, fallbackReason = CampaignScreenPresented.FallbackReason.NOT_READY,
+        ))
+        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+            "a", CampaignScreenPresented.Render.OPENED, CampaignScreenPresented.Miss.NONE, registerMs = 30, decideMs = 45,
+            fallbackReason = CampaignScreenPresented.FallbackReason.FAILED,
+        ))
+        val (fellBack, opened) = h.recorder.named("campaign_presented")
+        assertEquals(CampaignValue.of("not_ready"), fellBack.params["fallback_reason"])
+        assertNull(opened.params["fallback_reason"])
+    }
 }

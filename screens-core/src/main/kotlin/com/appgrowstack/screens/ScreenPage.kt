@@ -1,5 +1,7 @@
 package com.appgrowstack.screens
 
+import kotlinx.serialization.json.JsonObject
+
 public object ScreenPage {
     public const val ORIGIN: String = "https://appassets.androidplatform.net"
     public const val PREFIX: String = "/ags-screen/"
@@ -21,6 +23,14 @@ public object ScreenPage {
     public const val HOLD_STYLE: String = "<style id=\"$HOLD_ID\">*,*::before,*::after{animation-play-state:paused!important}</style>"
 
     public const val RESUME_SCRIPT: String = "(function(){var s=document.getElementById('$HOLD_ID');if(s){s.remove();}})();"
+
+    public const val PAUSE_SCRIPT: String = "(function(){if(document.getElementById('$HOLD_ID')){return;}var s=document.createElement('style');" +
+        "s.id='$HOLD_ID';s.textContent='*,*::before,*::after{animation-play-state:paused!important}';" +
+        "var put=function(){var r=document.documentElement;if(!r){return false;}r.appendChild(s);return true;};" +
+        "if(!put()){new MutationObserver(function(x,o){if(put()){o.disconnect();}}).observe(document,{childList:true});}})();"
+
+    public fun contextScript(context: JsonObject): String =
+        "Object.defineProperty(window,'agsScreenContext',{value:Object.freeze($context),writable:false,configurable:false});"
 
     public fun held(page: String): String = intoHead(page, HOLD_STYLE)
 

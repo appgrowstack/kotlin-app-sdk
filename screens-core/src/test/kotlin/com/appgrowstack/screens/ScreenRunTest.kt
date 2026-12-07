@@ -9,6 +9,7 @@ import com.appgrowstack.screens.testing.ScreenEventRecorder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
@@ -142,7 +143,7 @@ class ScreenRunTest {
     }
 
     @Test
-    fun aScreenThatSellsNothingLoadsBeforePricesArriveAndContextWaitsForThem() = runTest {
+    fun aScreenThatSellsNothingLoadsBeforePricesArriveAndGetsThemPushedLater() = runTest {
         val welcome = refA.copy(kind = ScreenKind.FULLSCREEN)
         decider.decisions = mapOf("locked" to ScreenDecision.Show("c1", welcome, mapOf("a" to welcome, "b" to refB), 3, offering = "o"))
         val prices = CompletableDeferred<Unit>()
@@ -152,11 +153,22 @@ class ScreenRunTest {
                 return listOf(annual)
             }
         }
-        val run = assertNotNull(screens(store = store).run(mapOf("a" to Behavior.Ready())))
+        val made = mutableListOf<FakeScreenSurface>()
+        assertNotNull(screens(store = store).run(mapOf("a" to Behavior.Ready()), made))
         assertFalse(prices.isCompleted)
+        assertEquals(JsonArray(emptyList()), made.single().context!!["products"])
         prices.complete(Unit)
+        testScheduler.runCurrent()
+        val push = made.single().pushes.single()
+        assertEquals(JsonPrimitive("update"), push["push"])
+        assertTrue(push["context"].toString().contains("pro.annual"))
+    }
+
+    @Test
+    fun thePageNoLongerAsksForItsValues() = runTest {
+        val run = assertNotNull(screens().run(mapOf("a" to Behavior.Ready())))
         val reply = run.receive("""{"id":2,"method":"context"}""", ScreenOrigin(true, ScreenPage.ORIGIN))
-        assertTrue(reply!!.contains("pro.annual"))
+        assertEquals("""{"id":2,"ok":false,"error":"unknown_method"}""", reply)
     }
 
     @Test

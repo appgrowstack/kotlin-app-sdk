@@ -2,6 +2,7 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
+import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.ScreenEventRecorder
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -54,7 +55,7 @@ class ScreenThreadsTest {
         return RemoteScreens(
             decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL))), bundles = bundles,
             store = store, record = recorder.record, lang = { "ja" }, onAction = onAction, callbacks = main,
-        )
+        ).apply { surfaces = { FakeScreenSurface(FakeScreenSurface.Behavior.Ready()) } }
     }
 
     @Test

@@ -54,6 +54,11 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
     @Volatile private var run: ScreenRun? = null
     @Volatile private var page: Pair<String, ByteArray>? = null
     @Volatile private var policy: String = ScreenHostRules.CONTENT_SECURITY_POLICY
+    private var replyTo: JavaScriptReplyProxy? = null
+    private val waiting = mutableListOf<String>()
+
+    override var isGone: Boolean = false
+        private set
 
     override var warm: Boolean = false
         internal set
@@ -62,7 +67,8 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         private set
     private var fitsContent = false
 
-    public val canBridge: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+    public val canBridge: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
+        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
 
     init {
         view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -94,6 +100,7 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         view.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         view.webViewClient = Client()
         view.webChromeClient = Chrome()
+        view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         val origins = setOf(ScreenPage.ORIGIN)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(view, ScreenPage.DOCUMENT_START_SCRIPT, origins)
@@ -114,7 +121,9 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         this.run = run
         if (!canBridge) return run.broken()
         val plan = run.plan
+        val context = run.context()
         scope.launch {
+            WebViewCompat.addDocumentStartJavaScript(view, ScreenPage.contextScript(context), setOf(ScreenPage.ORIGIN))
             val html = withContext(Dispatchers.IO) { plan.file.readText(Charsets.UTF_8) }
             policy = ScreenHostRules.contentSecurityPolicy(plan.screen.scriptSha256)
             page = plan.screen.sha256 to ScreenPage.page(html, insets).let { if (run.isHeld) ScreenPage.held(it) else it }.toByteArray(Charsets.UTF_8)
@@ -125,10 +134,27 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
     private fun onMessage(message: WebMessageCompat, origin: Uri, isMainFrame: Boolean, reply: JavaScriptReplyProxy) {
         val current = run ?: return
         val data = message.data ?: return
+        if (replyTo !== reply) {
+            replyTo = reply
+            val queued = waiting.toList()
+            waiting.clear()
+            queued.forEach { runCatching { reply.postMessage(it) } }
+        }
         scope.launch {
             val answer = current.receive(data, ScreenOrigin(isMainFrame, origin.toString())) ?: return@launch
             if (run === current) runCatching { reply.postMessage(answer) }
         }
+    }
+
+    override suspend fun deliver(message: String) {
+        withContext(Dispatchers.Main.immediate) {
+            val proxy = replyTo
+            if (proxy == null) waiting += message else runCatching { proxy.postMessage(message) }
+        }
+    }
+
+    override fun pause() {
+        view.evaluateJavascript(ScreenPage.PAUSE_SCRIPT, null)
     }
 
     override fun resume() {
@@ -204,6 +230,7 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            isGone = true
             run?.broken()
             return true
         }

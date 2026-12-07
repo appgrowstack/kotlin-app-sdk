@@ -106,6 +106,7 @@ public fun ScreenPresented.toCampaign(): CampaignScreenPresented = CampaignScree
     screen = screen,
     render = CampaignScreenPresented.Render.entries.first { it.code == render.code },
     miss = CampaignScreenPresented.Miss.entries.first { it.code == miss.code },
+    fallbackReason = fallbackReason?.let { reason -> CampaignScreenPresented.FallbackReason.entries.first { it.code == reason.code } },
     registerMs = registerMs,
     decideMs = decideMs,
     factsMs = factsMs,
@@ -158,6 +159,6 @@ public suspend fun RemoteScreens.prefetch(engine: CampaignEngine, source: Screen
     val hashes = engine.set?.screens?.values?.map { it.sha256 }?.toSet() ?: return emptySet()
     val kept = bundles.prefetch(hashes, source)
     bundles.prune(hashes)
-    engine.set?.let { dropPrepared(otherThan = it.version) }
+    if (engine.set != null) dropStale(keeping = hashes)
     return kept
 }

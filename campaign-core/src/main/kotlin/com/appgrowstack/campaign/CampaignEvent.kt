@@ -45,13 +45,15 @@ public data class CampaignScreenPresented(
     val readyMs: Long? = null,
     val presentMs: Long? = null,
     val presentedMs: Long? = null,
+    val fallbackReason: FallbackReason? = null,
 ) {
     public enum class Render(public val code: String) { PREPARED("prepared"), OPENED("opened"), FALLBACK("fallback") }
+
+    public enum class FallbackReason(public val code: String) { NOT_READY("not_ready"), FAILED("failed"), NO_PRESENTER("no_presenter") }
 
     public enum class Miss(public val code: String) {
         NONE("none"),
         KEY_MISMATCH("key_mismatch"),
-        EXPIRED("expired"),
         EVICTED("evicted"),
         STALE_SET("stale_set"),
         FAILED("failed"),
@@ -104,6 +106,8 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
                 "present_ms" to presented.presentMs,
                 "presented_ms" to presented.presentedMs,
             ).mapNotNull { (key, value) -> value?.let { key to CampaignValue.of(it) } }
+            val reason = presented.fallbackReason?.takeIf { presented.render == CampaignScreenPresented.Render.FALLBACK }
+                ?.let { mapOf("fallback_reason" to CampaignValue.of(it.code)) }.orEmpty()
             return CampaignEvent("campaign_presented", base(campaign, setVersion, placement) + mapOf(
                 "placement" to CampaignValue.of(placement),
                 "screen" to CampaignValue.of(presented.screen),
@@ -111,7 +115,7 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
                 "miss" to CampaignValue.of(presented.miss.code),
                 "register_ms" to CampaignValue.of(presented.registerMs),
                 "decide_ms" to CampaignValue.of(presented.decideMs),
-            ) + optional)
+            ) + reason + optional)
         }
 
         public fun tapped(campaign: String, setVersion: Int, trigger: String, target: String): CampaignEvent =

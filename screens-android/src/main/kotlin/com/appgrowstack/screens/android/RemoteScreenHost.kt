@@ -29,6 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -49,7 +54,6 @@ import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPage
-import com.appgrowstack.screens.ScreenResult
 import com.appgrowstack.screens.ScreenRun
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
@@ -89,45 +93,37 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
         screens.surfaces = { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
         val memory = object : ComponentCallbacks2 {
             override fun onTrimMemory(level: Int) {
-                if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) screens.dropPrepared()
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) screens.dropHeld()
             }
-            override fun onConfigurationChanged(newConfig: Configuration) = screens.dropPrepared()
+            override fun onConfigurationChanged(newConfig: Configuration) = screens.dropHeld()
             @Deprecated("Deprecated in Java")
-            override fun onLowMemory() = screens.dropPrepared()
+            override fun onLowMemory() = screens.dropHeld()
         }
         context.registerComponentCallbacks(memory)
         onDispose {
             screens.surfaces = null
             context.unregisterComponentCallbacks(memory)
-            screens.dropPrepared()
+            screens.dropHeld()
         }
     }
     val current = presentation ?: return
-    var loaded by remember(current) { mutableStateOf<ScreenRun?>(null) }
-
-    LaunchedEffect(current) {
-        val run = current.prepared ?: screens.load(current.plan) { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
-        if (run == null) {
-            screens.finish(current, ScreenResult.SKIPPED)
-        } else {
-            screens.ready(current, run)
-            run.onClose = { closeResult -> screens.finish(current, closeResult) }
-            loaded = run
-        }
-    }
-    DisposableEffect(current) { onDispose { loaded?.surface?.destroy() } }
-
-    val up = loaded ?: return
+    val up = current.run
+    var revealed by remember(current) { mutableStateOf(up.isReady) }
     val web = up.surface as ScreenWebView
     val screen = up.plan.screen
     val closeCorner = if (screens.closeCorner(up.plan) == ScreenClose.Corner.TOP_LEFT) AbsoluteAlignment.TopLeft else AbsoluteAlignment.TopRight
+    val shown by animateFloatAsState(if (revealed) 1f else 0f, tween(150), label = "remote-screen")
     val page: @Composable (Modifier) -> Unit = { modifier ->
-        AndroidView(factory = { web.detach(); web.view }, modifier = modifier)
+        AndroidView(factory = { web.detach(); web.view }, modifier = modifier.alpha(shown))
+    }
+    val reveal: CoroutineScope.() -> Unit = {
+        screens.sheetStarted(current)
+        launch { revealed = screens.awaitReady(current) }
     }
     if (screen.presentsAsSheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
         LaunchedEffect(up) {
-            screens.sheetStarted(current)
+            reveal()
             snapshotFlow { state.currentValue }.first { it == SheetValue.Expanded }
             screens.sheetUp(current)
         }
@@ -146,7 +142,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     } else {
         val full = screen.kind.needsCloseButton
         LaunchedEffect(up) {
-            screens.sheetStarted(current)
+            reveal()
             screens.sheetUp(current)
         }
         Dialog(
@@ -171,13 +167,13 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
 }
 
 @Composable
-public fun PrepareRemoteScreen(
+public fun RemoteScreenVisible(
     screens: RemoteScreens,
     placement: String,
     facts: Map<String, JsonPrimitive> = emptyMap(),
     source: String = placement,
 ) {
-    LaunchedEffect(screens, placement, facts, source) { screens.prepare(placement, facts, source) }
+    LaunchedEffect(screens, placement, facts, source) { screens.visible(placement, facts, source) }
 }
 
 @Composable

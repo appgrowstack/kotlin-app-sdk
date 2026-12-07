@@ -1,8 +1,6 @@
 package com.appgrowstack.screens
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -46,13 +44,14 @@ public enum class ScreenRender(public val code: String) { PREPARED("prepared"), 
 public data class ScreenPresented(
     val screen: String,
     val render: ScreenRender,
-    val miss: ScreenPreparedMiss,
+    val miss: ScreenHeldMiss,
     val registerMs: Long,
     val decideMs: Long,
     val factsMs: Long? = null,
     val readyMs: Long? = null,
     val presentMs: Long? = null,
     val presentedMs: Long? = null,
+    val fallbackReason: ScreenFallbackReason? = null,
 )
 
 internal class ScreenTrace(
@@ -61,34 +60,38 @@ internal class ScreenTrace(
     private val factsMs: Long?,
     private val decidedAtMs: Long,
     val render: ScreenRender,
-    val miss: ScreenPreparedMiss,
+    val miss: ScreenHeldMiss,
 ) {
     @Volatile var screen: String? = null
     @Volatile var readyAtMs: Long? = null
     @Volatile var presentAtMs: Long? = null
+    @Volatile var presentedAtMs: Long? = null
     val reported = AtomicBoolean(false)
 
     private fun since(at: Long?): Long? = at?.let { maxOf(0L, it - tapAtMs) }
 
-    fun presented(screen: String, render: ScreenRender, presentedAtMs: Long?): ScreenPresented = ScreenPresented(
+    fun presented(screen: String, render: ScreenRender, reason: ScreenFallbackReason? = null): ScreenPresented = ScreenPresented(
         screen = this.screen ?: screen,
         render = render,
         miss = miss,
         registerMs = registerMs,
         decideMs = maxOf(0L, decidedAtMs - tapAtMs),
         factsMs = factsMs,
-        readyMs = since(readyAtMs),
+        readyMs = if (render == ScreenRender.FALLBACK) null else since(readyAtMs),
         presentMs = since(presentAtMs),
-        presentedMs = since(presentedAtMs),
+        presentedMs = if (render == ScreenRender.FALLBACK) null else since(presentedAtMs),
+        fallbackReason = if (render == ScreenRender.FALLBACK) reason else null,
     )
 }
 
 public class ScreenPresentation internal constructor(
-    public val plan: ScreenPlan,
+    public val run: ScreenRun,
     internal val onResult: (ScreenResult) -> Unit,
-    public val prepared: ScreenRun? = null,
-    internal val trace: ScreenTrace? = null,
+    internal val trace: ScreenTrace,
+    internal val key: ScreenHeldKey,
+    internal val registeredAtMs: Long,
 ) {
+    public val plan: ScreenPlan get() = run.plan
     internal val finished = AtomicBoolean(false)
 }
 
@@ -111,19 +114,21 @@ public class RemoteScreens(
     public val placements: Map<String, ScreenPlacement> = placements.associateBy { it.name }
     private val paywallNth: () -> Int = paywallCount ?: AtomicInteger().let { shown -> { shown.incrementAndGet() } }
     private val presentingFlow = MutableStateFlow<ScreenPresentation?>(null)
-    private val prepared = ScreenPrepared<ScreenRun>()
-    private val preparing = ConcurrentHashMap<String, Job>()
+    private val held = ScreenHeld<ScreenRun>()
+    private val building = ConcurrentHashMap<ScreenHeldKey, CompletableDeferred<ScreenRun?>>()
 
     public val presenting: StateFlow<ScreenPresentation?> = presentingFlow.asStateFlow()
 
     @Volatile
     public var surfaces: ((ScreenPlan) -> ScreenSurface)? = null
 
-    public val preparedCount: Int get() = prepared.count
+    public val heldKeys: List<ScreenHeldKey> get() = held.keys
 
-    private data class Decided(val spec: ScreenPlacement, val decision: ScreenDecision.Show, val facts: Map<String, JsonPrimitive>) {
-        fun key(source: String) = ScreenPreparedKey(spec.name, source, decision, facts)
-    }
+    private data class Decided(val spec: ScreenPlacement, val decision: ScreenDecision.Show, val facts: Map<String, JsonPrimitive>)
+
+    private class Lent(val run: ScreenRun?, val render: ScreenRender, val miss: ScreenHeldMiss, val reason: ScreenFallbackReason? = null)
+
+    private fun key(decided: Decided): ScreenHeldKey = ScreenHeldKey(decided.decision.screen.sha256, lang(), decided.decision.offering)
 
     public fun register(
         placement: String,
@@ -139,111 +144,179 @@ public class RemoteScreens(
             val decided = if (presentingFlow.value != null) null else decided(placement, facts, decider::decide)
             if (decided == null) return@launch deliver(onResult, ScreenResult.SKIPPED)
             val decidedAt = clock.millis()
-            val taken = takePrepared(decided.key(source), registeredAt)
-            val ready = taken.item
+            val key = key(decided)
+            val lent = lend(decided, key, source, registeredAt)
             val trace = ScreenTrace(
                 tapAtMs = registeredAt - sinceTap,
                 registerMs = sinceTap,
                 factsMs = factsMs?.coerceAtLeast(0L),
                 decidedAtMs = decidedAt,
-                render = if (ready != null) ScreenRender.PREPARED else ScreenRender.OPENED,
-                miss = taken.miss,
+                render = lent.render,
+                miss = lent.miss,
             )
-            if (ready != null) trace.readyAtMs = clock.millis()
-            val plan = ready?.plan ?: (start(decided, source, registeredAt) as? ScreenOpen.Ready)?.plan
-            if (plan == null) {
-                reportFallback(decided.decision, decided.spec.name, trace, decided.decision.screen.id)
+            val run = lent.run
+            if (run == null) {
+                reportFallback(decided.decision, decided.spec.name, trace, decided.decision.screen.id, lent.reason ?: ScreenFallbackReason.FAILED)
                 return@launch deliver(onResult, ScreenResult.SKIPPED)
             }
-            val presentation = ScreenPresentation(plan, onResult, ready, trace)
+            val presentation = ScreenPresentation(run, onResult, trace, key, registeredAt)
+            run.onClose = { result -> finish(presentation, result) }
             if (!presentingFlow.compareAndSet(null, presentation)) {
-                ready?.let(::destroy)
-                reportFallback(decided.decision, decided.spec.name, trace, plan.screen.id)
+                run.onClose = {}
+                giveBack(run, key)
+                reportFallback(decided.decision, decided.spec.name, trace, run.plan.screen.id, ScreenFallbackReason.NO_PRESENTER)
                 deliver(onResult, ScreenResult.SKIPPED)
             }
         }
     }
 
-    public fun ready(presentation: ScreenPresentation, run: ScreenRun) {
-        val trace = presentation.trace ?: return
-        trace.screen = run.plan.screen.id
-        if (trace.readyAtMs == null) trace.readyAtMs = clock.millis()
+    private suspend fun lend(decided: Decided, key: ScreenHeldKey, source: String, registeredAt: Long): Lent {
+        building[key]?.await()
+        val lent = held.lend(key)
+        val item = lent.item
+        if (item != null && !item.isDone && !item.surface.isGone) {
+            item.retarget(decided.spec, decided.decision, source, registeredAt)
+            item.update(decided.facts, item.plan.products.await())
+            return Lent(item, ScreenRender.PREPARED, ScreenHeldMiss.NONE)
+        }
+        if (item != null) {
+            held.giveBack(key).forEach(::destroy)
+            held.remove(key, ScreenHeldMiss.FAILED)?.let(::destroy)
+        }
+        val miss = if (item == null) lent.miss else ScreenHeldMiss.FAILED
+        val make = surfaces ?: return Lent(null, ScreenRender.FALLBACK, miss, ScreenFallbackReason.NO_PRESENTER)
+        val run = open(decided, source, registeredAt, make, recordFailures = true)
+            ?: return Lent(null, ScreenRender.FALLBACK, miss, ScreenFallbackReason.FAILED)
+        held.lendNew(run, key).forEach(::destroy)
+        return Lent(run, ScreenRender.OPENED, miss)
+    }
+
+    private suspend fun open(decided: Decided, source: String, registeredAt: Long, make: (ScreenPlan) -> ScreenSurface, recordFailures: Boolean): ScreenRun? {
+        val hold = ScreenHold()
+        val plan = (start(decided, source, registeredAt, hold) as? ScreenOpen.Ready)?.plan
+        if (plan == null) {
+            if (recordFailures) hold.records.filterIsInstance<ScreenHold.Record.Event>().forEach { record(it.event) }
+            return null
+        }
+        return withContext(callbacks) {
+            val session = session(plan).also { it.holding = true }
+            ScreenRun(this@RemoteScreens, session, make(plan), scope, ScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs), hold)
+                .also { it.start() }
+        }
     }
 
     public fun sheetStarted(presentation: ScreenPresentation) {
-        val trace = presentation.trace ?: return
+        val trace = presentation.trace
         if (trace.presentAtMs == null) trace.presentAtMs = clock.millis()
     }
 
-    public fun sheetUp(presentation: ScreenPresentation) {
-        val trace = presentation.trace ?: return
-        report(presentation.plan, trace, trace.render, clock.millis())
+    public suspend fun awaitReady(presentation: ScreenPresentation): Boolean {
+        val run = presentation.run
+        val trace = presentation.trace
+        val deadline = (trace.presentAtMs ?: clock.millis()) + NOT_READY_WAIT_MILLIS
+        val ready = run.waitReady(deadline)
+        if (presentation.finished.get()) return false
+        if (!ready) {
+            reportFallback(presentation.plan.decision, presentation.plan.placement.name, trace, run.plan.screen.id, ScreenFallbackReason.NOT_READY)
+            finish(presentation, ScreenResult.SKIPPED)
+            return false
+        }
+        trace.screen = run.plan.screen.id
+        if (trace.readyAtMs == null) trace.readyAtMs = clock.millis()
+        run.reveal(presentation.registeredAtMs, prepared = trace.render == ScreenRender.PREPARED)
+        reportShown(presentation)
+        return true
     }
 
-    private fun reportFallback(decision: ScreenDecision.Show, placement: String, trace: ScreenTrace, screen: String) {
+    public fun sheetUp(presentation: ScreenPresentation) {
+        val trace = presentation.trace
+        if (trace.presentedAtMs == null) trace.presentedAtMs = clock.millis()
+        reportShown(presentation)
+    }
+
+    private fun reportShown(presentation: ScreenPresentation) {
+        val trace = presentation.trace
+        if (trace.readyAtMs == null || trace.presentedAtMs == null) return
+        report(presentation.plan, trace, trace.render, null)
+    }
+
+    private fun reportFallback(decision: ScreenDecision.Show, placement: String, trace: ScreenTrace, screen: String, reason: ScreenFallbackReason) {
         if (!trace.reported.compareAndSet(false, true)) return
-        val presented = trace.presented(screen, ScreenRender.FALLBACK, null)
+        val presented = trace.presented(screen, ScreenRender.FALLBACK, reason)
         scope.launch { runCatching { decider.presented(decision, placement, presented) } }
     }
 
-    private fun report(plan: ScreenPlan, trace: ScreenTrace, render: ScreenRender, presentedAtMs: Long?) {
+    private fun report(plan: ScreenPlan, trace: ScreenTrace, render: ScreenRender, reason: ScreenFallbackReason?) {
         if (!trace.reported.compareAndSet(false, true)) return
-        val presented = trace.presented(plan.screen.id, render, presentedAtMs)
+        val presented = trace.presented(plan.screen.id, render, reason)
         scope.launch { runCatching { decider.presented(plan.decision, plan.placement.name, presented) } }
     }
 
-    public fun prepare(
+    public fun visible(
         placement: String,
         facts: Map<String, JsonPrimitive> = emptyMap(),
         source: String = placement,
     ) {
-        if (preparing.containsKey(placement)) return
-        val job = scope.launch(start = CoroutineStart.LAZY) { prepareNow(placement, facts, source) }
-        if (preparing.putIfAbsent(placement, job) != null) return
-        job.invokeOnCompletion { preparing.remove(placement, job) }
-        job.start()
+        scope.launch { holdNow(placement, facts, source) }
     }
 
-    public fun dropPrepared() {
-        prepared.dropAll().forEach(::destroy)
+    public fun dropHeld() {
+        held.dropAll().forEach(::destroy)
     }
 
-    public fun dropPrepared(otherThan: Int) {
-        prepared.drop(otherThan).forEach(::destroy)
+    public fun dropStale(keeping: Set<String>) {
+        held.keepOnly(keeping).forEach(::destroy)
     }
 
-    internal suspend fun prepareNow(placement: String, facts: Map<String, JsonPrimitive>, source: String): ScreenRun? {
+    internal suspend fun holdNow(placement: String, facts: Map<String, JsonPrimitive>, source: String): ScreenRun? {
         val make = surfaces ?: return null
-        if (presentingFlow.value != null) return null
         val decided = decided(placement, facts, decider::peek) ?: return null
         if (decided.decision.screen.kind.isInline) return null
-        val key = decided.key(source)
-        if (prepared.has(key, clock.millis())) return null
-        val hold = ScreenHold()
-        val plan = (start(decided, source, clock.millis(), hold) as? ScreenOpen.Ready)?.plan
-        val run = plan?.let { withContext(callbacks) { load(it, make, hold) } }
-        if (run == null) {
-            prepared.failed(placement)
-            return null
+        val key = key(decided)
+        held.seen(key)
+        building[key]?.let { return it.await() }
+        held.item(key)?.let { run ->
+            if (held.isLent(key)) return run
+            if (!run.isDone && !run.surface.isGone) {
+                run.update(decided.facts, products(decided.decision))
+                return run
+            }
+            held.remove(key, ScreenHeldMiss.FAILED)?.let(::destroy)
         }
-        prepared.keep(run, key, clock.millis()).forEach(::destroy)
+        val built = CompletableDeferred<ScreenRun?>()
+        building.putIfAbsent(key, built)?.let { return it.await() }
+        val run = try {
+            open(decided, source, clock.millis(), make, recordFailures = false)
+        } catch (error: Throwable) {
+            built.complete(null)
+            building.remove(key, built)
+            throw error
+        }
+        if (run == null) {
+            held.remove(key, ScreenHeldMiss.FAILED)
+        } else {
+            held.keep(run, key).forEach(::destroy)
+            scope.launch {
+                if (!run.outcome() && held.item(key) === run && !held.isLent(key)) held.remove(key, ScreenHeldMiss.FAILED)?.let(::destroy)
+            }
+        }
+        built.complete(run)
+        building.remove(key, built)
         return run
     }
 
-    private suspend fun takePrepared(key: ScreenPreparedKey, registeredAt: Long): ScreenPrepared.Taken<ScreenRun> {
-        preparing[key.placement]?.join()
-        val taken = prepared.take(key, clock.millis())
-        taken.dropped.forEach(::destroy)
-        val run = taken.item ?: return taken
-        if (run.session.phase != ScreenPhase.SHOWN) {
-            destroy(run)
-            return ScreenPrepared.Taken(null, ScreenPreparedMiss.FAILED, emptyList())
-        }
-        run.reveal(registeredAt)
-        return taken
+    private suspend fun products(decision: ScreenDecision.Show): List<ScreenProduct> =
+        if (decision.screen.kind.isInline) emptyList() else runCatching { store.products(decision.offering) }.getOrDefault(emptyList())
+
+    private suspend fun giveBack(run: ScreenRun, key: ScreenHeldKey) {
+        run.reset()
+        val failed = run.isDone || run.surface.isGone
+        held.giveBack(key).forEach(::destroy)
+        if (failed && held.item(key) === run) held.remove(key, ScreenHeldMiss.FAILED)?.let(::destroy)
     }
 
     private fun destroy(run: ScreenRun) {
+        run.stop()
         onMain { run.surface.destroy() }
     }
 
@@ -278,23 +351,19 @@ public class RemoteScreens(
         return start(decided, source, registeredAtMs)
     }
 
-    public suspend fun fallback(plan: ScreenPlan): ScreenOpen = fallback(plan, null)
-
-    private suspend fun fallback(plan: ScreenPlan, hold: ScreenHold?): ScreenOpen {
+    public suspend fun fallback(plan: ScreenPlan): ScreenOpen {
         val next = plan.decision.screens[plan.screen.fallback] ?: return ScreenOpen.Skipped
-        return resolve(plan.placement, plan.source, plan.decision, next, plan.products, plan.facts, plan.registeredAtMs, plan.tried + plan.screen.id, hold)
+        return resolve(plan.placement, plan.source, plan.decision, next, plan.products, plan.facts, plan.registeredAtMs, plan.tried + plan.screen.id)
     }
 
-    public suspend fun load(first: ScreenPlan, surface: (ScreenPlan) -> ScreenSurface): ScreenRun? = load(first, surface, null)
-
-    private suspend fun load(first: ScreenPlan, surface: (ScreenPlan) -> ScreenSurface, hold: ScreenHold?): ScreenRun? {
+    public suspend fun load(first: ScreenPlan, surface: (ScreenPlan) -> ScreenSurface): ScreenRun? {
         var plan = first
         while (true) {
-            val session = session(plan).also { it.holding = hold != null }
-            val run = ScreenRun(this, session, surface(plan), scope, ScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs), hold)
+            val run = ScreenRun(this, session(plan), surface(plan), scope, ScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs))
             if (run.load()) return run
+            run.stop()
             run.surface.destroy()
-            plan = when (val next = fallback(plan, hold)) {
+            plan = when (val next = fallback(plan)) {
                 is ScreenOpen.Ready -> next.plan
                 ScreenOpen.Skipped -> return null
             }
@@ -307,11 +376,25 @@ public class RemoteScreens(
                 is ScreenHold.Record.Event -> record(held.event)
                 is ScreenHold.Record.Step -> {
                     val opened = held.session === shown && held.step.previous == ScreenPhase.LOADING && held.step.phase == ScreenPhase.SHOWN
-                    val step = if (opened) held.step.copy(paywallEvents = held.step.paywallEvents + paywall) else held.step
+                    val step = if (opened) {
+                        held.step.copy(events = held.step.events.map { retargeted(it, shown.plan) }, paywallEvents = held.step.paywallEvents + paywall)
+                    } else {
+                        held.step
+                    }
                     recordStep(held.session, step, timings)
                 }
             }
         }
+    }
+
+    private fun retargeted(event: ScreenEvent, plan: ScreenPlan): ScreenEvent {
+        if (event.name != "screen_shown") return event
+        return ScreenEvent(event.name, JsonObject(event.params + mapOf(
+            "placement" to JsonPrimitive(plan.placement.name),
+            "campaign" to JsonPrimitive(plan.decision.campaign),
+            "price_tier" to JsonPrimitive(plan.decision.priceTier),
+            "set_version" to JsonPrimitive(plan.decision.setVersion),
+        )))
     }
 
     private suspend fun resolve(
@@ -375,12 +458,17 @@ public class RemoteScreens(
     }
 
     public fun finish(presentation: ScreenPresentation, result: ScreenResult) {
-        presentation.trace?.let { trace ->
-            val render = if (result == ScreenResult.SKIPPED && trace.presentAtMs == null) ScreenRender.FALLBACK else trace.render
-            report(presentation.plan, trace, render, null)
+        val trace = presentation.trace
+        if (result == ScreenResult.SKIPPED && trace.readyAtMs == null) {
+            reportFallback(presentation.plan.decision, presentation.plan.placement.name, trace, presentation.plan.screen.id, ScreenFallbackReason.NO_PRESENTER)
+        } else {
+            report(presentation.plan, trace, trace.render, null)
         }
         presentingFlow.compareAndSet(presentation, null)
-        if (presentation.finished.compareAndSet(false, true)) deliver(presentation.onResult, result)
+        if (!presentation.finished.compareAndSet(false, true)) return
+        presentation.run.onClose = {}
+        deliver(presentation.onResult, result)
+        scope.launch { giveBack(presentation.run, presentation.key) }
     }
 
     internal fun act(name: String, args: JsonObject) {
@@ -389,5 +477,9 @@ public class RemoteScreens(
 
     private fun deliver(onResult: (ScreenResult) -> Unit, result: ScreenResult) {
         scope.launch(callbacks) { onResult(result) }
+    }
+
+    public companion object {
+        public const val NOT_READY_WAIT_MILLIS: Long = 300
     }
 }

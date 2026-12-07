@@ -1,5 +1,5 @@
 {
-  "description": "context で本人の値（画面の facts だけ）と商品を渡し、最初の ready で screen_shown（ready_ms は register から）・2回目の ready は何もしない・閉じると screen_closed",
+  "description": "ページの JS より前に置く値は本人の値（画面の facts だけ）と商品・context を呼ぶ古いページは unknown_method・最初の ready で screen_shown（ready_ms は作った時から）・2回目の ready は何もしない・閉じると screen_closed・reset で loading に戻り、次の ready で screen_shown（ready_ms は reset から）",
   "setup": {
     "plan": {
       "screen": "paywall_dark_gold_v1",
@@ -68,6 +68,33 @@
       "restore": "nothing"
     }
   },
+  "context": {
+    "lang": "ja",
+    "region": "JP",
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "placement": "locked_feature",
+    "screen": "paywall_dark_gold_v1"
+  },
   "steps": [
     {
       "input": {
@@ -78,34 +105,8 @@
       "expect": {
         "reply": {
           "id": 1,
-          "ok": true,
-          "result": {
-            "lang": "ja",
-            "region": "JP",
-            "facts": {
-              "habit_name": "読書",
-              "achieved_count": 12
-            },
-            "products": [
-              {
-                "package_id": "$rc_annual",
-                "product_id": "gohobi_premium_yearly",
-                "price": "¥6,000",
-                "price_per_month": "¥500",
-                "period": "year",
-                "has_intro_offer": false
-              },
-              {
-                "package_id": "$rc_monthly",
-                "product_id": "gohobi_premium_monthly",
-                "price": "¥1,500",
-                "period": "month",
-                "has_intro_offer": false
-              }
-            ],
-            "placement": "locked_feature",
-            "screen": "paywall_dark_gold_v1"
-          }
+          "ok": false,
+          "error": "unknown_method"
         },
         "effects": [],
         "events": [],
@@ -193,6 +194,56 @@
           }
         ],
         "phase": "closed"
+      }
+    },
+    {
+      "input": {
+        "kind": "reset",
+        "at_ms": 6000
+      },
+      "expect": {
+        "reply": null,
+        "push": {
+          "push": "reset"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "loading"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 6250,
+        "message": "{\"id\":5,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 5,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": null
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "locked_feature",
+              "campaign": "paywall_locked_feature",
+              "price_tier": null,
+              "ready_ms": 250,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
       }
     }
   ]

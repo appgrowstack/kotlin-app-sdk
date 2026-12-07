@@ -13,6 +13,9 @@ import com.appgrowstack.screens.ScreenProduct
 import com.appgrowstack.screens.ScreenPurchaseResult
 import com.appgrowstack.screens.ScreenRestoreResult
 import com.appgrowstack.screens.ScreenStore
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.CopyOnWriteArrayList
 
 public class FakeScreenDecider(
@@ -95,20 +98,30 @@ public class FakeScreenSurface(
         private set
     public var resumed: Int = 0
         private set
+    public var paused: Int = 0
+        private set
+    public var answersReset: Boolean = true
     public val replies: MutableList<String> = CopyOnWriteArrayList()
+    public val delivered: MutableList<String> = CopyOnWriteArrayList()
     public val opened: MutableList<String> = CopyOnWriteArrayList()
     public var run: ScreenRun? = null
         private set
+    public var context: JsonObject? = null
+        private set
+    private var readies = 0
+
+    public val pushes: List<JsonObject>
+        get() = delivered.mapNotNull { text -> (Json.parseToJsonElement(text) as? JsonObject)?.takeIf { "push" in it } }
 
     override suspend fun start(run: ScreenRun) {
         this.run = run
+        context = run.context()
         when (behavior) {
             is Behavior.Ready -> {
                 advance(stepMs)
                 run.pageLoaded()
                 advance(stepMs)
-                val message = behavior.height?.let { """{"id":1,"method":"ready","args":{"height":$it}}""" } ?: """{"id":1,"method":"ready"}"""
-                run.receive(message, ScreenOrigin(true, ScreenPage.ORIGIN))?.let { replies += it }
+                sendReady(run, behavior.height)
             }
             Behavior.Silent -> Unit
             Behavior.Broken -> run.broken()
@@ -116,8 +129,24 @@ public class FakeScreenSurface(
         }
     }
 
+    private suspend fun sendReady(run: ScreenRun, height: Double?) {
+        readies += 1
+        val message = height?.let { """{"id":$readies,"method":"ready","args":{"height":$it}}""" } ?: """{"id":$readies,"method":"ready"}"""
+        run.receive(message, ScreenOrigin(true, ScreenPage.ORIGIN))?.let { replies += it }
+    }
+
+    override suspend fun deliver(message: String) {
+        delivered += message
+        val current = run ?: return
+        val ready = behavior as? Behavior.Ready ?: return
+        if (!answersReset) return
+        val push = (Json.parseToJsonElement(message) as? JsonObject)?.get("push") as? JsonPrimitive
+        if (push?.content == "reset") sendReady(current, ready.height)
+    }
+
     public val haptics: MutableList<String> = CopyOnWriteArrayList()
 
+    override fun pause() { paused += 1 }
     override fun resume() { resumed += 1 }
     override fun openUrl(url: String) { opened += url }
     override fun haptic(kind: String) { haptics += kind }

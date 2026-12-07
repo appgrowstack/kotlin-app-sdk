@@ -20,7 +20,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   never show
 - **A narrow bridge.** `window.agsScreenHost`, a `WebMessageListener` open only to the bundle's origin
   in the main frame (no `addJavascriptInterface`). Messages are `{id, method, args}` and replies
-  `{id, ok, result | error}` with nine refusal codes. `purchase` sells only packages of the assigned
+  `{id, ok, result | error}` with nine refusal codes. The page's values (`lang`, `region`, the screen's facts,
+  the products, the placement and the screen) are in `window.agsScreenContext` before its script runs; new
+  values come as `{push: "update", context}` and a reused page gets `{push: "reset"}` after it is closed. `purchase` sells only packages of the assigned
   Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
   with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused)
 - **Offering by placement.** A placement listed in the set's `placement_offerings` sells that Offering
@@ -37,21 +39,28 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after
   `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
   `bridge_ms` and `ready_ms` (each since `register`) and `warm`
-- **Prepared before the tap.** `screens.prepare("home_trial", facts, source)`, or
-  `PrepareRemoteScreen(screens, "home_trial")` where the button that opens it is shown, peeks the campaign
-  (nothing recorded or counted) and loads the screen off screen up to `ready` with its CSS animations paused.
-  `RemoteScreenHost` must be in the composition, since it makes the WebView. A later `register` with the same
-  decision, facts and source shows it at once and starts the animations; anything else drops it and loads as
-  before. One per placement, two in all, dropped after three minutes, on low memory, on a configuration change
-  or on a new set. Nothing is recorded until it is shown: `screen_shown` then says `prepared: true`, `ready_ms`
-  counts from `register` to the prepared screen being taken, and the steps done before are `0`
+- **Held per screen.** `screens.visible("home_trial", facts, source)`, or
+  `RemoteScreenVisible(screens, "home_trial")` where the button that opens it is shown, peeks the campaign
+  (nothing recorded or counted) and loads the screen off screen with its CSS animations paused.
+  `RemoteScreenHost` must be in the composition, since it makes the WebView. The WebView is kept per screen
+  content, language and Offering, up to three, and stays after it is shown: closing it pauses the page and
+  sends `reset`, so the next tap shows it again without loading. Another placement with the same screen uses
+  the same page. New facts or prices are pushed with `update` instead of loading again. The visible ones and
+  then the most shown are kept; screens are dropped on low memory, on a configuration change and when a new
+  set changes their content. Nothing is recorded until it is shown: `screen_shown` then says `prepared: true`
+  and `ready_ms` counts from `register` to the screen being shown. The WebView keeps the default renderer
+  priority while it is off screen, and the SDK does not call `onPause` or `pauseTimers` on it, so a held page
+  keeps running
+- **No wait after the tap.** A tap opens the sheet at once. A page that is not `ready` within 300 ms after the
+  sheet starts is closed and your own paywall is shown instead (`skipped`); the page stays held for the next tap
 - **Timed from the tap.** `register(…, tappedAt = TimeSource.Monotonic.markNow(), factsMs = …)` takes the mark made
   when the person tapped and the milliseconds the app spent reading the facts. Each `register` that a campaign
   answers sends one `campaign_presented` through `ScreenDecider.presented`: the screen, `render` (`prepared`,
-  `opened` or `fallback`), `miss` (why nothing prepared was used: `none`, `key_mismatch`, `expired`, `evicted`,
-  `stale_set`, `failed` or `not_prepared`) and the milliseconds from the tap to `register`, the decision, the
-  screen being ready, the sheet starting and the sheet being up. `RemoteScreenHost` calls `ready`, `sheetStarted`
-  and `sheetUp`; a host of your own calls them too
+  `opened` or `fallback`), `miss` (why no held screen was used: `none`, `key_mismatch`, `evicted`,
+  `stale_set`, `failed` or `not_prepared`), for a fallback `fallback_reason` (`not_ready`, `failed` or
+  `no_presenter`) and the milliseconds from the tap to `register`, the decision, the
+  screen being ready, the sheet starting and the sheet being up. `RemoteScreenHost` calls `sheetStarted`,
+  `awaitReady` and `sheetUp`; a host of your own calls them too
 - **Native chrome.** Paywalls and full screens get a native close button over the page, at the top of
   the side the screen's `close` names (`start`: top left in left-to-right languages, top right in
   right-to-left ones; `end`: the other side; without `close`: top right); sheets use
@@ -92,11 +101,11 @@ screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.nam
 }
 ```
 
-Prepared before the tap.
+Held while the button is on screen.
 
 ```kotlin
 TrialPanel(onClick = { screens.register("home_trial", source = "home") })
-PrepareRemoteScreen(screens, "home_trial", source = "home")
+RemoteScreenVisible(screens, "home_trial", source = "home")
 ```
 
 ## API

@@ -45,18 +45,27 @@ public final class com/appgrowstack/screens/testing/FakeScreenStore : com/appgro
 public final class com/appgrowstack/screens/testing/FakeScreenSurface : com/appgrowstack/screens/ScreenSurface {
 	public fun <init> (Lcom/appgrowstack/screens/testing/FakeScreenSurface$Behavior;ZLkotlin/jvm/functions/Function1;J)V
 	public synthetic fun <init> (Lcom/appgrowstack/screens/testing/FakeScreenSurface$Behavior;ZLkotlin/jvm/functions/Function1;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun deliver (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun destroy ()V
+	public final fun getAnswersReset ()Z
 	public final fun getBehavior ()Lcom/appgrowstack/screens/testing/FakeScreenSurface$Behavior;
+	public final fun getContext ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getDelivered ()Ljava/util/List;
 	public final fun getDestroyed ()Z
 	public final fun getHaptics ()Ljava/util/List;
 	public final fun getOpened ()Ljava/util/List;
+	public final fun getPaused ()I
+	public final fun getPushes ()Ljava/util/List;
 	public final fun getReplies ()Ljava/util/List;
 	public final fun getResumed ()I
 	public final fun getRun ()Lcom/appgrowstack/screens/ScreenRun;
 	public fun getWarm ()Z
 	public fun haptic (Ljava/lang/String;)V
+	public fun isGone ()Z
 	public fun openUrl (Ljava/lang/String;)V
+	public fun pause ()V
 	public fun resume ()V
+	public final fun setAnswersReset (Z)V
 	public fun start (Lcom/appgrowstack/screens/ScreenRun;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

@@ -1,0 +1,244 @@
+{
+  "description": "reset は閉じた後だけ。表示の間は何もしない。reset の後は ready の待ちの上限を reset から数える",
+  "setup": {
+    "plan": {
+      "screen": "paywall_dark_gold_v1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "paywall",
+      "placement": "locked_feature",
+      "campaign": "paywall_locked_feature",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": null
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "secret_note": "x"
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "reset",
+        "at_ms": 100
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "loading"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 300,
+        "message": "{\"id\":1,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": null
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "locked_feature",
+              "campaign": "paywall_locked_feature",
+              "price_tier": null,
+              "ready_ms": 300,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "reset",
+        "at_ms": 400
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 3000,
+        "message": "{\"id\":2,\"method\":\"close\",\"args\":{\"how\":\"close_button\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "close",
+            "how": "close_button"
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_closed",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "seconds": 2,
+              "how": "close_button"
+            }
+          }
+        ],
+        "phase": "closed"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 3100,
+        "message": "{\"id\":3,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 3,
+          "ok": false,
+          "error": "closed"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "closed"
+      }
+    },
+    {
+      "input": {
+        "kind": "reset",
+        "at_ms": 4000
+      },
+      "expect": {
+        "reply": null,
+        "push": {
+          "push": "reset"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "loading"
+      }
+    },
+    {
+      "input": {
+        "kind": "tick",
+        "at_ms": 5400
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "loading"
+      }
+    },
+    {
+      "input": {
+        "kind": "tick",
+        "at_ms": 5500
+      },
+      "expect": {
+        "reply": null,
+        "effects": [
+          {
+            "do": "fallback",
+            "reason": "timeout"
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_failed",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "reason": "timeout"
+            }
+          }
+        ],
+        "phase": "failed"
+      }
+    },
+    {
+      "input": {
+        "kind": "reset",
+        "at_ms": 5600
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "failed"
+      }
+    }
+  ]
+}
