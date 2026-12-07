@@ -30,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -76,13 +79,31 @@ private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     val presentation by screens.presenting.collectAsState()
-    val current = presentation ?: return
     val insets = safeArea()
     val window = LocalWindowInfo.current.containerSize
+    val context = LocalContext.current.applicationContext
+    DisposableEffect(screens, webViews, insets, window) {
+        screens.surfaces = { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
+        val memory = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) screens.dropPrepared()
+            }
+            override fun onConfigurationChanged(newConfig: Configuration) = screens.dropPrepared()
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = screens.dropPrepared()
+        }
+        context.registerComponentCallbacks(memory)
+        onDispose {
+            screens.surfaces = null
+            context.unregisterComponentCallbacks(memory)
+            screens.dropPrepared()
+        }
+    }
+    val current = presentation ?: return
     var loaded by remember(current) { mutableStateOf<ScreenRun?>(null) }
 
     LaunchedEffect(current) {
-        val run = screens.load(current.plan) { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
+        val run = current.prepared ?: screens.load(current.plan) { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
         if (run == null) {
             screens.finish(current, ScreenResult.SKIPPED)
         } else {
@@ -134,6 +155,16 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
             }
         }
     }
+}
+
+@Composable
+public fun PrepareRemoteScreen(
+    screens: RemoteScreens,
+    placement: String,
+    facts: Map<String, JsonPrimitive> = emptyMap(),
+    source: String = placement,
+) {
+    LaunchedEffect(screens, placement, facts, source) { screens.prepare(placement, facts, source) }
 }
 
 @Composable

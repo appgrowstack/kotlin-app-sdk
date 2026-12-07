@@ -297,16 +297,27 @@ public class CampaignEngine(
     @Volatile
     public var preview: CampaignPreview = CampaignPreview.None
 
+    public suspend fun peek(placement: String): CampaignPlacementDecision {
+        prepare()
+        return mutex.withLock {
+            val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
+            val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
+            rule(placement, set, current).decision
+        }
+    }
+
+    private suspend fun rule(placement: String, set: CampaignSet, current: CampaignStoredState) =
+        CampaignRules.decidePlacement(
+            input(set, current, current.fetchedAt ?: clock.now(), ObservedEvent("placement", mapOf("placement" to CampaignValue.of(placement))), emptyList()),
+            placement,
+        ) { name -> facts[name]?.let { fact -> catching { fact.read() }.getOrNull() } }
+
     public suspend fun place(placement: String): CampaignPlacementDecision {
         prepare()
         return mutex.withLock {
             val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
             val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            val event = ObservedEvent("placement", mapOf("placement" to CampaignValue.of(placement)))
-            val input = input(set, current, current.fetchedAt ?: clock.now(), event, emptyList())
-            val result = CampaignRules.decidePlacement(input, placement) { name ->
-                facts[name]?.let { fact -> catching { fact.read() }.getOrNull() }
-            }
+            val result = rule(placement, set, current)
             var next = current
             result.records.forEach { next = report(it, next) }
             val now = clock.now()

@@ -77,6 +77,8 @@ public class ScreenSession(
     private val isPaywall = plan.screen.kind == ScreenKind.PAYWALL
     private var shownAt = 0L
     private var lastProduct: ScreenProduct? = null
+    internal var holding: Boolean = false
+    private var paywallShownLater = false
 
     private val effects = mutableListOf<ScreenEffect>()
     private val events = mutableListOf<ScreenEvent>()
@@ -185,8 +187,18 @@ public class ScreenSession(
         val height = range?.let { (asked ?: it.min).coerceIn(it.min, it.max) }
         effects += ScreenEffect.Show(height)
         events += ScreenEvents.shown(plan, at)
-        if (isPaywall) paywallEvents += ScreenEvents.paywallShown(plan, paywallId, paywallNth())
+        if (isPaywall) {
+            if (holding) paywallShownLater = true else paywallEvents += ScreenEvents.paywallShown(plan, paywallId, paywallNth())
+        }
         return JsonNull
+    }
+
+    internal fun reveal(at: Long): List<ScreenEvent> {
+        holding = false
+        if (phase == ScreenPhase.SHOWN) shownAt = at
+        if (!paywallShownLater) return emptyList()
+        paywallShownLater = false
+        return listOf(ScreenEvents.paywallShown(plan, paywallId, paywallNth()))
     }
 
     public suspend fun context(): JsonObject {

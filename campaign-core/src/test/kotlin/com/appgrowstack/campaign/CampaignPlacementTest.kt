@@ -97,6 +97,36 @@ class CampaignPlacementTest {
     }
 
     @Test
+    fun aPeekDecidesTheSameScreenWithoutRecordingOrCounting() = runTest {
+        val recorder = CampaignEventRecorder()
+        val engine = engine(set(lockedFeature), recorder = recorder)
+        engine.refresh()
+        val before = recorder.events.map { it.name }
+        val peeked = assertIs<CampaignPlacementDecision.Show>(engine.peek("locked_feature"))
+        assertEquals(peeked, engine.peek("locked_feature"))
+        assertEquals(before, recorder.events.map { it.name })
+        assertEquals(peeked, engine.place("locked_feature"))
+        assertEquals(1, recorder.events.count { it.name == "campaign_eligible" })
+    }
+
+    @Test
+    fun aPeekAtAHoldoutCountsNothing() = runTest {
+        val all = lockedFeature.replace("\"holdout\":null", "\"holdout\":[0,500]")
+        val heldOut = CampaignPlacementDecision.Skip(CampaignPlacementDecision.HELD_OUT, "paywall-locked-feature")
+        val person = (0 until 40).map { "user-$it" }.first { person ->
+            engine(set(all), person = person).let { it.refresh(); it.peek("locked_feature") == heldOut }
+        }
+        val recorder = CampaignEventRecorder()
+        val engine = engine(set(all), person = person, recorder = recorder)
+        engine.refresh()
+        val before = recorder.events.map { it.name }
+        assertEquals(heldOut, engine.peek("locked_feature"))
+        assertEquals(before, recorder.events.map { it.name })
+        assertEquals(heldOut, engine.place("locked_feature"))
+        assertEquals(1, recorder.events.count { it.name == "campaign_eligible" })
+    }
+
+    @Test
     fun aScreenFromAParamIsReadFromConfigAndExposedWhenShown() = runTest {
         val params = FakeCampaignParams(mapOf("paywall.screen" to CampaignValue.of("paywall_current_v1")))
         val engine = engine(set(fromParam), params = params)

@@ -448,6 +448,7 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public final fun observe (Ljava/lang/String;Ljava/util/Map;)V
 	public static synthetic fun observe$default (Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
 	public final fun offer (Lcom/appgrowstack/campaign/CampaignPlacement;)Lcom/appgrowstack/campaign/CampaignOffer;
+	public final fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun place (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun presentForDebug (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun receive (Lcom/appgrowstack/campaign/ObservedEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -21,7 +21,13 @@ public class FakeScreenDecider(
     public val shown: MutableList<String> = CopyOnWriteArrayList()
     public val closed: MutableList<Pair<String, Boolean>> = CopyOnWriteArrayList()
 
+    public val peeked: MutableList<String> = CopyOnWriteArrayList()
+
     override suspend fun decide(placement: String): ScreenDecision = decisions[placement] ?: ScreenDecision.Skip("no_campaign")
+    override suspend fun peek(placement: String): ScreenDecision {
+        peeked += placement
+        return decisions[placement] ?: ScreenDecision.Skip("no_campaign")
+    }
     override suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> {
         shown += decision.campaign
         return exposures
@@ -81,6 +87,8 @@ public class FakeScreenSurface(
 
     public var destroyed: Boolean = false
         private set
+    public var resumed: Int = 0
+        private set
     public val replies: MutableList<String> = CopyOnWriteArrayList()
     public val opened: MutableList<String> = CopyOnWriteArrayList()
     public var run: ScreenRun? = null
@@ -102,7 +110,10 @@ public class FakeScreenSurface(
         }
     }
 
+    public val haptics: MutableList<String> = CopyOnWriteArrayList()
+
+    override fun resume() { resumed += 1 }
     override fun openUrl(url: String) { opened += url }
-    override fun haptic(kind: String) {}
+    override fun haptic(kind: String) { haptics += kind }
     override fun destroy() { destroyed = true }
 }

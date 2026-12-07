@@ -58,7 +58,11 @@ public class CampaignScreenDecider(
     private val priceTier: () -> String? = { null },
     private val priceExposure: () -> ScreenEvent? = { null },
 ) : ScreenDecider {
-    override suspend fun decide(placement: String): ScreenDecision = when (val decision = engine.place(placement)) {
+    override suspend fun decide(placement: String): ScreenDecision = screen(placement, engine.place(placement))
+
+    override suspend fun peek(placement: String): ScreenDecision = screen(placement, engine.peek(placement))
+
+    private fun screen(placement: String, decided: CampaignPlacementDecision): ScreenDecision = when (val decision = decided) {
         is CampaignPlacementDecision.Skip -> ScreenDecision.Skip(decision.reason)
         is CampaignPlacementDecision.Show -> {
             val screen = decision.screen.toScreenBundle()
@@ -136,5 +140,6 @@ public suspend fun RemoteScreens.prefetch(engine: CampaignEngine, source: Screen
     val hashes = engine.set?.screens?.values?.map { it.sha256 }?.toSet() ?: return emptySet()
     val kept = bundles.prefetch(hashes, source)
     bundles.prune(hashes)
+    engine.set?.let { dropPrepared(otherThan = it.version) }
     return kept
 }

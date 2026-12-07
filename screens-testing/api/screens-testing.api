@@ -14,7 +14,9 @@ public final class com/appgrowstack/screens/testing/FakeScreenDecider : com/appg
 	public final fun getClosed ()Ljava/util/List;
 	public final fun getDecisions ()Ljava/util/Map;
 	public final fun getExposures ()Ljava/util/List;
+	public final fun getPeeked ()Ljava/util/List;
 	public final fun getShown ()Ljava/util/List;
+	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setDecisions (Ljava/util/Map;)V
 	public final fun setExposures (Ljava/util/List;)V
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -44,12 +46,15 @@ public final class com/appgrowstack/screens/testing/FakeScreenSurface : com/appg
 	public fun destroy ()V
 	public final fun getBehavior ()Lcom/appgrowstack/screens/testing/FakeScreenSurface$Behavior;
 	public final fun getDestroyed ()Z
+	public final fun getHaptics ()Ljava/util/List;
 	public final fun getOpened ()Ljava/util/List;
 	public final fun getReplies ()Ljava/util/List;
+	public final fun getResumed ()I
 	public final fun getRun ()Lcom/appgrowstack/screens/ScreenRun;
 	public fun getWarm ()Z
 	public fun haptic (Ljava/lang/String;)V
 	public fun openUrl (Ljava/lang/String;)V
+	public fun resume ()V
 	public fun start (Lcom/appgrowstack/screens/ScreenRun;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

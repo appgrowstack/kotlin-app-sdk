@@ -37,6 +37,14 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after
   `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
   `bridge_ms` and `ready_ms` (each since `register`) and `warm`
+- **Prepared before the tap.** `screens.prepare("home_trial", facts, source)`, or
+  `PrepareRemoteScreen(screens, "home_trial")` where the button that opens it is shown, peeks the campaign
+  (nothing recorded or counted) and loads the screen off screen up to `ready` with its CSS animations paused.
+  `RemoteScreenHost` must be in the composition, since it makes the WebView. A later `register` with the same
+  decision, facts and source shows it at once and starts the animations; anything else drops it and loads as
+  before. One per placement, two in all, dropped after three minutes, on low memory, on a configuration change
+  or on a new set. Nothing is recorded until it is shown: `screen_shown` then says `prepared: true`, `ready_ms`
+  counts from `register` to the prepared screen being taken, and the steps done before are `0`
 - **Native chrome.** Paywalls and full screens get a native close button over the page, at the top of
   the side the screen's `close` names (`start`: top left in left-to-right languages, top right in
   right-to-left ones; `end`: the other side; without `close`: top right); sheets use
@@ -75,6 +83,13 @@ setContent {
 screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name)), source = "limit") { result ->
     if (result == ScreenResult.SKIPPED) showOwnPaywall()
 }
+```
+
+Prepared before the tap.
+
+```kotlin
+TrialPanel(onClick = { screens.register("home_trial", source = "home") })
+PrepareRemoteScreen(screens, "home_trial", source = "home")
 ```
 
 ## API

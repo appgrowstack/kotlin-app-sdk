@@ -43,4 +43,12 @@ class ScreenPageTest {
         assertTrue(page.startsWith("<html><head><style>:root{--ags-safe-area-inset-top:24px;"))
         assertTrue(page.contains("--ags-safe-area-inset-bottom:16px"))
     }
+
+    @Test
+    fun aHeldPagePausesItsAnimationsUntilTheHoldIsTakenAway() {
+        val page = ScreenPage.held(ScreenPage.page("<!doctype html><html><head></head><body></body></html>", ScreenPage.Insets()))
+        assertTrue(page.startsWith("<!doctype html><html><head><style id=\"ags-hold\">"), page)
+        assertTrue(page.contains("animation-play-state:paused!important"))
+        assertTrue(ScreenPage.RESUME_SCRIPT.contains("getElementById('ags-hold')"))
+    }
 }

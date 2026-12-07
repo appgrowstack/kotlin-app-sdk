@@ -117,7 +117,7 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
         scope.launch {
             val html = withContext(Dispatchers.IO) { plan.file.readText(Charsets.UTF_8) }
             policy = ScreenHostRules.contentSecurityPolicy(plan.screen.scriptSha256)
-            page = plan.screen.sha256 to ScreenPage.page(html, insets).toByteArray(Charsets.UTF_8)
+            page = plan.screen.sha256 to ScreenPage.page(html, insets).let { if (run.isHeld) ScreenPage.held(it) else it }.toByteArray(Charsets.UTF_8)
             view.loadUrl(ScreenPage.url(plan.screen.sha256))
         }
     }
@@ -129,6 +129,10 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
             val answer = current.receive(data, ScreenOrigin(isMainFrame, origin.toString())) ?: return@launch
             if (run === current) runCatching { reply.postMessage(answer) }
         }
+    }
+
+    override fun resume() {
+        view.evaluateJavascript(ScreenPage.RESUME_SCRIPT, null)
     }
 
     override fun openUrl(url: String) {

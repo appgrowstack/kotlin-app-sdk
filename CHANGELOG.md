@@ -4,6 +4,18 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-07
+
+### Added
+
+- iOS and Android: a remote screen can be prepared before the tap. The campaign is peeked without recording `campaign_eligible` or counting anything (Swift: `CampaignEngine.peekScreen(placement:facts:)`; Kotlin: `CampaignEngine.peek(placement)` and `ScreenDecider.peek(placement)`), and the chosen screen is loaded off screen up to `ready` with its CSS animations paused. A later tap with the same screen, Offering, price tier, facts, source and set version shows it at once and starts the animations; anything else drops it and loads as before. One per placement and two in all are kept; they are dropped after three minutes, on a memory warning and on a new set. Swift: `AppGrowStackRemoteScreens.prepare(_:source:facts:)`, `RemoteScreenHost.prepare(_:)` and `prepare(_:source:facts:)`, `RemoteScreenHost.prepareResolver`, `dropPrepared()`, the SwiftUI modifier `.preparesRemoteScreen(_:source:facts:)`, `RemoteScreenPrepared` and `RemoteScreenPreparedKey`. Kotlin: `RemoteScreens.prepare(placement, facts, source)`, `RemoteScreens.surfaces` (set by `RemoteScreenHost`), `dropPrepared()`, the composable `PrepareRemoteScreen(screens, placement, facts, source)`, `ScreenPrepared` and `ScreenPreparedKey`.
+- Nothing a prepared screen records is sent until it is shown: `screen_shown`, `screen_failed` and `screen_action` are kept and sent when it is shown, and dropped with it. `screen_shown` has the new `prepared` (boolean); for a prepared screen `ready_ms` counts from `register` to the prepared screen being taken, and the steps done before `register` are `0`. `screen_closed.seconds` and `paywall_closed.open_s` count from when it was shown. The page cannot play haptics, open URLs or run app actions while it is hidden.
+
+### Changed
+
+- iOS: the storefront country is read once per `refresh()` instead of on every placement.
+- Kotlin: `ScreenTimings` has the new `prepared` property and `ScreenSurface` the new `resume()` (empty by default).
+
 ## [0.15.0] - 2026-12-07
 
 ### Changed
