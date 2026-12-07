@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-07
+
+### Fixed
+
+- iOS: a held remote screen whose web content process was ended by the system (often while the app is in the background) is dropped and opened again, instead of being shown blank on the next tap. `RemoteScreenSurface.isGone` (default `false`) tells the host, as on Android.
+
 ## [0.18.0] - 2026-12-07
 
 ### Added
