@@ -3,6 +3,7 @@ package com.appgrowstack.screens.testing
 import com.appgrowstack.screens.ScreenBundleSource
 import com.appgrowstack.screens.ScreenDecider
 import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenPresented
 import com.appgrowstack.screens.ScreenEvent
 import com.appgrowstack.screens.ScreenOrigin
 import com.appgrowstack.screens.ScreenPage
@@ -33,6 +34,11 @@ public class FakeScreenDecider(
         return exposures
     }
     override suspend fun closed(campaign: String, purchased: Boolean) { closed += campaign to purchased }
+
+    public val presented: MutableList<Pair<String, ScreenPresented>> = CopyOnWriteArrayList()
+    override suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {
+        this.presented += placement to presented
+    }
 }
 
 public class FakeScreenStore(

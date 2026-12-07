@@ -102,5 +102,5 @@ public data class AppGrowStackEvent(val name: String, val params: JsonObject)
 public object AppGrowStackSdk {
     public const val NAME: String = "kotlin-appgrowstack"
 
-    public const val VERSION: String = "0.16.0"
+    public const val VERSION: String = "0.17.0"
 }

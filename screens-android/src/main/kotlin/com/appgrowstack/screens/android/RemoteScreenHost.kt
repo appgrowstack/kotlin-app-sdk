@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +51,7 @@ import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPage
 import com.appgrowstack.screens.ScreenResult
 import com.appgrowstack.screens.ScreenRun
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
 
 @Composable
@@ -107,6 +110,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
         if (run == null) {
             screens.finish(current, ScreenResult.SKIPPED)
         } else {
+            screens.ready(current, run)
             run.onClose = { closeResult -> screens.finish(current, closeResult) }
             loaded = run
         }
@@ -122,6 +126,11 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     }
     if (screen.presentsAsSheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
+        LaunchedEffect(up) {
+            screens.sheetStarted(current)
+            snapshotFlow { state.currentValue }.first { it == SheetValue.Expanded }
+            screens.sheetUp(current)
+        }
         val tall = screen.kind.needsCloseButton
         ModalBottomSheet(onDismissRequest = { up.close(ScreenCloseHow.SWIPE) }, sheetState = state) {
             Box(if (tall) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
@@ -136,6 +145,10 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
         }
     } else {
         val full = screen.kind.needsCloseButton
+        LaunchedEffect(up) {
+            screens.sheetStarted(current)
+            screens.sheetUp(current)
+        }
         Dialog(
             onDismissRequest = { up.close(ScreenCloseHow.SWIPE) },
             properties = DialogProperties(

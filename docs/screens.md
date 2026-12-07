@@ -45,6 +45,13 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   before. One per placement, two in all, dropped after three minutes, on low memory, on a configuration change
   or on a new set. Nothing is recorded until it is shown: `screen_shown` then says `prepared: true`, `ready_ms`
   counts from `register` to the prepared screen being taken, and the steps done before are `0`
+- **Timed from the tap.** `register(…, tappedAt = TimeSource.Monotonic.markNow(), factsMs = …)` takes the mark made
+  when the person tapped and the milliseconds the app spent reading the facts. Each `register` that a campaign
+  answers sends one `campaign_presented` through `ScreenDecider.presented`: the screen, `render` (`prepared`,
+  `opened` or `fallback`), `miss` (why nothing prepared was used: `none`, `key_mismatch`, `expired`, `evicted`,
+  `stale_set`, `failed` or `not_prepared`) and the milliseconds from the tap to `register`, the decision, the
+  screen being ready, the sheet starting and the sheet being up. `RemoteScreenHost` calls `ready`, `sheetStarted`
+  and `sheetUp`; a host of your own calls them too
 - **Native chrome.** Paywalls and full screens get a native close button over the page, at the top of
   the side the screen's `close` names (`start`: top left in left-to-right languages, top right in
   right-to-left ones; `end`: the other side; without `close`: top right); sheets use

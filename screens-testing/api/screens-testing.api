@@ -15,8 +15,10 @@ public final class com/appgrowstack/screens/testing/FakeScreenDecider : com/appg
 	public final fun getDecisions ()Ljava/util/Map;
 	public final fun getExposures ()Ljava/util/List;
 	public final fun getPeeked ()Ljava/util/List;
+	public final fun getPresented ()Ljava/util/List;
 	public final fun getShown ()Ljava/util/List;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setDecisions (Ljava/util/Map;)V
 	public final fun setExposures (Ljava/util/List;)V
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

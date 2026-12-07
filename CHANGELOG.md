@@ -4,6 +4,19 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-07
+
+### Added
+
+- iOS and Android: one `campaign_presented` for each `register` a `screen` campaign answers, with the screen, `render` (`prepared`, `opened` or `fallback`), `miss` (why no prepared screen was used: `none`, `key_mismatch`, `expired`, `evicted`, `stale_set`, `failed` or `not_prepared`) and the milliseconds from the tap to `register` (`register_ms`), the decision (`decide_ms`), the screen being ready (`ready_ms`), the sheet starting (`present_ms`) and the sheet being up (`presented_ms`), plus `facts_ms` from the app. The common catalog is version 9 and `screen_shown` has `prepared` in it.
+- Swift: `stack.register(placement:source:facts:tappedAt:factsMs:completion:)` takes the `ContinuousClock.Instant` of the tap and the facts time; `AppGrowStackTap` carries them to the placement handler. `CampaignEngine.screenPresented(_:_:)` and `CampaignScreenPresented`. `RemoteScreenHost.present(_:registeredAtMs:presented:)` reports a `RemoteScreenPresented` once; `RemoteScreenRender`, `RemoteScreenPreparedMiss`, `RemoteScreenPrepared.Taken` and `RemoteScreenPrepared.failed(_:)`.
+- Kotlin: `RemoteScreens.register(…, tappedAt: TimeMark?, factsMs: Long?, onResult)`, `RemoteScreens.ready`, `sheetStarted` and `sheetUp` (called by `RemoteScreenHost`), `ScreenDecider.presented`, `ScreenPresented`, `ScreenRender`, `ScreenPreparedMiss`, `ScreenPrepared.failed(placement)`, `CampaignEngine.screenPresented` and `CampaignScreenPresented`.
+
+### Changed
+
+- iOS: `paywall_shown` and `campaign_shown` are recorded when the sheet starts to come up instead of when it is up.
+- Swift: `AppGrowStackPlacementHandler` gets an `AppGrowStackTap` before the completion, and `RemoteScreenPrepared.take` returns `Taken` (`item`, `miss`, `dropped`). Kotlin: `ScreenPrepared.Taken` has `miss`.
+
 ## [0.16.0] - 2026-12-07
 
 ### Added

@@ -18,10 +18,13 @@ public final class com/appgrowstack/screens/RemoteScreens {
 	public static synthetic fun open$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun prepare (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
 	public static synthetic fun prepare$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)V
-	public final fun register (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun register$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun ready (Lcom/appgrowstack/screens/ScreenPresentation;Lcom/appgrowstack/screens/ScreenRun;)V
+	public final fun register (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun register$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun session (Lcom/appgrowstack/screens/ScreenPlan;)Lcom/appgrowstack/screens/ScreenSession;
 	public final fun setSurfaces (Lkotlin/jvm/functions/Function1;)V
+	public final fun sheetStarted (Lcom/appgrowstack/screens/ScreenPresentation;)V
+	public final fun sheetUp (Lcom/appgrowstack/screens/ScreenPresentation;)V
 	public final fun step (Lcom/appgrowstack/screens/ScreenSession;Lcom/appgrowstack/screens/ScreenInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -204,12 +207,14 @@ public abstract interface class com/appgrowstack/screens/ScreenDecider {
 	public fun closed (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun decide (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/screens/ScreenDecider$DefaultImpls {
 	public static fun closed (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun peek (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun presented (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun shown (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -674,6 +679,7 @@ public final class com/appgrowstack/screens/ScreenPrepared {
 	public fun <init> ()V
 	public final fun drop (I)Ljava/util/List;
 	public final fun dropAll ()Ljava/util/List;
+	public final fun failed (Ljava/lang/String;)V
 	public final fun getCount ()I
 	public final fun has (Lcom/appgrowstack/screens/ScreenPreparedKey;J)Z
 	public final fun keep (Ljava/lang/Object;Lcom/appgrowstack/screens/ScreenPreparedKey;J)Ljava/util/List;
@@ -684,14 +690,16 @@ public final class com/appgrowstack/screens/ScreenPrepared$Companion {
 }
 
 public final class com/appgrowstack/screens/ScreenPrepared$Taken {
-	public fun <init> (Ljava/lang/Object;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/Object;Lcom/appgrowstack/screens/ScreenPreparedMiss;Ljava/util/List;)V
 	public final fun component1 ()Ljava/lang/Object;
-	public final fun component2 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/Object;Ljava/util/List;)Lcom/appgrowstack/screens/ScreenPrepared$Taken;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPrepared$Taken;Ljava/lang/Object;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPrepared$Taken;
+	public final fun component2 ()Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/Object;Lcom/appgrowstack/screens/ScreenPreparedMiss;Ljava/util/List;)Lcom/appgrowstack/screens/ScreenPrepared$Taken;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPrepared$Taken;Ljava/lang/Object;Lcom/appgrowstack/screens/ScreenPreparedMiss;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPrepared$Taken;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDropped ()Ljava/util/List;
 	public final fun getItem ()Ljava/lang/Object;
+	public final fun getMiss ()Lcom/appgrowstack/screens/ScreenPreparedMiss;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -713,6 +721,20 @@ public final class com/appgrowstack/screens/ScreenPreparedKey {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/screens/ScreenPreparedMiss : java/lang/Enum {
+	public static final field EVICTED Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field EXPIRED Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field FAILED Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field KEY_MISMATCH Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field NONE Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field NOT_PREPARED Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static final field STALE_SET Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public static fun values ()[Lcom/appgrowstack/screens/ScreenPreparedMiss;
+}
+
 public final class com/appgrowstack/screens/ScreenPresentation {
 	public final fun getPlan ()Lcom/appgrowstack/screens/ScreenPlan;
 	public final fun getPrepared ()Lcom/appgrowstack/screens/ScreenRun;
@@ -730,6 +752,34 @@ public final class com/appgrowstack/screens/ScreenPresentationStyle : java/lang/
 
 public final class com/appgrowstack/screens/ScreenPresentationStyle$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenPresentationStyle;
+}
+
+public final class com/appgrowstack/screens/ScreenPresented {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenRender;Lcom/appgrowstack/screens/ScreenPreparedMiss;JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenRender;Lcom/appgrowstack/screens/ScreenPreparedMiss;JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/screens/ScreenRender;
+	public final fun component3 ()Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/lang/Long;
+	public final fun component8 ()Ljava/lang/Long;
+	public final fun component9 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenRender;Lcom/appgrowstack/screens/ScreenPreparedMiss;JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)Lcom/appgrowstack/screens/ScreenPresented;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPresented;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenRender;Lcom/appgrowstack/screens/ScreenPreparedMiss;JJLjava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPresented;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDecideMs ()J
+	public final fun getFactsMs ()Ljava/lang/Long;
+	public final fun getMiss ()Lcom/appgrowstack/screens/ScreenPreparedMiss;
+	public final fun getPresentMs ()Ljava/lang/Long;
+	public final fun getPresentedMs ()Ljava/lang/Long;
+	public final fun getReadyMs ()Ljava/lang/Long;
+	public final fun getRegisterMs ()J
+	public final fun getRender ()Lcom/appgrowstack/screens/ScreenRender;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/screens/ScreenPricingPhase {
@@ -807,6 +857,16 @@ public final class com/appgrowstack/screens/ScreenPurchaseResult : java/lang/Enu
 	public final fun getWire ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenPurchaseResult;
 	public static fun values ()[Lcom/appgrowstack/screens/ScreenPurchaseResult;
+}
+
+public final class com/appgrowstack/screens/ScreenRender : java/lang/Enum {
+	public static final field FALLBACK Lcom/appgrowstack/screens/ScreenRender;
+	public static final field OPENED Lcom/appgrowstack/screens/ScreenRender;
+	public static final field PREPARED Lcom/appgrowstack/screens/ScreenRender;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenRender;
+	public static fun values ()[Lcom/appgrowstack/screens/ScreenRender;
 }
 
 public final class com/appgrowstack/screens/ScreenRestoreResult : java/lang/Enum {

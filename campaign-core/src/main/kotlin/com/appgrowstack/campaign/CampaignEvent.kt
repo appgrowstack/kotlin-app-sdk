@@ -35,6 +35,30 @@ public enum class CampaignDismissal(public val code: String) {
     SECONDARY("secondary"), CLOSE_BUTTON("close_button"), SWIPE_DOWN("swipe_down"), OUTSIDE("outside")
 }
 
+public data class CampaignScreenPresented(
+    val screen: String,
+    val render: Render,
+    val miss: Miss,
+    val registerMs: Long,
+    val decideMs: Long,
+    val factsMs: Long? = null,
+    val readyMs: Long? = null,
+    val presentMs: Long? = null,
+    val presentedMs: Long? = null,
+) {
+    public enum class Render(public val code: String) { PREPARED("prepared"), OPENED("opened"), FALLBACK("fallback") }
+
+    public enum class Miss(public val code: String) {
+        NONE("none"),
+        KEY_MISMATCH("key_mismatch"),
+        EXPIRED("expired"),
+        EVICTED("evicted"),
+        STALE_SET("stale_set"),
+        FAILED("failed"),
+        NOT_PREPARED("not_prepared"),
+    }
+}
+
 public data class CampaignEvent(val name: String, val params: Map<String, CampaignValue>) {
     public companion object {
         private fun base(campaign: String, setVersion: Int, trigger: String): Map<String, CampaignValue> = mapOf(
@@ -72,6 +96,23 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
 
         public fun shown(campaign: String, setVersion: Int, trigger: String, placement: String): CampaignEvent =
             CampaignEvent("campaign_shown", base(campaign, setVersion, trigger) + ("placement" to CampaignValue.of(placement)))
+
+        public fun presented(campaign: String, setVersion: Int, placement: String, presented: CampaignScreenPresented): CampaignEvent {
+            val optional = listOf(
+                "facts_ms" to presented.factsMs,
+                "ready_ms" to presented.readyMs,
+                "present_ms" to presented.presentMs,
+                "presented_ms" to presented.presentedMs,
+            ).mapNotNull { (key, value) -> value?.let { key to CampaignValue.of(it) } }
+            return CampaignEvent("campaign_presented", base(campaign, setVersion, placement) + mapOf(
+                "placement" to CampaignValue.of(placement),
+                "screen" to CampaignValue.of(presented.screen),
+                "render" to CampaignValue.of(presented.render.code),
+                "miss" to CampaignValue.of(presented.miss.code),
+                "register_ms" to CampaignValue.of(presented.registerMs),
+                "decide_ms" to CampaignValue.of(presented.decideMs),
+            ) + optional)
+        }
 
         public fun tapped(campaign: String, setVersion: Int, trigger: String, target: String): CampaignEvent =
             CampaignEvent("campaign_tapped", base(campaign, setVersion, trigger) + ("target" to CampaignValue.of(target)))

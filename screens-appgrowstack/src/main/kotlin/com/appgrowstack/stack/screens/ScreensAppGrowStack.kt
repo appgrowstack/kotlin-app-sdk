@@ -5,6 +5,7 @@ import com.appgrowstack.campaign.CampaignPreview
 import com.appgrowstack.campaign.CampaignPlacementDecision
 import com.appgrowstack.campaign.CampaignPriceTier
 import com.appgrowstack.campaign.CampaignScreenBundle
+import com.appgrowstack.campaign.CampaignScreenPresented
 import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenAction
@@ -18,6 +19,7 @@ import com.appgrowstack.screens.ScreenEvent
 import com.appgrowstack.screens.ScreenKind
 import com.appgrowstack.screens.ScreenPlacement
 import com.appgrowstack.screens.ScreenPresentationStyle
+import com.appgrowstack.screens.ScreenPresented
 import com.appgrowstack.screens.ScreenStore
 import com.appgrowstack.screens.ScreensSdk
 import com.appgrowstack.stack.AppGrowStack
@@ -94,7 +96,23 @@ public class CampaignScreenDecider(
     override suspend fun closed(campaign: String, purchased: Boolean) {
         engine.screenClosed(campaign, purchased)
     }
+
+    override suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {
+        engine.screenPresented(decision.campaign, decision.setVersion, placement, presented.toCampaign())
+    }
 }
+
+public fun ScreenPresented.toCampaign(): CampaignScreenPresented = CampaignScreenPresented(
+    screen = screen,
+    render = CampaignScreenPresented.Render.entries.first { it.code == render.code },
+    miss = CampaignScreenPresented.Miss.entries.first { it.code == miss.code },
+    registerMs = registerMs,
+    decideMs = decideMs,
+    factsMs = factsMs,
+    readyMs = readyMs,
+    presentMs = presentMs,
+    presentedMs = presentedMs,
+)
 
 public fun AppGrowStack.remoteScreens(
     engine: CampaignEngine,

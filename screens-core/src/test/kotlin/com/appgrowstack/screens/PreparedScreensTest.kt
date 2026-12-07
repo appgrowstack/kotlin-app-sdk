@@ -6,6 +6,7 @@ import com.appgrowstack.screens.testing.FakeScreenStore
 import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -23,6 +24,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 
 class PreparedScreensTest {
     private val pageA = "<html>a</html>".toByteArray()
@@ -160,6 +163,42 @@ class PreparedScreensTest {
     }
 
     @Test
+    fun aPresentationCountsEachStepFromTheTap() = runTest {
+        val screens = screens()
+        assertNotNull(screens.prepareNow("locked", emptyMap(), "locked"))
+        val tapped = TestTimeSource()
+        val tap = tapped.markNow()
+        tapped += 120.milliseconds
+        now += 1_000
+        screens.register("locked", tappedAt = tap, factsMs = 80)
+        val presentation = screens.presenting.first { it != null }!!
+        now += 10
+        screens.sheetStarted(presentation)
+        now += 400
+        screens.sheetUp(presentation)
+        screens.finish(presentation, ScreenResult.CLOSED)
+        testScheduler.runCurrent()
+        assertEquals(
+            listOf("locked" to ScreenPresented("a", ScreenRender.PREPARED, ScreenPreparedMiss.NONE, 120, 120, 80, 120, 130, 530)),
+            decider.presented.toList(),
+        )
+    }
+
+    @Test
+    fun aScreenThatCannotOpenIsAFallbackWithWhyThePreparedOneWasNotUsed() = runTest {
+        val screens = screens(mapOf("a" to Behavior.Ready()), stored = emptyMap())
+        val result = CompletableDeferred<ScreenResult>()
+        screens.register("locked") { result.complete(it) }
+        assertEquals(ScreenResult.SKIPPED, result.await())
+        testScheduler.runCurrent()
+        val (placement, presented) = decider.presented.single()
+        assertEquals("locked", placement)
+        assertEquals(ScreenRender.FALLBACK, presented.render)
+        assertEquals(ScreenPreparedMiss.NOT_PREPARED, presented.miss)
+        assertNull(presented.presentMs)
+    }
+
+    @Test
     fun withoutAHostNothingIsPrepared() = runTest {
         val screens = screens().apply { surfaces = null }
         assertNull(screens.prepareNow("locked", emptyMap(), "locked"))
@@ -177,8 +216,8 @@ class ScreenPreparedTest {
     fun theSameScreenIsTakenOnce() {
         val prepared = ScreenPrepared<String>()
         assertEquals(emptyList(), prepared.keep("home", key("home"), 0))
-        assertEquals(ScreenPrepared.Taken("home", emptyList()), prepared.take(key("home"), 10))
-        assertEquals(ScreenPrepared.Taken<String>(null, emptyList()), prepared.take(key("home"), 20))
+        assertEquals(ScreenPrepared.Taken("home", ScreenPreparedMiss.NONE, emptyList()), prepared.take(key("home"), 10))
+        assertEquals(ScreenPrepared.Taken<String>(null, ScreenPreparedMiss.NOT_PREPARED, emptyList()), prepared.take(key("home"), 20))
     }
 
     @Test
@@ -186,7 +225,7 @@ class ScreenPreparedTest {
         for (asked in listOf(key("home", offering = "x"), key("home", setVersion = 4), key("home", facts = mapOf("streak" to JsonPrimitive(1))))) {
             val prepared = ScreenPrepared<String>()
             prepared.keep("home", key("home"), 0)
-            assertEquals(ScreenPrepared.Taken<String>(null, listOf("home")), prepared.take(asked, 10))
+            assertEquals(ScreenPrepared.Taken<String>(null, ScreenPreparedMiss.KEY_MISMATCH, listOf("home")), prepared.take(asked, 10))
             assertEquals(0, prepared.count)
         }
     }
@@ -196,7 +235,7 @@ class ScreenPreparedTest {
         val prepared = ScreenPrepared<String>()
         prepared.keep("home", key("home"), 0)
         assertEquals(false, prepared.has(key("home"), ScreenPrepared.MAX_AGE_MS))
-        assertEquals(ScreenPrepared.Taken<String>(null, listOf("home")), prepared.take(key("home"), ScreenPrepared.MAX_AGE_MS))
+        assertEquals(ScreenPrepared.Taken<String>(null, ScreenPreparedMiss.EXPIRED, listOf("home")), prepared.take(key("home"), ScreenPrepared.MAX_AGE_MS))
     }
 
     @Test
@@ -216,5 +255,25 @@ class ScreenPreparedTest {
         prepared.keep("new", key("settings", setVersion = 4), 0)
         assertEquals(listOf("old"), prepared.drop(otherThan = 4))
         assertEquals(listOf("new"), prepared.dropAll())
+    }
+
+    @Test
+    fun whatDroppedAPreparationIsTheMissOfTheNextTap() {
+        val prepared = ScreenPrepared<String>()
+        prepared.keep("home", key("home"), 0)
+        prepared.keep("settings", key("settings"), 1)
+        prepared.keep("locked", key("locked"), 2)
+        prepared.keep("old", key("paused", setVersion = 2), 3)
+        prepared.drop(otherThan = 3)
+        prepared.keep("stale", key("streak"), 4)
+        prepared.keep("later", key("later"), ScreenPrepared.MAX_AGE_MS + 10)
+        prepared.failed("broken")
+        assertEquals(ScreenPreparedMiss.EVICTED, prepared.take(key("home"), 5).miss)
+        assertEquals(ScreenPreparedMiss.STALE_SET, prepared.take(key("paused", setVersion = 2), 5).miss)
+        assertEquals(ScreenPreparedMiss.EXPIRED, prepared.take(key("streak"), ScreenPrepared.MAX_AGE_MS + 20).miss)
+        assertEquals(ScreenPreparedMiss.FAILED, prepared.take(key("broken"), 5).miss)
+        assertEquals(ScreenPreparedMiss.NOT_PREPARED, prepared.take(key("never"), 5).miss)
+        prepared.dropAll()
+        assertEquals(ScreenPreparedMiss.EVICTED, prepared.take(key("later"), 5).miss)
     }
 }

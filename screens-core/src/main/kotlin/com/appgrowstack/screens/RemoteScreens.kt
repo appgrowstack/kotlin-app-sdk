@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.TimeMark
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,10 +41,53 @@ public sealed interface ScreenOpen {
     public data object Skipped : ScreenOpen
 }
 
+public enum class ScreenRender(public val code: String) { PREPARED("prepared"), OPENED("opened"), FALLBACK("fallback") }
+
+public data class ScreenPresented(
+    val screen: String,
+    val render: ScreenRender,
+    val miss: ScreenPreparedMiss,
+    val registerMs: Long,
+    val decideMs: Long,
+    val factsMs: Long? = null,
+    val readyMs: Long? = null,
+    val presentMs: Long? = null,
+    val presentedMs: Long? = null,
+)
+
+internal class ScreenTrace(
+    private val tapAtMs: Long,
+    private val registerMs: Long,
+    private val factsMs: Long?,
+    private val decidedAtMs: Long,
+    val render: ScreenRender,
+    val miss: ScreenPreparedMiss,
+) {
+    @Volatile var screen: String? = null
+    @Volatile var readyAtMs: Long? = null
+    @Volatile var presentAtMs: Long? = null
+    val reported = AtomicBoolean(false)
+
+    private fun since(at: Long?): Long? = at?.let { maxOf(0L, it - tapAtMs) }
+
+    fun presented(screen: String, render: ScreenRender, presentedAtMs: Long?): ScreenPresented = ScreenPresented(
+        screen = this.screen ?: screen,
+        render = render,
+        miss = miss,
+        registerMs = registerMs,
+        decideMs = maxOf(0L, decidedAtMs - tapAtMs),
+        factsMs = factsMs,
+        readyMs = since(readyAtMs),
+        presentMs = since(presentAtMs),
+        presentedMs = since(presentedAtMs),
+    )
+}
+
 public class ScreenPresentation internal constructor(
     public val plan: ScreenPlan,
     internal val onResult: (ScreenResult) -> Unit,
     public val prepared: ScreenRun? = null,
+    internal val trace: ScreenTrace? = null,
 ) {
     internal val finished = AtomicBoolean(false)
 }
@@ -85,20 +129,67 @@ public class RemoteScreens(
         placement: String,
         facts: Map<String, JsonPrimitive> = emptyMap(),
         source: String = placement,
+        tappedAt: TimeMark? = null,
+        factsMs: Long? = null,
         onResult: (ScreenResult) -> Unit = {},
     ) {
         val registeredAt = clock.millis()
+        val sinceTap = tappedAt?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(0L) ?: 0L
         scope.launch {
             val decided = if (presentingFlow.value != null) null else decided(placement, facts, decider::decide)
-            val ready = decided?.let { takePrepared(it.key(source), registeredAt) }
-            val plan = ready?.plan ?: (decided?.let { start(it, source, registeredAt) } as? ScreenOpen.Ready)?.plan
-            if (plan == null) return@launch deliver(onResult, ScreenResult.SKIPPED)
-            val presentation = ScreenPresentation(plan, onResult, ready)
+            if (decided == null) return@launch deliver(onResult, ScreenResult.SKIPPED)
+            val decidedAt = clock.millis()
+            val taken = takePrepared(decided.key(source), registeredAt)
+            val ready = taken.item
+            val trace = ScreenTrace(
+                tapAtMs = registeredAt - sinceTap,
+                registerMs = sinceTap,
+                factsMs = factsMs?.coerceAtLeast(0L),
+                decidedAtMs = decidedAt,
+                render = if (ready != null) ScreenRender.PREPARED else ScreenRender.OPENED,
+                miss = taken.miss,
+            )
+            if (ready != null) trace.readyAtMs = clock.millis()
+            val plan = ready?.plan ?: (start(decided, source, registeredAt) as? ScreenOpen.Ready)?.plan
+            if (plan == null) {
+                reportFallback(decided.decision, decided.spec.name, trace, decided.decision.screen.id)
+                return@launch deliver(onResult, ScreenResult.SKIPPED)
+            }
+            val presentation = ScreenPresentation(plan, onResult, ready, trace)
             if (!presentingFlow.compareAndSet(null, presentation)) {
                 ready?.let(::destroy)
+                reportFallback(decided.decision, decided.spec.name, trace, plan.screen.id)
                 deliver(onResult, ScreenResult.SKIPPED)
             }
         }
+    }
+
+    public fun ready(presentation: ScreenPresentation, run: ScreenRun) {
+        val trace = presentation.trace ?: return
+        trace.screen = run.plan.screen.id
+        if (trace.readyAtMs == null) trace.readyAtMs = clock.millis()
+    }
+
+    public fun sheetStarted(presentation: ScreenPresentation) {
+        val trace = presentation.trace ?: return
+        if (trace.presentAtMs == null) trace.presentAtMs = clock.millis()
+    }
+
+    public fun sheetUp(presentation: ScreenPresentation) {
+        val trace = presentation.trace ?: return
+        report(presentation.plan, trace, trace.render, clock.millis())
+    }
+
+    private fun reportFallback(decision: ScreenDecision.Show, placement: String, trace: ScreenTrace, screen: String) {
+        if (!trace.reported.compareAndSet(false, true)) return
+        val presented = trace.presented(screen, ScreenRender.FALLBACK, null)
+        scope.launch { runCatching { decider.presented(decision, placement, presented) } }
+    }
+
+    private fun report(plan: ScreenPlan, trace: ScreenTrace, render: ScreenRender, presentedAtMs: Long?) {
+        if (!trace.reported.compareAndSet(false, true)) return
+        val presented = trace.presented(plan.screen.id, render, presentedAtMs)
+        scope.launch { runCatching { decider.presented(plan.decision, plan.placement.name, presented) } }
     }
 
     public fun prepare(
@@ -129,23 +220,27 @@ public class RemoteScreens(
         val key = decided.key(source)
         if (prepared.has(key, clock.millis())) return null
         val hold = ScreenHold()
-        val plan = (start(decided, source, clock.millis(), hold) as? ScreenOpen.Ready)?.plan ?: return null
-        val run = withContext(callbacks) { load(plan, make, hold) } ?: return null
+        val plan = (start(decided, source, clock.millis(), hold) as? ScreenOpen.Ready)?.plan
+        val run = plan?.let { withContext(callbacks) { load(it, make, hold) } }
+        if (run == null) {
+            prepared.failed(placement)
+            return null
+        }
         prepared.keep(run, key, clock.millis()).forEach(::destroy)
         return run
     }
 
-    private suspend fun takePrepared(key: ScreenPreparedKey, registeredAt: Long): ScreenRun? {
+    private suspend fun takePrepared(key: ScreenPreparedKey, registeredAt: Long): ScreenPrepared.Taken<ScreenRun> {
         preparing[key.placement]?.join()
         val taken = prepared.take(key, clock.millis())
         taken.dropped.forEach(::destroy)
-        val run = taken.item ?: return null
+        val run = taken.item ?: return taken
         if (run.session.phase != ScreenPhase.SHOWN) {
             destroy(run)
-            return null
+            return ScreenPrepared.Taken(null, ScreenPreparedMiss.FAILED, emptyList())
         }
         run.reveal(registeredAt)
-        return run
+        return taken
     }
 
     private fun destroy(run: ScreenRun) {
@@ -280,6 +375,10 @@ public class RemoteScreens(
     }
 
     public fun finish(presentation: ScreenPresentation, result: ScreenResult) {
+        presentation.trace?.let { trace ->
+            val render = if (result == ScreenResult.SKIPPED && trace.presentAtMs == null) ScreenRender.FALLBACK else trace.render
+            report(presentation.plan, trace, render, null)
+        }
         presentingFlow.compareAndSet(presentation, null)
         if (presentation.finished.compareAndSet(false, true)) deliver(presentation.onResult, result)
     }

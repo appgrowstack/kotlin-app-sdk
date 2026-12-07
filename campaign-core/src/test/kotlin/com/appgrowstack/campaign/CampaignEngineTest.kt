@@ -564,4 +564,20 @@ class CampaignEngineTest {
         assertNull(h.engine.presenting.value)
         assertTrue(h.recorder.named("campaign_eligible").isEmpty())
     }
+
+    @Test
+    fun aPresentationRecordsItsStepsAndLeavesOutWhatWasNotMeasured() = runTest {
+        val h = Harness()
+        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+            "a", CampaignScreenPresented.Render.FALLBACK, CampaignScreenPresented.Miss.KEY_MISMATCH, registerMs = 30, decideMs = 45,
+        ))
+        assertEquals(
+            mapOf(
+                "campaign" to CampaignValue.of("paywall-a"), "set_version" to CampaignValue.of(7), "trigger" to CampaignValue.of("locked"),
+                "placement" to CampaignValue.of("locked"), "screen" to CampaignValue.of("a"), "render" to CampaignValue.of("fallback"),
+                "miss" to CampaignValue.of("key_mismatch"), "register_ms" to CampaignValue.of(30L), "decide_ms" to CampaignValue.of(45L),
+            ),
+            h.recorder.named("campaign_presented").single().params,
+        )
+    }
 }

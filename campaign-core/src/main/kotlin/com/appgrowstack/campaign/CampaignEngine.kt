@@ -341,6 +341,10 @@ public class CampaignEngine(
         update { it.counting(campaign, now, context.appVersion) }
     }
 
+    public fun screenPresented(campaign: String, setVersion: Int, placement: String, presented: CampaignScreenPresented) {
+        record(CampaignEvent.presented(campaign, setVersion, placement, presented))
+    }
+
     public suspend fun screenClosed(campaign: String, purchased: Boolean) {
         val now = clock.now()
         update { history -> history.updating(campaign) { if (purchased) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
