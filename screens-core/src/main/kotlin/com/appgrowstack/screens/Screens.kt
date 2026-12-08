@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.18.1"
+    public const val VERSION: String = "0.18.2"
 }
 
 public enum class ScreenKind(public val wire: String) {

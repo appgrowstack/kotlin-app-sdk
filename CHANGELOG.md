@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-09
+
+### Fixed
+
+- iOS: a remote `paywall` screen opens full screen unless its `presentation` is `sheet`. It always opened as a page sheet before. `fullscreen` screens already followed `presentation`.
+
 ## [0.18.1] - 2026-12-07
 
 ### Fixed
