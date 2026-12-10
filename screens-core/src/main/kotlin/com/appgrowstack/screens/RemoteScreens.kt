@@ -161,8 +161,10 @@ public class RemoteScreens(
             }
             val presentation = ScreenPresentation(run, onResult, trace, key, registeredAt)
             run.onClose = { result -> finish(presentation, result) }
+            run.onGone = { finish(presentation, ScreenResult.SKIPPED) }
             if (!presentingFlow.compareAndSet(null, presentation)) {
                 run.onClose = {}
+                run.onGone = {}
                 giveBack(run, key)
                 reportFallback(decided.decision, decided.spec.name, trace, run.plan.screen.id, ScreenFallbackReason.NO_PRESENTER)
                 deliver(onResult, ScreenResult.SKIPPED)
@@ -467,6 +469,7 @@ public class RemoteScreens(
         presentingFlow.compareAndSet(presentation, null)
         if (!presentation.finished.compareAndSet(false, true)) return
         presentation.run.onClose = {}
+        presentation.run.onGone = {}
         deliver(presentation.onResult, result)
         scope.launch { giveBack(presentation.run, presentation.key) }
     }

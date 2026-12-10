@@ -244,6 +244,32 @@ class HeldScreensTest {
     }
 
     @Test
+    fun aShownScreenWhosePageDiesIsTakenDownSoTheAppShowsItsOwn() = runTest {
+        val screens = screens()
+        val result = CompletableDeferred<ScreenResult>()
+        val presentation = screens.tapped { result.complete(it) }
+        screens.sheetStarted(presentation)
+        assertTrue(screens.awaitReady(presentation))
+        made.single().processEnded()
+        assertEquals(ScreenResult.SKIPPED, result.await())
+        testScheduler.runCurrent()
+        assertNull(screens.presenting.value)
+        assertTrue(screens.heldKeys.isEmpty())
+        assertTrue(made.single().destroyed)
+        assertFalse(names().contains("screen_failed"))
+    }
+
+    @Test
+    fun aHeldScreenWhosePageDiesIsOpenedAgainOnTheNextTap() = runTest {
+        val screens = screens()
+        assertNotNull(screens.holdNow("locked", emptyMap(), "locked"))
+        made.single().processEnded()
+        val presentation = screens.shown()
+        assertEquals(2, made.size)
+        assertSame(made.last(), presentation.run.surface)
+    }
+
+    @Test
     fun aPageThatIsNotReadySoonAfterTheSheetFallsBackAndStaysHeld() = runTest {
         val screens = screens(emptyMap())
         val result = CompletableDeferred<ScreenResult>()

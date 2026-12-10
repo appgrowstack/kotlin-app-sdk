@@ -72,6 +72,7 @@ public class ScreenRun internal constructor(
     public var height: Double? = null
         private set
     public var onClose: (ScreenResult) -> Unit = {}
+    public var onGone: () -> Unit = {}
 
     public val plan: ScreenPlan get() = session.plan
     public val isHeld: Boolean get() = hold != null
@@ -94,6 +95,10 @@ public class ScreenRun internal constructor(
 
     public fun broken() {
         scope.launch { input(ScreenInput.Broken(at())) }
+    }
+
+    public fun gone() {
+        if (session.phase == ScreenPhase.SHOWN) onGone() else broken()
     }
 
     public fun close(how: ScreenCloseHow) {
@@ -154,6 +159,7 @@ public class ScreenRun internal constructor(
         failed = CompletableDeferred()
         height = null
         onClose = {}
+        onGone = {}
         input(ScreenInput.Reset(at()))
         armTimeout()
     }

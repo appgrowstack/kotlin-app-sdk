@@ -64,6 +64,7 @@ public final class com/appgrowstack/screens/testing/FakeScreenSurface : com/appg
 	public fun isGone ()Z
 	public fun openUrl (Ljava/lang/String;)V
 	public fun pause ()V
+	public final fun processEnded ()V
 	public fun resume ()V
 	public final fun setAnswersReset (Z)V
 	public fun start (Lcom/appgrowstack/screens/ScreenRun;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

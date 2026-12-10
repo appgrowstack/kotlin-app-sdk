@@ -965,16 +965,19 @@ public final class com/appgrowstack/screens/ScreenRun {
 	public final fun context ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getHeight ()Ljava/lang/Double;
 	public final fun getOnClose ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnGone ()Lkotlin/jvm/functions/Function0;
 	public final fun getPlan ()Lcom/appgrowstack/screens/ScreenPlan;
 	public final fun getSession ()Lcom/appgrowstack/screens/ScreenSession;
 	public final fun getSurface ()Lcom/appgrowstack/screens/ScreenSurface;
 	public final fun getTimings ()Lcom/appgrowstack/screens/ScreenTimings;
+	public final fun gone ()V
 	public final fun isDone ()Z
 	public final fun isHeld ()Z
 	public final fun isReady ()Z
 	public final fun pageLoaded ()V
 	public final fun receive (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOrigin;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setOnClose (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnGone (Lkotlin/jvm/functions/Function0;)V
 	public final fun update (Ljava/util/Map;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun waitReady (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }

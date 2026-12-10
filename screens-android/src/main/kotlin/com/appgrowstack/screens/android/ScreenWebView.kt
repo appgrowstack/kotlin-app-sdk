@@ -231,7 +231,7 @@ public class ScreenWebView internal constructor(context: Context) : ScreenSurfac
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             isGone = true
-            run?.broken()
+            run?.gone()
             return true
         }
     }

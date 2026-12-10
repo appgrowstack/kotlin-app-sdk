@@ -195,6 +195,7 @@ public fun RemoteScreenSlot(
         val tallest = with(density) { (plan.placement.inlineHeight?.max ?: 0.0).toFloat().dp.roundToPx() }
         val run = screens.load(plan) { webViews.take(it.screen.kind, ScreenPage.Insets(), width, tallest).apply { fitContent() } } ?: return@LaunchedEffect
         run.onClose = { gone = true }
+        run.onGone = { gone = true }
         loaded = run
     }
     DisposableEffect(placement) { onDispose { loaded?.surface?.destroy() } }

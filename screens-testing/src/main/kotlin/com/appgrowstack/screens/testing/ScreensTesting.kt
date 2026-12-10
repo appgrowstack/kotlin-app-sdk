@@ -96,6 +96,8 @@ public class FakeScreenSurface(
 
     public var destroyed: Boolean = false
         private set
+    override var isGone: Boolean = false
+        private set
     public var resumed: Int = 0
         private set
     public var paused: Int = 0
@@ -151,4 +153,9 @@ public class FakeScreenSurface(
     override fun openUrl(url: String) { opened += url }
     override fun haptic(kind: String) { haptics += kind }
     override fun destroy() { destroyed = true }
+
+    public fun processEnded() {
+        isGone = true
+        run?.gone()
+    }
 }

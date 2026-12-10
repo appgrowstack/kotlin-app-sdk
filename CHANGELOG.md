@@ -4,6 +4,17 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.3] - 2026-12-10
+
+### Fixed
+
+- iOS and Android: when the system ends the web content process of a remote screen that is already shown (often while the app is in the background), the screen is taken down instead of staying blank. An inline card or banner collapses to no height, so no empty space is left where it was. A presented screen is dismissed and the app gets `skipped`, so it can show its own paywall. Before, the shown screen kept its frame with nothing drawn in it.
+
+### Added
+
+- Swift: `RemoteScreenRun.onGone` and `gone()`. `FakeRemoteScreenSurface.processEnded()` now calls `gone()`.
+- Kotlin: `ScreenRun.onGone` and `gone()`. `FakeScreenSurface.isGone` and `processEnded()`.
+
 ## [0.18.2] - 2026-12-09
 
 ### Fixed
