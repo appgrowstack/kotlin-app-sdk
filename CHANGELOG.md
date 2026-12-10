@@ -4,6 +4,16 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.4] - 2026-12-10
+
+### Fixed
+
+- iOS: when a tapped remote screen cannot be opened, each `screen_failed` with its reason (`no_products`, `bundle_missing`, `hash_mismatch`, `host_too_old`, or a page that did not load) is recorded before the app's own screen is shown, as on Android. Before, these were dropped and only `campaign_presented` with `render: fallback` was sent, so the reason could not be read. A screen held before the tap still records nothing until it is shown.
+
+### Added
+
+- Swift: `RemoteScreenOpener.open(_:registeredAtMs:holding:waits:recordsFailures:surface:)` takes `recordsFailures` (default `false`).
+
 ## [0.18.3] - 2026-12-10
 
 ### Fixed
