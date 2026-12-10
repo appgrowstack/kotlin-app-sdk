@@ -1,0 +1,5 @@
+{
+  "description": "読めない項目（空・id に使えない字・= が2つ・案の無い実験）は捨て、読める項目だけを残す",
+  "url": "https://gohobishukan.com/app/preview/,bad.id,a=b=c,experiment=only-id,experiment=:v,home-card,experiment=e1:v1:x",
+  "expect": { "campaigns": [{ "campaign": "home-card", "screen": null }], "experiments": [] }
+}

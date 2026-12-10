@@ -1,0 +1,5 @@
+{
+  "description": "experiment=実験:案なら、その実験をその案に割り当てる",
+  "url": "https://gohobishukan.com/app/preview/experiment=paywall-trial-end-used:used_panel",
+  "expect": { "campaigns": [], "experiments": [{ "experiment": "paywall-trial-end-used", "variant": "used_panel" }] }
+}

@@ -35,6 +35,19 @@ class ConfigSegmentsTest {
     )
 
     @Test
+    fun aWeeklyRotationShowsEveryoneTheSameVariantAndSwitchesItEachWeek() {
+        val rotating = set.replace(""""layer":"paywall",""", """"layer":"paywall","rotation":"weekly",""")
+        fun read(id: String, at: Instant, text: String = rotating) = ConfigSession(
+            setText = text, facts = { null }, assignment = Assignment(id, AssignmentSource.ANDROID_ID), internal = false, now = at,
+        ).read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app")).value.jsonPrimitive.content
+        for (id in listOf("a1", "b2", "c3")) {
+            assertEquals("b", read(id, now))
+            assertEquals("a", read(id, now.plusSeconds(7L * 24 * 60 * 60)))
+        }
+        assertEquals("a", read("a1", now, rotating.replace(""""rotation":"weekly"""", """"rotation":"daily"""")))
+    }
+
+    @Test
     fun segmentRules() {
         assertEquals("power", session(setOf("power_free")).read("home_tip", ConfigFlagType.STRING, JsonPrimitive("app")).value.jsonPrimitive.content)
         assertEquals("free_ja", session(emptySet()).read("home_tip", ConfigFlagType.STRING, JsonPrimitive("app")).value.jsonPrimitive.content)

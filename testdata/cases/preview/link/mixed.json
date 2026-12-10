@@ -1,0 +1,11 @@
+{
+  "description": "件と実験を , でつなげる。件と実験はそれぞれ書いた順に読む",
+  "url": "https://example.com/app/preview/remote-locked-feature-headline,experiment=paywall-locked-feature-person:person_panel,remote-home-reward-card=home_reward_card_v1",
+  "expect": {
+    "campaigns": [
+      { "campaign": "remote-locked-feature-headline", "screen": null },
+      { "campaign": "remote-home-reward-card", "screen": "home_reward_card_v1" }
+    ],
+    "experiments": [{ "experiment": "paywall-locked-feature-person", "variant": "person_panel" }]
+  }
+}

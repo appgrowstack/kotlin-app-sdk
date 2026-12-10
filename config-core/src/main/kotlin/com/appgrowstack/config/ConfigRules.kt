@@ -7,7 +7,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import com.appgrowstack.experiment.Experiment
 import com.appgrowstack.experiment.ExperimentBuckets
+import com.appgrowstack.experiment.ExperimentRotation
 import com.appgrowstack.experiment.ExperimentSpec
+import com.appgrowstack.experiment.RotationPeriod
 import java.time.Instant
 
 public class ConfigInvalidFlag(message: String) : Exception(message)
@@ -23,10 +25,11 @@ internal class ParsedExperiment(
     val startsAt: Instant,
     val endsAt: Instant?,
     val priceTest: Boolean,
+    val rotation: ExperimentRotation?,
 ) {
     fun changes(key: String): Boolean = variants.any { key in it.values }
 
-    fun spec(): ExperimentSpec = ExperimentSpec(id, layer, variants.map { it.weight }, buckets, priceTest)
+    fun spec(): ExperimentSpec = ExperimentSpec(id, layer, variants.map { it.weight }, buckets, priceTest, rotation)
 }
 internal class ParsedRule(val condition: ConfigCondition?, val appVersion: Map<String, ConfigVersionRange>?, val value: JsonElement)
 internal class ParsedFlag(val type: ConfigFlagType, val default: JsonElement, val rules: List<ParsedRule>)
@@ -48,7 +51,7 @@ public object ConfigRules {
     private val SEGMENT_ID = Regex("^[a-z][a-z0-9_]{0,39}$")
     private val OPERATORS = setOf("eq", "ne", "in", "not_in", "gte", "lte", "exists")
     private val FLAG_KEYS = setOf("type", "default", "rules")
-    private val EXPERIMENT_KEYS = setOf("id", "layer", "buckets", "when", "app_version", "variants", "starts_at", "ends_at", "price_test")
+    private val EXPERIMENT_KEYS = setOf("id", "layer", "buckets", "when", "app_version", "variants", "starts_at", "ends_at", "price_test", "rotation")
     private val VARIANT_KEYS = setOf("name", "weight", "values")
     public val PARAM_KEY: Regex = Regex("^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40}){0,3}$")
     private val LANG = Regex("^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
@@ -133,7 +136,8 @@ public object ConfigRules {
         val endsAt = if (end is JsonNull) null else end.string()?.let(::parseTime) ?: invalid()
         val priceTest = json["price_test"]?.let { it.bool() ?: invalid() } ?: false
         val condition = json["when"]?.let { parseCondition(it, 0) }
-        return ParsedExperiment(id, layer, buckets, condition, appVersionOf(json), parsed, startsAt, endsAt, priceTest)
+        val rotation = json["rotation"]?.let { raw -> ExperimentRotation(raw.string()?.let(RotationPeriod::of) ?: invalid(), startsAt) }
+        return ParsedExperiment(id, layer, buckets, condition, appVersionOf(json), parsed, startsAt, endsAt, priceTest, rotation)
     }
 
     private fun appVersionOf(item: JsonObject): Map<String, ConfigVersionRange>? {

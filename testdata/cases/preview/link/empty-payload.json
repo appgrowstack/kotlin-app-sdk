@@ -1,0 +1,5 @@
+{
+  "description": "payload が空ならリンクではない",
+  "url": "https://gohobishukan.com/app/preview/",
+  "expect": null
+}

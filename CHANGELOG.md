@@ -4,6 +4,25 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-11
+
+### Breaking
+
+- Swift: remote screens are part of the campaign SDK. `ScreensCore` is in `CampaignCore`, `ScreensWebKit` is `CampaignWebKit`, `ScreensTesting` is in `CampaignTesting` and `ScreensAppGrowStack` is in `CampaignAppGrowStack`. `ScreensSDK` is gone: bundle requests send `swift-app-campaign` in `AppGrowStack-Client`, and a screen's `min_host` is compared with `CampaignSDK.version` (`CampaignSDK.platform` is `ios`).
+- Swift: `stack.campaignRuntime(campaigns:host:assignment:facts:storefront:)` replaces `stack.useRemoteScreens(campaigns:host:assignment:storefront:)`, and `stack.campaignPricing(assignment:storefront:)` gives the pricing alone.
+- Swift: removed `AppGrowStackRemoteScreens`, `AppGrowStackScreenMapping` (now `CampaignScreenMapping` in `CampaignCore`), and from `AppGrowStackCore` `stack.register(placement:source:facts:tappedAt:factsMs:completion:)`, `stack.placementHandler`, `AppGrowStackPlacementBox`, `AppGrowStackPlacementHandler`, `AppGrowStackPlacementResult` (now `CampaignPlacementResult`), `AppGrowStackFact` (pass `RemoteScreenFact` through `runtime.facts`) and `AppGrowStackTap`.
+- Swift: removed the launch argument `-AppGrowStackPreview`, `AppGrowStack.previewArgument` and `AppGrowStack.launchPreview(defaults:)`. Use a preview link.
+- Kotlin: removed `AppGrowStack.preview(engine, raw)`. Use a preview link.
+
+### Added
+
+- Swift: `CampaignRuntime` (in `CampaignCore`) runs a `screen` campaign from the tap: `register(_:source:tappedAt:)`, `visible(_:source:)`, `hidden(_:)`, `refresh()`, `priceTier()` and `preview(_:)` (takes a `CampaignPreview`). The app gives facts by name with `runtime.facts.provide(_:_:)` (read at each decision) or `provide(_:cached:)` (read on `refresh()` and `facts.invalidate(_:)`, which also updates the held screens). The runtime measures the time spent reading the facts for `campaign_presented`. It shows screens through `CampaignScreenPresenting`, which `RemoteScreenHost` implements, and takes the person's pricing as `CampaignPricing`.
+- Preview links on `sandbox` builds: `https://<your domain>/app/preview/<campaign>[=<screen>],experiment=<experiment>:<variant>` shows a campaign without its limits and puts the device in an experiment variant. Swift: `AppGrowStack.handlePreview(url:)`, `onPreview(_:)`, `previewLink` and `AppGrowStackPreviewLink` (`AppGrowStackCore`), `AppGrowStack.usePreview(_:)` (`ConfigAppGrowStack`). Kotlin: `AppGrowStack.handlePreview(url)`, `onPreview`, `previewLink` and `AppGrowStackPreviewLink` (`appgrowstack-core`), `AppGrowStack.usePreview(config)` (`config-appgrowstack`). `stack.campaignRuntime` (Swift) and `remoteScreens` (Kotlin) apply the campaigns.
+- `ConfigPreview` and `RemoteConfigValues.preview` / `ConfigSession.preview` (Swift and Kotlin) force an experiment variant over rules, buckets, the schedule and the product-wide holdout. The variant is still exposed.
+- Swift: `PreviewScreenOpening` and `PreviewAppGrowStack.opening(_:in:lang:)` / `opening(_:example:css:lang:)` open a catalog screen or a themed pattern with its example data through `RemoteScreenHost`, with the same setup as `RemoteScreenFixtureSetup`. `PreviewAppGrowStack` now depends on `CampaignWebKit`.
+- Experiments with `"rotation": "weekly"` (Swift and Kotlin): everyone in the experiment's buckets sees the same variant, which changes each week from `starts_at` (`floor((now - starts_at) / 7 days)` modulo the number of variants, propensity 1). Swift: `ExperimentRotation` and `ExperimentAssignment.assign(…, rotation:now:…)`. Kotlin: `ExperimentRotation`, `RotationPeriod`, `ExperimentSpec.rotation` and `Experiment.assign(…, now)`. The config set's experiments read `rotation`.
+- The iOS preview app (`apps/preview/ios`) pairs with a project by QR and opens its campaigns, screens and patterns with example data. It is shipped to TestFlight internal testing.
+
 ## [0.18.5] - 2026-12-10
 
 ### Added

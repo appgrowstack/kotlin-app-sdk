@@ -80,6 +80,13 @@ public class RemoteConfigValues(
     @Volatile
     private var session: ConfigSession? = null
 
+    @Volatile
+    public var preview: ConfigPreview = ConfigPreview.None
+        set(value) {
+            field = value
+            session?.preview = value
+        }
+
     public suspend fun start() {
         if (session != null) return
         val stored = storage.load()?.first
@@ -94,7 +101,7 @@ public class RemoteConfigValues(
             now = clock.instant(),
             record = record,
             segments = segments(),
-        )
+        ).also { it.preview = preview }
     }
 
     public suspend fun refresh(): Boolean {

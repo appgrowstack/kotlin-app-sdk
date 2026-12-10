@@ -33,6 +33,8 @@ public class AppGrowStack(
 
     public val activity: AppGrowStackActivity = AppGrowStackActivity()
 
+    internal val previewBox: AppGrowStackPreviewBox = AppGrowStackPreviewBox()
+
     public val deviceHash: String = Companion.deviceHash(publicKey, deviceId?.takeIf { it.isNotBlank() } ?: storedDeviceId(storage))
 
     private val androidId: String? = deviceId?.takeIf { it.isNotBlank() }

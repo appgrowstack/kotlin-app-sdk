@@ -76,6 +76,9 @@ public class ConfigSession(
 
     public val setVersion: Int get() = set?.version ?: 0
 
+    @Volatile
+    public var preview: ConfigPreview = ConfigPreview.None
+
     private fun emit(id: String, event: ConfigEvent) {
         if (!sent.add(id)) return
         record(event)
@@ -161,6 +164,18 @@ public class ConfigSession(
             rejected(key, "type_mismatch", version)
             return miss
         }
+        val forced = preview
+        for (e in experiments()) {
+            if (!e.changes(key)) continue
+            val name = forced.variants[e.id] ?: continue
+            val chosen = e.variants.firstOrNull { it.name == name } ?: continue
+            val v = chosen.values[key] ?: f.default
+            if (!ConfigRules.fits(type, v)) {
+                rejected(key, "invalid", version)
+                return miss
+            }
+            return finish(type, ConfigRead(key, v, ConfigValueSource.EXPERIMENT, name, ConfigExposure(e.id, name, e.layer, 1.0)), fallback)
+        }
         val matches = { c: ConfigCondition? -> c == null || ConfigRules.matches(c, facts, segments) }
         for (rule in f.rules) {
             if (ConfigRules.versionFits(rule.appVersion, facts) && matches(rule.condition)) {
@@ -186,7 +201,7 @@ public class ConfigSession(
                 val v = valueOf(0) ?: return miss
                 return finish(type, ConfigRead(key, v, ConfigValueSource.GLOBAL_HOLDOUT), fallback)
             }
-            val got = Experiment.assign(loaded.project, assignment, e.spec(), internal) as? ExperimentAssignment.In ?: continue
+            val got = Experiment.assign(loaded.project, assignment, e.spec(), internal, now) as? ExperimentAssignment.In ?: continue
             val v = valueOf(got.index) ?: return miss
             val chosen = e.variants[got.index]
             val exposure = ConfigExposure(e.id, chosen.name, e.layer, got.propensity)

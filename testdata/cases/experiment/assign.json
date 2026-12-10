@@ -1,5 +1,5 @@
 {
-  "description": "中核の実験の割り当て（docs/design/experimentation.md 3.3節）。1段階目でレイヤーの中の位置（layer.json）を出し、buckets [from, to) に入らなければ in=false。入れば variant.json の式で案を選ぶ。propensity は重み÷重みの和を小数6桁。本人の端末は範囲を見ずに最初の案（pinned）。price_test で材料が install_id の端末は範囲の中なら最初の案（pinned）。buckets を書かない実験は [0, 1000)",
+  "description": "中核の実験の割り当て（docs/design/experimentation.md 3.3節）。1段階目でレイヤーの中の位置（layer.json）を出し、buckets [from, to) に入らなければ in=false。入れば variant.json の式で案を選ぶ。propensity は重み÷重みの和を小数6桁。本人の端末は範囲を見ずに最初の案（pinned）。price_test で材料が install_id の端末は範囲の中なら最初の案（pinned）。buckets を書かない実験は [0, 1000)。rotation weekly の実験は範囲に入った人全員に、starts_at から now までの週の番号を案の数で割った余りの案（propensity 1・pinned false）",
   "vectors": [
     {
       "description": "全部の範囲 50:50（A1B2C3D4-0000-4000-8000-000000000001）",
@@ -608,6 +608,182 @@
         "index": 1,
         "propensity": 0.5,
         "pinned": false
+      }
+    },
+    {
+      "description": "週替わり 1週目は最初の案（propensity 1）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": false,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00"
+        },
+        "now": "2026-12-16T12:00:00+09:00"
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 0,
+        "propensity": 1,
+        "pinned": false
+      }
+    },
+    {
+      "description": "週替わり 2週目は2つ目の案",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": false,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00"
+        },
+        "now": "2026-12-21T00:00:00+09:00"
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 1,
+        "propensity": 1,
+        "pinned": false
+      }
+    },
+    {
+      "description": "週替わり 3週目は最初の案に戻る",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": false,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00"
+        },
+        "now": "2026-12-28T09:00:00+09:00"
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 0,
+        "propensity": 1,
+        "pinned": false
+      }
+    },
+    {
+      "description": "週替わり 3案の4週目は最初の案",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": false,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00"
+        },
+        "now": "2027-01-04T00:00:00+09:00"
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 0,
+        "propensity": 1,
+        "pinned": false
+      }
+    },
+    {
+      "description": "週替わりでも範囲の外は in=false",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": false,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00",
+          "buckets": [
+            0,
+            100
+          ]
+        },
+        "now": "2026-12-21T00:00:00+09:00"
+      },
+      "expect": {
+        "in": false,
+        "bucket": 727
+      }
+    },
+    {
+      "description": "週替わりでも本人の端末は最初の案（pinned）",
+      "input": {
+        "project": "gamification-app",
+        "assignment": {
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "source": "app_transaction"
+        },
+        "internal": true,
+        "experiment": {
+          "id": "paywall-annual-only",
+          "layer": "paywall",
+          "weights": [
+            1,
+            1
+          ],
+          "rotation": "weekly",
+          "starts_at": "2026-12-14T00:00:00+09:00"
+        },
+        "now": "2026-12-21T00:00:00+09:00"
+      },
+      "expect": {
+        "in": true,
+        "bucket": 727,
+        "index": 0,
+        "propensity": 1,
+        "pinned": true
       }
     }
   ]

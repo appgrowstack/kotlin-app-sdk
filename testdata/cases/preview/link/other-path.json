@@ -1,0 +1,5 @@
+{
+  "description": "/app/preview/ でないパスと、payload の後に区切りが続くパスは読まない",
+  "url": "https://gohobishukan.com/app/preview/remote-home-reward-card/extra",
+  "expect": null
+}

@@ -1,13 +1,16 @@
 package com.appgrowstack.stack.config
 
 import com.appgrowstack.config.ConfigFetchResult
+import com.appgrowstack.config.ConfigPreview
 import com.appgrowstack.config.ConfigSdk
 import com.appgrowstack.config.ConfigSetFetchFailure
 import com.appgrowstack.config.ConfigSetSource
+import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.experiment.Assignment
 import com.appgrowstack.experiment.AssignmentSource
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
+import com.appgrowstack.stack.onPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -59,3 +62,7 @@ public fun AppGrowStack.configAssignment(): Assignment = Assignment(
     assignmentId,
     if (assignmentSource == "android_id") AssignmentSource.ANDROID_ID else AssignmentSource.INSTALL_ID,
 )
+
+public fun AppGrowStack.usePreview(config: RemoteConfigValues) {
+    onPreview { link -> config.preview = ConfigPreview(link.variants) }
+}

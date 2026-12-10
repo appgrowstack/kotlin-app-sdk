@@ -31,7 +31,8 @@ public final class com/appgrowstack/experiment/Experiment {
 	public static final field INSTANCE Lcom/appgrowstack/experiment/Experiment;
 	public static final field LAYER_BUCKETS I
 	public static final field MAX_HOLDOUT_BUCKETS I
-	public final fun assign (Ljava/lang/String;Lcom/appgrowstack/experiment/Assignment;Lcom/appgrowstack/experiment/ExperimentSpec;Z)Lcom/appgrowstack/experiment/ExperimentAssignment;
+	public final fun assign (Ljava/lang/String;Lcom/appgrowstack/experiment/Assignment;Lcom/appgrowstack/experiment/ExperimentSpec;ZLjava/time/Instant;)Lcom/appgrowstack/experiment/ExperimentAssignment;
+	public static synthetic fun assign$default (Lcom/appgrowstack/experiment/Experiment;Ljava/lang/String;Lcom/appgrowstack/experiment/Assignment;Lcom/appgrowstack/experiment/ExperimentSpec;ZLjava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentAssignment;
 	public final fun getGLOBAL_HOLDOUT_BUCKETS ()Lcom/appgrowstack/experiment/ExperimentBuckets;
 	public final fun getLAYER_NAME ()Lkotlin/text/Regex;
 	public final fun globalHoldoutSide (Ljava/lang/String;Ljava/lang/String;Z)Lcom/appgrowstack/experiment/HoldoutSide;
@@ -100,6 +101,21 @@ public final class com/appgrowstack/experiment/ExperimentBuckets$Companion {
 	public final fun getFULL ()Lcom/appgrowstack/experiment/ExperimentBuckets;
 }
 
+public final class com/appgrowstack/experiment/ExperimentRotation {
+	public fun <init> (Lcom/appgrowstack/experiment/RotationPeriod;Ljava/time/Instant;)V
+	public final fun component1 ()Lcom/appgrowstack/experiment/RotationPeriod;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun copy (Lcom/appgrowstack/experiment/RotationPeriod;Ljava/time/Instant;)Lcom/appgrowstack/experiment/ExperimentRotation;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentRotation;Lcom/appgrowstack/experiment/RotationPeriod;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentRotation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPeriod ()Lcom/appgrowstack/experiment/RotationPeriod;
+	public final fun getStartsAt ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public final fun index (Ljava/time/Instant;I)I
+	public final fun round (Ljava/time/Instant;)J
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/experiment/ExperimentSide : java/lang/Enum {
 	public static final field HOLDOUT Lcom/appgrowstack/experiment/ExperimentSide;
 	public static final field TREATMENT Lcom/appgrowstack/experiment/ExperimentSide;
@@ -110,20 +126,22 @@ public final class com/appgrowstack/experiment/ExperimentSide : java/lang/Enum {
 }
 
 public final class com/appgrowstack/experiment/ExperimentSpec {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZLcom/appgrowstack/experiment/ExperimentRotation;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZLcom/appgrowstack/experiment/ExperimentRotation;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/util/List;
 	public final fun component4 ()Lcom/appgrowstack/experiment/ExperimentBuckets;
 	public final fun component5 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;Z)Lcom/appgrowstack/experiment/ExperimentSpec;
-	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentSpec;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentSpec;
+	public final fun component6 ()Lcom/appgrowstack/experiment/ExperimentRotation;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZLcom/appgrowstack/experiment/ExperimentRotation;)Lcom/appgrowstack/experiment/ExperimentSpec;
+	public static synthetic fun copy$default (Lcom/appgrowstack/experiment/ExperimentSpec;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/experiment/ExperimentBuckets;ZLcom/appgrowstack/experiment/ExperimentRotation;ILjava/lang/Object;)Lcom/appgrowstack/experiment/ExperimentSpec;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBuckets ()Lcom/appgrowstack/experiment/ExperimentBuckets;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLayer ()Ljava/lang/String;
 	public final fun getPriceTest ()Z
+	public final fun getRotation ()Lcom/appgrowstack/experiment/ExperimentRotation;
 	public final fun getWeights ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -140,6 +158,20 @@ public final class com/appgrowstack/experiment/HoldoutSide {
 	public final fun getSide ()Lcom/appgrowstack/experiment/ExperimentSide;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/experiment/RotationPeriod : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/experiment/RotationPeriod$Companion;
+	public static final field WEEKLY Lcom/appgrowstack/experiment/RotationPeriod;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getLength ()Ljava/time/Duration;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/experiment/RotationPeriod;
+	public static fun values ()[Lcom/appgrowstack/experiment/RotationPeriod;
+}
+
+public final class com/appgrowstack/experiment/RotationPeriod$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/experiment/RotationPeriod;
 }
 
 public final class com/appgrowstack/experiment/VariantPick {

@@ -9,5 +9,6 @@ public final class com/appgrowstack/stack/config/ConfigAppGrowStackKt {
 	public static final fun configFacts (Lcom/appgrowstack/stack/AppGrowStack;)Ljava/util/Map;
 	public static final fun configSource (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/config/ConfigSetSource;)Lcom/appgrowstack/stack/config/AppGrowStackConfigSetSource;
 	public static synthetic fun configSource$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/config/ConfigSetSource;ILjava/lang/Object;)Lcom/appgrowstack/stack/config/AppGrowStackConfigSetSource;
+	public static final fun usePreview (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/config/RemoteConfigValues;)V
 }
 

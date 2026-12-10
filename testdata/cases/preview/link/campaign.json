@@ -1,0 +1,5 @@
+{
+  "description": "件の id だけなら、その件を条件なしで出す",
+  "url": "https://gohobishukan.com/app/preview/remote-home-reward-card",
+  "expect": { "campaigns": [{ "campaign": "remote-home-reward-card", "screen": null }], "experiments": [] }
+}

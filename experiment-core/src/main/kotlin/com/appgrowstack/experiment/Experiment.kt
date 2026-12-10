@@ -1,5 +1,7 @@
 package com.appgrowstack.experiment
 
+import java.time.Duration
+import java.time.Instant
 import kotlin.math.round
 
 public enum class AssignmentSource(public val wire: String) {
@@ -36,7 +38,22 @@ public data class ExperimentSpec(
     val weights: List<Int>,
     val buckets: ExperimentBuckets = ExperimentBuckets.FULL,
     val priceTest: Boolean = false,
+    val rotation: ExperimentRotation? = null,
 )
+
+public enum class RotationPeriod(public val wire: String, public val length: Duration) {
+    WEEKLY("weekly", Duration.ofDays(7));
+
+    public companion object {
+        public fun of(wire: String): RotationPeriod? = entries.firstOrNull { it.wire == wire }
+    }
+}
+
+public data class ExperimentRotation(val period: RotationPeriod, val startsAt: Instant) {
+    public fun round(now: Instant): Long = maxOf(0L, Math.floorDiv(Duration.between(startsAt, now).toMillis(), period.length.toMillis()))
+
+    public fun index(now: Instant, arms: Int): Int = (round(now) % arms).toInt()
+}
 
 public sealed interface ExperimentAssignment {
     public val bucket: Int
@@ -104,11 +121,12 @@ public object Experiment {
         return round6(weights[index].toDouble() / total)
     }
 
-    public fun assign(project: String, assignment: Assignment, experiment: ExperimentSpec, internal: Boolean): ExperimentAssignment {
+    public fun assign(project: String, assignment: Assignment, experiment: ExperimentSpec, internal: Boolean, now: Instant = Instant.now()): ExperimentAssignment {
         val bucket = layerBucket(project, assignment.id, experiment.layer)
         if (internal) return ExperimentAssignment.In(bucket, 0, 1.0, pinned = true)
         if (bucket !in experiment.buckets) return ExperimentAssignment.Out(bucket)
         if (experiment.priceTest && assignment.source == AssignmentSource.INSTALL_ID) return ExperimentAssignment.In(bucket, 0, 1.0, pinned = true)
+        experiment.rotation?.let { return ExperimentAssignment.In(bucket, it.index(now, experiment.weights.size), 1.0, pinned = false) }
         val index = variant(project, assignment.id, experiment.id, experiment.weights, internal = false).index
         return ExperimentAssignment.In(bucket, index, propensity(experiment.weights, index), pinned = false)
     }

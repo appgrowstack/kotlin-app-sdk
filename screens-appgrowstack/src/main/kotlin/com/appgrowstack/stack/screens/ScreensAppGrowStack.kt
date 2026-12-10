@@ -23,6 +23,7 @@ import com.appgrowstack.screens.ScreenPresented
 import com.appgrowstack.screens.ScreenStore
 import com.appgrowstack.screens.ScreensSdk
 import com.appgrowstack.stack.AppGrowStack
+import com.appgrowstack.stack.onPreview
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -128,6 +129,7 @@ public fun AppGrowStack.remoteScreens(
     paywallCount: (() -> Int)? = null,
 ): RemoteScreens {
     record(startEvent())
+    onPreview { link -> engine.preview = CampaignPreview(link.campaigns.map { CampaignPreview.Entry(it.campaign, it.screen) }) }
     return RemoteScreens(
         decider = CampaignScreenDecider(
             engine,
@@ -146,10 +148,6 @@ public fun AppGrowStack.remoteScreens(
         clock = clock,
         paywallCount = paywallCount,
     )
-}
-
-public fun AppGrowStack.preview(engine: CampaignEngine, raw: String?) {
-    engine.preview = if (app.environment.isSandbox) CampaignPreview.parse(raw) else CampaignPreview.None
 }
 
 public fun AppGrowStack.startEvent(): ScreenEvent =

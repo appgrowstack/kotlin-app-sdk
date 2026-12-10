@@ -11,6 +11,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import java.io.File
+import java.time.Instant
+import java.time.OffsetDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -72,8 +74,10 @@ class SharedVectorsTest {
                 weights = e.getValue("weights").jsonArray.map { it.jsonPrimitive.int },
                 buckets = buckets,
                 priceTest = e["price_test"]?.jsonPrimitive?.boolean ?: false,
+                rotation = e["rotation"]?.let { ExperimentRotation(RotationPeriod.of(it.jsonPrimitive.content)!!, OffsetDateTime.parse(e.str("starts_at")).toInstant()) },
             )
-            val got = Experiment.assign(input.str("project"), Assignment(a.str("id"), AssignmentSource.of(a.str("source"))!!), spec, input.getValue("internal").jsonPrimitive.boolean)
+            val now = input["now"]?.let { OffsetDateTime.parse(it.jsonPrimitive.content).toInstant() } ?: Instant.now()
+            val got = Experiment.assign(input.str("project"), Assignment(a.str("id"), AssignmentSource.of(a.str("source"))!!), spec, input.getValue("internal").jsonPrimitive.boolean, now)
             val expect = v.getValue("expect").jsonObject
             assertEquals(expect.getValue("bucket").jsonPrimitive.int, got.bucket, v.toString())
             if (expect.getValue("in").jsonPrimitive.boolean) {

@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 public object ReviewSdk {
     public const val NAME: String = "kotlin-app-review"
-    public const val VERSION: String = "0.18.5"
+    public const val VERSION: String = "0.19.0"
 }
 
 public enum class ReviewAbandonment(public val wire: String) {

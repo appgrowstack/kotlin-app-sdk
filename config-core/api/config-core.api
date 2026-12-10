@@ -112,6 +112,25 @@ public final class com/appgrowstack/config/ConfigInvalidFlag : java/lang/Excepti
 	public fun <init> (Ljava/lang/String;)V
 }
 
+public final class com/appgrowstack/config/ConfigPreview {
+	public static final field Companion Lcom/appgrowstack/config/ConfigPreview$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lcom/appgrowstack/config/ConfigPreview;
+	public static synthetic fun copy$default (Lcom/appgrowstack/config/ConfigPreview;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/config/ConfigPreview;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getVariants ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/config/ConfigPreview$Companion {
+	public final fun getNone ()Lcom/appgrowstack/config/ConfigPreview;
+}
+
 public final class com/appgrowstack/config/ConfigRead {
 	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/appgrowstack/config/ConfigValueSource;Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposure;)V
 	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lcom/appgrowstack/config/ConfigValueSource;Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -152,8 +171,10 @@ public final class com/appgrowstack/config/ConfigSession {
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/experiment/Assignment;ZLjava/time/Instant;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun expose (Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposureSurface;)V
 	public static synthetic fun expose$default (Lcom/appgrowstack/config/ConfigSession;Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposureSurface;ILjava/lang/Object;)V
+	public final fun getPreview ()Lcom/appgrowstack/config/ConfigPreview;
 	public final fun getSetVersion ()I
 	public final fun read (Ljava/lang/String;Lcom/appgrowstack/config/ConfigFlagType;Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/config/ConfigRead;
+	public final fun setPreview (Lcom/appgrowstack/config/ConfigPreview;)V
 }
 
 public final class com/appgrowstack/config/ConfigSession$Companion {
@@ -211,11 +232,13 @@ public final class com/appgrowstack/config/RemoteConfigValues {
 	public final fun double (Ljava/lang/String;D)D
 	public final fun expose (Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposureSurface;)V
 	public static synthetic fun expose$default (Lcom/appgrowstack/config/RemoteConfigValues;Ljava/lang/String;Lcom/appgrowstack/config/ConfigExposureSurface;ILjava/lang/Object;)V
+	public final fun getPreview ()Lcom/appgrowstack/config/ConfigPreview;
 	public final fun getSetVersion ()I
 	public final fun int (Ljava/lang/String;J)J
 	public final fun json (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
 	public final fun read (Ljava/lang/String;Lcom/appgrowstack/config/ConfigFlagType;Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/config/ConfigRead;
 	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setPreview (Lcom/appgrowstack/config/ConfigPreview;)V
 	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun string (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun text (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;

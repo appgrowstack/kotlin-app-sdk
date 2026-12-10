@@ -35,7 +35,9 @@ Android.
   `hash32("<project>:<assignment id>:<experiment>:variant")` and the weights in whole numbers. The
   formulas are in `experiment-core`, the same as the server and the Swift SDK. The first variant is
   the baseline. Your own devices get it in every running experiment whose `when` matches. With
-  `price_test: true`, a device whose assignment id is the install id gets the first variant
+  `price_test: true`, a device whose assignment id is the install id gets the first variant. With
+  `"rotation": "weekly"`, everyone inside `buckets` gets the same variant, which changes each week from
+  `starts_at` (`ExperimentRotation`)
 - **Reading is not exposure.** The read functions send nothing. `expose(key)` sends
   `experiment_exposed` (`experiment`, `variant`, `layer`, `key`, `set_version`, `propensity`,
   `policy_version`, `assignment_source`, `surface`) once per experiment per launch, when the key's

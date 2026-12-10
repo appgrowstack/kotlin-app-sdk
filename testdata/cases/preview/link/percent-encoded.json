@@ -1,0 +1,8 @@
+{
+  "description": "payload は percent-decode してから読む。前後の空白は捨てる。クエリは見ない",
+  "url": "https://gohobishukan.com/app/preview/%20remote-home-reward-card%3Dhome_reward_card_v1%2C%20experiment%3Dpaywall-layout%3Acards%20?from=qr",
+  "expect": {
+    "campaigns": [{ "campaign": "remote-home-reward-card", "screen": "home_reward_card_v1" }],
+    "experiments": [{ "experiment": "paywall-layout", "variant": "cards" }]
+  }
+}

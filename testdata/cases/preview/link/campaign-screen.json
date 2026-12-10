@@ -1,0 +1,5 @@
+{
+  "description": "件=画面なら、組の中のその画面に替えて出す",
+  "url": "https://gohobishukan.com/app/preview/paywall-locked-feature=paywall_person_panel_v1",
+  "expect": { "campaigns": [{ "campaign": "paywall-locked-feature", "screen": "paywall_person_panel_v1" }], "experiments": [] }
+}
