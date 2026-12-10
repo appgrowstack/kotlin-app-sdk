@@ -1,0 +1,39 @@
+{
+  "description": "ほかのパラメーターを変える実験は並べない",
+  "screen": {
+    "param": "paywall.screen"
+  },
+  "params": {
+    "paywall.screen": "paywall_a",
+    "offer.screen": "offer_a"
+  },
+  "experiments": [
+    {
+      "id": "cta-copy",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 1,
+          "screens": {
+            "offer.screen": "offer_a"
+          }
+        },
+        {
+          "name": "short",
+          "weight": 1,
+          "screens": {
+            "offer.screen": "offer_b"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "experiment": null,
+      "variant": null,
+      "weight": null,
+      "screen": "paywall_a"
+    }
+  ]
+}

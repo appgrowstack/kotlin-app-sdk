@@ -1,0 +1,100 @@
+{
+  "description": "実験が2つあれば、カタログの実験の順に並べる",
+  "screen": {
+    "param": "offer.screen"
+  },
+  "params": {
+    "offer.screen": "offer_a"
+  },
+  "experiments": [
+    {
+      "id": "paywall-layout",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_a"
+          }
+        },
+        {
+          "name": "cards",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cta-copy",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 1,
+          "screens": {
+            "offer.screen": "offer_a"
+          }
+        },
+        {
+          "name": "short",
+          "weight": 1,
+          "screens": {
+            "offer.screen": "offer_b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer-split",
+      "variants": [
+        {
+          "name": "a",
+          "weight": 3,
+          "screens": {
+            "offer.screen": "offer_a"
+          }
+        },
+        {
+          "name": "c",
+          "weight": 1,
+          "screens": {
+            "offer.screen": "offer_c"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "experiment": null,
+      "variant": null,
+      "weight": null,
+      "screen": "offer_a"
+    },
+    {
+      "experiment": "cta-copy",
+      "variant": "control",
+      "weight": 1,
+      "screen": "offer_a"
+    },
+    {
+      "experiment": "cta-copy",
+      "variant": "short",
+      "weight": 1,
+      "screen": "offer_b"
+    },
+    {
+      "experiment": "offer-split",
+      "variant": "a",
+      "weight": 3,
+      "screen": "offer_a"
+    },
+    {
+      "experiment": "offer-split",
+      "variant": "c",
+      "weight": 1,
+      "screen": "offer_c"
+    }
+  ]
+}

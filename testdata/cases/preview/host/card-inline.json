@@ -1,0 +1,60 @@
+{
+  "description": "card と banner は inline の高さの範囲を付ける",
+  "screen": "card_progress_reward",
+  "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "kind": "card",
+  "fixture": "gohobi",
+  "lang": "en",
+  "expect": {
+    "plan": {
+      "screen": "card_progress_reward",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "kind": "card",
+      "placement": "preview",
+      "campaign": "preview",
+      "price_tier": null,
+      "set_version": 0,
+      "inline_height": {
+        "min": 48,
+        "max": 360
+      }
+    },
+    "lang": "en",
+    "region": "JP",
+    "manifest": {
+      "actions": {},
+      "url_hosts": []
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count",
+      "trial_ends_at"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "trial_ends_at": "2026-12-08T00:00:00+09:00"
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  }
+}

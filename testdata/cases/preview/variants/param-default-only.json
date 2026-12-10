@@ -1,0 +1,18 @@
+{
+  "description": "パラメーターを指す件で実験が無ければ、組の既定の画面だけ",
+  "screen": {
+    "param": "paywall.screen"
+  },
+  "params": {
+    "paywall.screen": "paywall_a"
+  },
+  "experiments": [],
+  "expect": [
+    {
+      "experiment": null,
+      "variant": null,
+      "weight": null,
+      "screen": "paywall_a"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "description": "組にも実験にも無いパラメーターは、何も並べない",
+  "screen": {
+    "param": "missing.screen"
+  },
+  "params": {
+    "paywall.screen": "paywall_a"
+  },
+  "experiments": [
+    {
+      "id": "paywall-layout",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_a"
+          }
+        },
+        {
+          "name": "cards",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_b"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": []
+}

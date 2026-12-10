@@ -4,6 +4,14 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.18.5] - 2026-12-10
+
+### Added
+
+- The common catalog is version 11. It adds three events the SDK sends when someone turns down a paywall: `paywall_declined` (closed without buying), `paywall_purchase_abandoned` (cancelled the purchase sheet) and `paywall_purchase_failed` (the purchase failed). They appear in the JSON and TypeScript catalogs only, not in the app's generated Swift.
+- Swift: `PreviewCore` (the preview catalog, `PreviewScreenChoice`, `PreviewTheme`) and `PreviewAppGrowStack` (pairing by QR, the catalog, patterns and bundles, sandbox only, nothing measured) for the preview app.
+- Swift: `RemoteScreenFixture`, `RemoteScreenFixtureSetup` and `RemoteScreenFixturePurchasing` in `ScreensCore` open a screen with example data.
+
 ## [0.18.4] - 2026-12-10
 
 ### Fixed

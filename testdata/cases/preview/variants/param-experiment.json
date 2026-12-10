@@ -1,0 +1,50 @@
+{
+  "description": "パラメーターを変える実験があれば、既定の後に案の順で並べる",
+  "screen": {
+    "param": "paywall.screen"
+  },
+  "params": {
+    "paywall.screen": "paywall_a"
+  },
+  "experiments": [
+    {
+      "id": "paywall-layout",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_a"
+          }
+        },
+        {
+          "name": "cards",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_b"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "experiment": null,
+      "variant": null,
+      "weight": null,
+      "screen": "paywall_a"
+    },
+    {
+      "experiment": "paywall-layout",
+      "variant": "control",
+      "weight": 50,
+      "screen": "paywall_a"
+    },
+    {
+      "experiment": "paywall-layout",
+      "variant": "cards",
+      "weight": 50,
+      "screen": "paywall_b"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "description": "1年目の値段のある例のデータも、商品をそのまま渡す",
+  "screen": "fullscreen_trial_gift",
+  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "kind": "fullscreen",
+  "fixture": "gohobi-first-year",
+  "lang": "ja",
+  "expect": {
+    "plan": {
+      "screen": "fullscreen_trial_gift",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "kind": "fullscreen",
+      "placement": "preview",
+      "campaign": "preview",
+      "price_tier": null,
+      "set_version": 0,
+      "inline_height": null
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {},
+      "url_hosts": []
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi.pro.annual.notrial",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": true,
+        "intro_offer": {
+          "price": "¥5,000",
+          "period": "year",
+          "period_count": 1,
+          "cycles": 1,
+          "payment_mode": "pay_up_front",
+          "renewal_price": "¥6,000"
+        }
+      }
+    ],
+    "screen_facts": [
+      "achieved_since_trial_ended",
+      "days_since_trial_ended"
+    ],
+    "facts": {
+      "achieved_since_trial_ended": 9,
+      "days_since_trial_ended": 6
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  }
+}

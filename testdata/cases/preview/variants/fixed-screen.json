@@ -1,0 +1,36 @@
+{
+  "description": "画面の id を直接書いた件は、その画面だけ",
+  "screen": "paywall_a",
+  "params": {
+    "paywall.screen": "paywall_b"
+  },
+  "experiments": [
+    {
+      "id": "paywall-layout",
+      "variants": [
+        {
+          "name": "control",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_a"
+          }
+        },
+        {
+          "name": "cards",
+          "weight": 50,
+          "screens": {
+            "paywall.screen": "paywall_b"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "experiment": null,
+      "variant": null,
+      "weight": null,
+      "screen": "paywall_a"
+    }
+  ]
+}
