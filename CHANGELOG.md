@@ -4,6 +4,22 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-12
+
+### Breaking
+
+- Swift: `ConfigAssignmentStore` has `pinnedInstallID`. `KeychainConfigAssignmentStore` keeps it in the keychain and `MemoryConfigAssignmentStore` takes it in `init(appTransactionID:pinnedInstallID:)`.
+
+### Fixed
+
+- iOS: the assignment unit no longer changes between launches. When `ConfigAssignment.resolve` cannot read the App Store transaction in time, it pins the install ID and keeps using it, so a later launch that can read the transaction does not move the person to another bucket. Before, the same person could be exposed to two variants (`install_id` on one launch, `app_transaction` on the next) and was not counted in the experiment.
+- iOS: an inline card or banner whose bundle is not downloaded yet fetches that one bundle when it opens, instead of failing with `bundle_missing` until the view is created again. Screens held ahead with `visible` do the same. A screen opened by a tap does not wait for a download.
+- iOS: `CampaignRuntime.register` without `tappedAt` (a placement opened by the app at launch or after an event, not by a tap) prepares the screen before presenting it, so it is shown as `prepared` instead of falling back with `not_ready` after 300 ms.
+
+### Added
+
+- Swift: `RemoteScreenBundles.storedOrFetched(sha256:)` and `fetchesMissing` on `RemoteScreenOpener.open(_:registeredAtMs:holding:waits:recordsFailures:fetchesMissing:surface:)`.
+
 ## [0.19.0] - 2026-12-11
 
 ### Breaking
