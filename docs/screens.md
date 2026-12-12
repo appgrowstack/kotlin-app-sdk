@@ -30,7 +30,10 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   get its id
 - **Plan prices.** `ScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
   renew, `period = ScreenProduct.PASS` with `passLength` (`pass_length`). `ScreenProduct.pricePerDay(micros,
-  currencyCode, days)` formats the store price per day
+  currencyCode, days)` formats the store price per day. Pass the price as a number too, `priceAmountMicros`
+  (`price_amount_micros`) with `currencyCode` (`currency_code`, ISO 4217), so a screen can show what 12 months of
+  the monthly plan would cost next to the yearly plan. With RevenueCat these are `storeProduct.price.amountMicros`
+  and `storeProduct.price.currencyCode`
 - **One purchase at a time.** A second `purchase` while one is running gets the same answer and
   records nothing, so a double tap buys once and sends one `paywall_purchase_result`. Messages are
   handled one at a time

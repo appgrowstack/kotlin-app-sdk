@@ -108,6 +108,8 @@ class BridgeCasesTest {
                 period = it.getValue("period").str(),
                 hasIntroOffer = it.getValue("has_intro_offer").str().toBoolean(),
                 pricePerMonth = it["price_per_month"]?.str(),
+                priceAmountMicros = it["price_amount_micros"]?.str()?.toLong(),
+                currencyCode = it["currency_code"]?.str(),
                 introOffer = it["intro_offer"]?.jsonObject?.let { o ->
                     ScreenIntroOffer(
                         o.getValue("price").str(), o.getValue("period").str(), o.getValue("period_count").str().toInt(),

@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-12
+
+### Added
+
+- Remote screens get each product's price as a number: `price_amount_micros` (the price times 1,000,000) and `currency_code` (ISO 4217). A screen uses them to show what 12 months of the monthly plan would cost next to the yearly plan. Swift: `RemoteScreenProduct.priceAmountMicros`, `currencyCode`, `with(priceAmountMicros:currencyCode:)` and `micros(_:)`; `RemoteScreenProduct.storeKit(_:packageID:passLength:)` fills them. Kotlin: `ScreenProduct(priceAmountMicros = …, currencyCode = …)`. With RevenueCat, take them from `StoreProduct.price` (Swift `price` and `currencyCode`, Kotlin `price.amountMicros` and `price.currencyCode`). A host that does not send them keeps working; the screen leaves the comparison out.
+
 ## [0.20.0] - 2026-12-12
 
 ### Breaking

@@ -3,6 +3,7 @@ package com.appgrowstack.screens
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +45,24 @@ class CloseSideAndPassTest {
         assertNull(yearly.toJson()["price_per_day"])
         assertEquals(365, yearly.days)
         assertNull(ScreenProduct("life", "b", "¥9,800", "lifetime").days)
+    }
+
+    @Test
+    fun theProductCarriesThePriceAmountAndCurrencyForThePage() {
+        val monthly = ScreenProduct("\$rc_monthly", "pro.monthly", "¥1,500", "month", priceAmountMicros = 1_500_000_000, currencyCode = "JPY")
+        val json = monthly.toJson()
+        assertEquals(1_500_000_000L, json["price_amount_micros"]!!.jsonPrimitive.long)
+        assertEquals("JPY", json["currency_code"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun anOldHostOrABrokenCurrencySendsNoAmount() {
+        val old = ScreenProduct("\$rc_annual", "a", "¥6,000", "year").toJson()
+        assertNull(old["price_amount_micros"])
+        assertNull(old["currency_code"])
+        assertNull(ScreenProduct("\$rc_annual", "a", "¥6,000", "year", priceAmountMicros = 6_000_000_000, currencyCode = "jpy").toJson()["price_amount_micros"])
+        assertNull(ScreenProduct("\$rc_annual", "a", "¥6,000", "year", priceAmountMicros = 6_000_000_000).toJson()["price_amount_micros"])
+        assertNull(ScreenProduct("\$rc_annual", "a", "¥6,000", "year", priceAmountMicros = -1, currencyCode = "JPY").toJson()["currency_code"])
     }
 
     @Test

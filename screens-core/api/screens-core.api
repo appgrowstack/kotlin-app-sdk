@@ -857,10 +857,12 @@ public final class com/appgrowstack/screens/ScreenPricingPhase$Companion {
 public final class com/appgrowstack/screens/ScreenProduct {
 	public static final field Companion Lcom/appgrowstack/screens/ScreenProduct$Companion;
 	public static final field PASS Ljava/lang/String;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Lcom/appgrowstack/screens/ScreenPassLength;
+	public final fun component11 ()Ljava/lang/Long;
+	public final fun component12 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -869,10 +871,11 @@ public final class com/appgrowstack/screens/ScreenProduct {
 	public final fun component7 ()Lcom/appgrowstack/screens/ScreenIntroOffer;
 	public final fun component8 ()Lcom/appgrowstack/screens/ScreenCommitment;
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;)Lcom/appgrowstack/screens/ScreenProduct;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenProduct;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenProduct;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;Ljava/lang/Long;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenProduct;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenProduct;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lcom/appgrowstack/screens/ScreenIntroOffer;Lcom/appgrowstack/screens/ScreenCommitment;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPassLength;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenProduct;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCommitment ()Lcom/appgrowstack/screens/ScreenCommitment;
+	public final fun getCurrencyCode ()Ljava/lang/String;
 	public final fun getDays ()Ljava/lang/Integer;
 	public final fun getHasIntroOffer ()Z
 	public final fun getIntroOffer ()Lcom/appgrowstack/screens/ScreenIntroOffer;
@@ -881,6 +884,7 @@ public final class com/appgrowstack/screens/ScreenProduct {
 	public final fun getPeriod ()Ljava/lang/String;
 	public final fun getPlanPeriod ()Ljava/lang/String;
 	public final fun getPrice ()Ljava/lang/String;
+	public final fun getPriceAmountMicros ()Ljava/lang/Long;
 	public final fun getPricePerDay ()Ljava/lang/String;
 	public final fun getPricePerMonth ()Ljava/lang/String;
 	public final fun getProductId ()Ljava/lang/String;

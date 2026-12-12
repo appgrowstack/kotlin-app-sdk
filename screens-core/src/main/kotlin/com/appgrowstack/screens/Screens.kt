@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.20.0"
+    public const val VERSION: String = "0.20.1"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -205,6 +205,8 @@ public data class ScreenProduct(
     val commitment: ScreenCommitment? = null,
     val pricePerDay: String? = null,
     val passLength: ScreenPassLength? = null,
+    val priceAmountMicros: Long? = null,
+    val currencyCode: String? = null,
 ) {
     public val planPeriod: String get() = when (period) {
         "year" -> "yearly"
@@ -228,6 +230,10 @@ public data class ScreenProduct(
         put("price", JsonPrimitive(price))
         pricePerMonth?.let { put("price_per_month", JsonPrimitive(it)) }
         pricePerDay?.let { put("price_per_day", JsonPrimitive(it)) }
+        if (priceAmountMicros != null && priceAmountMicros >= 0 && currencyCode != null && CURRENCY.matches(currencyCode)) {
+            put("price_amount_micros", JsonPrimitive(priceAmountMicros))
+            put("currency_code", JsonPrimitive(currencyCode))
+        }
         put("period", JsonPrimitive(period))
         passLength?.takeIf { period == PASS && it.unit in ScreenPassLength.UNITS }?.let { put("pass_length", it.toJson()) }
         put("has_intro_offer", JsonPrimitive(hasIntroOffer))
@@ -237,6 +243,8 @@ public data class ScreenProduct(
 
     public companion object {
         public const val PASS: String = "pass"
+
+        private val CURRENCY = Regex("^[A-Z]{3}$")
 
         public fun pricePerDay(priceAmountMicros: Long, currencyCode: String, days: Int, locale: Locale = Locale.getDefault()): String {
             val format = NumberFormat.getCurrencyInstance(locale)

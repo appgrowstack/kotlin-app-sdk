@@ -2,7 +2,7 @@ package com.appgrowstack.analytics
 
 public object AnalyticsSdk {
     public const val NAME: String = "kotlin-app-analytics"
-    public const val VERSION: String = "0.20.0"
+    public const val VERSION: String = "0.20.1"
 }
 
 public sealed interface AnalyticsValue {
