@@ -1,0 +1,10 @@
+{
+  "description": "sheetでも<Purchase>があれば、請求額より大きい割合の文を断る",
+  "kind": "sheet",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_largest"
+    ]
+  }
+}

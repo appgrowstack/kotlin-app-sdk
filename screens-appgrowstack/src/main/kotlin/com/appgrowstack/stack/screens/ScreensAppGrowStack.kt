@@ -147,6 +147,7 @@ public fun AppGrowStack.remoteScreens(
         onAction = onAction,
         clock = clock,
         paywallCount = paywallCount,
+        bundleSource = screenBundleSource(),
     )
 }
 

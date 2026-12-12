@@ -1,5 +1,5 @@
 {
-  "description": "not: true の群れは、所属している人を外す",
+  "description": "not: true のグループは、所属している人を外す",
   "set": {
     "schema_version": 1,
     "project": "reading-memory",

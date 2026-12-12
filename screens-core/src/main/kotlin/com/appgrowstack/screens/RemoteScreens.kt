@@ -110,6 +110,7 @@ public class RemoteScreens(
     paywallCount: (() -> Int)? = null,
     private val callbacks: CoroutineContext = Dispatchers.Main,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val bundleSource: ScreenBundleSource? = null,
 ) {
     public val placements: Map<String, ScreenPlacement> = placements.associateBy { it.name }
     private val paywallNth: () -> Int = paywallCount ?: AtomicInteger().let { shown -> { shown.incrementAndGet() } }
@@ -157,6 +158,7 @@ public class RemoteScreens(
             val run = lent.run
             if (run == null) {
                 reportFallback(decided.decision, decided.spec.name, trace, decided.decision.screen.id, lent.reason ?: ScreenFallbackReason.FAILED)
+                if (lent.reason != ScreenFallbackReason.NO_PRESENTER) scope.launch { hold(decided, source) }
                 return@launch deliver(onResult, ScreenResult.SKIPPED)
             }
             val presentation = ScreenPresentation(run, onResult, trace, key, registeredAt)
@@ -193,9 +195,16 @@ public class RemoteScreens(
         return Lent(run, ScreenRender.OPENED, miss)
     }
 
-    private suspend fun open(decided: Decided, source: String, registeredAt: Long, make: (ScreenPlan) -> ScreenSurface, recordFailures: Boolean): ScreenRun? {
+    private suspend fun open(
+        decided: Decided,
+        source: String,
+        registeredAt: Long,
+        make: (ScreenPlan) -> ScreenSurface,
+        recordFailures: Boolean,
+        fetchesMissing: Boolean = false,
+    ): ScreenRun? {
         val hold = ScreenHold()
-        val plan = (start(decided, source, registeredAt, hold) as? ScreenOpen.Ready)?.plan
+        val plan = (start(decided, source, registeredAt, hold, fetchesMissing) as? ScreenOpen.Ready)?.plan
         if (plan == null) {
             if (recordFailures) hold.records.filterIsInstance<ScreenHold.Record.Event>().forEach { record(it.event) }
             return null
@@ -271,8 +280,13 @@ public class RemoteScreens(
     }
 
     internal suspend fun holdNow(placement: String, facts: Map<String, JsonPrimitive>, source: String): ScreenRun? {
-        val make = surfaces ?: return null
+        if (surfaces == null) return null
         val decided = decided(placement, facts, decider::peek) ?: return null
+        return hold(decided, source)
+    }
+
+    private suspend fun hold(decided: Decided, source: String): ScreenRun? {
+        val make = surfaces ?: return null
         if (decided.decision.screen.kind.isInline) return null
         val key = key(decided)
         held.seen(key)
@@ -288,7 +302,7 @@ public class RemoteScreens(
         val built = CompletableDeferred<ScreenRun?>()
         building.putIfAbsent(key, built)?.let { return it.await() }
         val run = try {
-            open(decided, source, clock.millis(), make, recordFailures = false)
+            open(decided, source, clock.millis(), make, recordFailures = false, fetchesMissing = true)
         } catch (error: Throwable) {
             built.complete(null)
             building.remove(key, built)
@@ -337,10 +351,10 @@ public class RemoteScreens(
         return Decided(spec, decision, facts.filterKeys { it in spec.facts })
     }
 
-    private suspend fun start(decided: Decided, source: String, registeredAtMs: Long, hold: ScreenHold? = null): ScreenOpen {
+    private suspend fun start(decided: Decided, source: String, registeredAtMs: Long, hold: ScreenHold? = null, fetchesMissing: Boolean = false): ScreenOpen {
         val decision = decided.decision
         val products = if (decision.screen.kind.isInline) CompletableDeferred(emptyList()) else scope.async { runCatching { store.products(decision.offering) }.getOrDefault(emptyList()) }
-        return resolve(decided.spec, source, decision, decision.screen, products, decided.facts, registeredAtMs, emptySet(), hold)
+        return resolve(decided.spec, source, decision, decision.screen, products, decided.facts, registeredAtMs, emptySet(), hold, fetchesMissing)
     }
 
     public suspend fun open(
@@ -409,6 +423,7 @@ public class RemoteScreens(
         registeredAtMs: Long,
         triedBefore: Set<String>,
         hold: ScreenHold? = null,
+        fetchesMissing: Boolean = false,
     ): ScreenOpen = withContext(Dispatchers.IO) {
         var screen = first
         val tried = triedBefore.toMutableSet()
@@ -416,7 +431,7 @@ public class RemoteScreens(
             val failure = if (!ScreenHostRules.hostFits(screen.minHost)) {
                 ScreenFailure.HOST_TOO_OLD
             } else {
-                when (val opened = bundles.open(screen.sha256)) {
+                when (val opened = openBundle(screen.sha256, fetchesMissing)) {
                     is ScreenBundleOpen.Failed -> opened.reason
                     is ScreenBundleOpen.Ready -> if (screen.kind == ScreenKind.PAYWALL && products.await().isEmpty()) {
                         ScreenFailure.NO_PRODUCTS
@@ -432,6 +447,14 @@ public class RemoteScreens(
             screen = decision.screens[screen.fallback] ?: return@withContext ScreenOpen.Skipped
         }
         ScreenOpen.Skipped
+    }
+
+    private suspend fun openBundle(sha256: String, fetchesMissing: Boolean): ScreenBundleOpen {
+        val opened = bundles.open(sha256)
+        val source = bundleSource
+        if (!fetchesMissing || source == null || opened !is ScreenBundleOpen.Failed || opened.reason != ScreenFailure.BUNDLE_MISSING) return opened
+        bundles.prefetch(listOf(sha256), source)
+        return bundles.open(sha256)
     }
 
     public fun closeCorner(plan: ScreenPlan): ScreenClose.Corner = ScreenClose.corner(plan.screen.close, lang())

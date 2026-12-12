@@ -1,10 +1,10 @@
 {
-  "plan": { "screen": "paywall_a", "placement": "locked_feature", "source": "limit", "nth": 3 },
+  "plan": { "screen": "paywall_a", "placement": "locked_feature", "placement": "locked_feature", "source": "limit", "nth": 3 },
   "steps": { "shown_s": 0, "tapped_s": 4, "result_s": 7, "product": "yearly", "result": "purchased" },
   "events": [
-    { "name": "paywall_shown", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "nth": 3 } },
-    { "name": "paywall_purchase_tapped", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "product": "yearly", "open_s": 4 } },
-    { "name": "paywall_purchase_result", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "product": "yearly", "result": "purchased", "sheet_s": 3 } },
-    { "name": "paywall_closed", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "result": "purchased", "via": "auto", "product": "yearly", "open_s": 7 } }
+    { "name": "paywall_shown", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "placement": "locked_feature", "nth": 3 } },
+    { "name": "paywall_purchase_tapped", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "placement": "locked_feature", "product": "yearly", "open_s": 4 } },
+    { "name": "paywall_purchase_result", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "placement": "locked_feature", "product": "yearly", "result": "purchased", "sheet_s": 3 } },
+    { "name": "paywall_closed", "props": { "source": "limit", "pw_id": "<pw_id>", "screen": "paywall_a", "placement": "locked_feature", "result": "purchased", "via": "auto", "product": "yearly", "open_s": 7 } }
   ]
 }

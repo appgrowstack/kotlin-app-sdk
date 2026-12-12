@@ -2,6 +2,9 @@ package com.appgrowstack.screens
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
@@ -18,31 +21,30 @@ public sealed interface ScreenBundleOpen {
 public class ScreenBundleStore(directory: File) {
     public val directory: File = File(directory, "screens")
 
-    public suspend fun prefetch(hashes: Collection<String>, source: ScreenBundleSource): Set<String> {
-        val kept = mutableSetOf<String>()
-        for (sha in hashes.toSet()) {
-            if (!SHA256.matches(sha)) continue
-            if (has(sha)) { kept += sha; continue }
-            val bytes = try {
-                source.fetch(sha)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                continue
-            }
-            if (sha256(bytes) != sha) continue
-            withContext(Dispatchers.IO) {
-                directory.mkdirs()
-                val temp = File(directory, "$sha.tmp")
-                temp.writeBytes(bytes)
-                if (!temp.renameTo(file(sha))) {
-                    file(sha).writeBytes(bytes)
-                    temp.delete()
-                }
-            }
-            kept += sha
+    public suspend fun prefetch(hashes: Collection<String>, source: ScreenBundleSource): Set<String> = coroutineScope {
+        hashes.toSet().filter { SHA256.matches(it) }.map { sha -> async { if (keep(sha, source)) sha else null } }.awaitAll().filterNotNull().toSet()
+    }
+
+    private suspend fun keep(sha: String, source: ScreenBundleSource): Boolean {
+        if (has(sha)) return true
+        val bytes = try {
+            source.fetch(sha)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return false
         }
-        return kept
+        if (sha256(bytes) != sha) return false
+        withContext(Dispatchers.IO) {
+            directory.mkdirs()
+            val temp = File(directory, "$sha.${java.util.UUID.randomUUID()}.tmp")
+            temp.writeBytes(bytes)
+            if (!temp.renameTo(file(sha))) {
+                file(sha).writeBytes(bytes)
+                temp.delete()
+            }
+        }
+        return true
     }
 
     public suspend fun prune(keep: Set<String>): Unit = withContext(Dispatchers.IO) {

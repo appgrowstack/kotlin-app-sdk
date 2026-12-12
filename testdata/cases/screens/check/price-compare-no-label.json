@@ -1,0 +1,10 @@
+{
+  "description": "月額×12の比べる額に、何の額かを言う文が無い",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_compare"
+    ]
+  }
+}

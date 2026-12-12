@@ -1,0 +1,8 @@
+{
+  "description": "年額の行に、月額×12の額を何の額かを言って取り消し線で出す",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

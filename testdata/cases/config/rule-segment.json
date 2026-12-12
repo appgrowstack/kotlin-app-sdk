@@ -1,5 +1,5 @@
 {
-  "description": "規則の条件に群れを書ける。所属していれば当たる",
+  "description": "規則の条件にグループを書ける。所属していれば当たる",
   "set": {
     "schema_version": 1,
     "project": "reading-memory",

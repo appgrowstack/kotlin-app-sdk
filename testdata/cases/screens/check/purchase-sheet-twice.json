@@ -1,0 +1,10 @@
+{
+  "description": "sheetに<Purchase>が2つある（paywall以外で売れるfullscreenとsheetは1つまで）",
+  "kind": "sheet",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "purchase"
+    ]
+  }
+}

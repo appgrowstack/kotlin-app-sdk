@@ -4,8 +4,8 @@
   "region": "JP",
   "facts": { "habit_name": "読書", "achieved_count": 12, "trial_ends_at": "2026-12-08T00:00:00+09:00" },
   "products": [
-    { "package_id": "$rc_annual", "product_id": "gohobi_premium_yearly", "price": "¥6,000", "price_per_month": "¥500", "period": "year", "has_intro_offer": false },
-    { "package_id": "$rc_monthly", "product_id": "gohobi_premium_monthly", "price": "¥1,500", "period": "month", "has_intro_offer": false }
+    { "package_id": "$rc_annual", "product_id": "gohobi_premium_yearly", "price": "¥6,000", "price_per_month": "¥500", "price_amount_micros": 6000000000, "currency_code": "JPY", "period": "year", "has_intro_offer": false },
+    { "package_id": "$rc_monthly", "product_id": "gohobi_premium_monthly", "price": "¥1,500", "price_amount_micros": 1500000000, "currency_code": "JPY", "period": "month", "has_intro_offer": false }
   ],
   "manifest": { "features": ["auto_check", "reward_photo"], "reviews": ["jp_2025_07_01"], "deadline_facts": ["trial_ends_at"] }
 }

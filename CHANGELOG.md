@@ -4,6 +4,20 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-12
+
+### Fixed
+
+- iOS and Android: when a tapped remote screen falls back to the app's own screen because it was not ready (the bundle was not downloaded yet, or the held screen had failed), the SDK now prepares that screen in the background, so the next tap shows it as `prepared`. The tap itself still does not wait for a download.
+- Android: a screen held ahead with `visible` fetches its bundle when it is not downloaded yet, instead of failing with `bundle_missing` until the next prefetch (the same as iOS 0.20.0). `RemoteScreens` takes `bundleSource`; `AppGrowStack.remoteScreens` passes `screenBundleSource()`.
+- Android: `ScreenBundleStore.prefetch` downloads the bundles in parallel instead of one by one, so a new campaign set is ready sooner after launch.
+
+### Added
+
+- The paywall events of a remote screen (`paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result`, `paywall_closed`) carry `placement`. An experiment's `rule.scope` in app-growth can count only the paywalls of its own placement.
+- The common catalog has an optional `placement` (`CampaignPlacementName`) on those four events. An app that includes the common catalog regenerates its analytics code; existing calls keep compiling because the new argument defaults to `nil`.
+- `app-growth.tag` is `contract/2026-12-12.2`.
+
 ## [0.20.1] - 2026-12-12
 
 ### Added

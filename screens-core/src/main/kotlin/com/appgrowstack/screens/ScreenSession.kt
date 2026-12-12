@@ -424,6 +424,7 @@ public object ScreenEvents {
         put("source", plan.source)
         put("pw_id", pwId)
         put("screen", plan.screen.id)
+        put("placement", plan.placement.name)
     }
 
     internal fun paywallShown(plan: ScreenPlan, pwId: String, nth: Int): ScreenEvent =

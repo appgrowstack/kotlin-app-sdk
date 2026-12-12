@@ -1,0 +1,10 @@
+{
+  "description": "前の値段に見せる取り消し線の値段（何の額かを言わず、<MonthlyForYear> の外）",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "price_compare"
+    ]
+  }
+}

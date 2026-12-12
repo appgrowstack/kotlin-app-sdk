@@ -7,6 +7,10 @@ import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -53,6 +57,7 @@ class HeldScreensTest {
     private suspend fun TestScope.screens(
         behaviors: Map<String, Behavior> = mapOf("a" to Behavior.Ready()),
         stored: Map<String, ByteArray> = mapOf(shaA to pageA, shaB to pageB),
+        server: ScreenBundleSource? = null,
     ): RemoteScreens {
         val bundles = ScreenBundleStore(Files.createTempDirectory("held").toFile())
         bundles.prefetch(stored.keys.toList(), FakeScreenBundleSource(stored))
@@ -60,7 +65,7 @@ class HeldScreensTest {
         return RemoteScreens(
             decider = decider, placements = placements, bundles = bundles,
             store = FakeScreenStore(products = mapOf("o" to listOf(annual))), record = recorder.record, lang = { "ja" }, clock = clock,
-            callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope,
+            callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope, bundleSource = server,
         ).apply {
             surfaces = { plan ->
                 FakeScreenSurface(behaviors[plan.screen.id] ?: Behavior.Silent, advance = { now += it }, stepMs = 10).also { made += it }
@@ -338,6 +343,37 @@ class HeldScreensTest {
         assertEquals(ScreenFallbackReason.FAILED, presented.fallbackReason)
         assertNull(presented.presentMs)
         assertEquals(listOf("screen_failed", "screen_failed"), names())
+    }
+
+    @Test
+    fun holdingFetchesABundleThatIsNotDownloadedYet() = runTest {
+        val server = FakeScreenBundleSource(mapOf(shaA to pageA))
+        val screens = screens(stored = emptyMap(), server = server)
+        val run = assertNotNull(screens.holdNow("locked", emptyMap(), "locked"))
+        assertEquals("a", run.plan.screen.id)
+        assertTrue(screens.bundles.has(shaA))
+        assertEquals(emptyList(), names())
+    }
+
+    @Test
+    fun aTapDoesNotWaitForADownloadButHoldsTheScreenForTheNextTap() = runTest {
+        val screens = screens(stored = emptyMap(), server = FakeScreenBundleSource(mapOf(shaA to pageA)))
+        val result = CompletableDeferred<ScreenResult>()
+        screens.register("locked") { result.complete(it) }
+        assertEquals(ScreenResult.SKIPPED, result.await())
+        testScheduler.runCurrent()
+        assertEquals(ScreenRender.FALLBACK, decider.presented.single().second.render)
+        withContext(Dispatchers.Default) { withTimeout(5_000) { while (screens.heldKeys != listOf(key)) delay(10) } }
+        assertTrue(screens.bundles.has(shaA))
+        val presentation = screens.shown()
+        assertEquals(ScreenRender.PREPARED, presentation.trace.render)
+    }
+
+    @Test
+    fun paywallEventsCarryThePlacement() = runTest {
+        val screens = screens()
+        screens.shown("settings")
+        assertEquals(JsonPrimitive("settings"), recorder.named("paywall_shown").single().params["placement"])
     }
 
     @Test

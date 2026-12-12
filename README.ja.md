@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.20.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.20.2")
 }
 ```
 

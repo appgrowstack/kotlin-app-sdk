@@ -1,5 +1,5 @@
 {
-  "description": "所属がまだ取れていない（空）なら群れの規則は外れる",
+  "description": "所属がまだ取れていない（空）ならグループの規則は外れる",
   "set": {
     "schema_version": 1,
     "project": "reading-memory",

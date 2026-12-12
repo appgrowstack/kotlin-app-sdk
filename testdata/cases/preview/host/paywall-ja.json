@@ -28,6 +28,8 @@
         "product_id": "gohobi_premium_yearly",
         "price": "¥6,000",
         "price_per_month": "¥500",
+        "price_amount_micros": 6000000000,
+        "currency_code": "JPY",
         "period": "year",
         "has_intro_offer": false
       },
@@ -35,6 +37,8 @@
         "package_id": "$rc_monthly",
         "product_id": "gohobi_premium_monthly",
         "price": "¥1,500",
+        "price_amount_micros": 1500000000,
+        "currency_code": "JPY",
         "period": "month",
         "has_intro_offer": false
       }

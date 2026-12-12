@@ -1,0 +1,8 @@
+{
+  "description": "下からの小さな板（sheet）に、プラン1つの<Purchase>が1つある。請求額が値段の要素の中で一番大きい",
+  "kind": "sheet",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}
