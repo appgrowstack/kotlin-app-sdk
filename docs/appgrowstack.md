@@ -15,8 +15,10 @@ feature.
 - **One module per feature.** Add only the connector modules of the features you use; each pulls in
   only its own feature's modules
 - **Shared context.** The install id is lowercased in one place, and the first-seen date is the
-  earliest one known. Pass `FileAppGrowStackStorage(context.filesDir)` to keep it between launches
-  (it writes a temporary file and moves it over the old one); the default keeps it in memory
+  earliest one known. `storage` is required: pass `FileAppGrowStackStorage(context.filesDir)` so the
+  first-seen date, the device id and the person survive a restart (it writes a temporary file and
+  moves it over the old one). `clock` defaults to the device's time zone, which campaigns and config
+  use for days and hours
 - **Environments.** `AppGrowStackServer.Production`, `Staging` and `Local(baseUrl)`. Every
   request carries the public key and the `AppGrowStack-Client` header
 - **The owner's own devices.** Every request also carries `AppGrowStack-Device` (`stack.deviceHash`)
@@ -49,7 +51,7 @@ feature.
 |---|---|---|
 | `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackServer`, `AppGrowStackStorage`, `FileAppGrowStackStorage` |
 | `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config |
-| `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). Give `AttributionReporter` the stack's `firstSeenAt` as `firstOpenAt` |
+| `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). `stack.attributionReporter(storage, installReferrer)`: the `AttributionReporter` with the stack's install id, version and `firstSeenAt`, or `null` on sandbox builds |
 | `notices-appgrowstack` | Notices | `stack.noticeSource()`: the notices for this install in its language, platform and app version (`GET /v1/notices`), and marking them as read (`POST /v1/notices/read`) |
 | `notifications-appgrowstack` | Notifications | `stack.notificationOpens(store)`: reports the `send_id` of an opened push (`POST /v1/notify/opened`) and keeps the ones the server asked to send later. `stack.notificationOpenReporter()` sends one |
 | `support-appgrowstack` | Support | `stack.supportTransport(uid, tokens)`: requests, screenshots, replies with the owner token and help articles on `/v1/support/*`, and `sendFeedback(text, campaign, choice, context, lang)` for what a person wrote in a survey or a feedback screen (`POST /v1/support/feedback`). `stack.supportContext(device)`: the context with the stack's recent activity |
@@ -77,6 +79,7 @@ val stack = AppGrowStack(
     server = AppGrowStackServer.Production,
     installId = installId,                // the id your analytics uses for this install
     deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+    storage = FileAppGrowStackStorage(filesDir),
     app = AppGrowStackApp(
         version = BuildConfig.VERSION_NAME,
         build = BuildConfig.VERSION_CODE.toString(),

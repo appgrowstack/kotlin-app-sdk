@@ -11,6 +11,14 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   `PaywallSource`) and goes into every `paywall_*` record; without it the placement is used. The result and `onAction` come on the main
   thread (`RemoteScreens(callbacks = …)` changes it), so they can update the UI. Cards and banners go in your layout with
   `RemoteScreenSlot(placement = "home_top")`, which takes no room until the bundle is ready
+- **Decline signal.** When a paywall closes without a purchase, `RemoteScreens` records `paywall_declined` (`placement`,
+  `campaign`, `screen`, `plan_selected`, `seconds`, `via`) and opens `after_decline` with those props as the signal;
+  a cancelled purchase sheet records `paywall_purchase_abandoned` (`product`) and opens `after_abandon`, a failed purchase
+  `paywall_purchase_failed` and `after_fail`. The `onResult` of the first placement gets `purchased` when the follow-up
+  sold. Your own paywall reports its close with `screens.paywallClosed(ScreenPaywallClose(…), facts, source) { result -> }`.
+  A follow-up placement never opens another one. The follow-up placements are registered for you (kind `paywall`, fact
+  `paywall_declines`); `CampaignEngine.paywallDeclines` counts the declines on the device. A page can send
+  `track("plan_selected")` so the signal carries `plan_selected`
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
   `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen or your own)

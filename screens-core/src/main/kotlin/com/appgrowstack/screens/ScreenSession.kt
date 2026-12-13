@@ -101,7 +101,12 @@ public class ScreenSession(
     private val isPaywall = plan.screen.kind == ScreenKind.PAYWALL
     private var shownAt = 0L
     private var lastProduct: ScreenProduct? = null
+    private var lastPurchase: ScreenPurchaseResult? = null
+    private var planSelected = false
     internal var holding: Boolean = false
+
+    public var paywallClose: ScreenPaywallClose? = null
+        private set
     private var paywallShownLater = false
 
     private val effects = mutableListOf<ScreenEffect>()
@@ -163,6 +168,9 @@ public class ScreenSession(
                     startedAtMs = input.atMs
                     shownAt = 0
                     lastProduct = null
+                    lastPurchase = null
+                    planSelected = false
+                    paywallClose = null
                     paywallShownLater = false
                     paywallId = newPaywallId()
                     push = ScreenPush.Reset
@@ -287,6 +295,7 @@ public class ScreenSession(
             buying = null
         }
         pending.complete(result)
+        lastPurchase = result
         val sheetMs = maxOf(0L, clock.millis() - tappedAtMs)
         if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result, sheetMs / 1000)
         if (result == ScreenPurchaseResult.PURCHASED) close(at + sheetMs, ScreenCloseHow.PURCHASED)
@@ -360,6 +369,7 @@ public class ScreenSession(
             text
         }
         events += ScreenEvents.action(plan, name, strings)
+        if (name == PLAN_SELECTED) planSelected = true
         return JsonNull
     }
 
@@ -370,7 +380,29 @@ public class ScreenSession(
         effects += ScreenEffect.Close(how, if (purchased) ScreenResult.PURCHASED else ScreenResult.CLOSED)
         if (wasShown) {
             events += ScreenEvents.closed(plan, seconds(shownAt, at), how)
-            if (isPaywall) paywallEvents += ScreenEvents.paywallClosed(plan, paywallId, how, restored, lastProduct, seconds(shownAt, at))
+            if (isPaywall) {
+                paywallEvents += ScreenEvents.paywallClosed(plan, paywallId, how, restored, lastProduct, seconds(shownAt, at))
+                paywallClose = ScreenPaywallClose(
+                    placement = plan.placement.name,
+                    outcome = outcome(how),
+                    seconds = maxOf(0L, at - shownAt) / 1000.0,
+                    campaign = plan.decision.campaign,
+                    screen = plan.screen.id,
+                    planSelected = planSelected,
+                    via = how.screenPaywallVia,
+                )
+            }
+        }
+    }
+
+    private fun outcome(how: ScreenCloseHow): ScreenPaywallOutcome {
+        val plan = lastProduct?.planPeriod
+        return when {
+            how == ScreenCloseHow.PURCHASED -> ScreenPaywallOutcome.Purchased
+            lastPurchase == ScreenPurchaseResult.PENDING -> ScreenPaywallOutcome.Pending
+            lastPurchase == ScreenPurchaseResult.CANCELLED && plan != null -> ScreenPaywallOutcome.Abandoned(plan)
+            lastPurchase == ScreenPurchaseResult.FAILED && plan != null -> ScreenPaywallOutcome.Failed(plan)
+            else -> ScreenPaywallOutcome.Declined
         }
     }
 
@@ -389,6 +421,7 @@ public class ScreenSession(
     }.toString()
 
     private companion object {
+        const val PLAN_SELECTED = "plan_selected"
         val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track")
     }
 }

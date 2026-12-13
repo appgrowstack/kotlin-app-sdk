@@ -2,7 +2,27 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
-## [Unreleased]
+## [0.21.0] - 2026-12-13
+
+### Added
+
+- iOS: `SetupAppGrowStack` with `AppGrowStackSetup`, one value for the wiring every app wrote by hand. It makes the stack from `Info.plist`'s `APPGROWSTACK_PUBLIC_KEY` (only a key that starts with `pk_`), the session record with its recording and live view, and the attribution reporter. `tap` (`AppGrowStackEventTap`) passes the app's events to the campaigns, `stack.activity` and the session record, and leaves out the SDK's own events. `campaignRecord(_:)` turns a `CampaignEvent` into a `CampaignAnalyticsEvent` and remembers `campaign_shown` in `stack.activity`; `remoteScreenRecord(_:)` does the same for `RemoteScreenEvent` with `RemoteScreenAnalyticsEvent`. `start()` starts the recording and the attribution once; `refresh()` and `noteOpenedURL(_:)` pass on to the reporter
+- iOS: `AppGrowStack.publicKey(bundle:)` and `AppGrowStack.installedAt()`. Swift `stack.attributionReporter()` and Kotlin `stack.attributionReporter(storage, installReferrer)` make the reporter with the stack's install id, version and first-seen date, and return `nil` on sandbox builds
+- iOS and Android: the SDK sends the decline signal for every paywall and opens the follow-up placement itself (ADR 0078, decision 5). A remote paywall closed without a purchase records `paywall_declined` (`placement`, `campaign`, `screen`, `plan_selected`, `seconds`, `via`) and opens `after_decline` with those props as the signal; after a cancelled purchase sheet it records `paywall_purchase_abandoned` and opens `after_abandon`; after a failed purchase `paywall_purchase_failed` and `after_fail`. The app's own paywall reports its close with Swift `CampaignRuntime.paywallClosed(_:source:)` (`CampaignPaywallClose`) and Kotlin `RemoteScreens.paywallClosed(close, facts, source, onResult)` (`ScreenPaywallClose`). A follow-up placement does not open another one. `register` (Swift) and `onResult` (Kotlin) give `purchased` when the follow-up sold. The app no longer opens `after_decline` or `after_abandon` itself.
+- iOS and Android: the SDK counts the declines on the device (Swift `CampaignEngine.paywallDeclines`, Kotlin `CampaignEngine.paywallDeclines`) and gives the count to a screen that lists the fact `paywall_declines`. The app no longer counts paywall closes.
+- iOS and Android: a page can send `track("plan_selected")`, and the decline signal carries `plan_selected = true`.
+- Common catalog version 12: `campaign_eligible` declares `propensity` (number) and `policy_version` (count), so they arrive as numbers when an app sends the props as text; `paywall_declined` gets an optional `via`.
+
+### Changed
+
+- Breaking (Kotlin): `AppGrowStack(storage:)` has no default. Pass `FileAppGrowStackStorage(context.filesDir)`. The default was `MemoryAppGrowStackStorage`, so an app that left it out got a new device id, first-seen date and person on every launch (iOS keeps them in `UserDefaults` by default).
+- Kotlin: `AppGrowStack(clock:)` defaults to `Clock.systemDefaultZone()` instead of UTC. Campaigns and config read days and hours from `stack.clock.zone`, so an app that left it out counted days in UTC.
+- Breaking: `analytics-gen.py` rejects unknown keys under `swift:`. `swift.descriptions` and `swift.module` are gone; they had no effect on the generated Swift. Remove them from the app's `analytics.yaml` when updating.
+- The generated TypeScript catalog has no header comment. Generated Swift is found by its content, not by a header.
+- The repository has no comments in any tracked source: app-release's shared `tools/strip-comments/run.sh --check` covers Swift, Kotlin, Python, shell, SQL and TypeScript (YAML and XML are not checked). Script usage moved from docstrings to `USAGE` strings.
+- iOS: `AppGrowStack(firstSeenAt:)` defaults to `AppGrowStack.installedAt()`, so a person who used the app before the stack was added is not counted as new
+- Swift: `CampaignScreenPresenting` gets `lastPaywallClose` (default `nil`); `RemoteScreenHost` fills it. Kotlin: `ScreenDecider` gets `declined(signal)` and `declines` (defaults do nothing); `RemoteScreens` registers `after_decline`, `after_abandon`, `after_fail` and `after_survey` when the app did not.
+- The generated `common-catalog.generated.ts` for app-growth no longer starts with two comment lines.
 
 ## [0.20.4] - 2026-12-13
 

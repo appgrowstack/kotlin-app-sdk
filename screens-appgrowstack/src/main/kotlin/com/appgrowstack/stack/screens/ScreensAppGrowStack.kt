@@ -17,6 +17,7 @@ import com.appgrowstack.screens.ScreenBundleStore
 import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenDecider
+import com.appgrowstack.screens.ScreenDeclineSignal
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenEvent
 import com.appgrowstack.screens.ScreenKind
@@ -108,6 +109,12 @@ public class CampaignScreenDecider(
     override suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {
         engine.screenPresented(decision.campaign, decision.setVersion, placement, presented.toCampaign())
     }
+
+    override suspend fun declined(signal: ScreenDeclineSignal) {
+        engine.paywallDeclined()
+    }
+
+    override val declines: Int get() = engine.paywallDeclines
 }
 
 private fun JsonPrimitive.signalValue(): CampaignValue = when {

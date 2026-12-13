@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.config
 
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.environment.AppEnvironment
 
 import com.appgrowstack.config.ConfigFetchResult
@@ -28,7 +29,7 @@ class ConfigAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     private fun stack(http: AppGrowStackHttp, clock: Clock = Clock.systemUTC(), firstSeenAt: Instant? = null) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "A1", firstSeenAt = firstSeenAt, app = app, clock = clock, http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "A1", firstSeenAt = firstSeenAt, app = app, clock = clock, http = http, storage = MemoryAppGrowStackStorage())
 
     @Test
     fun fetchesTheSetWithTheETagAndTheClientHeader() = runTest {
@@ -70,9 +71,9 @@ class ConfigAppGrowStackTest {
 
     @Test
     fun theAssignmentComesFromTheStack() {
-        val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c").configAssignment()
+        val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c", storage = MemoryAppGrowStackStorage()).configAssignment()
         assertEquals(com.appgrowstack.experiment.Assignment("9774d56d682e549c", com.appgrowstack.experiment.AssignmentSource.ANDROID_ID), withId)
-        val without = AppGrowStack("pk_x", installId = "AB", app = app).configAssignment()
+        val without = AppGrowStack("pk_x", installId = "AB", app = app, storage = MemoryAppGrowStackStorage()).configAssignment()
         assertEquals(com.appgrowstack.experiment.AssignmentSource.INSTALL_ID, without.source)
         assertEquals("ab", without.id)
     }

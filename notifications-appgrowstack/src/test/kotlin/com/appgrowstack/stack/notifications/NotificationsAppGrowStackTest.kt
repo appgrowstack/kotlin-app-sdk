@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.notifications
 
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.environment.AppEnvironment
 
 import com.appgrowstack.notifications.InMemoryPendingOpenStore
@@ -22,7 +23,7 @@ class NotificationsAppGrowStackTest {
     fun anOpenIsPostedAndARetryLaterIsKept() = runTest {
         val sent = mutableListOf<AppGrowStackRequest>()
         var status = 503
-        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = AppGrowStackHttp { sent += it; AppGrowStackResponse(status, ByteArray(0)) })
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = AppGrowStackHttp { sent += it; AppGrowStackResponse(status, ByteArray(0)) }, storage = MemoryAppGrowStackStorage())
         val store = InMemoryPendingOpenStore()
         val opens = stack.notificationOpens(store)
         opens.opened(NotificationOpen("s1", null))
@@ -39,7 +40,7 @@ class NotificationsAppGrowStackTest {
 
     @Test
     fun aRejectedOpenIsNotKept() = runTest {
-        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = AppGrowStackHttp { AppGrowStackResponse(400, ByteArray(0)) })
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = AppGrowStackHttp { AppGrowStackResponse(400, ByteArray(0)) }, storage = MemoryAppGrowStackStorage())
         val store = InMemoryPendingOpenStore()
         stack.notificationOpens(store).opened(NotificationOpen("s1", null))
         assertEquals(emptyList(), store.load())

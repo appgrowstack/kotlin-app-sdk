@@ -31,7 +31,7 @@ class CampaignAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1", app = app, deviceId = "abc", http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1", app = app, deviceId = "abc", http = http, storage = MemoryAppGrowStackStorage())
 
     private val bundledJson = """{"version":1,"campaigns":[]}"""
     private val bundled = BundledCampaignSetFetcher { bundledJson }

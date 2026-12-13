@@ -22,6 +22,7 @@ val stack = AppGrowStack(
     server = AppGrowStackServer.Production,
     installId = installId,
     deviceId = deviceId,
+    storage = FileAppGrowStackStorage(filesDir),
     app = AppGrowStackApp(version = BuildConfig.VERSION_NAME, build = BuildConfig.VERSION_CODE.toString(), environment = environment, lang = "en"),
 )
 ```

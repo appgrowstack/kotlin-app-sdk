@@ -439,6 +439,7 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public final fun carryOverDismissal (Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun dismiss (Lcom/appgrowstack/campaign/CampaignPresentation;Lcom/appgrowstack/campaign/CampaignDismissal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getHistory ()Lcom/appgrowstack/campaign/CampaignHistory;
+	public final fun getPaywallDeclines ()I
 	public final fun getPresenting ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPreview ()Lcom/appgrowstack/campaign/CampaignPreview;
 	public final fun getRegistry ()Lcom/appgrowstack/campaign/CampaignRegistry;
@@ -448,6 +449,7 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public final fun observe (Ljava/lang/String;Ljava/util/Map;)V
 	public static synthetic fun observe$default (Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
 	public final fun offer (Lcom/appgrowstack/campaign/CampaignPlacement;)Lcom/appgrowstack/campaign/CampaignOffer;
+	public final fun paywallDeclined (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun place (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun place (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1591,8 +1593,8 @@ public abstract interface class com/appgrowstack/campaign/CampaignStorage {
 
 public final class com/appgrowstack/campaign/CampaignStoredState {
 	public static final field Companion Lcom/appgrowstack/campaign/CampaignStoredState$Companion;
-	public fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;I)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Long;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()J
@@ -1601,14 +1603,16 @@ public final class com/appgrowstack/campaign/CampaignStoredState {
 	public final fun component6 ()Ljava/lang/Integer;
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()Ljava/util/Map;
-	public final fun copy (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/campaign/CampaignStoredState;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignStoredState;Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignStoredState;
+	public final fun component9 ()I
+	public final fun copy (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;I)Lcom/appgrowstack/campaign/CampaignStoredState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignStoredState;Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignStoredState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEtag ()Ljava/lang/String;
 	public final fun getFetchedAt ()Ljava/lang/Long;
 	public final fun getFirstSeenAt ()J
 	public final fun getHistory ()Lcom/appgrowstack/campaign/CampaignHistory;
 	public final fun getLastAppVersion ()Ljava/lang/String;
+	public final fun getPaywallDeclines ()I
 	public final fun getReportedRejections ()Ljava/util/Set;
 	public final fun getSides ()Ljava/util/Map;
 	public final fun getStaleReportedVersion ()Ljava/lang/Integer;

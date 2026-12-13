@@ -4,6 +4,8 @@ public final class com/appgrowstack/stack/links/AppGrowStackAttributionResolver 
 }
 
 public final class com/appgrowstack/stack/links/LinksAppGrowStackKt {
+	public static final fun attributionReporter (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/links/AttributionStorage;Lcom/appgrowstack/links/InstallReferrerSource;)Lcom/appgrowstack/links/AttributionReporter;
+	public static synthetic fun attributionReporter$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/links/AttributionStorage;Lcom/appgrowstack/links/InstallReferrerSource;ILjava/lang/Object;)Lcom/appgrowstack/links/AttributionReporter;
 	public static final fun attributionResolver (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/links/AppGrowStackAttributionResolver;
 }
 

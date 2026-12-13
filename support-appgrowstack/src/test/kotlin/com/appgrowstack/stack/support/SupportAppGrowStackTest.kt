@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.support
 
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.environment.AppEnvironment
 
 import com.appgrowstack.stack.AppGrowStack
@@ -34,7 +35,7 @@ class SupportAppGrowStackTest {
     private val app = AppGrowStackApp(version = "3.4.0", build = "340", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = http)
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = http, storage = MemoryAppGrowStackStorage())
 
     private fun answering(vararg answers: Pair<Int, String>): Pair<MutableList<AppGrowStackRequest>, AppGrowStack> {
         val sent = mutableListOf<AppGrowStackRequest>()

@@ -7,6 +7,13 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 ## できること
 
 - **プレースメント。** `screens.register("locked_feature", facts, source = "limit") { result -> }`は`purchased`・`closed`・`skipped`（出す物が無い。アプリの画面を出す）を返す。`source`はペイウォールを開いたきっかけ（カタログの`PaywallSource`）で、`paywall_*`の記録に全部入る。渡さない時はプレースメントの名前を使う。結果と`onAction`はmainのスレッドで返すので、そのままUIを変えられる（`RemoteScreens(callbacks = …)`で変えられる）。カードと帯は`RemoteScreenSlot(placement = "home_top")`を画面に置く。バンドルが`ready`になるまで高さを取らない
+- **断った合図。** ペイウォールを買わずに閉じたら、`RemoteScreens`が`paywall_declined`（`placement`・`campaign`・`screen`・
+  `plan_selected`・`seconds`・`via`）を記録し、その引数を合図にして`after_decline`を開く。購入のシートを取り消していたら
+  `paywall_purchase_abandoned`（`product`）と`after_abandon`、購入が失敗していたら`paywall_purchase_failed`と`after_fail`。
+  続きで買えたら最初のプレースメントの`onResult`は`purchased`になる。アプリの組み込みのペイウォールは
+  `screens.paywallClosed(ScreenPaywallClose(…), facts, source) { result -> }`で閉じ方を渡す。続きのプレースメントから
+  さらに続きは開かない。続きのプレースメントはSDKが登録する（型`paywall`・fact`paywall_declines`）。
+  `CampaignEngine.paywallDeclines`が断った回数を端末で数える。ページが`track("plan_selected")`を送ると、合図の`plan_selected`が入る
 - **バンドルは2回検証する。** 中身のsha256が名前と合う物だけを保存し、開くたびに検証し直す。無い・変わった・ホストが古い・1.5秒で`ready`が来ない・ブリッジが動かない時は`fallback`（別の画面かアプリの画面）を出す
 - **外へ出られないWebView。** ページは保存したファイルから`default-src 'none'`で出し、`connect-src`を持たず、`script-src`は組の`script_sha256`だけを許す。ほかのリクエストは404、遷移は全部止める。Cookie・保存・ファイルの読み込みは無く、許可は全部断り、JSのダイアログは出さない
 - **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は9つ。ページの値（`lang`・`region`・画面のfacts・商品・プレースメント・画面）は、ページのJSより前に`window.agsScreenContext`に置く。新しい値は`{push: "update", context}`で送り、閉じた後に使い回すページには`{push: "reset"}`を送る。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に入れる。`screen`と`action`の名前のpropsは断る）

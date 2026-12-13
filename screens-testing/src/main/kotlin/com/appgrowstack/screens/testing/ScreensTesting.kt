@@ -4,6 +4,7 @@ import com.appgrowstack.screens.ScreenBundleSource
 import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenDecider
 import com.appgrowstack.screens.ScreenDecision
+import com.appgrowstack.screens.ScreenDeclineSignal
 import com.appgrowstack.screens.ScreenPresented
 import com.appgrowstack.screens.ScreenEvent
 import com.appgrowstack.screens.ScreenOrigin
@@ -28,7 +29,16 @@ public class FakeScreenDecider(
 
     public val peeked: MutableList<String> = CopyOnWriteArrayList()
 
+    public val signals: MutableList<Pair<String, Map<String, JsonPrimitive>>> = CopyOnWriteArrayList()
+    public val declined: MutableList<ScreenDeclineSignal> = CopyOnWriteArrayList()
+
     override suspend fun decide(placement: String): ScreenDecision = decisions[placement] ?: ScreenDecision.Skip("no_campaign")
+    override suspend fun decide(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision {
+        if (signal.isNotEmpty()) signals += placement to signal
+        return decide(placement)
+    }
+    override suspend fun declined(signal: ScreenDeclineSignal) { declined += signal }
+    override val declines: Int get() = declined.size
     override suspend fun peek(placement: String): ScreenDecision {
         peeked += placement
         return decisions[placement] ?: ScreenDecision.Skip("no_campaign")

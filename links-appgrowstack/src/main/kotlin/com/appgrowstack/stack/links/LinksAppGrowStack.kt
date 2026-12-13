@@ -1,9 +1,12 @@
 package com.appgrowstack.stack.links
 
 import com.appgrowstack.links.Attribution
+import com.appgrowstack.links.AttributionReporter
 import com.appgrowstack.links.AttributionRequest
 import com.appgrowstack.links.AttributionResolution
 import com.appgrowstack.links.AttributionResolver
+import com.appgrowstack.links.AttributionStorage
+import com.appgrowstack.links.InstallReferrerSource
 import com.appgrowstack.links.LinksSdk
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackAnswer
@@ -36,3 +39,13 @@ public class AppGrowStackAttributionResolver(private val stack: AppGrowStack) : 
 }
 
 public fun AppGrowStack.attributionResolver(): AppGrowStackAttributionResolver = AppGrowStackAttributionResolver(this)
+
+public fun AppGrowStack.attributionReporter(
+    storage: AttributionStorage,
+    installReferrer: InstallReferrerSource = InstallReferrerSource.None,
+): AttributionReporter? =
+    if (app.environment.isSandbox) {
+        null
+    } else {
+        AttributionReporter(installId, app.version, attributionResolver(), storage, installReferrer, firstOpenAt = firstSeenAt.toEpochMilli())
+    }

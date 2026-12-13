@@ -408,6 +408,15 @@ public class CampaignEngine(
         return presentingFlow.compareAndSet(current, null)
     }
 
+    public val paywallDeclines: Int get() = state?.paywallDeclines ?: 0
+
+    public suspend fun paywallDeclined(): Unit = mutex.withLock {
+        val current = state ?: return@withLock
+        val next = current.copy(paywallDeclines = current.paywallDeclines + 1)
+        state = next
+        storage.saveState(next)
+    }
+
     private suspend fun update(change: (CampaignHistory) -> CampaignHistory) = mutex.withLock {
         val current = state ?: return@withLock
         val next = current.copy(history = change(current.history))

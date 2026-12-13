@@ -13,12 +13,16 @@ public final class com/appgrowstack/screens/testing/FakeScreenDecider : com/appg
 	public fun closed (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun decide (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun decide (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun declined (Lcom/appgrowstack/screens/ScreenDeclineSignal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getClosed ()Ljava/util/List;
 	public final fun getDecisions ()Ljava/util/Map;
+	public final fun getDeclined ()Ljava/util/List;
+	public fun getDeclines ()I
 	public final fun getExposures ()Ljava/util/List;
 	public final fun getPeeked ()Ljava/util/List;
 	public final fun getPresented ()Ljava/util/List;
 	public final fun getShown ()Ljava/util/List;
+	public final fun getSignals ()Ljava/util/List;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setDecisions (Ljava/util/Map;)V

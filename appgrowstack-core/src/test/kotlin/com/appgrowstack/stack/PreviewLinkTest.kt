@@ -21,7 +21,7 @@ class PreviewLinkTest {
     private fun stack(reason: AppEnvironment.Reason) = AppGrowStack(
         "pk_KUdMabcdefghijklmnopqrst", installId = "a1",
         app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(reason), lang = "ja"), deviceId = "abc",
-    )
+    storage = MemoryAppGrowStackStorage(), )
 
     private fun expected(expect: JsonObject): AppGrowStackPreviewLink = AppGrowStackPreviewLink(
         expect["campaigns"]!!.jsonArray.map {

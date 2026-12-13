@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.20.4"
+    public const val VERSION: String = "0.21.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -105,6 +105,8 @@ public interface ScreenDecider {
         closed(decision.campaign, how == ScreenCloseHow.PURCHASED)
     }
     public suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {}
+    public suspend fun declined(signal: ScreenDeclineSignal) {}
+    public val declines: Int get() = 0
 }
 
 public data class ScreenPricingPhase(
@@ -278,6 +280,13 @@ public enum class ScreenCloseHow(public val wire: String) {
         SWIPE -> "swipe_down"
         ACTION -> "later"
         PURCHASED -> "auto"
+    }
+
+    internal val screenPaywallVia: ScreenPaywallVia get() = when (this) {
+        CLOSE_BUTTON -> ScreenPaywallVia.CLOSE_BUTTON
+        SWIPE -> ScreenPaywallVia.SWIPE_DOWN
+        ACTION -> ScreenPaywallVia.LATER
+        PURCHASED -> ScreenPaywallVia.AUTO
     }
 }
 

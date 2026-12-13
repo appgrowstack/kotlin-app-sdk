@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.config
 
+import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.config.ConfigFetchResult
 import com.appgrowstack.config.ConfigPreview
 import com.appgrowstack.config.RemoteConfigValues
@@ -17,7 +18,7 @@ class ConfigPreviewLinkTest {
         val stack = AppGrowStack(
             "pk_KUdMabcdefghijklmnopqrst", installId = "a1", deviceId = "abc",
             app = AppGrowStackApp(version = "2.4.0", build = "240", environment = AppEnvironment(AppEnvironment.Reason.DEBUGGABLE), lang = "ja"),
-        )
+        storage = MemoryAppGrowStackStorage(), )
         val config = RemoteConfigValues(source = { ConfigFetchResult.NotModified }, assignment = { stack.configAssignment() }, facts = { emptyMap() })
         stack.usePreview(config)
         assertTrue(config.preview.isEmpty)

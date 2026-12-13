@@ -235,7 +235,7 @@ class HeldScreensTest {
         assertEquals(JsonObject(mapOf("push" to JsonPrimitive("reset"))), surface.pushes.last())
         assertTrue(run.isHeld)
         assertTrue(run.isReady)
-        assertEquals(listOf("screen_shown", "paywall_shown", "screen_closed", "paywall_closed"), names())
+        assertEquals(listOf("screen_shown", "paywall_shown", "screen_closed", "paywall_closed", "paywall_declined"), names())
         assertEquals(listOf(key), screens.heldKeys)
 
         val second = screens.shown()

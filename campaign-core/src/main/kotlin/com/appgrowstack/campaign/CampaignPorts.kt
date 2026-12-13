@@ -21,6 +21,7 @@ public data class CampaignStoredState(
     val staleReportedVersion: Int? = null,
     val lastAppVersion: String? = null,
     val sides: Map<String, CampaignSide> = emptyMap(),
+    val paywallDeclines: Int = 0,
 )
 
 public interface CampaignStorage {

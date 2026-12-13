@@ -90,6 +90,8 @@ public class ScreenPresentation internal constructor(
     internal val trace: ScreenTrace,
     internal val key: ScreenHeldKey,
     internal val registeredAtMs: Long,
+    internal val facts: Map<String, JsonPrimitive> = emptyMap(),
+    internal val source: String = run.plan.source,
 ) {
     public val plan: ScreenPlan get() = run.plan
     internal val finished = AtomicBoolean(false)
@@ -112,7 +114,8 @@ public class RemoteScreens(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val bundleSource: ScreenBundleSource? = null,
 ) {
-    public val placements: Map<String, ScreenPlacement> = placements.associateBy { it.name }
+    public val placements: Map<String, ScreenPlacement> =
+        ScreenDeclineSignal.FOLLOW_UP_DEFAULTS.associateBy { it.name } + placements.associateBy { it.name }
     private val paywallNth: () -> Int = paywallCount ?: AtomicInteger().let { shown -> { shown.incrementAndGet() } }
     private val presentingFlow = MutableStateFlow<ScreenPresentation?>(null)
     private val held = ScreenHeld<ScreenRun>()
@@ -173,7 +176,7 @@ public class RemoteScreens(
                 if (lent.reason != ScreenFallbackReason.NO_PRESENTER) scope.launch { hold(decided, source) }
                 return@launch deliver(onResult, ScreenResult.SKIPPED)
             }
-            val presentation = ScreenPresentation(run, onResult, trace, key, registeredAt)
+            val presentation = ScreenPresentation(run, onResult, trace, key, registeredAt, facts, source)
             run.onClose = { result -> finish(presentation, result) }
             run.onGone = { finish(presentation, ScreenResult.SKIPPED) }
             if (!presentingFlow.compareAndSet(null, presentation)) {
@@ -360,7 +363,9 @@ public class RemoteScreens(
         val spec = placements[placement] ?: return null
         val decision = decide(placement) as? ScreenDecision.Show ?: return null
         if (decision.screen.kind.isInline != spec.inline || decision.screen.kind !in spec.kinds) return null
-        return Decided(spec, decision, facts.filterKeys { it in spec.facts })
+        val withDeclines = if (ScreenDeclineSignal.DECLINES_FACT in facts) facts
+        else facts + (ScreenDeclineSignal.DECLINES_FACT to JsonPrimitive(decider.declines))
+        return Decided(spec, decision, withDeclines.filterKeys { it in spec.facts })
     }
 
     private suspend fun start(decided: Decided, source: String, registeredAtMs: Long, hold: ScreenHold? = null, fetchesMissing: Boolean = false): ScreenOpen {
@@ -504,8 +509,27 @@ public class RemoteScreens(
         if (!presentation.finished.compareAndSet(false, true)) return
         presentation.run.onClose = {}
         presentation.run.onGone = {}
-        deliver(presentation.onResult, result)
+        val close = presentation.run.session.paywallClose.takeIf { result == ScreenResult.CLOSED }
         scope.launch { giveBack(presentation.run, presentation.key) }
+        if (close == null) return deliver(presentation.onResult, result)
+        paywallClosed(close, presentation.facts, presentation.source) { next ->
+            presentation.onResult(if (next == ScreenResult.PURCHASED) ScreenResult.PURCHASED else ScreenResult.CLOSED)
+        }
+    }
+
+    public fun paywallClosed(
+        close: ScreenPaywallClose,
+        facts: Map<String, JsonPrimitive> = emptyMap(),
+        source: String = close.placement,
+        onResult: (ScreenResult) -> Unit = {},
+    ) {
+        val signal = close.signal ?: return deliver(onResult, ScreenResult.SKIPPED)
+        scope.launch {
+            record(signal.event)
+            runCatching { decider.declined(signal) }
+            if (close.placement in ScreenDeclineSignal.FOLLOW_UP_PLACEMENTS) return@launch deliver(onResult, ScreenResult.SKIPPED)
+            registerAfter(signal.placement, signal.props, facts, source, onResult = onResult)
+        }
     }
 
     internal fun act(name: String, args: JsonObject) {

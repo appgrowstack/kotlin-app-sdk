@@ -10,7 +10,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 
 - **つなぐ値は1つ。** `AppGrowStack` に公開キー・環境・install id・アプリの時計を1回渡すと、どのコネクタのモジュールもそこから読みます
 - **機能ごとにモジュールが1つ。** 使う機能のコネクタのモジュールだけを足します。どのモジュールも自分の機能のモジュールだけを取り込みます
-- **共通の情報。** install idの小文字への揃えは1か所で行い、初回の日付は知っている中で一番早い物にします。起動をまたいで保存するときは `FileAppGrowStackStorage(context.filesDir)` を渡します（一時のファイルに書いてから古いファイルに置き換えます）。指定しなければメモリーにだけ持ちます
+- **共通の情報。** install idの小文字への揃えは1か所で行い、初回の日付は知っている中で一番早い物にします。`storage` は必ず渡します。`FileAppGrowStackStorage(context.filesDir)` を渡すと、初回の日付・端末のid・本人が起動をまたいで残ります（一時のファイルに書いてから古いファイルに置き換えます）。`clock` の既定は端末のタイムゾーンで、キャンペーンと設定が日と時刻を数えるのに使います
 - **環境。** `AppGrowStackServer.Production`・`Staging`・`Local(baseUrl)`。どのリクエストにも公開キーと `AppGrowStack-Client` のヘッダーを付けます
 - **本人の端末。**どのリクエストにも`AppGrowStack-Device`（`stack.deviceHash`）と`AppGrowStack-Install`（install id）のヘッダーも付けます。appgrowstackはこれで本人の端末を数から外し、利用者だけを数えます。`deviceId`に`Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)`を渡します。同じ署名のキーで入れ直しても、アカウントを作り直しても変わりません。送るのは`sha256(公開キー+ ":" +端末のid)`だけで、端末のidそのものは端末の外に出ません。本人は、appgrowstackのconsoleの本人のリンク（`https://<製品のドメイン>/app/owner-claim/<token>`）をその端末で開き、端末に1回だけマークを付けます。アプリはApp Linksで受けたURLを`stack.claimOwner(url)`（suspend）に渡します。tokenを1回送り、サーバーが受けたら`true`を返します。本人のリンクとアプリのリンクの見分けは`AppGrowStackOwnerClaim.token(url)`でします。`deviceId`を渡さなければ、乱数を`AppGrowStackStorage.deviceId`に置きます（そのときは入れ直すと変わります）
 - **答えの読み方は1つの表。** `AppGrowStackAnswer` がどのコネクタでも同じに読みます。2xxは終わり、401・403・408・429・5xxは後で再送し、ほかの4xxは捨てます
@@ -24,7 +24,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 |---|---|---|
 | `appgrowstack-core` | なし | `AppGrowStack`・`AppGrowStackApp`・`AppGrowStackServer`・`AppGrowStackStorage`・`FileAppGrowStackStorage` |
 | `campaign-appgrowstack` | キャンペーン | `stack.campaignSource(fallback)`: 組をサーバーから取る（ETag・304）。最初の取得が通るまでは同梱した組を使う。`stack.campaignContext`: 初めて見た日を入れたエンジンの文脈。`config.campaignParams()`: エンジンの`params`。キャンペーンの`{ "param": "<key>" }`を設定から読む |
-| `links-appgrowstack` | リンク | `stack.attributionResolver()`: 入れた人の流入元をサーバーで決める（`POST /v1/links/attributions`）。`AttributionReporter` の `firstOpenAt` につなぐ型の `firstSeenAt` を渡す |
+| `links-appgrowstack` | リンク | `stack.attributionResolver()`: 入れた人の流入元をサーバーで決める（`POST /v1/links/attributions`）。`stack.attributionReporter(storage, installReferrer)`: install id・バージョン・`firstSeenAt` を渡した `AttributionReporter`。sandboxのビルドでは `null` |
 | `notices-appgrowstack` | お知らせ | `stack.noticeSource()`: このインストールの言語・OS・アプリのバージョンに合うお知らせを取り（`GET /v1/notices`）、既読にする（`POST /v1/notices/read`） |
 | `notifications-appgrowstack` | 通知 | `stack.notificationOpens(store)`: 開いたプッシュの `send_id` を知らせ（`POST /v1/notify/opened`）、サーバーが後でと答えた物を残す。`stack.notificationOpenReporter()` は1件を送る |
 | `support-appgrowstack` | 問い合わせ | `stack.supportTransport(uid, tokens)`: 問い合わせ・スクリーンショット・オーナーのトークンで読む返事・ヘルプの記事（`/v1/support/*`）と、アンケートや意見の画面で書いた文を送る `sendFeedback(text, campaign, choice, context, lang)`（`POST /v1/support/feedback`）。`stack.supportContext(device)`: つなぐ型の直近の記録を添えた文脈 |
@@ -52,6 +52,7 @@ val stack = AppGrowStack(
     server = AppGrowStackServer.Production,
     installId = installId,                // the id your analytics uses for this install
     deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+    storage = FileAppGrowStackStorage(filesDir),
     app = AppGrowStackApp(
         version = BuildConfig.VERSION_NAME,
         build = BuildConfig.VERSION_CODE.toString(),

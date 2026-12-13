@@ -74,14 +74,14 @@ class ScreensAppGrowStackTest {
     @Test
     fun fetchesABundleByItsHashUnderThePublicKey() = runTest {
         val sent = mutableListOf<AppGrowStackRequest>()
-        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = { sent += it; AppGrowStackResponse(200, current) })
+        val stack = AppGrowStack("pk_x", installId = "A1", app = app, http = { sent += it; AppGrowStackResponse(200, current) }, storage = MemoryAppGrowStackStorage())
         assertContentEquals(current, stack.screenBundleSource().fetch(currentSha))
         assertEquals("https://api.appgrowstack.com/v1/screens/bundles/pk_x/$currentSha", sent.single().url)
         assertNull(sent.single().headers["Authorization"])
         assertNull(sent.single().headers["AppGrowStack-Device"])
         assertEquals("android/3.3.0/kotlin-app-screens/${ScreensSdk.VERSION}", sent.single().headers["AppGrowStack-Client"])
 
-        val failing = AppGrowStack("pk_x", installId = "A1", app = app, http = { AppGrowStackResponse(404, ByteArray(0)) })
+        val failing = AppGrowStack("pk_x", installId = "A1", app = app, http = { AppGrowStackResponse(404, ByteArray(0)) }, storage = MemoryAppGrowStackStorage())
         assertEquals(404, assertFailsWith<ScreenBundleFetchFailure> { failing.screenBundleSource().fetch(currentSha) }.status)
     }
 

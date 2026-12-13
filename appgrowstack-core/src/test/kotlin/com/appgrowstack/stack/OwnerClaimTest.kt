@@ -18,7 +18,7 @@ class OwnerClaimTest {
 
     private fun stack(http: AppGrowStackHttp) =
         AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1b2c3d4-0000-4000-8000-00000000000f", app = app,
-            clock = Clock.fixed(Instant.ofEpochSecond(1_800_000_000), ZoneOffset.UTC), deviceId = "abc", http = http)
+            clock = Clock.fixed(Instant.ofEpochSecond(1_800_000_000), ZoneOffset.UTC), deviceId = "abc", http = http, storage = MemoryAppGrowStackStorage())
 
     @Test
     fun onlyTheOwnerClaimPathOfAnHttpsLinkCarriesAToken() {

@@ -96,10 +96,10 @@ class SignatureAndSegmentsTest {
 
     @Test
     fun theAssignmentIsTheAndroidIdElseTheInstallId() {
-        val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c")
+        val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c", storage = MemoryAppGrowStackStorage())
         assertEquals("9774d56d682e549c", withId.assignmentId)
         assertEquals("android_id", withId.assignmentSource)
-        val without = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = " ")
+        val without = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = " ", storage = MemoryAppGrowStackStorage())
         assertEquals("ab", without.assignmentId)
         assertEquals("install_id", without.assignmentSource)
         assertNull(without.setVerifier)
