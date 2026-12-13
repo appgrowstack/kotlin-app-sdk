@@ -160,6 +160,7 @@ public class RemoteScreens(
             val decided = if (presentingFlow.value != null) null else decided(placement, facts) { decider.decide(it, signal) }
             if (decided == null) return@launch deliver(onResult, ScreenResult.SKIPPED)
             val decidedAt = clock.millis()
+            if (tappedAt == null) hold(decided, source)?.takeUnless { it.isReady }?.outcome()
             val key = key(decided)
             val lent = lend(decided, key, source, registeredAt)
             val trace = ScreenTrace(

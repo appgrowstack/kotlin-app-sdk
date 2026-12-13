@@ -78,7 +78,7 @@ class HeldScreensTest {
         facts: Map<String, JsonPrimitive> = emptyMap(),
         onResult: (ScreenResult) -> Unit = {},
     ): ScreenPresentation {
-        register(placement, facts, onResult = onResult)
+        register(placement, facts, tappedAt = TestTimeSource().markNow(), onResult = onResult)
         return presenting.first { it != null }!!
     }
 
@@ -96,6 +96,7 @@ class HeldScreensTest {
     }
 
     private fun names() = recorder.events.map { it.name }
+
 
     private val key get() = ScreenHeldKey(shaA, "ja", "o")
 
@@ -333,7 +334,7 @@ class HeldScreensTest {
     fun aScreenThatCannotOpenIsAFallbackWithWhyNothingWasHeld() = runTest {
         val screens = screens(mapOf("a" to Behavior.Ready()), stored = emptyMap())
         val result = CompletableDeferred<ScreenResult>()
-        screens.register("locked") { result.complete(it) }
+        screens.register("locked", tappedAt = TestTimeSource().markNow()) { result.complete(it) }
         assertEquals(ScreenResult.SKIPPED, result.await())
         testScheduler.runCurrent()
         val (placement, presented) = decider.presented.single()
@@ -359,7 +360,7 @@ class HeldScreensTest {
     fun aTapDoesNotWaitForADownloadButHoldsTheScreenForTheNextTap() = runTest {
         val screens = screens(stored = emptyMap(), server = FakeScreenBundleSource(mapOf(shaA to pageA)))
         val result = CompletableDeferred<ScreenResult>()
-        screens.register("locked") { result.complete(it) }
+        screens.register("locked", tappedAt = TestTimeSource().markNow()) { result.complete(it) }
         assertEquals(ScreenResult.SKIPPED, result.await())
         testScheduler.runCurrent()
         assertEquals(ScreenRender.FALLBACK, decider.presented.single().second.render)
@@ -367,6 +368,18 @@ class HeldScreensTest {
         assertTrue(screens.bundles.has(shaA))
         val presentation = screens.shown()
         assertEquals(ScreenRender.PREPARED, presentation.trace.render)
+    }
+
+    @Test
+    fun aPlacementRegisteredWithoutATapIsHeldBeforeItIsPresented() = runTest {
+        val screens = screens()
+        screens.register("locked")
+        val presentation = screens.presenting.first { it != null }!!
+        screens.sheetStarted(presentation)
+        assertTrue(screens.awaitReady(presentation))
+        assertEquals(ScreenRender.PREPARED, presentation.trace.render)
+        assertEquals(ScreenHeldMiss.NONE, presentation.trace.miss)
+        assertEquals(1, made.size)
     }
 
     @Test

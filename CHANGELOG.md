@@ -2,6 +2,14 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [Unreleased]
+
+## [0.22.1] - 2026-12-14
+
+### Fixed
+
+- Android: `RemoteScreens.register` and `registerAfter` without `tappedAt` now hold the screen and wait for its page (up to the 1.5 s ready timeout) before presenting it, as `CampaignRuntime.register` does on iOS. Before, the page was opened cold when the sheet came up and had only 300 ms to send `ready`, so a 1 MB paywall fell back to the app's own screen with `campaign_presented(render: fallback, fallback_reason: not_ready)` almost every time. A call with `tappedAt` still presents at once.
+
 ## [0.22.0] - 2026-12-14
 
 ### Added
