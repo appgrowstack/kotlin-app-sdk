@@ -105,6 +105,10 @@ public class ScreenRun internal constructor(
         scope.launch { input(ScreenInput.NativeClose(at(), how)) }
     }
 
+    public fun backgrounded() {
+        scope.launch { input(ScreenInput.Background(at())) }
+    }
+
     public suspend fun update(facts: Map<String, JsonPrimitive>, products: List<ScreenProduct>) {
         if (!session.changes(facts, products)) return
         input(ScreenInput.Update(at(), facts, products))

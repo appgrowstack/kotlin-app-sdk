@@ -182,6 +182,6 @@ class ScreenRunTest {
         testScheduler.runCurrent()
         assertEquals(listOf(ScreenResult.CLOSED), ends)
         assertEquals(ScreenPhase.CLOSED, run.session.phase)
-        assertEquals(listOf("c1" to false), decider.closed)
+        assertEquals(listOf("c1" to ScreenCloseHow.SWIPE), decider.closed)
     }
 }

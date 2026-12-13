@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.20.2"
+    public const val VERSION: String = "0.20.3"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -97,9 +97,13 @@ public sealed interface ScreenDecision {
 
 public interface ScreenDecider {
     public suspend fun decide(placement: String): ScreenDecision
+    public suspend fun decide(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision = decide(placement)
     public suspend fun peek(placement: String): ScreenDecision = ScreenDecision.Skip("no_peek")
     public suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> = emptyList()
     public suspend fun closed(campaign: String, purchased: Boolean) {}
+    public suspend fun closed(decision: ScreenDecision.Show, placement: String, how: ScreenCloseHow) {
+        closed(decision.campaign, how == ScreenCloseHow.PURCHASED)
+    }
     public suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {}
 }
 

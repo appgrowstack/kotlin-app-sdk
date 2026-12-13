@@ -449,10 +449,12 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public static synthetic fun observe$default (Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)V
 	public final fun offer (Lcom/appgrowstack/campaign/CampaignPlacement;)Lcom/appgrowstack/campaign/CampaignOffer;
 	public final fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun place (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun place (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun presentForDebug (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun receive (Lcom/appgrowstack/campaign/ObservedEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun screenClosed (Ljava/lang/String;ILjava/lang/String;Lcom/appgrowstack/campaign/CampaignDismissal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun screenClosed (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun screenPresented (Ljava/lang/String;ILjava/lang/String;Lcom/appgrowstack/campaign/CampaignScreenPresented;)V
 	public final fun screenShown (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1436,6 +1438,7 @@ public final class com/appgrowstack/campaign/CampaignScreenSpec {
 	public final fun getAnyAppVersion ()Z
 	public final fun getPlacements ()Ljava/util/List;
 	public final fun getScreen ()Lcom/appgrowstack/campaign/CampaignScreenRef;
+	public final fun getSignalWhere ()Lcom/appgrowstack/campaign/CampaignCondition;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

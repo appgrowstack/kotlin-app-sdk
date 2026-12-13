@@ -188,6 +188,12 @@ public object CampaignRules {
                     continue
                 }
             }
+            spec.signalWhere?.let { signalWhere ->
+                if (Evaluator(input.event.props, null).evaluateNow(signalWhere) != Match.YES) {
+                    outcomes[campaign.id] = CampaignOutcome.Audience
+                    continue
+                }
+            }
             if (inGlobalHoldout) { outcomes[campaign.id] = CampaignOutcome.GlobalHoldout; globalHeld = true; continue }
             val choice = screenOf(spec.screen, set, input.params)
             if (choice == null) {

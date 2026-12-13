@@ -179,6 +179,21 @@ class RemoteScreensTest {
     }
 
     @Test
+    fun aPaywallLeftForTheBackgroundIsRecordedWithHowLongItWasOpen() = runTest {
+        val screens = screens(stored())
+        val plan = assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan
+        val session = screens.session(plan)
+        screens.step(session, ScreenInput.Background(100))
+        screens.step(session, ScreenInput.Message(200, """{"id":1,"method":"ready"}"""))
+        screens.step(session, ScreenInput.Background(13_200))
+        screens.step(session, ScreenInput.NativeClose(20_200, ScreenCloseHow.SWIPE))
+        val background = recorder.events.filter { it.name == "paywall_backgrounded" }
+        assertEquals(1, background.size)
+        assertEquals(JsonPrimitive(13L), background.single().params["open_s"])
+        assertEquals(listOf("paywall-locked-feature" to ScreenCloseHow.SWIPE), decider.closed)
+    }
+
+    @Test
     fun stepsTellTheDeciderAndRecordPaywallEvents() = runTest {
         decider.exposures = listOf(ScreenEvent("experiment_exposed", buildJsonObject { put("surface", "screen") }))
         val screens = screens(stored())
@@ -188,7 +203,7 @@ class RemoteScreensTest {
         screens.step(session, ScreenInput.Message(4_200, """{"id":2,"method":"purchase","args":{"packageId":"${'$'}rc_annual"}}"""))
         assertEquals(listOf<String?>("tier_4800"), store.boughtFrom)
         assertEquals(listOf("paywall-locked-feature"), decider.shown)
-        assertEquals(listOf("paywall-locked-feature" to true), decider.closed)
+        assertEquals(listOf("paywall-locked-feature" to ScreenCloseHow.PURCHASED), decider.closed)
         assertEquals(
             listOf("experiment_exposed", "screen_shown", "paywall_shown", "screen_closed", "paywall_purchase_tapped", "paywall_purchase_result", "paywall_closed"),
             recorder.events.map { it.name },

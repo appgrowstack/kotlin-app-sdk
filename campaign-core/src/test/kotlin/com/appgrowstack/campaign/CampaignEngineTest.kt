@@ -401,6 +401,19 @@ class CampaignEngineTest {
     }
 
     @Test
+    fun aClosedRemoteScreenIsRecordedTheWayItWasClosed() = runTest {
+        val h = Harness()
+        h.load(caseSet("show-after-paywall"))
+        h.engine.screenClosed("trial-2days-after-feature", 7, "locked_feature", CampaignDismissal.SWIPE_DOWN)
+        h.engine.screenClosed("trial-2days-after-feature", 7, "locked_feature", null)
+        val dismissed = h.recorder.named("campaign_dismissed").single()
+        assertEquals(CampaignValue.of("swipe_down"), dismissed.params["via"])
+        assertEquals(CampaignValue.of("locked_feature"), dismissed.params["trigger"])
+        assertEquals(CampaignValue.of("purchase"), h.recorder.named("campaign_action_completed").single().params["action"])
+        assertNotNull(h.engine.history.record("trial-2days-after-feature").dismissedAt)
+    }
+
+    @Test
     fun theStateAndTheSetSurviveARelaunch() = runTest {
         val h = Harness()
         h.load(caseSet("show-after-paywall"))

@@ -1,11 +1,13 @@
 package com.appgrowstack.stack.screens
 
+import com.appgrowstack.campaign.CampaignDismissal
 import com.appgrowstack.campaign.CampaignEngine
 import com.appgrowstack.campaign.CampaignPreview
 import com.appgrowstack.campaign.CampaignPlacementDecision
 import com.appgrowstack.campaign.CampaignPriceTier
 import com.appgrowstack.campaign.CampaignScreenBundle
 import com.appgrowstack.campaign.CampaignScreenPresented
+import com.appgrowstack.campaign.CampaignValue
 import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenAction
@@ -13,6 +15,7 @@ import com.appgrowstack.screens.ScreenBundleRef
 import com.appgrowstack.screens.ScreenBundleSource
 import com.appgrowstack.screens.ScreenBundleStore
 import com.appgrowstack.screens.ScreenClose
+import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenDecider
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenEvent
@@ -28,6 +31,7 @@ import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
@@ -63,6 +67,9 @@ public class CampaignScreenDecider(
 ) : ScreenDecider {
     override suspend fun decide(placement: String): ScreenDecision = screen(placement, engine.place(placement))
 
+    override suspend fun decide(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision =
+        screen(placement, engine.place(placement, signal.mapValues { (_, v) -> v.signalValue() }))
+
     override suspend fun peek(placement: String): ScreenDecision = screen(placement, engine.peek(placement))
 
     private fun screen(placement: String, decided: CampaignPlacementDecision): ScreenDecision = when (val decision = decided) {
@@ -94,14 +101,29 @@ public class CampaignScreenDecider(
         return listOfNotNull(if (pricedPaywall) priceExposure() else null)
     }
 
-    override suspend fun closed(campaign: String, purchased: Boolean) {
-        engine.screenClosed(campaign, purchased)
+    override suspend fun closed(decision: ScreenDecision.Show, placement: String, how: ScreenCloseHow) {
+        engine.screenClosed(decision.campaign, decision.setVersion, placement, how.dismissal)
     }
 
     override suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {
         engine.screenPresented(decision.campaign, decision.setVersion, placement, presented.toCampaign())
     }
 }
+
+private fun JsonPrimitive.signalValue(): CampaignValue = when {
+    isString -> CampaignValue.of(content)
+    content == "true" || content == "false" -> CampaignValue.of(content.toBoolean())
+    content.toLongOrNull() != null -> CampaignValue.of(content.toLong())
+    else -> content.toDoubleOrNull()?.let(CampaignValue::of) ?: CampaignValue.of(content)
+}
+
+internal val ScreenCloseHow.dismissal: CampaignDismissal?
+    get() = when (this) {
+        ScreenCloseHow.CLOSE_BUTTON -> CampaignDismissal.CLOSE_BUTTON
+        ScreenCloseHow.SWIPE -> CampaignDismissal.SWIPE_DOWN
+        ScreenCloseHow.ACTION -> CampaignDismissal.SECONDARY
+        ScreenCloseHow.PURCHASED -> null
+    }
 
 public fun ScreenPresented.toCampaign(): CampaignScreenPresented = CampaignScreenPresented(
     screen = screen,

@@ -4,6 +4,15 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-13
+
+### Fixed
+
+- iOS: `campaign_dismissed` of a remote screen carries how the screen was closed (`swipe_down`, `close_button`, or `secondary` for a button on the page). It was always `close_button`, so it disagreed with `paywall_closed`. `CampaignScreenPresenting` gets `lastCloseHow` (default `nil`); `RemoteScreenHost` fills it, and `CampaignEngine.screenFinished(_:closedBy:)` takes it. `screenFinished(_:purchased:)` stays.
+- Android: closing a remote screen records `campaign_dismissed` (with `via`) or `campaign_action_completed`, as iOS does. It recorded neither before. `ScreenDecider.closed(decision, placement, how)` is the new hook; the old `closed(campaign, purchased)` is still called by its default. `CampaignEngine.screenClosed(campaign, setVersion, placement, dismissal)` records the event.
+- iOS and Android: a remote paywall that is open when the app goes to the background records `paywall_backgrounded` with `open_s`, so a person who left the app on the paywall is no longer recorded as if nothing happened.
+- iOS and Android: a screen campaign's `signal_where` is read. Before, it was ignored, so a campaign on `after_decline` meant for one paywall also opened after the onboarding paywall was closed. The app passes the signal's props when it opens the placement: Swift `CampaignRuntime.register(_:source:signal:tappedAt:)` (and `CampaignEngine.decideScreen(placement:facts:signal:)`), Kotlin `RemoteScreens.registerAfter(placement, signal, …)` (and `ScreenDecider.decide(placement, signal)`, `CampaignEngine.place(placement, signal)`). A campaign with `signal_where` does not show without the props. app-growth sends such campaigns only to 0.20.3 and later.
+
 ## [0.20.2] - 2026-12-12
 
 ### Fixed

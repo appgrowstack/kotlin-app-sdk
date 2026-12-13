@@ -26,7 +26,10 @@ public data class CampaignScreenSpec(
     val placements: List<String>,
     val screen: CampaignScreenRef,
     val anyAppVersion: Boolean = false,
-)
+) {
+    public var signalWhere: CampaignCondition? = null
+        internal set
+}
 
 public sealed interface CampaignPlacementDecision {
     public data class Show(

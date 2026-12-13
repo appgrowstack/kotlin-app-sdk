@@ -21,6 +21,8 @@ public final class com/appgrowstack/screens/RemoteScreens {
 	public static synthetic fun open$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun register (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun register$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun registerAfter (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun registerAfter$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun session (Lcom/appgrowstack/screens/ScreenPlan;)Lcom/appgrowstack/screens/ScreenSession;
 	public final fun setSurfaces (Lkotlin/jvm/functions/Function1;)V
 	public final fun sheetStarted (Lcom/appgrowstack/screens/ScreenPresentation;)V
@@ -209,7 +211,9 @@ public final class com/appgrowstack/screens/ScreenCommitment {
 }
 
 public abstract interface class com/appgrowstack/screens/ScreenDecider {
+	public fun closed (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenCloseHow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun closed (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun decide (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun decide (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -217,7 +221,9 @@ public abstract interface class com/appgrowstack/screens/ScreenDecider {
 }
 
 public final class com/appgrowstack/screens/ScreenDecider$DefaultImpls {
+	public static fun closed (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenCloseHow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun closed (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun decide (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun peek (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun presented (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun shown (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -502,6 +508,17 @@ public final class com/appgrowstack/screens/ScreenHostRules {
 
 public abstract interface class com/appgrowstack/screens/ScreenInput {
 	public abstract fun getAtMs ()J
+}
+
+public final class com/appgrowstack/screens/ScreenInput$Background : com/appgrowstack/screens/ScreenInput {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/appgrowstack/screens/ScreenInput$Background;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenInput$Background;JILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenInput$Background;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAtMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/screens/ScreenInput$Broken : com/appgrowstack/screens/ScreenInput {
@@ -964,6 +981,7 @@ public final class com/appgrowstack/screens/ScreenResult : java/lang/Enum {
 }
 
 public final class com/appgrowstack/screens/ScreenRun {
+	public final fun backgrounded ()V
 	public final fun broken ()V
 	public final fun close (Lcom/appgrowstack/screens/ScreenCloseHow;)V
 	public final fun context ()Lkotlinx/serialization/json/JsonObject;

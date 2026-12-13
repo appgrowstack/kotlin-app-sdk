@@ -1,6 +1,7 @@
 package com.appgrowstack.screens.testing
 
 import com.appgrowstack.screens.ScreenBundleSource
+import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenDecider
 import com.appgrowstack.screens.ScreenDecision
 import com.appgrowstack.screens.ScreenPresented
@@ -23,7 +24,7 @@ public class FakeScreenDecider(
     public var exposures: List<ScreenEvent> = emptyList(),
 ) : ScreenDecider {
     public val shown: MutableList<String> = CopyOnWriteArrayList()
-    public val closed: MutableList<Pair<String, Boolean>> = CopyOnWriteArrayList()
+    public val closed: MutableList<Pair<String, ScreenCloseHow>> = CopyOnWriteArrayList()
 
     public val peeked: MutableList<String> = CopyOnWriteArrayList()
 
@@ -36,7 +37,7 @@ public class FakeScreenDecider(
         shown += decision.campaign
         return exposures
     }
-    override suspend fun closed(campaign: String, purchased: Boolean) { closed += campaign to purchased }
+    override suspend fun closed(decision: ScreenDecision.Show, placement: String, how: ScreenCloseHow) { closed += decision.campaign to how }
 
     public val presented: MutableList<Pair<String, ScreenPresented>> = CopyOnWriteArrayList()
     override suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {

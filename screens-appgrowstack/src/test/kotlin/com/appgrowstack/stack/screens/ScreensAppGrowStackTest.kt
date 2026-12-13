@@ -59,7 +59,10 @@ class ScreensAppGrowStackTest {
          "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
            "screen":"paywall_dark_gold_v1","layer":"paywall-locked-feature","holdout":null},
            {"id":"offer-after-close","type":"screen","status":"active","placements":["after_close"],
-           "screen":"paywall_current_v1","layer":"offer-after-close","holdout":null}]}
+           "screen":"paywall_current_v1","layer":"offer-after-close","holdout":null},
+           {"id":"after-decline-locked","type":"screen","status":"active","placements":["after_decline"],
+           "signal_where":{"prop":"placement","eq":"locked_feature"},
+           "screen":"paywall_current_v1","layer":"after-decline-locked","holdout":null}]}
     """.trimIndent()
 
     private fun engine() = CampaignEngine(
@@ -124,6 +127,15 @@ class ScreensAppGrowStackTest {
         assertEquals("offer_after_close", decision.offering)
         assertNull(decision.priceTier)
         assertEquals("tier_4800", assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("locked_feature")).offering)
+    }
+
+    @Test
+    fun signalWhereShowsTheScreenOnlyAfterTheSignalItNames() = runTest {
+        val engine = engine().also { it.refresh() }
+        val decider = CampaignScreenDecider(engine, priceTier = { "t4800" })
+        assertIs<ScreenDecision.Skip>(decider.decide("after_decline", mapOf("placement" to JsonPrimitive("onboarding_end"))))
+        assertIs<ScreenDecision.Skip>(decider.decide("after_decline"))
+        assertEquals("after-decline-locked", assertIs<ScreenDecision.Show>(decider.decide("after_decline", mapOf("placement" to JsonPrimitive("locked_feature")))).campaign)
     }
 
     @Test

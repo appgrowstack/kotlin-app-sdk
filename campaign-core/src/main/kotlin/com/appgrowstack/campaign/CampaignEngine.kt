@@ -306,18 +306,20 @@ public class CampaignEngine(
         }
     }
 
-    private suspend fun rule(placement: String, set: CampaignSet, current: CampaignStoredState) =
+    private suspend fun rule(placement: String, set: CampaignSet, current: CampaignStoredState, signal: Map<String, CampaignValue> = emptyMap()) =
         CampaignRules.decidePlacement(
-            input(set, current, current.fetchedAt ?: clock.now(), ObservedEvent("placement", mapOf("placement" to CampaignValue.of(placement))), emptyList()),
+            input(set, current, current.fetchedAt ?: clock.now(), ObservedEvent("placement", mapOf("placement" to CampaignValue.of(placement)) + signal), emptyList()),
             placement,
         ) { name -> facts[name]?.let { fact -> catching { fact.read() }.getOrNull() } }
 
-    public suspend fun place(placement: String): CampaignPlacementDecision {
+    public suspend fun place(placement: String): CampaignPlacementDecision = place(placement, emptyMap())
+
+    public suspend fun place(placement: String, signal: Map<String, CampaignValue>): CampaignPlacementDecision {
         prepare()
         return mutex.withLock {
             val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
             val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            val result = rule(placement, set, current)
+            val result = rule(placement, set, current, signal)
             var next = current
             result.records.forEach { next = report(it, next) }
             val now = clock.now()
@@ -348,6 +350,15 @@ public class CampaignEngine(
     public suspend fun screenClosed(campaign: String, purchased: Boolean) {
         val now = clock.now()
         update { history -> history.updating(campaign) { if (purchased) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
+    }
+
+    public suspend fun screenClosed(campaign: String, setVersion: Int, placement: String, dismissal: CampaignDismissal?) {
+        val now = clock.now()
+        record(
+            if (dismissal == null) CampaignEvent.actionCompleted(campaign, setVersion, placement, "purchase", CampaignActionResult.COMPLETED)
+            else CampaignEvent.dismissed(campaign, setVersion, placement, dismissal),
+        )
+        update { history -> history.updating(campaign) { if (dismissal == null) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
     }
 
     public suspend fun tap(presentation: CampaignPresentation) {

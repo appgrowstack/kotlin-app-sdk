@@ -22,6 +22,7 @@ public sealed interface ScreenInput {
     public data class Message(override val atMs: Long, val text: String) : ScreenInput
     public data class Tick(override val atMs: Long) : ScreenInput
     public data class NativeClose(override val atMs: Long, val how: ScreenCloseHow) : ScreenInput
+    public data class Background(override val atMs: Long) : ScreenInput
     public data class Broken(override val atMs: Long) : ScreenInput
     public data class Update(override val atMs: Long, val facts: Map<String, JsonPrimitive>, val products: List<ScreenProduct>) : ScreenInput
     public data class Reset(override val atMs: Long) : ScreenInput
@@ -145,6 +146,10 @@ public class ScreenSession(
             }
             is ScreenInput.NativeClose -> {
                 if (phase == ScreenPhase.LOADING || phase == ScreenPhase.SHOWN) close(input.atMs, input.how)
+                null
+            }
+            is ScreenInput.Background -> {
+                if (phase == ScreenPhase.SHOWN && isPaywall) paywallEvents += ScreenEvents.paywallBackgrounded(plan, paywallId, seconds(shownAt, input.atMs))
                 null
             }
             is ScreenInput.Update -> {
@@ -437,6 +442,9 @@ public object ScreenEvents {
         ScreenEvent("paywall_purchase_result", JsonObject(paywall(plan, pwId) + mapOf(
             "product" to JsonPrimitive(product.planPeriod), "result" to JsonPrimitive(result.wire), "sheet_s" to JsonPrimitive(sheetSeconds),
         )))
+
+    internal fun paywallBackgrounded(plan: ScreenPlan, pwId: String, openSeconds: Long): ScreenEvent =
+        ScreenEvent("paywall_backgrounded", JsonObject(paywall(plan, pwId) + ("open_s" to JsonPrimitive(openSeconds))))
 
     internal fun paywallClosed(plan: ScreenPlan, pwId: String, how: ScreenCloseHow, restored: Boolean, product: ScreenProduct?, openSeconds: Long): ScreenEvent =
         ScreenEvent("paywall_closed", JsonObject(paywall(plan, pwId) + buildMap {

@@ -140,7 +140,9 @@ public object CampaignSetLoader {
             limits = limits ?: CampaignLimits(Int.MAX_VALUE, null, 0.0, 0.0, 0.0),
             layer = layer, holdout = holdout, placement = CampaignType.SCREEN.code, values = emptyMap(), textKey = null,
             onTap = CampaignTap.Link(""),
-            screen = CampaignScreenSpec(placements, screen, anyAppVersion = appVersion == null),
+            screen = CampaignScreenSpec(placements, screen, anyAppVersion = appVersion == null).also { spec ->
+                spec.signalWhere = obj["signal_where"]?.let { if (it is JsonNull) null else CampaignCondition.parse(it, CampaignCondition.Companion.Kind.PROP, registry) }
+            },
         )
     }
 

@@ -139,10 +139,22 @@ public class RemoteScreens(
         factsMs: Long? = null,
         onResult: (ScreenResult) -> Unit = {},
     ) {
+        registerAfter(placement, emptyMap(), facts, source, tappedAt, factsMs, onResult)
+    }
+
+    public fun registerAfter(
+        placement: String,
+        signal: Map<String, JsonPrimitive>,
+        facts: Map<String, JsonPrimitive> = emptyMap(),
+        source: String = placement,
+        tappedAt: TimeMark? = null,
+        factsMs: Long? = null,
+        onResult: (ScreenResult) -> Unit = {},
+    ) {
         val registeredAt = clock.millis()
         val sinceTap = tappedAt?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(0L) ?: 0L
         scope.launch {
-            val decided = if (presentingFlow.value != null) null else decided(placement, facts, decider::decide)
+            val decided = if (presentingFlow.value != null) null else decided(placement, facts) { decider.decide(it, signal) }
             if (decided == null) return@launch deliver(onResult, ScreenResult.SKIPPED)
             val decidedAt = clock.millis()
             val key = key(decided)
@@ -470,15 +482,14 @@ public class RemoteScreens(
 
     internal suspend fun recordStep(session: ScreenSession, step: ScreenStep, timings: ScreenTimings?) {
         val before = step.previous
-        val campaign = session.plan.decision.campaign
         if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) {
             runCatching { decider.shown(session.plan.decision) }.getOrDefault(emptyList()).forEach(record)
         }
         step.events.forEach { record(timings?.applied(it) ?: it) }
         step.paywallEvents.forEach(record)
         if (before == ScreenPhase.SHOWN && step.phase == ScreenPhase.CLOSED) {
-            val purchased = step.effects.any { it is ScreenEffect.Close && it.result == ScreenResult.PURCHASED }
-            runCatching { decider.closed(campaign, purchased) }
+            val how = step.effects.filterIsInstance<ScreenEffect.Close>().firstOrNull()?.how ?: ScreenCloseHow.ACTION
+            runCatching { decider.closed(session.plan.decision, session.plan.placement.name, how) }
         }
     }
 

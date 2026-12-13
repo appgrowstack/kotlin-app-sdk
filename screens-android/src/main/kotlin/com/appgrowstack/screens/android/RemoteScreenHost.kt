@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.appgrowstack.screens.RemoteScreens
 import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenCloseHow
@@ -108,6 +110,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     }
     val current = presentation ?: return
     val up = current.run
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { up.backgrounded() }
     var revealed by remember(current) { mutableStateOf(up.isReady) }
     val web = up.surface as ScreenWebView
     val screen = up.plan.screen
