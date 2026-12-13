@@ -339,6 +339,28 @@ public class AppSessions(
         save()
     }
 
+    public fun crashReport(error: Throwable): SessionCrashReport {
+        val open = state.open?.device
+        return SessionCrashRules.fromThrowable(error, clock.nowMs(), open?.sessionId)
+            .copy(appVersion = open?.info?.appVersion, build = open?.info?.build)
+    }
+
+    public fun crashDiagnostic(report: SessionCrashReport, id: String = SessionDiagnostic.makeId(), appBinary: String? = null): SessionDiagnostic = synchronized(lock) {
+        val info = deviceInfo()
+        val installId = (info.installId ?: state.installId ?: ids.makeInstallId()).lowercase()
+        if (state.installId == null) {
+            state = state.copy(installId = installId)
+            save()
+        }
+        SessionDiagnostic(
+            id = id, kind = SessionDiagnosticKind.CRASH, installId = installId, platform = info.platform,
+            appVersion = report.appVersion ?: info.appVersion, build = (report.build ?: info.build).take(32),
+            osVersion = info.osVersion.take(64).ifEmpty { "unknown" }, deviceModel = info.deviceModel.take(64).ifEmpty { "unknown" },
+            sdkVersion = info.sdkVersion, appBinary = appBinary?.take(128), periodFrom = report.atMs, periodTo = report.atMs,
+            sessionId = report.sessionId, stack = SessionCrashRules.stack(report.frames), meta = SessionCrashRules.meta(report),
+        )
+    }
+
     public fun previousSessionCrashReported() {
         synchronized(lock) {
             val closed = state.lastClosed ?: return

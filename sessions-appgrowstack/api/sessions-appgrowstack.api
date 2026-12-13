@@ -1,3 +1,8 @@
+public final class com/appgrowstack/stack/sessions/AppGrowStackDiagnosticSink : com/appgrowstack/sessions/SessionDiagnosticSink {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun send (Lcom/appgrowstack/sessions/SessionDiagnostic;)Lcom/appgrowstack/sessions/SessionDiagnosticReply;
+}
+
 public final class com/appgrowstack/stack/sessions/AppGrowStackReplaySink : com/appgrowstack/sessions/SessionReplaySink {
 	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
 	public fun upload (Lcom/appgrowstack/sessions/SessionReplayUpload;)Lcom/appgrowstack/sessions/SessionReplayUploadReply;
@@ -5,6 +10,7 @@ public final class com/appgrowstack/stack/sessions/AppGrowStackReplaySink : com/
 
 public final class com/appgrowstack/stack/sessions/AppGrowStackSessionSink : com/appgrowstack/sessions/SessionSink {
 	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun diagnosticSink ()Lcom/appgrowstack/sessions/SessionDiagnosticSink;
 	public fun send (Lcom/appgrowstack/sessions/SessionBatch;)Lcom/appgrowstack/sessions/SessionSinkReply;
 }
 
@@ -20,6 +26,7 @@ public final class com/appgrowstack/stack/sessions/SessionsAppGrowStackKt {
 	public static final field SESSION_INSTALL_HEADER Ljava/lang/String;
 	public static final field SESSION_SEGMENT_CONTENT_TYPE Ljava/lang/String;
 	public static final field SESSION_UPLOAD_HEADER Ljava/lang/String;
+	public static final fun sessionDiagnosticSink (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/sessions/AppGrowStackDiagnosticSink;
 	public static final fun sessionEventProps (Lcom/appgrowstack/sessions/AppSessions;)Ljava/util/Map;
 	public static final fun sessionReplaySink (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/sessions/AppGrowStackReplaySink;
 	public static final fun sessionSink (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/sessions/AppGrowStackSessionSink;

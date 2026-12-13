@@ -2,6 +2,9 @@ package com.appgrowstack.stack.sessions
 
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionBatch
+import com.appgrowstack.sessions.SessionDiagnostic
+import com.appgrowstack.sessions.SessionDiagnosticReply
+import com.appgrowstack.sessions.SessionDiagnosticSink
 import com.appgrowstack.sessions.SessionJson
 import com.appgrowstack.sessions.SessionLiveOffer
 import com.appgrowstack.sessions.SessionReplayMode
@@ -45,6 +48,8 @@ public class AppGrowStackSessionSink(private val stack: AppGrowStack) : SessionS
         }
     }
 
+    override fun diagnosticSink(): SessionDiagnosticSink = AppGrowStackDiagnosticSink(stack)
+
     private fun readAnswer(text: String): SessionSinkReply.Accepted? {
         val json = runCatching { SessionJson.parse(text) }.getOrNull() as? Map<*, *> ?: return null
         var replay = when (json["replay"]) {
@@ -76,6 +81,28 @@ public class AppGrowStackSessionSink(private val stack: AppGrowStack) : SessionS
 }
 
 public fun AppGrowStack.sessionSink(): AppGrowStackSessionSink = AppGrowStackSessionSink(this)
+
+public class AppGrowStackDiagnosticSink(private val stack: AppGrowStack) : SessionDiagnosticSink {
+    override fun send(diagnostic: SessionDiagnostic): SessionDiagnosticReply {
+        val sent = diagnostic.copy(installId = stack.installId)
+        val request = stack.request(
+            "POST",
+            "/v1/sessions/diagnostics",
+            SessionsSdk.NAME,
+            SessionsSdk.VERSION,
+            body = sent.jsonText().toByteArray(Charsets.UTF_8),
+            contentType = "application/json",
+        )
+        val response = stack.send(request)
+        return when (AppGrowStackAnswer.of(response.status)) {
+            AppGrowStackAnswer.Accepted -> SessionDiagnosticReply.STORED
+            AppGrowStackAnswer.Rejected -> SessionDiagnosticReply.DROPPED
+            AppGrowStackAnswer.RetryLater -> throw AppGrowStackSessionSink.Failure(response.status, "POST /v1/sessions/diagnostics")
+        }
+    }
+}
+
+public fun AppGrowStack.sessionDiagnosticSink(): AppGrowStackDiagnosticSink = AppGrowStackDiagnosticSink(this)
 
 public class AppGrowStackReplaySink(private val stack: AppGrowStack) : SessionReplaySink {
     override fun upload(segment: SessionReplayUpload): SessionReplayUploadReply {

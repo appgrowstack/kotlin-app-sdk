@@ -106,4 +106,6 @@ public sealed interface SessionSinkReply {
 
 public fun interface SessionSink {
     public fun send(batch: SessionBatch): SessionSinkReply
+
+    public fun diagnosticSink(): SessionDiagnosticSink? = null
 }

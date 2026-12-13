@@ -4,6 +4,15 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.20.4] - 2026-12-13
+
+### Fixed
+
+- iOS: MetricKit's crash reports (`MXCrashDiagnostic`) are sent as diagnostics of kind `crash` with their call stack tree. `meta` carries `exceptionType`, `exceptionCode`, `signal`, `terminationReason`, `exceptionName` and `exceptionClassName` (from `exceptionReason`). The exception message is not sent. Before, crash reports were only used to mark the previous session as `crashed`, so a crash's cause could not be read anywhere. `SessionDiagnosticType` (`.hang`, `.cpuException`, `.launch`, `.crash`) is new, with `SessionDiagnostic.type` and `SessionDiagnosticDraft.type` and inits that take it; `kind` stays for the three older kinds, so `SessionDiagnostic.Kind` gets no new case and an exhaustive `switch` on it keeps compiling. `SessionRules.crashMeta(...)` is new.
+- iOS: `SessionCapture(sessions:)` sends diagnostics without a `diagnostics:` outbox when the sessions' sink is also a `SessionDiagnosticSink`. `AppGrowStackSessionSink` (`stack.sessionSink()`) is one now, so apps that only pass `stack.sessionSink()` send hang, CPU exception, slow launch and crash diagnostics after updating. Before, no app passed the outbox and nothing was sent.
+- Android: the previous run's crash is sent as a diagnostic of kind `crash`. A Java or Kotlin crash is written by the uncaught exception handler (exception class, root cause class and up to 64 frames of the root cause; no message) and sent at the next launch. On Android 11 and later, `ApplicationExitInfo` adds ANRs (the main thread's frames from the ANR trace) and native crashes (the signal). `meta.exit` is `crash`, `crash_native` or `anr`. Each exit is sent once. New in `sessions-core`: `SessionDiagnostic`, `SessionDiagnosticKind`, `SessionDiagnosticSink`, `SessionDiagnosticOutbox`, `SessionCrashReport`, `SessionCrashRules`, `SessionCrashStore`, `AppSessions.crashReport(error)`, `AppSessions.crashDiagnostic(report)` and `SessionSink.diagnosticSink()` (default `null`). In `sessions-appgrowstack`: `AppGrowStackDiagnosticSink` and `stack.sessionDiagnosticSink()`; `AppGrowStackSessionSink.diagnosticSink()` returns one, and `SessionCapture.install` uses it without any change in the app.
+- app-growth accepts kind `crash` once its matching change is deployed. Before that the server answers 400 and the SDK drops the report.
+
 ## [0.20.3] - 2026-12-13
 
 ### Fixed

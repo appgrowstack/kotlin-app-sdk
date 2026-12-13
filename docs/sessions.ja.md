@@ -13,6 +13,7 @@ Androidアプリの中で人が何をしたかを、セッションごとに記�
 - **rage tap。** 最初のタップから1秒以内・30dp以内に3回以上
 - **スクロールの深さ。** `verticalScroll`と`LazyColumn`に`Modifier.sessionScroll(state, "…")`を付ける
 - **終わり方。** API 30からは`ApplicationExitInfo`、それより前はSDKのクラッシュのハンドラー、止まりは監視のスレッドで見て、次の起動で決める
+- **なぜ落ちたか。** 送り先の`diagnosticSink()`が診断の送り先を返す時（`stack.sessionSink()`）、前の起動で落ちた理由を次の起動で`crash`の診断として送る。JavaとKotlinの例外はハンドラーが例外のクラス・一番奥の原因のクラス・原因の行（64行まで）を書き残す。例外の文は個人の情報が入りうるので残さない。API 30からは`ApplicationExitInfo`のANR（ANRのトレースのメインスレッドの行）とネイティブのクラッシュ（`signal`の番号。SIGSEGVなど）も送る。`meta.exit`は`crash`・`crash_native`・`anr`。同じ終わりは1回だけ送る
 - **アプリの出来事は残す物を絞る。** 共通のカタログの出来事は値を残す。アプリ独自の出来事は`keepProps`に書いたプロパティだけを残す
 - **再起動やオフラインでも消えない。** 送れていない物は保存し、同じ`seq`で後から送る。受ける側は重なりを捨てられる
 - **iOSと同じ判定。** `SessionRules`は共通の表でSwiftの`SessionsCore`と同じ答えを出す

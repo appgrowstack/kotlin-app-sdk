@@ -13,6 +13,7 @@ English | [Japanese](sessions.ja.md)
 - **Rage taps.** Three or more taps within 1 second and 30 dp of the first
 - **Scroll depth.** `Modifier.sessionScroll(state, "…")` for a `verticalScroll` or a `LazyColumn`
 - **How it ended.** `ApplicationExitInfo` from API 30, the SDK's crash handler before it, and a watchdog thread for hangs, decided at the next launch
+- **Why it crashed.** When the sink's `diagnosticSink()` returns one (`stack.sessionSink()`), the previous run's crash is sent at the next launch as a `crash` diagnostic. A Java or Kotlin exception is written by the handler: the exception class, the root cause's class and up to 64 of its frames, never the message. From API 30, `ApplicationExitInfo` adds ANRs (the main thread's frames from the ANR trace) and native crashes (the signal). `meta.exit` is `crash`, `crash_native` or `anr`. Each exit is sent once
 - **Your app's events, kept carefully.** Events of the shared catalog keep their values; your own events keep only the properties you list in `keepProps`.
 - **Survives restarts and no network.** What is not sent yet is kept and sent later with the same `seq`, so the receiver can drop duplicates
 - **Same rules as iOS.** `SessionRules` gives the same answers as the Swift `SessionsCore` on the shared tables

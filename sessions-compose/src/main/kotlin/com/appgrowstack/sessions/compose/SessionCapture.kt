@@ -21,6 +21,10 @@ import com.appgrowstack.sessions.HangMonitor
 import com.appgrowstack.sessions.SessionBackVia
 import com.appgrowstack.sessions.SessionBlankReason
 import com.appgrowstack.sessions.SessionCaptureScene
+import com.appgrowstack.sessions.SessionCrashExitRecord
+import com.appgrowstack.sessions.SessionCrashRules
+import com.appgrowstack.sessions.SessionCrashStore
+import com.appgrowstack.sessions.SessionDiagnosticOutbox
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionExitInfo
 import com.appgrowstack.sessions.SessionPlatform
@@ -51,10 +55,14 @@ public object SessionCapture {
         replayOptions: SessionReplayOptions = SessionReplayOptions(),
     ) {
         if (!isMainProcess(application)) return
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+        val legacy = Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+        val crashes = SessionCrashStore(application.filesDir)
+        val diagnostics = sessions.sink.diagnosticSink()?.let { SessionDiagnosticOutbox(it, application.filesDir) }
+        if (legacy || diagnostics != null) {
             val previous = Thread.getDefaultUncaughtExceptionHandler()
             Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-                runCatching { sessions.recordUncaughtCrash() }
+                if (legacy) runCatching { sessions.recordUncaughtCrash() }
+                if (diagnostics != null) runCatching { crashes.write(sessions.crashReport(error)) }
                 previous?.uncaughtException(thread, error)
             }
         }
@@ -73,7 +81,48 @@ public object SessionCapture {
         }
         main.postDelayed(tick, 5000)
         if (watchHangs) HangMonitor(sessions, store, { main.post(it) }).start()
+        if (diagnostics != null) {
+            Thread({ runCatching { sendCrashes(application, sessions, crashes, diagnostics) } }, "app-sessions.diagnostics")
+                .apply { isDaemon = true }
+                .start()
+        }
     }
+
+    private fun sendCrashes(application: Application, sessions: AppSessions, crashes: SessionCrashStore, outbox: SessionDiagnosticOutbox) {
+        val binary = application.packageName
+        val java = crashes.take()
+        java?.let { outbox.add(sessions.crashDiagnostic(it, appBinary = binary)) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val infos = runCatching {
+                application.getSystemService(ActivityManager::class.java)
+                    ?.getHistoricalProcessExitReasons(application.packageName, 0, EXITS_READ).orEmpty()
+                    .filter { it.pid != Process.myPid() && (it.processName == null || it.processName == application.packageName) }
+            }.getOrDefault(emptyList())
+            val records = infos.map { SessionCrashExitRecord(reasonName(it.reason), it.timestamp, it.status) }
+            val seen = crashes.seenUpToMs()
+            val fresh = SessionCrashRules.newExits(records, seen, System.currentTimeMillis(), javaCrashReported = java != null)
+            for (record in fresh) {
+                val info = infos.firstOrNull { it.timestamp == record.timestampMs && reasonName(it.reason) == record.reason } ?: continue
+                val trace = if (info.reason == ApplicationExitInfo.REASON_ANR) readTrace(info) else null
+                SessionCrashRules.fromExit(record.copy(trace = trace))?.let { outbox.add(sessions.crashDiagnostic(it, appBinary = binary)) }
+            }
+            records.maxOfOrNull { it.timestampMs }?.let { latest -> crashes.markSeen(maxOf(latest, seen ?: 0L)) }
+        }
+        outbox.flush()
+    }
+
+    private fun readTrace(info: ApplicationExitInfo): String? = runCatching {
+        info.traceInputStream?.use { input ->
+            val bytes = ByteArray(TRACE_BYTES)
+            var read = 0
+            while (read < bytes.size) {
+                val n = input.read(bytes, read, bytes.size - read)
+                if (n < 0) break
+                read += n
+            }
+            String(bytes, 0, read, Charsets.UTF_8)
+        }
+    }.getOrNull()
 
     public fun blankReason(window: Window, sessions: AppSessions, noCaptureScreens: Set<String> = emptySet()): SessionBlankReason? {
         val decor = window.peekDecorView()
@@ -109,6 +158,7 @@ public object SessionCapture {
     }
 
     private const val EXITS_READ = 8
+    private const val TRACE_BYTES = 512 * 1024
 
     internal fun reasonName(reason: Int): String = when (reason) {
         ApplicationExitInfo.REASON_USER_REQUESTED -> "REASON_USER_REQUESTED"

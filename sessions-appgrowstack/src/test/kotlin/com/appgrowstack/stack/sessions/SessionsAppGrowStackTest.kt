@@ -5,7 +5,11 @@ import com.appgrowstack.environment.AppEnvironment
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionBatch
 import com.appgrowstack.sessions.SessionDevice
+import com.appgrowstack.sessions.SessionCrashExit
+import com.appgrowstack.sessions.SessionCrashReport
 import com.appgrowstack.sessions.SessionDeviceInfo
+import com.appgrowstack.sessions.SessionDiagnosticReply
+import com.appgrowstack.sessions.SessionDiagnosticSink
 import com.appgrowstack.sessions.SessionReplayUpload
 import com.appgrowstack.sessions.SessionReplayUploadReply
 import com.appgrowstack.sessions.SessionReplayMode
@@ -54,6 +58,25 @@ class SessionsAppGrowStackTest {
         seq = 0,
         events = emptyList(),
     )
+
+    @Test
+    fun theSessionSinkGivesADiagnosticSinkThatPostsACrashWithTheStacksInstall() {
+        val sessions = AppSessions(
+            RecordingSessionSink(), { SessionDeviceInfo.test() }, InMemorySessionStateStore(), FakeSessionClock(), SequenceSessionIds(), sender = DirectExecutor,
+        )
+        val crash = sessions.crashDiagnostic(SessionCrashReport(SessionCrashExit.CRASH, 1_795_230_000_000, exception = "java.lang.IllegalStateException", frames = listOf("a.B.c(B.kt:1)")), id = "dgn_abcdefghijklmnopqrst")
+        val (sent, stack) = answering(202)
+        val sink: SessionDiagnosticSink = stack.sessionSink().diagnosticSink()
+        assertEquals(SessionDiagnosticReply.STORED, sink.send(crash))
+        val request = sent.single()
+        assertEquals("POST", request.method)
+        assertTrue(request.url.endsWith("/v1/sessions/diagnostics"))
+        val body = request.body!!.toString(Charsets.UTF_8)
+        assertTrue(body.contains("\"kind\":\"crash\""))
+        assertTrue(body.contains("\"install_id\":\"a1b2c3d4-0000-4000-8000-00000000000f\""))
+        assertEquals(SessionDiagnosticReply.DROPPED, answering(400).second.sessionDiagnosticSink().send(crash))
+        assertEquals(429, assertFailsWith<AppGrowStackSessionSink.Failure> { answering(429).second.sessionDiagnosticSink().send(crash) }.status)
+    }
 
     @Test
     fun eventPropsCarryTheSessionAndTheScreen() {
