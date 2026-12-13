@@ -74,6 +74,10 @@ public object CampaignSetLoader {
         )
     }
 
+    public const val ON_EVENT: String = "on_event"
+    public const val MAX_DELAY_SECONDS: Int = 30
+    public const val MAX_SCREEN_TRIGGERS: Int = 10
+
     private val SHA256 = Regex("^[0-9a-f]{64}$")
     private val SCREEN_KINDS = setOf("paywall", "fullscreen", "sheet", "modal", "card", "banner")
     private val SCRIPT_SHA256 = Regex("^[A-Za-z0-9+/]{43}=$")
@@ -110,9 +114,14 @@ public object CampaignSetLoader {
             val bytes = int(entry["bytes"])?.takeIf { it in 1..4_194_304 } ?: return@mapNotNull null
             val script = string(entry["script_sha256"])?.takeIf { SCRIPT_SHA256.matches(it) } ?: return@mapNotNull null
             val swipe = ((entry["dismiss"] as? JsonObject)?.get("swipe") as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull() ?: true
-            val presentation = if (string(entry["presentation"]) == "sheet") "sheet" else "full"
+            val presentation = when (string(entry["presentation"])) {
+                "sheet" -> "sheet"
+                "overlay" if kind == "banner" -> "overlay"
+                else -> "full"
+            }
             val close = string(entry["close"])?.takeIf { it == "start" || it == "end" }
-            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation, close)
+            val after = int((entry["dismiss"] as? JsonObject)?.get("after_seconds"))?.takeIf { it in 3..10 } ?: CampaignScreenBundle.DISMISS_AFTER_SECONDS
+            id to CampaignScreenBundle(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation, close, after)
         }.toMap()
     }
 
@@ -130,12 +139,20 @@ public object CampaignSetLoader {
             else -> CampaignScreenRef.Id(string(raw)?.also { if (it !in screens) reject(CampaignRejectReason.UNKNOWN_VALUE) } ?: invalid())
         }
         val limits = obj["limits"]?.let { if (it is JsonNull) null else limitsOf(it, registry) }
+        val onEvent = ON_EVENT in placements
+        val triggers = if (!onEvent && obj["triggers"] == null) emptyList() else {
+            val items = obj["triggers"] as? JsonArray
+            if (!onEvent || placements.size != 1 || items == null || items.size > MAX_SCREEN_TRIGGERS) invalid()
+            if (appVersion == null || limits == null || int(obj["priority"]) == null) invalid()
+            if (obj["starts_at"] == null || obj["ends_at"] == null) invalid()
+            triggersOf(items, registry)
+        }
         return Campaign(
             id = id, type = CampaignType.SCREEN, status = status, title = string(obj["title"]) ?: id, priority = priority,
             platforms = platforms, appVersion = appVersion ?: emptyMap(), channels = channelsOf(obj["channels"]),
             startsAt = obj["starts_at"]?.let { if (it is JsonNull) null else string(it)?.let(CampaignTime::parse) ?: invalid() },
             endsAt = obj["ends_at"]?.let { if (it is JsonNull) null else string(it)?.let(CampaignTime::parse) ?: invalid() },
-            triggers = emptyList(),
+            triggers = triggers,
             audience = obj["audience"]?.let { if (it is JsonNull) null else CampaignCondition.parse(it, CampaignCondition.Companion.Kind.FACT, registry) },
             limits = limits ?: CampaignLimits(Int.MAX_VALUE, null, 0.0, 0.0, 0.0),
             layer = layer, holdout = holdout, placement = CampaignType.SCREEN.code, values = emptyMap(), textKey = null,
@@ -171,6 +188,7 @@ public object CampaignSetLoader {
             maxPerDay = int(obj["max_per_day"])?.takeIf { it >= 1 } ?: defaults.maxPerDay,
             cacheHours = number(obj["cache_hours"])?.takeIf { it > 0 } ?: defaults.cacheHours,
             globalHoldout = (obj["global_holdout"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true",
+            minMinutesBetween = int(obj["min_minutes_between"])?.takeIf { it >= 0 } ?: defaults.minMinutesBetween,
         )
     }
 
@@ -258,9 +276,20 @@ public object CampaignSetLoader {
             val event = string(obj["event"])?.takeIf(CampaignNames::isEventName) ?: invalid()
             val wait = int(obj["wait_seconds"])?.takeIf { it in 0..600 } ?: invalid()
             val where = obj["where"] ?: invalid()
+            val delay = obj["delay_seconds"]?.let { int(it)?.takeIf { d -> d in 0..MAX_DELAY_SECONDS } ?: invalid() } ?: 0
             val condition = if (where is JsonNull) null else CampaignCondition.parse(where, CampaignCondition.Companion.Kind.PROP, registry)
-            CampaignTrigger(id, event, condition, wait)
+            CampaignTrigger(id, event, condition, wait, triggerCountOf(obj["count"]), delay, CampaignJson.canonical(where))
         }
+    }
+
+    private fun triggerCountOf(json: JsonElement?): CampaignTriggerCount? {
+        if (json == null) return null
+        val obj = json as? JsonObject ?: invalid()
+        val ops = CampaignTriggerCount.Op.entries.filter { it.code in obj }
+        if (ops.size != 1 || obj.keys.any { it != ops[0].code && it != "within_days" }) invalid()
+        val value = int(obj[ops[0].code])?.takeIf { it >= 1 } ?: invalid()
+        val within = obj["within_days"]?.let { int(it)?.takeIf { d -> d in 1..CampaignCondition.MAX_COUNT_DAYS } ?: invalid() }
+        return CampaignTriggerCount(ops[0], value, within)
     }
 
     private fun audienceOf(json: JsonElement?, registry: CampaignRegistry): CampaignCondition? {

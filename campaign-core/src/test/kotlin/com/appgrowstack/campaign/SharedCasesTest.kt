@@ -51,6 +51,7 @@ class SharedCasesTest {
         val expect = json.getValue("expect").jsonObject
         assertEquals(expect["show"], result.show?.let(::JsonPrimitive) ?: JsonNull, "show")
         assertEquals(expect["trigger"], result.trigger?.let(::JsonPrimitive) ?: JsonNull, "trigger")
+        expect["screen"]?.let { assertEquals(it, result.screen?.let(::JsonPrimitive) ?: JsonNull, "screen") }
         expect["values"]?.let { assertEquals(canonical(it), canonical(result.values), "values") }
         assertEquals(
             canonical(expect.getValue("outcomes")),
@@ -85,6 +86,7 @@ object CaseRunner {
     data class Result(
         var show: String? = null,
         var trigger: String? = null,
+        var screen: String? = null,
         var values: JsonElement = JsonNull,
         val outcomes: MutableMap<String, String> = linkedMapOf(),
         val records: MutableList<JsonElement> = mutableListOf(),
@@ -156,6 +158,13 @@ object CaseRunner {
         result.serverFactsRead = decision.serverFactsRead
 
         var shown = decision.shown
+        val delay = json["delay"] as? JsonObject
+        if (shown != null && delay != null && shown.trigger.delaySeconds > 0 && delay["moved_on"]?.jsonPrimitive?.booleanOrNull == true) {
+            val moved = CampaignRules.movedOn(shown, set.version)
+            result.outcomes[shown.campaign.id] = moved.outcome.code
+            result.records += moved.records.map(::event)
+            shown = null
+        }
         val wait = json["wait"] as? JsonObject
         if (shown != null && wait != null) {
             val busy = wait.getValue("busy_seconds").jsonPrimitive.int
@@ -166,7 +175,7 @@ object CaseRunner {
                 val laterHistory = wait["history"] as? JsonObject
                 CampaignRules.recheck(shown, input.copy(
                     set = later,
-                    now = input.now + busy * 1000L,
+                    now = input.now + (shown.trigger.delaySeconds + busy) * 1000L,
                     history = laterHistory?.let(::history) ?: input.history,
                     sessionShown = laterHistory?.getValue("session_shown")?.jsonPrimitive?.int ?: input.sessionShown,
                     launchEvents = laterHistory?.let(::launchEvents) ?: input.launchEvents,
@@ -184,6 +193,7 @@ object CaseRunner {
         if (shown != null) {
             result.show = shown.campaign.id
             result.trigger = shown.trigger.id
+            result.screen = shown.screen
             result.values = JsonObject(shown.values.mapValues { it.value.toJson() })
         }
         return result
@@ -200,7 +210,25 @@ object CaseRunner {
         )
     }
 
+    private fun counts(json: JsonObject) = CampaignCounts(
+        firstSeenAt = time(json.getValue("first_seen_at")),
+        keys = json.getValue("keys").jsonArray.map { item ->
+            val key = item.jsonObject
+            CampaignCountEntry(
+                event = key.string("event"),
+                where = CampaignJson.canonical(key["where"]),
+                startedAt = time(key.getValue("started_at")),
+                lastAt = optionalTime(key["last_at"]),
+                total = key.getValue("total").jsonPrimitive.long,
+                days = key.getValue("days").jsonObject.mapValues { it.value.jsonPrimitive.long },
+            )
+        },
+        notReadyReported = json["not_ready_reported"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content }.toSet(),
+    )
+
     private fun history(json: JsonObject) = CampaignHistory(
+        lastPopupAt = optionalTime(json["last_popup_at"]),
+        counts = (json["counts"] as? JsonObject)?.let(::counts),
         shownAt = json.getValue("shown_at").jsonArray.map(::time),
         campaigns = json.getValue("campaigns").jsonObject.mapValues { (_, value) ->
             val record = value.jsonObject

@@ -135,8 +135,19 @@ class CampaignPlacementTest {
         assertEquals(a, show.screen.sha256)
         assertEquals(listOf("paywall.screen"), show.params)
         assertTrue(params.exposed.isEmpty())
-        engine.screenShown(show.campaign, show.params)
+        engine.screenShown(show.campaign, "locked_feature", popup = true, exposed = show.params)
         assertEquals(listOf("paywall.screen"), params.exposed)
+    }
+
+    @Test
+    fun sdkPlacementsKeepTheVisitAndGapLimitsButNotCountTheDeclinedPaywall() = runTest {
+        val afterDecline = lockedFeature.replace("\"placements\":[\"locked_feature\"]", "\"placements\":[\"after_decline\"]")
+        val engine = engine(set(afterDecline))
+        engine.refresh()
+        engine.screenShown("paywall-own", "locked_feature", popup = true)
+        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("after_decline"))
+        engine.screenShown(show.campaign, "after_decline", popup = true)
+        assertEquals(CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN), engine.place("after_decline"))
     }
 
     @Test

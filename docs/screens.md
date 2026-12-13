@@ -19,6 +19,12 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   A follow-up placement never opens another one. The follow-up placements are registered for you (kind `paywall`, fact
   `paywall_declines`); `CampaignEngine.paywallDeclines` counts the declines on the device. A page can send
   `track("plan_selected")` so the signal carries `plan_selected`
+- **Screens after an event.** `RemoteScreens` registers `on_event` (kinds `modal`, `sheet`, `banner`, `fullscreen`,
+  `paywall`) for you, and `remoteScreens(engine, …)` opens it when a campaign picks a screen for an event. It has no
+  built-in screen: a missing bundle records `screen_failed(bundle_missing)` and shows nothing. A `banner` with
+  `presentation: "overlay"` is a strip over the top of the app (a non-focusable `Popup`), so the screen under it keeps
+  taking touches. It slides in, closes itself after `dismiss.after_seconds` (3 to 10, default 6; `ScreenBundleRef.dismissAfterSeconds`)
+  and its taps run the bridge's `action`. An inline banner is not shown on `on_event`, and an overlay banner only there
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
   `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen or your own)

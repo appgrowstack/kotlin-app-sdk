@@ -43,7 +43,7 @@ public class FakeScreenDecider(
         peeked += placement
         return decisions[placement] ?: ScreenDecision.Skip("no_campaign")
     }
-    override suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> {
+    override suspend fun shown(decision: ScreenDecision.Show, placement: String): List<ScreenEvent> {
         shown += decision.campaign
         return exposures
     }

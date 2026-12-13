@@ -1,0 +1,218 @@
+{
+  "description": "一度も起きていなくて、数え始めが端末で初めて見た時より後なら判定しない",
+  "manifest": "gamification-app",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 9,
+    "published_at": 1765000000000,
+    "policy": {},
+    "targets": {},
+    "releases": {},
+    "campaigns": [],
+    "screen_campaigns": [
+      {
+        "schema_version": 1,
+        "id": "never-exchanged",
+        "type": "screen",
+        "status": "active",
+        "title": "出来事の直後に1枚を出す",
+        "purpose": "出す側の達成の率が holdout より上がるか",
+        "priority": 60,
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "starts_at": null,
+        "ends_at": null,
+        "placements": [
+          "on_event"
+        ],
+        "triggers": [
+          {
+            "id": "achieved",
+            "event": "habit_achieved",
+            "where": null,
+            "wait_seconds": 10
+          }
+        ],
+        "audience": {
+          "days_since_event": {
+            "event": "exchange_completed"
+          },
+          "exists": false
+        },
+        "limits": {
+          "max_shown": 4,
+          "min_hours_between": 72,
+          "after_dismiss_days": 7,
+          "after_action_days": null
+        },
+        "layer": "never-exchanged",
+        "holdout": null,
+        "screen": "streak_modal_v1",
+        "goals": [
+          {
+            "event": "habit_achieved",
+            "where": null,
+            "within_hours": 2
+          }
+        ],
+        "review": {
+          "review_by": "2027-01-10"
+        },
+        "app_version": {
+          "ios": {
+            "min": "0.0",
+            "exclude": []
+          },
+          "android": {
+            "min": "0.0",
+            "exclude": []
+          }
+        }
+      }
+    ],
+    "screens": {
+      "welcome_back_banner_v1": {
+        "kind": "banner",
+        "min_host": {
+          "ios": "0.22.0",
+          "android": "0.22.0"
+        },
+        "fallback": "app",
+        "facts": [],
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 2048,
+        "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "presentation": "overlay"
+      },
+      "streak_modal_v1": {
+        "kind": "modal",
+        "min_host": {
+          "ios": "0.22.0",
+          "android": "0.22.0"
+        },
+        "fallback": "app",
+        "facts": [],
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 2048,
+        "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      }
+    }
+  },
+  "context": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "time_zone": "Asia/Tokyo",
+    "internal_device": false,
+    "days_since_first_seen": 40
+  },
+  "person": "user-trig",
+  "fetched_at": "2026-12-13T09:00:00+09:00",
+  "now": "2026-12-13T12:00:00+09:00",
+  "history": {
+    "session_shown": 0,
+    "shown_at": [],
+    "campaigns": {},
+    "counts": {
+      "first_seen_at": "2026-11-03T08:00:00+09:00",
+      "keys": [
+        {
+          "event": "exchange_completed",
+          "where": null,
+          "started_at": "2026-12-01T10:00:00+09:00",
+          "last_at": null,
+          "total": 0,
+          "days": {}
+        }
+      ]
+    }
+  },
+  "facts": {},
+  "texts": {},
+  "images_ready": [],
+  "event": {
+    "name": "habit_achieved",
+    "props": {
+      "habit": "walk"
+    }
+  },
+  "expect": {
+    "set_schema_valid": true,
+    "show": null,
+    "trigger": null,
+    "outcomes": {
+      "never-exchanged": "count_not_ready"
+    },
+    "records": [
+      {
+        "name": "campaign_skipped",
+        "params": {
+          "campaign": "never-exchanged",
+          "set_version": 9,
+          "trigger": "achieved",
+          "reason": "count_not_ready"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "campaign": "never-exchanged",
+        "set_version": 9,
+        "event": {
+          "name": "habit_achieved",
+          "at": "2026-12-13T12:00:00+09:00"
+        },
+        "outcome": "count_not_ready",
+        "steps": [
+          {
+            "step": 1,
+            "name": "fresh",
+            "result": "pass"
+          },
+          {
+            "step": 2,
+            "name": "readable",
+            "result": "pass"
+          },
+          {
+            "step": 3,
+            "name": "active",
+            "result": "pass"
+          },
+          {
+            "step": 4,
+            "name": "trigger",
+            "result": "pass",
+            "detail": {
+              "trigger": "achieved"
+            }
+          },
+          {
+            "step": 5,
+            "name": "limits",
+            "result": "pass"
+          },
+          {
+            "step": 6,
+            "name": "device_audience",
+            "result": "stop",
+            "detail": {
+              "path": "audience",
+              "days_since_event": "exchange_completed",
+              "op": "exists",
+              "want": false,
+              "got": null,
+              "not_ready": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

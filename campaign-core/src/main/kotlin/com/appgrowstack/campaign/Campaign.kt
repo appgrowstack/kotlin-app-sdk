@@ -85,7 +85,20 @@ public data class CampaignTrigger(
     val event: String,
     val condition: CampaignCondition?,
     val waitSeconds: Int,
+    val count: CampaignTriggerCount? = null,
+    val delaySeconds: Int = 0,
+    val whereJson: String = "null",
 )
+
+public data class CampaignTriggerCount(val op: Op, val value: Int, val withinDays: Int?) {
+    public enum class Op(public val code: String) { EQ("eq"), GTE("gte"), LTE("lte") }
+
+    public fun passes(got: Long): Boolean = when (op) {
+        Op.EQ -> got == value.toLong()
+        Op.GTE -> got >= value
+        Op.LTE -> got <= value
+    }
+}
 
 public data class CampaignLimits(
     val maxShown: Int,
@@ -129,7 +142,13 @@ public data class Campaign(
     val screen: CampaignScreenSpec? = null,
 )
 
-public data class CampaignPolicy(val maxPerSession: Int = 1, val maxPerDay: Int = 1, val cacheHours: Double = 72.0, val globalHoldout: Boolean = false)
+public data class CampaignPolicy(
+    val maxPerSession: Int = 1,
+    val maxPerDay: Int = 1,
+    val cacheHours: Double = 72.0,
+    val globalHoldout: Boolean = false,
+    val minMinutesBetween: Int = 10,
+)
 
 public data class CampaignTarget(val name: String, val ascAppId: String?, val playPackage: String?)
 

@@ -14,6 +14,7 @@ Androidのアプリのペイウォール・オンボーディング・シート�
   `screens.paywallClosed(ScreenPaywallClose(…), facts, source) { result -> }`で閉じ方を渡す。続きのプレースメントから
   さらに続きは開かない。続きのプレースメントはSDKが登録する（型`paywall`・fact`paywall_declines`）。
   `CampaignEngine.paywallDeclines`が断った回数を端末で数える。ページが`track("plan_selected")`を送ると、合図の`plan_selected`が入る
+- **出来事の後の画面。** `RemoteScreens`が`on_event`（型`modal`・`sheet`・`banner`・`fullscreen`・`paywall`）を登録し、キャンペーンが出来事で画面を選んだら`remoteScreens(engine, …)`がそれを開く。組み込みの画面は無いので、バンドルが無い時は`screen_failed(bundle_missing)`を記録して何も出さない。`presentation: "overlay"`の`banner`はアプリの上に重ねる帯（フォーカスを取らない`Popup`）で、下の画面はそのまま操作できる。上から出て、`dismiss.after_seconds`（3〜10、既定は6。`ScreenBundleRef.dismissAfterSeconds`）で自分で閉じ、タップはブリッジの`action`を呼ぶ。枠の中の帯は`on_event`では出さず、重ねる帯は`on_event`だけで出す
 - **バンドルは2回検証する。** 中身のsha256が名前と合う物だけを保存し、開くたびに検証し直す。無い・変わった・ホストが古い・1.5秒で`ready`が来ない・ブリッジが動かない時は`fallback`（別の画面かアプリの画面）を出す
 - **外へ出られないWebView。** ページは保存したファイルから`default-src 'none'`で出し、`connect-src`を持たず、`script-src`は組の`script_sha256`だけを許す。ほかのリクエストは404、遷移は全部止める。Cookie・保存・ファイルの読み込みは無く、許可は全部断り、JSのダイアログは出さない
 - **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は9つ。ページの値（`lang`・`region`・画面のfacts・商品・プレースメント・画面）は、ページのJSより前に`window.agsScreenContext`に置く。新しい値は`{push: "update", context}`で送り、閉じた後に使い回すページには`{push: "reset"}`を送る。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に入れる。`screen`と`action`の名前のpropsは断る）

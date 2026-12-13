@@ -15,7 +15,12 @@ public data class CampaignRecord(
 public data class CampaignHistory(
     val shownAt: List<Long> = emptyList(),
     val campaigns: Map<String, CampaignRecord> = emptyMap(),
+    val lastPopupAt: Long? = null,
+    val popupBeforeLast: Long? = null,
+    val counts: CampaignCounts? = null,
 ) {
+    public fun popupAt(at: Long): CampaignHistory = copy(lastPopupAt = at, popupBeforeLast = lastPopupAt)
+
     public fun record(id: String): CampaignRecord = campaigns[id] ?: CampaignRecord()
 
     public fun updating(id: String, change: (CampaignRecord) -> CampaignRecord): CampaignHistory =

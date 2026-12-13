@@ -1,0 +1,8 @@
+{
+  "description": "期限の本人の値の時計を出している時は、期限を言う文（今だけ・二度と）を使える",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

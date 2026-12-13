@@ -12,7 +12,12 @@ public data class CampaignScreenBundle(
     val swipeToDismiss: Boolean = true,
     val presentation: String = "full",
     val close: String? = null,
-)
+    val dismissAfterSeconds: Int = DISMISS_AFTER_SECONDS,
+) {
+    public companion object {
+        public const val DISMISS_AFTER_SECONDS: Int = 6
+    }
+}
 
 public data class CampaignPriceTier(val id: String, val offering: String, val default: Boolean = false)
 

@@ -2,6 +2,8 @@ package com.appgrowstack.screens.android
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +33,10 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.CoroutineScope
@@ -95,7 +101,9 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
     val window = LocalWindowInfo.current.containerSize
     val context = LocalContext.current.applicationContext
     DisposableEffect(screens, webViews, insets, window) {
-        screens.surfaces = { plan -> webViews.take(plan.screen.kind, insets, window.width, window.height) }
+        screens.surfaces = { plan ->
+            webViews.take(plan.screen.kind, insets, window.width, window.height).apply { if (plan.screen.isOverlay) fitContent() }
+        }
         val memory = object : ComponentCallbacks2 {
             override fun onTrimMemory(level: Int) {
                 if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) screens.dropHeld()
@@ -126,7 +134,34 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
         screens.sheetStarted(current)
         launch { revealed = screens.awaitReady(current) }
     }
-    if (screen.presentsAsSheet) {
+    if (screen.isOverlay) {
+        var entered by remember(current) { mutableStateOf(false) }
+        val slide by animateFloatAsState(if (entered && revealed) 0f else -1f, tween(OVERLAY_SLIDE_MILLIS), label = "remote-overlay")
+        LaunchedEffect(up) {
+            reveal()
+            screens.sheetUp(current)
+            entered = true
+            delay(screen.dismissAfterSeconds * 1000L)
+            entered = false
+            delay(OVERLAY_SLIDE_MILLIS.toLong())
+            up.expire()
+        }
+        val height = (web.contentHeight ?: up.height ?: 0.0).toFloat().dp
+        Popup(
+            alignment = Alignment.TopCenter,
+            properties = PopupProperties(focusable = false, dismissOnBackPress = false, dismissOnClickOutside = false),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .graphicsLayer { translationY = slide * (size.height + 64.dp.toPx()) },
+            ) {
+                page(Modifier.fillMaxWidth().height(height))
+            }
+        }
+    } else if (screen.presentsAsSheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
         LaunchedEffect(up) {
             reveal()
@@ -171,6 +206,8 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
         }
     }
 }
+
+private const val OVERLAY_SLIDE_MILLIS = 250
 
 @Composable
 public fun RemoteScreenVisible(

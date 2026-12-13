@@ -23,6 +23,7 @@ public sealed interface ScreenInput {
     public data class Tick(override val atMs: Long) : ScreenInput
     public data class NativeClose(override val atMs: Long, val how: ScreenCloseHow) : ScreenInput
     public data class Background(override val atMs: Long) : ScreenInput
+    public data class Expire(override val atMs: Long) : ScreenInput
     public data class Broken(override val atMs: Long) : ScreenInput
     public data class Update(override val atMs: Long, val facts: Map<String, JsonPrimitive>, val products: List<ScreenProduct>) : ScreenInput
     public data class Reset(override val atMs: Long) : ScreenInput
@@ -151,6 +152,10 @@ public class ScreenSession(
             }
             is ScreenInput.NativeClose -> {
                 if (phase == ScreenPhase.LOADING || phase == ScreenPhase.SHOWN) close(input.atMs, input.how)
+                null
+            }
+            is ScreenInput.Expire -> {
+                if (phase == ScreenPhase.SHOWN) phase = ScreenPhase.CLOSED
                 null
             }
             is ScreenInput.Background -> {

@@ -8,7 +8,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.21.1"
+    public const val VERSION: String = "0.22.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -24,7 +24,7 @@ public enum class ScreenKind(public val wire: String) {
 }
 
 public enum class ScreenPresentationStyle(public val wire: String) {
-    FULL("full"), SHEET("sheet");
+    FULL("full"), SHEET("sheet"), OVERLAY("overlay");
 
     public companion object {
         public fun of(wire: String): ScreenPresentationStyle = entries.firstOrNull { it.wire == wire } ?: FULL
@@ -72,12 +72,18 @@ public data class ScreenBundleRef(
     val swipeToDismiss: Boolean = true,
     val presentation: ScreenPresentationStyle = ScreenPresentationStyle.FULL,
     val close: ScreenClose? = null,
+    val dismissAfterSeconds: Int = DISMISS_AFTER_SECONDS,
 ) {
     val presentsAsSheet: Boolean
         get() = kind == ScreenKind.SHEET || (kind.needsCloseButton && presentation == ScreenPresentationStyle.SHEET)
 
+    val isOverlay: Boolean get() = kind == ScreenKind.BANNER && presentation == ScreenPresentationStyle.OVERLAY
+
+    val isInline: Boolean get() = kind.isInline && !isOverlay
+
     public companion object {
         public const val APP: String = "app"
+        public const val DISMISS_AFTER_SECONDS: Int = 6
     }
 }
 
@@ -99,7 +105,7 @@ public interface ScreenDecider {
     public suspend fun decide(placement: String): ScreenDecision
     public suspend fun decide(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision = decide(placement)
     public suspend fun peek(placement: String): ScreenDecision = ScreenDecision.Skip("no_peek")
-    public suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> = emptyList()
+    public suspend fun shown(decision: ScreenDecision.Show, placement: String): List<ScreenEvent> = emptyList()
     public suspend fun closed(campaign: String, purchased: Boolean) {}
     public suspend fun closed(decision: ScreenDecision.Show, placement: String, how: ScreenCloseHow) {
         closed(decision.campaign, how == ScreenCloseHow.PURCHASED)

@@ -105,6 +105,10 @@ public class ScreenRun internal constructor(
         scope.launch { input(ScreenInput.NativeClose(at(), how)) }
     }
 
+    public fun expire() {
+        scope.launch { input(ScreenInput.Expire(at())) }
+    }
+
     public fun backgrounded() {
         scope.launch { input(ScreenInput.Background(at())) }
     }
@@ -212,6 +216,7 @@ public class ScreenRun internal constructor(
                 is ScreenEffect.Purchase, ScreenEffect.Restore -> Unit
             }
         }
+        if (input is ScreenInput.Expire && step.previous == ScreenPhase.SHOWN && step.phase == ScreenPhase.CLOSED) onClose(ScreenResult.SKIPPED)
         if (step.phase != ScreenPhase.LOADING) timeout?.cancel()
         return step.reply
     }

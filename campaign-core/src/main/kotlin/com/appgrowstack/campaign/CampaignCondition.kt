@@ -2,6 +2,7 @@ package com.appgrowstack.campaign
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -12,6 +13,17 @@ public sealed interface CampaignCondition {
     public data class Leaf(val subject: Subject, val operator: Operator) : CampaignCondition
 
     public data class Segment(val id: String, val not: Boolean = false) : CampaignCondition
+
+    public data class Count(
+        val measure: CountMeasure,
+        val event: String,
+        val where: CampaignCondition?,
+        val whereJson: String,
+        val withinDays: Int?,
+        val operator: Operator,
+    ) : CampaignCondition
+
+    public enum class CountMeasure(public val code: String) { EVENT_COUNT("event_count"), DAYS_SINCE_EVENT("days_since_event") }
 
     public sealed interface Subject {
         public val name: String
@@ -44,6 +56,11 @@ public sealed interface CampaignCondition {
 
     public companion object {
         internal const val MAX_DEPTH = 3
+        internal const val MAX_COUNT_DAYS = 90
+        private val countOperators = mapOf(
+            CountMeasure.EVENT_COUNT to setOf("eq", "ne", "gte", "lte"),
+            CountMeasure.DAYS_SINCE_EVENT to setOf("eq", "gte", "lte", "exists"),
+        )
         private val operatorNames = setOf("eq", "ne", "in", "not_in", "gte", "lte", "exists")
 
         internal enum class Kind { PROP, FACT }
@@ -61,6 +78,7 @@ public sealed interface CampaignCondition {
                 }
             }
             if ("segment" in obj) return parseSegment(obj, kind)
+            if (kind == Kind.FACT) CountMeasure.entries.firstOrNull { it.code in obj }?.let { return parseCount(obj, it, registry) }
             val subjectKey = if (kind == Kind.PROP) "prop" else "fact"
             val name = (obj[subjectKey] as? JsonPrimitive)?.takeIf { it.isString }?.content
             if (obj.size != 2 || name == null || !CampaignNames.isName(name)) throw CampaignRejection(CampaignRejectReason.INVALID)
@@ -73,6 +91,27 @@ public sealed interface CampaignCondition {
                 Subject.Prop(name)
             }
             return Leaf(subject, parseOperator(opName, opValue))
+        }
+
+        private fun parseCount(obj: JsonObject, measure: CountMeasure, registry: CampaignRegistry): Count {
+            val invalid = CampaignRejection(CampaignRejectReason.INVALID)
+            val spec = obj[measure.code] as? JsonObject
+            val opName = obj.keys.firstOrNull { it != measure.code }
+            if (obj.size != 2 || opName == null || spec == null) throw invalid
+            if (opName !in countOperators.getValue(measure)) {
+                throw CampaignRejection(if (opName in operatorNames) CampaignRejectReason.INVALID else CampaignRejectReason.UNKNOWN_OPERATOR)
+            }
+            val allowed = if (measure == CountMeasure.EVENT_COUNT) setOf("event", "where", "within_days") else setOf("event", "where")
+            if (spec.keys.any { it !in allowed }) throw invalid
+            val event = (spec["event"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() }?.content ?: throw invalid
+            val within = spec["within_days"]?.let { raw ->
+                (CampaignValue.fromJson(raw) as? CampaignValue.IntValue)?.value?.takeIf { it in 1..MAX_COUNT_DAYS }?.toInt() ?: throw invalid
+            }
+            val whereJson = spec["where"]?.takeIf { it !is JsonNull }
+            val where = whereJson?.let { parse(it, Kind.PROP, registry) }
+            val value = obj.getValue(opName)
+            if (opName != "exists" && ((CampaignValue.fromJson(value) as? CampaignValue.IntValue)?.value ?: -1) < 0) throw invalid
+            return Count(measure, event, where, CampaignJson.canonical(whereJson), within, parseOperator(opName, value))
         }
 
         private fun parseSegment(obj: JsonObject, kind: Kind): Segment {

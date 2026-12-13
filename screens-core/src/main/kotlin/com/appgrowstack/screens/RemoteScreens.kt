@@ -115,7 +115,7 @@ public class RemoteScreens(
     private val bundleSource: ScreenBundleSource? = null,
 ) {
     public val placements: Map<String, ScreenPlacement> =
-        ScreenDeclineSignal.FOLLOW_UP_DEFAULTS.associateBy { it.name } + placements.associateBy { it.name }
+        (ScreenDeclineSignal.FOLLOW_UP_DEFAULTS + ON_EVENT_PLACEMENT).associateBy { it.name } + placements.associateBy { it.name }
     private val paywallNth: () -> Int = paywallCount ?: AtomicInteger().let { shown -> { shown.incrementAndGet() } }
     private val presentingFlow = MutableStateFlow<ScreenPresentation?>(null)
     private val held = ScreenHeld<ScreenRun>()
@@ -362,7 +362,7 @@ public class RemoteScreens(
     ): Decided? {
         val spec = placements[placement] ?: return null
         val decision = decide(placement) as? ScreenDecision.Show ?: return null
-        if (decision.screen.kind.isInline != spec.inline || decision.screen.kind !in spec.kinds) return null
+        if (decision.screen.isInline != spec.inline || decision.screen.kind !in spec.kinds) return null
         val withDeclines = if (ScreenDeclineSignal.DECLINES_FACT in facts) facts
         else facts + (ScreenDeclineSignal.DECLINES_FACT to JsonPrimitive(decider.declines))
         return Decided(spec, decision, withDeclines.filterKeys { it in spec.facts })
@@ -488,13 +488,13 @@ public class RemoteScreens(
     internal suspend fun recordStep(session: ScreenSession, step: ScreenStep, timings: ScreenTimings?) {
         val before = step.previous
         if (before == ScreenPhase.LOADING && step.phase == ScreenPhase.SHOWN) {
-            runCatching { decider.shown(session.plan.decision) }.getOrDefault(emptyList()).forEach(record)
+            runCatching { decider.shown(session.plan.decision, session.plan.placement.name) }.getOrDefault(emptyList()).forEach(record)
         }
         step.events.forEach { record(timings?.applied(it) ?: it) }
         step.paywallEvents.forEach(record)
-        if (before == ScreenPhase.SHOWN && step.phase == ScreenPhase.CLOSED) {
-            val how = step.effects.filterIsInstance<ScreenEffect.Close>().firstOrNull()?.how ?: ScreenCloseHow.ACTION
-            runCatching { decider.closed(session.plan.decision, session.plan.placement.name, how) }
+        val close = step.effects.filterIsInstance<ScreenEffect.Close>().firstOrNull()
+        if (before == ScreenPhase.SHOWN && step.phase == ScreenPhase.CLOSED && close != null) {
+            runCatching { decider.closed(session.plan.decision, session.plan.placement.name, close.how) }
         }
     }
 
@@ -542,5 +542,8 @@ public class RemoteScreens(
 
     public companion object {
         public const val NOT_READY_WAIT_MILLIS: Long = 300
+        public const val ON_EVENT: String = "on_event"
+        public val ON_EVENT_PLACEMENT: ScreenPlacement =
+            ScreenPlacement(ON_EVENT, setOf(ScreenKind.MODAL, ScreenKind.SHEET, ScreenKind.BANNER, ScreenKind.FULLSCREEN, ScreenKind.PAYWALL))
     }
 }

@@ -164,6 +164,36 @@ public final class com/appgrowstack/campaign/CampaignCondition$AnyOf : com/appgr
 public final class com/appgrowstack/campaign/CampaignCondition$Companion {
 }
 
+public final class com/appgrowstack/campaign/CampaignCondition$Count : com/appgrowstack/campaign/CampaignCondition {
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;Ljava/lang/String;Ljava/lang/Integer;Lcom/appgrowstack/campaign/CampaignCondition$Operator;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/campaign/CampaignCondition;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Lcom/appgrowstack/campaign/CampaignCondition$Operator;
+	public final fun copy (Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;Ljava/lang/String;Ljava/lang/Integer;Lcom/appgrowstack/campaign/CampaignCondition$Operator;)Lcom/appgrowstack/campaign/CampaignCondition$Count;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignCondition$Count;Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;Ljava/lang/String;Ljava/lang/Integer;Lcom/appgrowstack/campaign/CampaignCondition$Operator;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignCondition$Count;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getMeasure ()Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+	public final fun getOperator ()Lcom/appgrowstack/campaign/CampaignCondition$Operator;
+	public final fun getWhere ()Lcom/appgrowstack/campaign/CampaignCondition;
+	public final fun getWhereJson ()Ljava/lang/String;
+	public final fun getWithinDays ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/CampaignCondition$CountMeasure : java/lang/Enum {
+	public static final field DAYS_SINCE_EVENT Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+	public static final field EVENT_COUNT Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+	public static fun values ()[Lcom/appgrowstack/campaign/CampaignCondition$CountMeasure;
+}
+
 public final class com/appgrowstack/campaign/CampaignCondition$Leaf : com/appgrowstack/campaign/CampaignCondition {
 	public fun <init> (Lcom/appgrowstack/campaign/CampaignCondition$Subject;Lcom/appgrowstack/campaign/CampaignCondition$Operator;)V
 	public final fun component1 ()Lcom/appgrowstack/campaign/CampaignCondition$Subject;
@@ -341,6 +371,101 @@ public final class com/appgrowstack/campaign/CampaignContext {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/campaign/CampaignCountEntry {
+	public static final field Companion Lcom/appgrowstack/campaign/CampaignCountEntry$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Long;JLjava/util/Map;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Long;JLjava/util/Map;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/util/Map;
+	public final fun component7 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Long;JLjava/util/Map;J)Lcom/appgrowstack/campaign/CampaignCountEntry;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignCountEntry;Ljava/lang/String;Ljava/lang/String;JLjava/lang/Long;JLjava/util/Map;JILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignCountEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDays ()Ljava/util/Map;
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getLastAt ()Ljava/lang/Long;
+	public final fun getListedAt ()J
+	public final fun getStartedAt ()J
+	public final fun getTotal ()J
+	public final fun getWhere ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/campaign/CampaignCountEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/campaign/CampaignCountEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/campaign/CampaignCountEntry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/campaign/CampaignCountEntry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/campaign/CampaignCountEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/campaign/CampaignCountReading {
+	public static final field Companion Lcom/appgrowstack/campaign/CampaignCountReading$Companion;
+	public fun <init> (ZLjava/lang/Long;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (ZLjava/lang/Long;)Lcom/appgrowstack/campaign/CampaignCountReading;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignCountReading;ZLjava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignCountReading;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReady ()Z
+	public final fun getValue ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/CampaignCountReading$Companion {
+	public final fun getNOT_READY ()Lcom/appgrowstack/campaign/CampaignCountReading;
+}
+
+public final class com/appgrowstack/campaign/CampaignCounts {
+	public static final field Companion Lcom/appgrowstack/campaign/CampaignCounts$Companion;
+	public static final field DROP_DAYS I
+	public static final field KEEP_DAYS I
+	public static final field START_GRACE_MINUTES I
+	public static final field UNCOUNTED_PREFIX Ljava/lang/String;
+	public fun <init> (JLjava/util/List;Ljava/util/Set;)V
+	public synthetic fun <init> (JLjava/util/List;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun copy (JLjava/util/List;Ljava/util/Set;)Lcom/appgrowstack/campaign/CampaignCounts;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignCounts;JLjava/util/List;Ljava/util/Set;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignCounts;
+	public final fun entry (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignCountEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirstSeenAt ()J
+	public final fun getKeys ()Ljava/util/List;
+	public final fun getNotReadyReported ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/campaign/CampaignCounts$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/campaign/CampaignCounts$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/campaign/CampaignCounts;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/campaign/CampaignCounts;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/campaign/CampaignCounts$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class com/appgrowstack/campaign/CampaignDecision {
 	public fun <init> (Lcom/appgrowstack/campaign/CampaignSelection;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
 	public final fun component1 ()Lcom/appgrowstack/campaign/CampaignSelection;
@@ -438,11 +563,14 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public final fun answer (Lcom/appgrowstack/campaign/CampaignPresentation;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun carryOverDismissal (Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun dismiss (Lcom/appgrowstack/campaign/CampaignPresentation;Lcom/appgrowstack/campaign/CampaignDismissal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun enterBackground ()Lkotlinx/coroutines/Job;
+	public final fun enterForeground ()Lkotlinx/coroutines/Job;
 	public final fun getHistory ()Lcom/appgrowstack/campaign/CampaignHistory;
 	public final fun getPaywallDeclines ()I
 	public final fun getPresenting ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPreview ()Lcom/appgrowstack/campaign/CampaignPreview;
 	public final fun getRegistry ()Lcom/appgrowstack/campaign/CampaignRegistry;
+	public final fun getScreenOpener ()Lkotlin/jvm/functions/Function2;
 	public final fun getSet ()Lcom/appgrowstack/campaign/CampaignSet;
 	public final fun getSides ()Ljava/util/Map;
 	public final fun isBusy ()Lkotlin/jvm/functions/Function0;
@@ -459,10 +587,11 @@ public final class com/appgrowstack/campaign/CampaignEngine {
 	public final fun screenClosed (Ljava/lang/String;ILjava/lang/String;Lcom/appgrowstack/campaign/CampaignDismissal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun screenClosed (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun screenPresented (Ljava/lang/String;ILjava/lang/String;Lcom/appgrowstack/campaign/CampaignScreenPresented;)V
-	public final fun screenShown (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun screenShown$default (Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun screenShown (Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun screenShown$default (Lcom/appgrowstack/campaign/CampaignEngine;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun setBusy (Lkotlin/jvm/functions/Function0;)V
 	public final fun setPreview (Lcom/appgrowstack/campaign/CampaignPreview;)V
+	public final fun setScreenOpener (Lkotlin/jvm/functions/Function2;)V
 	public final fun tap (Lcom/appgrowstack/campaign/CampaignPresentation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -610,17 +739,24 @@ public final class com/appgrowstack/campaign/CampaignFieldType$Companion {
 public final class com/appgrowstack/campaign/CampaignHistory {
 	public static final field Companion Lcom/appgrowstack/campaign/CampaignHistory$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/util/List;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Lcom/appgrowstack/campaign/CampaignCounts;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Lcom/appgrowstack/campaign/CampaignCounts;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/util/Map;
-	public final fun copy (Ljava/util/List;Ljava/util/Map;)Lcom/appgrowstack/campaign/CampaignHistory;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignHistory;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignHistory;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Lcom/appgrowstack/campaign/CampaignCounts;
+	public final fun copy (Ljava/util/List;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Lcom/appgrowstack/campaign/CampaignCounts;)Lcom/appgrowstack/campaign/CampaignHistory;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignHistory;Ljava/util/List;Ljava/util/Map;Ljava/lang/Long;Ljava/lang/Long;Lcom/appgrowstack/campaign/CampaignCounts;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignHistory;
 	public final fun counting (Ljava/lang/String;JLjava/lang/String;)Lcom/appgrowstack/campaign/CampaignHistory;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCampaigns ()Ljava/util/Map;
+	public final fun getCounts ()Lcom/appgrowstack/campaign/CampaignCounts;
+	public final fun getLastPopupAt ()Ljava/lang/Long;
+	public final fun getPopupBeforeLast ()Ljava/lang/Long;
 	public final fun getShownAt ()Ljava/util/List;
 	public fun hashCode ()I
+	public final fun popupAt (J)Lcom/appgrowstack/campaign/CampaignHistory;
 	public final fun record (Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignRecord;
 	public fun toString ()Ljava/lang/String;
 	public final fun updating (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/campaign/CampaignHistory;
@@ -981,19 +1117,21 @@ public final class com/appgrowstack/campaign/CampaignPlacementSpec {
 
 public final class com/appgrowstack/campaign/CampaignPolicy {
 	public fun <init> ()V
-	public fun <init> (IIDZ)V
-	public synthetic fun <init> (IIDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (IIDZI)V
+	public synthetic fun <init> (IIDZIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component2 ()I
 	public final fun component3 ()D
 	public final fun component4 ()Z
-	public final fun copy (IIDZ)Lcom/appgrowstack/campaign/CampaignPolicy;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignPolicy;IIDZILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignPolicy;
+	public final fun component5 ()I
+	public final fun copy (IIDZI)Lcom/appgrowstack/campaign/CampaignPolicy;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignPolicy;IIDZIILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignPolicy;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCacheHours ()D
 	public final fun getGlobalHoldout ()Z
 	public final fun getMaxPerDay ()I
 	public final fun getMaxPerSession ()I
+	public final fun getMinMinutesBetween ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1285,6 +1423,8 @@ public final class com/appgrowstack/campaign/CampaignRules {
 	public final fun compareRank (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/Campaign;)I
 	public final fun decide (Lcom/appgrowstack/campaign/CampaignDecisionInput;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun decidePlacement (Lcom/appgrowstack/campaign/CampaignDecisionInput;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getSDK_PLACEMENTS ()Ljava/util/Set;
+	public final fun movedOn (Lcom/appgrowstack/campaign/CampaignSelection;I)Lcom/appgrowstack/campaign/CampaignRecheck$NotShown;
 	public final fun recheck (Lcom/appgrowstack/campaign/CampaignSelection;Lcom/appgrowstack/campaign/CampaignDecisionInput;)Lcom/appgrowstack/campaign/CampaignRecheck;
 	public final fun remembersInLaunch (Lcom/appgrowstack/campaign/CampaignSet;Lcom/appgrowstack/campaign/ObservedEvent;)Z
 	public final fun resolveValues (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignDecisionInput;)Ljava/util/Map;
@@ -1309,11 +1449,14 @@ public final class com/appgrowstack/campaign/CampaignRules$PlacementResult {
 }
 
 public final class com/appgrowstack/campaign/CampaignScreenBundle {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final field Companion Lcom/appgrowstack/campaign/CampaignScreenBundle$Companion;
+	public static final field DISMISS_AFTER_SECONDS I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()I
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -1322,11 +1465,12 @@ public final class com/appgrowstack/campaign/CampaignScreenBundle {
 	public final fun component7 ()J
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignScreenBundle;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignScreenBundle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignScreenBundle;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;I)Lcom/appgrowstack/campaign/CampaignScreenBundle;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignScreenBundle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignScreenBundle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBytes ()J
 	public final fun getClose ()Ljava/lang/String;
+	public final fun getDismissAfterSeconds ()I
 	public final fun getFacts ()Ljava/util/List;
 	public final fun getFallback ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
@@ -1338,6 +1482,9 @@ public final class com/appgrowstack/campaign/CampaignScreenBundle {
 	public final fun getSwipeToDismiss ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/CampaignScreenBundle$Companion {
 }
 
 public final class com/appgrowstack/campaign/CampaignScreenPresented {
@@ -1452,17 +1599,19 @@ public final class com/appgrowstack/campaign/CampaignSdk {
 }
 
 public final class com/appgrowstack/campaign/CampaignSelection {
-	public fun <init> (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;)V
-	public synthetic fun <init> (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/campaign/Campaign;
 	public final fun component2 ()Lcom/appgrowstack/campaign/CampaignTrigger;
 	public final fun component3 ()Ljava/util/Map;
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;)Lcom/appgrowstack/campaign/CampaignSelection;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignSelection;Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignSelection;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignSelection;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignSelection;Lcom/appgrowstack/campaign/Campaign;Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignSelection;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCampaign ()Lcom/appgrowstack/campaign/Campaign;
 	public final fun getParams ()Ljava/util/List;
+	public final fun getScreen ()Ljava/lang/String;
 	public final fun getTrigger ()Lcom/appgrowstack/campaign/CampaignTrigger;
 	public final fun getValues ()Ljava/util/Map;
 	public fun hashCode ()I
@@ -1508,6 +1657,9 @@ public abstract interface class com/appgrowstack/campaign/CampaignSetFetcher {
 
 public final class com/appgrowstack/campaign/CampaignSetLoader {
 	public static final field INSTANCE Lcom/appgrowstack/campaign/CampaignSetLoader;
+	public static final field MAX_DELAY_SECONDS I
+	public static final field MAX_SCREEN_TRIGGERS I
+	public static final field ON_EVENT Ljava/lang/String;
 	public static final field OPEN_STORE_PAGE Ljava/lang/String;
 	public static final field SCHEMA_VERSION I
 	public final fun load (Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignRegistry;)Lcom/appgrowstack/campaign/CampaignSetLoader$Result;
@@ -1572,10 +1724,13 @@ public final class com/appgrowstack/campaign/CampaignSide$Companion {
 
 public final class com/appgrowstack/campaign/CampaignSkipReason : java/lang/Enum {
 	public static final field BUSY Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field COUNT_NOT_READY Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field FACT_UNAVAILABLE Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field IMAGE_NOT_READY Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field LOWER_PRIORITY Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field MISSING_LOCALE Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field MOVED_ON Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field SCREEN_MISSING Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field UNKNOWN_SCREEN Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field WITHDRAWN Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public final fun getCode ()Ljava/lang/String;
@@ -1593,9 +1748,11 @@ public abstract interface class com/appgrowstack/campaign/CampaignStorage {
 
 public final class com/appgrowstack/campaign/CampaignStoredState {
 	public static final field Companion Lcom/appgrowstack/campaign/CampaignStoredState$Companion;
-	public fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;I)V
-	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Long;
+	public final fun component10 ()I
+	public final fun component11 ()Ljava/lang/Long;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()J
 	public final fun component4 ()Lcom/appgrowstack/campaign/CampaignHistory;
@@ -1604,16 +1761,18 @@ public final class com/appgrowstack/campaign/CampaignStoredState {
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()Ljava/util/Map;
 	public final fun component9 ()I
-	public final fun copy (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;I)Lcom/appgrowstack/campaign/CampaignStoredState;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignStoredState;Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignStoredState;
+	public final fun copy (Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Long;)Lcom/appgrowstack/campaign/CampaignStoredState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignStoredState;Ljava/lang/Long;Ljava/lang/String;JLcom/appgrowstack/campaign/CampaignHistory;Ljava/util/Set;Ljava/lang/Integer;Ljava/lang/String;Ljava/util/Map;IILjava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignStoredState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEtag ()Ljava/lang/String;
 	public final fun getFetchedAt ()Ljava/lang/Long;
 	public final fun getFirstSeenAt ()J
 	public final fun getHistory ()Lcom/appgrowstack/campaign/CampaignHistory;
 	public final fun getLastAppVersion ()Ljava/lang/String;
+	public final fun getLastBackgroundAt ()Ljava/lang/Long;
 	public final fun getPaywallDeclines ()I
 	public final fun getReportedRejections ()Ljava/util/Set;
+	public final fun getSessionNumber ()I
 	public final fun getSides ()Ljava/util/Map;
 	public final fun getStaleReportedVersion ()Ljava/lang/Integer;
 	public fun hashCode ()I
@@ -1752,20 +1911,53 @@ public final class com/appgrowstack/campaign/CampaignTime {
 }
 
 public final class com/appgrowstack/campaign/CampaignTrigger {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;I)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;ILcom/appgrowstack/campaign/CampaignTriggerCount;ILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;ILcom/appgrowstack/campaign/CampaignTriggerCount;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lcom/appgrowstack/campaign/CampaignCondition;
 	public final fun component4 ()I
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;I)Lcom/appgrowstack/campaign/CampaignTrigger;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;IILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignTrigger;
+	public final fun component5 ()Lcom/appgrowstack/campaign/CampaignTriggerCount;
+	public final fun component6 ()I
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;ILcom/appgrowstack/campaign/CampaignTriggerCount;ILjava/lang/String;)Lcom/appgrowstack/campaign/CampaignTrigger;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignTrigger;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignCondition;ILcom/appgrowstack/campaign/CampaignTriggerCount;ILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignTrigger;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCondition ()Lcom/appgrowstack/campaign/CampaignCondition;
+	public final fun getCount ()Lcom/appgrowstack/campaign/CampaignTriggerCount;
+	public final fun getDelaySeconds ()I
 	public final fun getEvent ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getWaitSeconds ()I
+	public final fun getWhereJson ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/CampaignTriggerCount {
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;ILjava/lang/Integer;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;ILjava/lang/Integer;)Lcom/appgrowstack/campaign/CampaignTriggerCount;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignTriggerCount;Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;ILjava/lang/Integer;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignTriggerCount;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOp ()Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public final fun getValue ()I
+	public final fun getWithinDays ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun passes (J)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/CampaignTriggerCount$Op : java/lang/Enum {
+	public static final field EQ Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public static final field GTE Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public static final field LTE Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
+	public static fun values ()[Lcom/appgrowstack/campaign/CampaignTriggerCount$Op;
 }
 
 public final class com/appgrowstack/campaign/CampaignType : java/lang/Enum {

@@ -55,6 +55,7 @@ public fun CampaignScreenBundle.toScreenBundle(): ScreenBundleRef? {
     val kind = ScreenKind.of(kind) ?: return null
     return ScreenBundleRef(
         id, sha256, kind, scriptSha256, fallback, minHost["android"], facts, swipeToDismiss, ScreenPresentationStyle.of(presentation), ScreenClose.of(close),
+        dismissAfterSeconds,
     )
 }
 
@@ -96,8 +97,8 @@ public class CampaignScreenDecider(
         }
     }
 
-    override suspend fun shown(decision: ScreenDecision.Show): List<ScreenEvent> {
-        engine.screenShown(decision.campaign, decision.params)
+    override suspend fun shown(decision: ScreenDecision.Show, placement: String): List<ScreenEvent> {
+        engine.screenShown(decision.campaign, placement, popup = !decision.screen.isInline, exposed = decision.params)
         val pricedPaywall = decision.screen.kind == ScreenKind.PAYWALL && decision.priceTier != null
         return listOfNotNull(if (pricedPaywall) priceExposure() else null)
     }
@@ -159,7 +160,7 @@ public fun AppGrowStack.remoteScreens(
 ): RemoteScreens {
     record(startEvent())
     onPreview { link -> engine.preview = CampaignPreview(link.campaigns.map { CampaignPreview.Entry(it.campaign, it.screen) }) }
-    return RemoteScreens(
+    val screens = RemoteScreens(
         decider = CampaignScreenDecider(
             engine,
             priceTier = { segments.priceTier() },
@@ -178,6 +179,8 @@ public fun AppGrowStack.remoteScreens(
         paywallCount = paywallCount,
         bundleSource = screenBundleSource(),
     )
+    engine.screenOpener = { placement, signal -> screens.registerAfter(placement, signal.mapValues { it.value.toJson() }) }
+    return screens
 }
 
 public fun AppGrowStack.startEvent(): ScreenEvent =

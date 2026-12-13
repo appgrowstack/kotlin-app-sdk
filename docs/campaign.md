@@ -43,8 +43,25 @@ on the same holdout side.
   own, and `campaign_eligible` carries only the side
 - **Placements for remote screens.** A campaign of type `screen` answers the placements it lists with
   one `screen`: a screen id of the set's `screens`, or `{ "param": "paywall.screen" }` to take the id
-  from the config. `engine.place(placement)` gives the screen to show, or why not. Events never
-  trigger it
+  from the config. `engine.place(placement)` gives the screen to show, or why not
+- **Screens after an event.** A `screen` campaign whose `placements` is `["on_event"]` has `triggers` and is decided
+  with the `review_ask` and `survey` campaigns when its event arrives (only the highest priority one shows). After
+  `delay_seconds` (0 to 30) the engine calls `screenOpener("on_event", the event's props)`; `remoteScreens(engine, …)`
+  (`screens-appgrowstack`) sets it, and `engine.place("on_event")` then gives that screen once. When `screen_viewed`
+  names another `screen`, or the app goes to the background, during the delay, nothing shows and `campaign_skipped`
+  (`moved_on`) is recorded. A screen id from a parameter that the set has no screen for gives `screen_missing`
+- **Counted on the device.** A trigger's `count` (`eq`, `gte` or `lte`, with `within_days` 1 to 90) and the audience's
+  `event_count` and `days_since_event` read counts the engine keeps per event and `where` (days in the device's time
+  zone, 90 days of them). The event being decided is counted first. A count that started too late to answer is not
+  decided: the campaign is skipped with `count_not_ready`, and `campaign_skipped(count_not_ready)` is recorded once per
+  campaign. Events starting with `campaign` are not counted
+- **Visits.** Call `engine.enterForeground()` and `engine.enterBackground()` from the process lifecycle (`ON_START` and
+  `ON_STOP`). At launch, and on return after 30 minutes or more away, the engine records `session_started` (`cold`,
+  `session_number`, `minutes_since_last`) and decides it. A `session_started` the app passes to `observe` is ignored
+- **Gaps between popups.** The set's `policy.min_minutes_between` (default 10) keeps minutes between any two popups.
+  It, `max_per_session` and `max_per_day` stop only what the SDK opens: event campaigns and the placements opened
+  after a decline (`after_decline`, `after_abandon`, `after_fail`, `after_survey`, `on_event`). A full screen, sheet,
+  modal or paywall the person opened still starts the gap, except for the declined paywall itself
 - **Segments.** An audience may test `{ "segment": "<id>", "not": true }` against the ids you pass in
   `segments`. `verify` drops a fetched set whose signature does not match (`bad_signature`)
 - **Fails closed.** Offline, the set on hand is used for `cache_hours`, then nothing is shown. An

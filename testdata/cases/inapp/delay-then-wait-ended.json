@@ -1,0 +1,253 @@
+{
+  "description": "遅らせた後に busy で待ったら、見直しの時刻は now + delay_seconds + busy_seconds",
+  "manifest": "gamification-app",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 9,
+    "published_at": 1765000000000,
+    "policy": {},
+    "targets": {},
+    "releases": {},
+    "campaigns": [],
+    "screen_campaigns": [
+      {
+        "schema_version": 1,
+        "id": "streak-after-achieved",
+        "type": "screen",
+        "status": "active",
+        "title": "出来事の直後に1枚を出す",
+        "purpose": "出す側の達成の率が holdout より上がるか",
+        "priority": 60,
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "starts_at": null,
+        "ends_at": "2026-12-13T12:00:03+09:00",
+        "placements": [
+          "on_event"
+        ],
+        "triggers": [
+          {
+            "id": "achieved",
+            "event": "habit_achieved",
+            "where": null,
+            "wait_seconds": 10,
+            "delay_seconds": 2
+          }
+        ],
+        "audience": null,
+        "limits": {
+          "max_shown": 4,
+          "min_hours_between": 72,
+          "after_dismiss_days": 7,
+          "after_action_days": null
+        },
+        "layer": "streak-after-achieved",
+        "holdout": null,
+        "screen": "streak_modal_v1",
+        "goals": [
+          {
+            "event": "habit_achieved",
+            "where": null,
+            "within_hours": 2
+          }
+        ],
+        "review": {
+          "review_by": "2027-01-10"
+        },
+        "app_version": {
+          "ios": {
+            "min": "0.0",
+            "exclude": []
+          },
+          "android": {
+            "min": "0.0",
+            "exclude": []
+          }
+        }
+      }
+    ],
+    "screens": {
+      "welcome_back_banner_v1": {
+        "kind": "banner",
+        "min_host": {
+          "ios": "0.22.0",
+          "android": "0.22.0"
+        },
+        "fallback": "app",
+        "facts": [],
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 2048,
+        "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "presentation": "overlay"
+      },
+      "streak_modal_v1": {
+        "kind": "modal",
+        "min_host": {
+          "ios": "0.22.0",
+          "android": "0.22.0"
+        },
+        "fallback": "app",
+        "facts": [],
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 2048,
+        "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      }
+    }
+  },
+  "context": {
+    "platform": "ios",
+    "app_version": "3.4.0",
+    "build": "340",
+    "channel": "appstore",
+    "lang": "ja",
+    "region": "JP",
+    "time_zone": "Asia/Tokyo",
+    "internal_device": false,
+    "days_since_first_seen": 40
+  },
+  "person": "user-trig",
+  "fetched_at": "2026-12-13T09:00:00+09:00",
+  "now": "2026-12-13T12:00:00+09:00",
+  "history": {
+    "session_shown": 0,
+    "shown_at": [],
+    "campaigns": {}
+  },
+  "facts": {},
+  "texts": {},
+  "images_ready": [],
+  "event": {
+    "name": "habit_achieved",
+    "props": {
+      "habit": "walk"
+    }
+  },
+  "expect": {
+    "set_schema_valid": true,
+    "show": null,
+    "trigger": null,
+    "outcomes": {
+      "streak-after-achieved": "inactive:ended"
+    },
+    "records": [
+      {
+        "name": "campaign_eligible",
+        "params": {
+          "campaign": "streak-after-achieved",
+          "set_version": 9,
+          "trigger": "achieved",
+          "side": "treatment",
+          "propensity": 1,
+          "policy_version": 9
+        }
+      }
+    ],
+    "trace": [
+      {
+        "campaign": "streak-after-achieved",
+        "set_version": 9,
+        "event": {
+          "name": "habit_achieved",
+          "at": "2026-12-13T12:00:00+09:00"
+        },
+        "outcome": "inactive:ended",
+        "steps": [
+          {
+            "step": 1,
+            "name": "fresh",
+            "result": "pass"
+          },
+          {
+            "step": 2,
+            "name": "readable",
+            "result": "pass"
+          },
+          {
+            "step": 3,
+            "name": "active",
+            "result": "pass"
+          },
+          {
+            "step": 4,
+            "name": "trigger",
+            "result": "pass",
+            "detail": {
+              "trigger": "achieved"
+            }
+          },
+          {
+            "step": 5,
+            "name": "limits",
+            "result": "pass"
+          },
+          {
+            "step": 6,
+            "name": "device_audience",
+            "result": "pass"
+          },
+          {
+            "step": 7,
+            "name": "server_audience",
+            "result": "pass"
+          },
+          {
+            "step": 8,
+            "name": "holdout",
+            "result": "pass",
+            "detail": {
+              "bucket": 694,
+              "holdout": null,
+              "side": "treatment"
+            }
+          },
+          {
+            "step": 9,
+            "name": "priority",
+            "result": "pass"
+          },
+          {
+            "step": 10,
+            "name": "content",
+            "result": "pass"
+          },
+          {
+            "step": 10.5,
+            "name": "delay",
+            "result": "pass",
+            "detail": {
+              "delay_seconds": 2
+            }
+          },
+          {
+            "step": 11,
+            "name": "wait",
+            "result": "pass",
+            "detail": {
+              "busy_seconds": 2,
+              "wait_seconds": 10
+            }
+          },
+          {
+            "step": 11.5,
+            "name": "recheck",
+            "result": "stop",
+            "detail": {
+              "set_version": 9,
+              "inactive": {
+                "inactive": "ended",
+                "want": "2026-12-13T12:00:03+09:00",
+                "got": "2026-12-13T12:00:04+09:00"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "wait": {
+    "busy_seconds": 2
+  }
+}

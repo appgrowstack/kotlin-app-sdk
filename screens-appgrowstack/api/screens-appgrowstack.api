@@ -14,7 +14,7 @@ public final class com/appgrowstack/stack/screens/CampaignScreenDecider : com/ap
 	public fun getDeclines ()I
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/stack/screens/ScreenBundleFetchFailure : java/lang/Exception {

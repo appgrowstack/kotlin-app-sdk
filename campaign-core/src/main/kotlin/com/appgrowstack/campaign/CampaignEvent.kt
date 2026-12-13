@@ -25,6 +25,9 @@ public enum class CampaignSkipReason(public val code: String) {
     FACT_UNAVAILABLE("fact_unavailable"),
     WITHDRAWN("withdrawn"),
     UNKNOWN_SCREEN("unknown_screen"),
+    COUNT_NOT_READY("count_not_ready"),
+    MOVED_ON("moved_on"),
+    SCREEN_MISSING("screen_missing"),
 }
 
 internal enum class CampaignsLoadResult(val code: String) {

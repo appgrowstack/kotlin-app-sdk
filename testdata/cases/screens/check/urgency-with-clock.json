@@ -1,0 +1,10 @@
+{
+  "description": "期限の時計があっても、急かす言い方は落ちる",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "urgency"
+    ]
+  }
+}
