@@ -2,6 +2,12 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.21.1] - 2026-12-13
+
+### Fixed
+
+- iOS and Android: the native close button of a remote screen stays visible on dark and light pages. iOS draws a white `xmark` on a 36 pt black circle at 35% opacity inside the 44 pt tap area, like Android; the old gray `xmark.circle.fill` all but vanished on a dark header. Android's tap area grows from 36 dp to 48 dp with the same 36 dp circle in the same place.
+
 ## [0.21.0] - 2026-12-13
 
 ### Added

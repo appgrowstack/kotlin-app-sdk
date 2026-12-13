@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.animation.core.animateFloatAsState
@@ -77,9 +78,11 @@ private fun safeArea(): ScreenPage.Insets {
 
 @Composable
 private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.35f), modifier = modifier.size(36.dp)) {
-        IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = "Close" }) {
-            Text("✕", color = Color.White)
+    IconButton(onClick = onClick, modifier = modifier.size(48.dp).semantics { contentDescription = "Close" }) {
+        Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.35f), modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Text("✕", color = Color.White)
+            }
         }
     }
 }
@@ -137,7 +140,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
                 if (tall) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
-                        modifier = Modifier.align(closeCorner).padding(12.dp),
+                        modifier = Modifier.align(closeCorner).padding(6.dp),
                     )
                 }
             }
@@ -161,7 +164,7 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
                 if (full) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
-                        modifier = Modifier.align(closeCorner).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
+                        modifier = Modifier.align(closeCorner).windowInsetsPadding(WindowInsets.safeDrawing).padding(6.dp),
                     )
                 }
             }
