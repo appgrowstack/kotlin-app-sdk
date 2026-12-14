@@ -1,0 +1,14 @@
+{
+  "description": "中継のページの相手の見分け（docs/design/deep-links.md 3.2節）。in_app がある時だけ「アプリで開く」（カスタムスキーム）を主のボタンにする。SNS のプレビューを取るロボットは api が先に見分ける（R6 1.1節）",
+  "cases": [
+    { "description": "iOS の Safari", "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1", "expect": { "platform": "ios", "in_app": null } },
+    { "description": "Android の Chrome", "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36", "expect": { "platform": "android", "in_app": null } },
+    { "description": "iOS の Instagram", "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 400.0.0.0.0 (iPhone16,2; iOS 19_1; ja_JP; ja; scale=3.00; 1290x2796; 0)", "expect": { "platform": "ios", "in_app": "instagram" } },
+    { "description": "iOS の Facebook", "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/500.0.0.0;FBBV/1;FBDV/iPhone16,2;FBMD/iPhone;FBSN/iOS;FBSV/19.1;FBSS/3;FBLC/ja_JP]", "expect": { "platform": "ios", "in_app": "facebook" } },
+    { "description": "iOS の LINE", "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/15.20.0", "expect": { "platform": "ios", "in_app": "line" } },
+    { "description": "Android の X", "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 9 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 TwitterAndroid", "expect": { "platform": "android", "in_app": "x" } },
+    { "description": "Android の TikTok", "user_agent": "Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 trill_390000 JsSdk/1.0 NetType/WIFI Channel/googleplay AppName/musical_ly app_version/39.0.0 ByteLocale/ja BytedanceWebview/d8a21c6", "expect": { "platform": "android", "in_app": "tiktok" } },
+    { "description": "PC の Chrome", "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", "expect": { "platform": "other", "in_app": null } },
+    { "description": "空の User-Agent", "user_agent": "", "expect": { "platform": "other", "in_app": null } }
+  ]
+}

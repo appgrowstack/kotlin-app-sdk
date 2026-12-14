@@ -1,0 +1,127 @@
+{
+  "description": "/app/ の URL と行き先の行き来とリンクのプレビュー（docs/design/deep-links.md 2節・3節）。routes はアプリの routes.json の例。端末の SDK は match を、core と CLI は build と preview を通す",
+  "web_domain": "example.com",
+  "routes": [
+    {
+      "id": "habit_template",
+      "path": "habits/new/{template}",
+      "title": "テンプレートから習慣を作る",
+      "params": { "template": { "type": "enum", "values": ["no_smoking", "reading", "walking"] } },
+      "og": { "title": "{template}を、ごほうびで続ける", "image": "og/habit/{template}.png" }
+    },
+    { "id": "habits_new", "path": "habits/new", "title": "習慣を作る" },
+    { "id": "habit", "path": "habits/{habit_id}", "title": "習慣の詳しい画面", "params": { "habit_id": { "type": "id" } } },
+    { "id": "week", "path": "weeks/{week}", "title": "週のまとめ", "params": { "week": { "type": "int" } } },
+    { "id": "rewards", "path": "rewards", "title": "ごほうびの一覧", "needs": ["onboarded"], "og": { "title": "ごほうびの一覧", "description": "ためたごほうびを見る", "image": "https://cdn.example.com/og/rewards.png" } }
+  ],
+  "match": [
+    {
+      "description": "引数のある行き先と code",
+      "url": "https://example.com/app/habits/new/reading?c=Ab3dEf7h",
+      "expect": { "code": "Ab3dEf7h", "destination": { "route": "habit_template", "params": { "template": "reading" } } }
+    },
+    {
+      "description": "決まった文字の多い行き先を先に選ぶ（habits/new は habits/{habit_id} より先）",
+      "url": "https://example.com/app/habits/new",
+      "expect": { "code": null, "destination": { "route": "habits_new", "params": {} } }
+    },
+    {
+      "description": "id の引数は英数字と -",
+      "url": "https://example.com/app/habits/h-123",
+      "expect": { "code": null, "destination": { "route": "habit", "params": { "habit_id": "h-123" } } }
+    },
+    {
+      "description": "www. と末尾の / は同じに見る",
+      "url": "https://www.example.com/app/rewards/?c=seo-top",
+      "expect": { "code": "seo-top", "destination": { "route": "rewards", "params": {} } }
+    },
+    {
+      "description": "enum に無い値は知らない行き先",
+      "url": "https://example.com/app/habits/new/swimming?c=Ab3dEf7h",
+      "expect": { "code": "Ab3dEf7h", "destination": null }
+    },
+    {
+      "description": "int でない値は知らない行き先",
+      "url": "https://example.com/app/weeks/abc",
+      "expect": { "code": null, "destination": null }
+    },
+    {
+      "description": "形の違う c は code にしない",
+      "url": "https://example.com/app/rewards?c=x",
+      "expect": { "code": null, "destination": { "route": "rewards", "params": {} } }
+    },
+    {
+      "description": "ほかのドメインは何もしない",
+      "url": "https://other.example.org/app/rewards",
+      "expect": null
+    },
+    {
+      "description": "/app/ でないパスは何もしない（/l/ と /go/ はアプリが受けない）",
+      "url": "https://example.com/l/Ab3dEf7h",
+      "expect": null
+    },
+    {
+      "description": "http は何もしない",
+      "url": "http://example.com/app/rewards",
+      "expect": null
+    }
+  ],
+  "build": [
+    {
+      "description": "引数を入れて ?c= を付ける",
+      "destination": { "route": "habit_template", "params": { "template": "walking" } },
+      "code": "Ab3dEf7h",
+      "expect": { "url": "https://example.com/app/habits/new/walking?c=Ab3dEf7h", "problems": 0 }
+    },
+    {
+      "description": "code が無ければ ?c= を付けない",
+      "destination": { "route": "rewards", "params": {} },
+      "code": null,
+      "expect": { "url": "https://example.com/app/rewards", "problems": 0 }
+    },
+    {
+      "description": "一覧に無い行き先は作れない",
+      "destination": { "route": "missing", "params": {} },
+      "code": "Ab3dEf7h",
+      "expect": { "url": null, "problems": 1 }
+    },
+    {
+      "description": "引数が足りない・型に合わない・余る物は1つずつ数える",
+      "destination": { "route": "week", "params": { "week": "w1", "extra": "1" } },
+      "code": "Ab3dEf7h",
+      "expect": { "url": null, "problems": 2 }
+    },
+    {
+      "description": "引数の無い行き先に引数が無い",
+      "destination": { "route": "habit_template", "params": {} },
+      "code": "Ab3dEf7h",
+      "expect": { "url": null, "problems": 1 }
+    }
+  ],
+  "preview": [
+    {
+      "description": "行き先の既定に引数を入れ、画像のパスは製品のドメインの URL にする",
+      "destination": { "route": "habit_template", "params": { "template": "reading" } },
+      "override": null,
+      "expect": { "title": "readingを、ごほうびで続ける", "description": null, "image": "https://example.com/og/habit/reading.png" }
+    },
+    {
+      "description": "リンクの上書きを先に使い、書いていない項目は既定",
+      "destination": { "route": "rewards", "params": {} },
+      "override": { "title": "春のごほうび" },
+      "expect": { "title": "春のごほうび", "description": "ためたごほうびを見る", "image": "https://cdn.example.com/og/rewards.png" }
+    },
+    {
+      "description": "引数の無い {名前} を含む上書きは使わず、既定に戻す",
+      "destination": { "route": "rewards", "params": {} },
+      "override": { "title": "{name}さんのごほうび" },
+      "expect": { "title": "ごほうびの一覧", "description": "ためたごほうびを見る", "image": "https://cdn.example.com/og/rewards.png" }
+    },
+    {
+      "description": "既定も上書きも無ければ null",
+      "destination": { "route": "habits_new", "params": {} },
+      "override": null,
+      "expect": { "title": null, "description": null, "image": null }
+    }
+  ]
+}

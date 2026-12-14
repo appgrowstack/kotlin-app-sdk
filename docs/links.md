@@ -23,9 +23,9 @@ same clues in the same shape, normalize values the same way, and read the same s
   device
 - **Play product pages.** `PlayStorePage` builds and reads `https://play.google.com/store/apps/details`
   and `market://details` with the `referrer` the other app's Play Install Referrer hands over
-- **No Android dependency.** `links-core` is Kotlin/JVM (coroutines and kotlinx.serialization). The
-  app passes the Play Install Referrer through `InstallReferrerSource` and opens pages with its own
-  `Intent`
+- **No Android dependency in the core.** `links-core` is Kotlin/JVM (coroutines and kotlinx.serialization).
+  `links-android` has `PlayInstallReferrerSource`, the Play Install Referrer over Google's library, so
+  the app writes none. Pages open with the app's own `Intent`
 
 ## Quick Start
 
@@ -35,7 +35,7 @@ val attribution = AttributionReporter(
     appVersion = BuildConfig.VERSION_NAME,
     resolver = DeviceAttributionResolver(setOf("example.com")),
     storage = FileAttributionStorage(context.filesDir),
-    installReferrer = playInstallReferrer,         // InstallReferrerSource over Google's installreferrer library
+    installReferrer = PlayInstallReferrerSource(context),   // links-android
 )
 
 // In the launcher activity: the App Link that opened the app.
@@ -47,8 +47,8 @@ lifecycleScope.launch {
 }
 ```
 
-`InstallReferrerSource`'s documentation has the dozen lines that wrap
-`com.android.installreferrer:installreferrer`.
+`PlayInstallReferrerSource` (`links-android`) reads the referrer once Play answers; Play busy or
+disconnected gives `RetryLater`, so the next launch reads it again.
 
 Short links and Play pages:
 
@@ -58,6 +58,55 @@ ShortLink.parse(incomingUrl)?.let { route(it.code) }
 
 val page = PlayStorePage("com.example.reading", referrer = "utm_source=newsletter&utm_medium=cross_promo")
 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page.marketUri)).setPackage("com.android.vending"))
+```
+
+Deep links into the app:
+
+`AppLinks` opens a screen of the app from `https://<domain>/app/<path>?c=<code>`, with the same table as
+the server (the route with the most fixed words first; a value that does not fit the parameter's type
+is no route). A route this version does not know opens the start screen and is counted with
+`unknown_route`. A route with `needs` waits in `pendingDestination` until `markReady` says the state is
+there, even across launches. Each opening sends `link_opened` (`kind = app`, `code`, `route`), and
+`facts` gives `acq_*`, `last_link_*` and `days_since_link_open` for campaigns. After install, the Play
+Install Referrer's `code` comes back as `Attribution.destination`; `deliver` opens it once, with
+`link_opened(kind = deferred)`.
+
+```kotlin
+val links = AppLinks(
+    routes = AppRoutes("example.com", AppRoutesFile.parse(context.assets.open("routes.json").reader().readText())),
+    attribution = attribution,
+    storage = FileAppLinksStorage(context.filesDir),
+    openStart = { navController.popBackStack(Home, inclusive = false) },
+    record = { event -> log(event.name, event.parameters) },
+)
+links.register("habit_template") { navController.navigate(NewHabit(it.params.getValue("template"))) }
+links.register("rewards") { navController.navigate(Rewards) }
+
+// In the activity: onCreate and onNewIntent.
+intent?.data?.toString()?.let(links::handle)
+
+lifecycleScope.launch { links.deliver(attribution.reportIfNeeded()) }
+links.markReady(AppRouteNeed.ONBOARDED)        // when onboarding ends, and at every launch after it
+```
+
+The manifest: an App Link for `/app/` (the domain's `assetlinks.json` names the app) and the custom
+scheme of `routes.json` for the browsers inside other apps.
+
+```xml
+<activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+    <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="example.com" android:pathPrefix="/app/" />
+    </intent-filter>
+    <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="example" android:host="app" />
+    </intent-filter>
+</activity>
 ```
 
 ## API
@@ -70,3 +119,7 @@ Main types.
 | `AttributionResolver` | Decides the source: `DeviceAttributionResolver` on the device, or a connector |
 | `AttributionStorage`, `InstallReferrerSource` | Ports for what is kept (`FileAttributionStorage`) and the Play install referrer |
 | `ShortLink`, `PlayStorePage` | A short link on your own domain, and a Play store page with a referrer |
+| `AppLinks` | Opens the app's routes from links, waits for `needs`, and counts `link_opened` |
+| `AppRoutes`, `AppRoutesFile`, `AppRoute`, `AppRouteDestination` | The routes of `links/routes.json`, and the URL to route table (`match`, `url`, `preview`) |
+| `AppLinksStorage` | What `AppLinks` keeps (`FileAppLinksStorage`, `InMemoryAppLinksStorage`) |
+| `PlayInstallReferrerSource` | The Play Install Referrer (`links-android`) |

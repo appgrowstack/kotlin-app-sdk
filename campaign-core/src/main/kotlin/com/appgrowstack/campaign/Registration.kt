@@ -178,6 +178,14 @@ public data class CampaignRegistry(
             "days_since_first_seen" to FactSpec(CampaignFactType.INT, CampaignFactSource.DEVICE),
             "session_seconds" to FactSpec(CampaignFactType.INT, CampaignFactSource.DEVICE),
             "version_age_days" to FactSpec(CampaignFactType.INT, CampaignFactSource.DEVICE),
+            "acq_channel" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "acq_kind" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "acq_campaign" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "acq_matched_by" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "acq_route" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "last_link_channel" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "last_link_route" to FactSpec(CampaignFactType.STRING, CampaignFactSource.DEVICE),
+            "days_since_link_open" to FactSpec(CampaignFactType.INT, CampaignFactSource.DEVICE),
         )
     }
 }

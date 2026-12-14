@@ -4,6 +4,20 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-14
+
+### Changed
+
+- Breaking (iOS): `AttributionRequest`, `Attribution`, `AttributionReporter`, `CampaignEngine` and `CampaignDecisionInput` take new parameters (`pastedURL`, `destination`, `deviceFacts`). Code that calls these initializers with every argument must add the new ones. `Attribution.MatchedBy` has the new case `pastedURL`, so an exhaustive `switch` needs it.
+
+### Added
+
+- iOS and Kotlin: deep links into the app. `AppLinks` reads the app's `links/routes.json` (`AppRoutesFile`, `AppRoutes`), opens `https://<domain>/app/<path>?c=<code>` and `<scheme>://app/<path>` with `handle(url:)` through the handlers given to `register(route:handler:)`, keeps a route whose `needs` (`onboarded`, `signed_in`, `premium`) are not there yet in `pendingDestination` until `markReady(_:)`, and opens the start screen for a route this version does not know. It sends `link_opened` with `kind` `app` or `deferred`, `code`, `route` and `unknown_route`. `AppRoutes` also builds link URLs (`url(for:code:)`) and fills link previews (`preview(for:override:)`); `match`, `build` and `preview` follow the shared table `links/routes.json`.
+- iOS: starting from the link after install. `AppLinks.canOfferPaste` says whether the clipboard holds a web URL on the first launch without reading it; `LinkPasteButton` is the system paste button that reads it only on the person's tap and sends the `/app/` URL as `pasted_url` (`AttributionRequest.pastedURL`). `AttributionReporter` holds the first answer for the paste (`holdForPaste()`, `notePastedURL(_:)`, `releasePaste()`, up to `defaultPasteHold`). New events `link_paste_offered` and `link_paste_tapped` (`matched`).
+- iOS and Kotlin: `Attribution.destination` and `matched_by` `pasted_url`. `AppLinks.deliver(_:)` opens the destination once.
+- iOS and Kotlin: link values for campaigns. `AppLinks.facts` gives `acq_channel`, `acq_kind`, `acq_campaign`, `acq_matched_by`, `acq_route`, `last_link_channel`, `last_link_route` and `days_since_link_open`; they are SDK facts (`CampaignRegistry.sdkFacts`) read from the new `CampaignEngine(deviceFacts:)` and `CampaignDecisionInput.deviceFacts`. On iOS `AppGrowStackSetup.links(routes:track:)` makes the `AppLinks` that shares the attribution reporter and receives its destination, `AppLinks.campaignFacts` maps the values, and `AppGrowStackEventTap` passes `link_opened` with `kind` `app` or `deferred` to the campaigns.
+- Android: `links-android` with `PlayInstallReferrerSource`, the default `InstallReferrerSource` over Google Play's Install Referrer library.
+
 ## [0.23.0] - 2026-12-14
 
 ### Added

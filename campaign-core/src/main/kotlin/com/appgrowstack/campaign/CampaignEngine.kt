@@ -35,6 +35,7 @@ public class CampaignEngine(
     private val segments: () -> Set<String> = { emptySet() },
     private val verify: ((String) -> Boolean)? = null,
     private val params: CampaignParams = CampaignParams.None,
+    private val deviceFacts: () -> Map<String, CampaignValue> = { emptyMap() },
 ) {
     private val placements = placements.associateBy { it.name }
     private val facts = facts.associateBy { it.name }
@@ -229,6 +230,7 @@ public class CampaignEngine(
             event = event, launchEvents = heard.filter { CampaignRules.remembersInLaunch(set, it) },
             sessionSeconds = (now - launchedAt) / 1000, texts = texts, imagesReady = imageCache.snapshot(),
             sides = state.sides, segments = segments(), params = params, preview = preview,
+            deviceFacts = deviceFacts(),
         )
     }
 

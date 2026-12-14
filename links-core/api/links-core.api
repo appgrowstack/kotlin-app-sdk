@@ -1,17 +1,269 @@
+public final class com/appgrowstack/links/AppLinks {
+	public fun <init> (Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/links/AttributionReporter;Lcom/appgrowstack/links/AppLinksStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/links/AttributionReporter;Lcom/appgrowstack/links/AppLinksStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun deliver (Lcom/appgrowstack/links/Attribution;)V
+	public final fun getFacts ()Ljava/util/Map;
+	public final fun getPendingDestination ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun getRoutes ()Lcom/appgrowstack/links/AppRoutes;
+	public final fun handle (Ljava/lang/String;)Z
+	public final fun markReady (Lcom/appgrowstack/links/AppRouteNeed;)V
+	public final fun markReady (Ljava/util/Set;)V
+	public final fun register (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/appgrowstack/links/AppLinksState {
+	public static final field Companion Lcom/appgrowstack/links/AppLinksState$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/links/PendingLink;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/PendingLink;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/links/PendingLink;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun copy (Lcom/appgrowstack/links/PendingLink;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lcom/appgrowstack/links/AppLinksState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppLinksState;Lcom/appgrowstack/links/PendingLink;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/links/AppLinksState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeferredTaken ()Z
+	public final fun getLastLinkChannel ()Ljava/lang/String;
+	public final fun getLastLinkOpenedAt ()Ljava/lang/Long;
+	public final fun getLastLinkRoute ()Ljava/lang/String;
+	public final fun getPending ()Lcom/appgrowstack/links/PendingLink;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/AppLinksState$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/AppLinksState$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/AppLinksState;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/AppLinksState;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppLinksState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/appgrowstack/links/AppLinksStorage {
+	public abstract fun load ()Lcom/appgrowstack/links/AppLinksState;
+	public abstract fun save (Lcom/appgrowstack/links/AppLinksState;)V
+}
+
+public final class com/appgrowstack/links/AppRoute {
+	public static final field Companion Lcom/appgrowstack/links/AppRoute$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/links/LinkPreview;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/links/LinkPreview;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Lcom/appgrowstack/links/LinkPreview;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/links/LinkPreview;Ljava/lang/String;)Lcom/appgrowstack/links/AppRoute;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppRoute;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/links/LinkPreview;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/AppRoute;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getNeeds ()Ljava/util/Set;
+	public final fun getOg ()Lcom/appgrowstack/links/LinkPreview;
+	public final fun getParams ()Ljava/util/Map;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getWebFallback ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/AppRoute$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/AppRoute$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/AppRoute;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/AppRoute;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRoute$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteDestination {
+	public static final field Companion Lcom/appgrowstack/links/AppRouteDestination$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/links/AppRouteDestination;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppRouteDestination;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/links/AppRouteDestination;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParams ()Ljava/util/Map;
+	public final fun getRoute ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/AppRouteDestination$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/AppRouteDestination$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/AppRouteDestination;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/AppRouteDestination;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteDestination$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteNeed : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/links/AppRouteNeed$Companion;
+	public static final field ONBOARDED Lcom/appgrowstack/links/AppRouteNeed;
+	public static final field PREMIUM Lcom/appgrowstack/links/AppRouteNeed;
+	public static final field SIGNED_IN Lcom/appgrowstack/links/AppRouteNeed;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/links/AppRouteNeed;
+	public static fun values ()[Lcom/appgrowstack/links/AppRouteNeed;
+}
+
+public final class com/appgrowstack/links/AppRouteNeed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteParam {
+	public static final field Companion Lcom/appgrowstack/links/AppRouteParam$Companion;
+	public fun <init> (Lcom/appgrowstack/links/AppRouteParam$Kind;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/AppRouteParam$Kind;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/links/AppRouteParam$Kind;Ljava/util/List;)Lcom/appgrowstack/links/AppRouteParam;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppRouteParam;Lcom/appgrowstack/links/AppRouteParam$Kind;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/links/AppRouteParam;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getType ()Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/AppRouteParam$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/AppRouteParam$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/AppRouteParam;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/AppRouteParam;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteParam$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRouteParam$Kind : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/links/AppRouteParam$Kind$Companion;
+	public static final field ENUM Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public static final field ID Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public static final field INT Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/links/AppRouteParam$Kind;
+	public static fun values ()[Lcom/appgrowstack/links/AppRouteParam$Kind;
+}
+
+public final class com/appgrowstack/links/AppRouteParam$Kind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRoutes {
+	public static final field Companion Lcom/appgrowstack/links/AppRoutes$Companion;
+	public static final field PATH_PREFIX Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/links/AppRoutesFile;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getRoutes ()Ljava/util/List;
+	public final fun getScheme ()Ljava/lang/String;
+	public final fun getWebDomain ()Ljava/lang/String;
+	public final fun match (Ljava/lang/String;)Lcom/appgrowstack/links/AppUrlMatch;
+	public final fun preview (Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkPreview;)Lcom/appgrowstack/links/FilledLinkPreview;
+	public static synthetic fun preview$default (Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkPreview;ILjava/lang/Object;)Lcom/appgrowstack/links/FilledLinkPreview;
+	public final fun problems (Lcom/appgrowstack/links/AppRouteDestination;)Ljava/util/List;
+	public final fun route (Ljava/lang/String;)Lcom/appgrowstack/links/AppRoute;
+	public final fun url (Lcom/appgrowstack/links/AppRouteDestination;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun url$default (Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/links/AppRouteDestination;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/AppRoutes$Companion {
+}
+
+public final class com/appgrowstack/links/AppRoutesFile {
+	public static final field Companion Lcom/appgrowstack/links/AppRoutesFile$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/links/AppRoutesFile;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppRoutesFile;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/links/AppRoutesFile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoutes ()Ljava/util/List;
+	public final fun getScheme ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/AppRoutesFile$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/AppRoutesFile$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/AppRoutesFile;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/AppRoutesFile;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppRoutesFile$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/appgrowstack/links/AppRoutesFile;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/AppUrlMatch {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;)Lcom/appgrowstack/links/AppUrlMatch;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/AppUrlMatch;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;ILjava/lang/Object;)Lcom/appgrowstack/links/AppUrlMatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getDestination ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/links/Attribution {
 	public static final field Companion Lcom/appgrowstack/links/Attribution$Companion;
-	public fun <init> (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/links/Attribution$MatchedBy;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/String;
-	public final fun copy (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/links/Attribution;
-	public static synthetic fun copy$default (Lcom/appgrowstack/links/Attribution;Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/Attribution;
+	public final fun component6 ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun copy (Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;)Lcom/appgrowstack/links/Attribution;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/Attribution;Lcom/appgrowstack/links/Attribution$MatchedBy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/links/AppRouteDestination;ILjava/lang/Object;)Lcom/appgrowstack/links/Attribution;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCampaign ()Ljava/lang/String;
 	public final fun getCode ()Ljava/lang/String;
+	public final fun getDestination ()Lcom/appgrowstack/links/AppRouteDestination;
 	public final fun getMatchedBy ()Lcom/appgrowstack/links/Attribution$MatchedBy;
 	public final fun getMedium ()Ljava/lang/String;
 	public final fun getSource ()Ljava/lang/String;
@@ -40,6 +292,7 @@ public final class com/appgrowstack/links/Attribution$MatchedBy : java/lang/Enum
 	public static final field Companion Lcom/appgrowstack/links/Attribution$MatchedBy$Companion;
 	public static final field OPENED_URL Lcom/appgrowstack/links/Attribution$MatchedBy;
 	public static final field ORGANIC Lcom/appgrowstack/links/Attribution$MatchedBy;
+	public static final field PASTED_URL Lcom/appgrowstack/links/Attribution$MatchedBy;
 	public static final field PLAY_INSTALL_REFERRER Lcom/appgrowstack/links/Attribution$MatchedBy;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/links/Attribution$MatchedBy;
@@ -160,6 +413,12 @@ public final class com/appgrowstack/links/DeviceAttributionResolver : com/appgro
 public final class com/appgrowstack/links/DeviceAttributionResolver$Companion {
 }
 
+public final class com/appgrowstack/links/FileAppLinksStorage : com/appgrowstack/links/AppLinksStorage {
+	public fun <init> (Ljava/io/File;)V
+	public fun load ()Lcom/appgrowstack/links/AppLinksState;
+	public fun save (Lcom/appgrowstack/links/AppLinksState;)V
+}
+
 public final class com/appgrowstack/links/FileAttributionStorage : com/appgrowstack/links/AttributionStorage {
 	public fun <init> (Ljava/io/File;)V
 	public fun getAttempts ()I
@@ -172,6 +431,29 @@ public final class com/appgrowstack/links/FileAttributionStorage : com/appgrowst
 	public fun setFinished (Z)V
 	public fun setFirstOpenAt (Ljava/lang/Long;)V
 	public fun setOpenedUrl (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/links/FilledLinkPreview {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/links/FilledLinkPreview;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/FilledLinkPreview;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/FilledLinkPreview;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getImage ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/InMemoryAppLinksStorage : com/appgrowstack/links/AppLinksStorage {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/links/AppLinksState;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/AppLinksState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun load ()Lcom/appgrowstack/links/AppLinksState;
+	public fun save (Lcom/appgrowstack/links/AppLinksState;)V
 }
 
 public final class com/appgrowstack/links/InMemoryAttributionStorage : com/appgrowstack/links/AttributionStorage {
@@ -227,10 +509,153 @@ public final class com/appgrowstack/links/InstallReferrerSource$Companion {
 	public final fun getNone ()Lcom/appgrowstack/links/InstallReferrerSource;
 }
 
+public final class com/appgrowstack/links/LinkEvent {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/links/LinkEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkEvent;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/links/LinkEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParameters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/links/LinkEventValue {
+}
+
+public final class com/appgrowstack/links/LinkEventValue$Flag : com/appgrowstack/links/LinkEventValue {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/appgrowstack/links/LinkEventValue$Flag;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkEventValue$Flag;ZILjava/lang/Object;)Lcom/appgrowstack/links/LinkEventValue$Flag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/LinkEventValue$Text : com/appgrowstack/links/LinkEventValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/links/LinkEventValue$Text;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkEventValue$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/LinkEventValue$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/links/LinkFactValue {
+}
+
+public final class com/appgrowstack/links/LinkFactValue$Count : com/appgrowstack/links/LinkFactValue {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/appgrowstack/links/LinkFactValue$Count;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkFactValue$Count;IILjava/lang/Object;)Lcom/appgrowstack/links/LinkFactValue$Count;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/LinkFactValue$Text : com/appgrowstack/links/LinkFactValue {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/links/LinkFactValue$Text;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkFactValue$Text;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/LinkFactValue$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/LinkOpenKind : java/lang/Enum {
+	public static final field APP Lcom/appgrowstack/links/LinkOpenKind;
+	public static final field Companion Lcom/appgrowstack/links/LinkOpenKind$Companion;
+	public static final field DEFERRED Lcom/appgrowstack/links/LinkOpenKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/links/LinkOpenKind;
+	public static fun values ()[Lcom/appgrowstack/links/LinkOpenKind;
+}
+
+public final class com/appgrowstack/links/LinkOpenKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/LinkPreview {
+	public static final field Companion Lcom/appgrowstack/links/LinkPreview$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/links/LinkPreview;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/LinkPreview;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/LinkPreview;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getImage ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/LinkPreview$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/LinkPreview$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/LinkPreview;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/LinkPreview;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/LinkPreview$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class com/appgrowstack/links/LinksSdk {
 	public static final field INSTANCE Lcom/appgrowstack/links/LinksSdk;
 	public static final field NAME Ljava/lang/String;
 	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/links/PendingLink {
+	public static final field Companion Lcom/appgrowstack/links/PendingLink$Companion;
+	public fun <init> (Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkOpenKind;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkOpenKind;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun component2 ()Lcom/appgrowstack/links/LinkOpenKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkOpenKind;Ljava/lang/String;)Lcom/appgrowstack/links/PendingLink;
+	public static synthetic fun copy$default (Lcom/appgrowstack/links/PendingLink;Lcom/appgrowstack/links/AppRouteDestination;Lcom/appgrowstack/links/LinkOpenKind;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/links/PendingLink;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getDestination ()Lcom/appgrowstack/links/AppRouteDestination;
+	public final fun getKind ()Lcom/appgrowstack/links/LinkOpenKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/links/PendingLink$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/links/PendingLink$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/links/PendingLink;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/links/PendingLink;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/links/PendingLink$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/appgrowstack/links/PlayStorePage {

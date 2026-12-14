@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.23.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.24.0")
 }
 ```
 
@@ -42,7 +42,7 @@ dependencies {
 | 行動の記録 | `sessions-core`・`sessions-compose` | [docs/sessions.ja.md](docs/sessions.ja.md) |
 | サインイン | `auth-core`・`auth-android` | [docs/auth.ja.md](docs/auth.ja.md) |
 | 問い合わせ | `support-core` | [docs/support.ja.md](docs/support.ja.md) |
-| リンク | `links-core` | [docs/links.ja.md](docs/links.ja.md) |
+| リンク | `links-core`・`links-android` | [docs/links.ja.md](docs/links.ja.md) |
 | お知らせ | `notices-core`・`notices-compose` | [docs/notices.ja.md](docs/notices.ja.md) |
 | メディア | `media-core`・`media-compose` | [docs/media.ja.md](docs/media.ja.md) |
 | 通知 | `notifications-core`・`notifications-android`・`notifications-firebase` | [docs/notifications.ja.md](docs/notifications.ja.md) |

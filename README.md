@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.23.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.24.0")
 }
 ```
 
@@ -42,7 +42,7 @@ dependencies {
 | Session records | `sessions-core`, `sessions-compose` | [docs/sessions.md](docs/sessions.md) |
 | Sign-in | `auth-core`, `auth-android` | [docs/auth.md](docs/auth.md) |
 | Support | `support-core` | [docs/support.md](docs/support.md) |
-| Links | `links-core` | [docs/links.md](docs/links.md) |
+| Links | `links-core`, `links-android` | [docs/links.md](docs/links.md) |
 | Notices | `notices-core`, `notices-compose` | [docs/notices.md](docs/notices.md) |
 | Media | `media-core`, `media-compose` | [docs/media.md](docs/media.md) |
 | Notifications | `notifications-core`, `notifications-android`, `notifications-firebase` | [docs/notifications.md](docs/notifications.md) |

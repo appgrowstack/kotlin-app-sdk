@@ -3,6 +3,7 @@ package com.appgrowstack.stack.links
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.environment.AppEnvironment
 
+import com.appgrowstack.links.AppRouteDestination
 import com.appgrowstack.links.Attribution
 import com.appgrowstack.links.AttributionReporter
 import com.appgrowstack.links.AttributionRequest
@@ -53,6 +54,18 @@ class LinksAppGrowStackTest {
         assertEquals(setOf("install_id", "platform", "app_version", "first_open_at", "play_install_referrer"), body.keys)
         assertEquals("3f2a9c1e-0b7d-4e55-9a10-7c3d2b1a0f99", body.getValue("install_id").jsonPrimitive.content)
         assertEquals("android", body.getValue("platform").jsonPrimitive.content)
+    }
+
+    @Test
+    fun theReferrerDestinationComesBack() = runTest {
+        val answer = """{"matched_by":"play_install_referrer","source":"x_post","medium":"social","campaign":null,"code":"Ab3dEf7h","ad":null,"destination":{"route":"rewards","params":{}}}"""
+        val resolution = stack { AppGrowStackResponse(200, answer.toByteArray()) }.attributionResolver().resolve(request)
+        assertEquals(
+            AttributionResolution.Decided(
+                Attribution(Attribution.MatchedBy.PLAY_INSTALL_REFERRER, "x_post", "social", code = "Ab3dEf7h", destination = AppRouteDestination("rewards")),
+            ),
+            resolution,
+        )
     }
 
     @Test

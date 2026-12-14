@@ -13,6 +13,15 @@ import com.appgrowstack.media.MediaFileStore
 import com.appgrowstack.media.MediaLibrary
 import com.appgrowstack.media.MediaPickResult
 import com.appgrowstack.media.MediaResult
+import com.appgrowstack.links.AppLinks
+import com.appgrowstack.links.AppRouteDestination
+import com.appgrowstack.links.AppRouteNeed
+import com.appgrowstack.links.AppRoutes
+import com.appgrowstack.links.AppRoutesFile
+import com.appgrowstack.links.Attribution
+import com.appgrowstack.links.InMemoryAppLinksStorage
+import com.appgrowstack.links.LinkEventValue
+import com.appgrowstack.links.LinkFactValue
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionPlatform
@@ -369,9 +378,74 @@ class MediaStore(private val env: Env) : Store {
     private fun require(): MediaLibrary = media ?: throw FlowError("op_failed", "launch first")
 }
 
+class LinksStore(private val env: Env) : Store {
+    private val storage = InMemoryAppLinksStorage()
+    private var links: AppLinks? = null
+    private val opened = mutableListOf<JsonElement>()
+    private var starts = 0
+    private val json = Json { ignoreUnknownKeys = true }
+    override val name = "links"
+    override val operations = listOf("launch", "handle", "ready", "deliver")
+
+    override val state: JsonElement
+        get() = obj(
+            "opened" to JsonArray(opened.toList()),
+            "starts" to JsonPrimitive(starts),
+            "pending" to (links?.pendingDestination?.let(::destination) ?: JsonNull),
+            "facts" to JsonObject(
+                links?.facts.orEmpty().mapValues { (_, value) ->
+                    when (value) {
+                        is LinkFactValue.Text -> JsonPrimitive(value.value)
+                        is LinkFactValue.Count -> JsonPrimitive(value.value)
+                    }
+                },
+            ),
+        )
+
+    private fun destination(d: AppRouteDestination): JsonElement =
+        obj("route" to JsonPrimitive(d.route), "params" to JsonObject(d.params.mapValues { JsonPrimitive(it.value) }))
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                val domain = args["web_domain"].string ?: throw FlowError("bad_args", "web_domain")
+                val file = args["routes"] ?: throw FlowError("bad_args", "routes")
+                val routes = AppRoutes(domain, AppRoutesFile.parse(file.toString()))
+                opened.clear()
+                starts = 0
+                val created = AppLinks(
+                    routes, null, storage,
+                    openStart = { starts += 1 },
+                    record = { event ->
+                        env.record(event.name, JsonObject(event.parameters.mapValues { (_, value) ->
+                            when (value) {
+                                is LinkEventValue.Text -> JsonPrimitive(value.value)
+                                is LinkEventValue.Flag -> JsonPrimitive(value.value)
+                            }
+                        }))
+                    },
+                    clock = { env.clock.nowMs() },
+                )
+                links = created
+                val ids = (args["register"] as? JsonArray)?.mapNotNull { it.string } ?: routes.routes.map { it.id }
+                for (id in ids) created.register(id) { opened += destination(it) }
+            }
+            "handle" -> require().handle(args["url"].string ?: throw FlowError("bad_args", "url"))
+            "ready" -> {
+                val need = AppRouteNeed.entries.firstOrNull { it.name.lowercase() == args["need"].string } ?: throw FlowError("bad_args", "need")
+                require().markReady(need)
+            }
+            "deliver" -> require().deliver(json.decodeFromString(Attribution.serializer(), (args["answer"] ?: JsonNull).toString()))
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun require(): AppLinks = links ?: throw FlowError("op_failed", "launch first")
+}
+
 fun main() {
     val env = Env()
-    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env), MediaStore(env))
+    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env), MediaStore(env), LinksStore(env))
     val out = System.out
     fun write(value: JsonElement) {
         out.print(text(value) + "\n")

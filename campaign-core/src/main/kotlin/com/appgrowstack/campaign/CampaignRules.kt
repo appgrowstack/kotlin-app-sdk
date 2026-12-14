@@ -25,6 +25,7 @@ public data class CampaignDecisionInput(
     val segments: Set<String> = emptySet(),
     val params: CampaignParams = CampaignParams.None,
     val preview: CampaignPreview = CampaignPreview.None,
+    val deviceFacts: Map<String, CampaignValue> = emptyMap(),
 )
 
 public data class CampaignSelection(
@@ -518,7 +519,7 @@ public object CampaignRules {
                 "days_since_first_seen" -> CampaignValue.of(input.daysSinceFirstSeen)
                 "session_seconds" -> input.sessionSeconds?.let(CampaignValue::of)
                 "version_age_days" -> versionAgeDays(input.set, context.platform, context.appVersion, input.now)?.let(CampaignValue::of)
-                else -> null
+                else -> input.deviceFacts[name]
             }
         }
     }

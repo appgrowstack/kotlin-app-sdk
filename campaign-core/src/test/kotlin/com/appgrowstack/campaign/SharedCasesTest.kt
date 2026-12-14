@@ -150,6 +150,7 @@ object CaseRunner {
             sides = json["sides"]?.jsonObject.orEmpty().mapValues { (_, side) ->
                 CampaignSide.entries.first { it.code == side.jsonPrimitive.content }
             },
+            deviceFacts = json["device_facts"]?.jsonObject.orEmpty().mapValues { requireNotNull(CampaignValue.fromJson(it.value)) },
         )
 
         val decision = CampaignRules.decide(input) { facts[it] }

@@ -21,11 +21,13 @@ public data class Attribution(
     val medium: String? = null,
     val campaign: String? = null,
     val code: String? = null,
+    val destination: AppRouteDestination? = null,
 ) {
     @Serializable
     public enum class MatchedBy {
         @SerialName("play_install_referrer") PLAY_INSTALL_REFERRER,
         @SerialName("opened_url") OPENED_URL,
+        @SerialName("pasted_url") PASTED_URL,
         @SerialName("apple_ads") APPLE_ADS,
         @SerialName("organic") ORGANIC,
     }
