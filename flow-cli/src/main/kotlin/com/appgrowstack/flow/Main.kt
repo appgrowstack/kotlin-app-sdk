@@ -7,6 +7,12 @@ import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.config.BundledConfigSetSource
 import com.appgrowstack.config.ConfigFlagType
 import com.appgrowstack.config.InMemoryConfigStorage
+import com.appgrowstack.media.InMemoryMediaCatalogStorage
+import com.appgrowstack.media.MediaAppearance
+import com.appgrowstack.media.MediaFileStore
+import com.appgrowstack.media.MediaLibrary
+import com.appgrowstack.media.MediaPickResult
+import com.appgrowstack.media.MediaResult
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionPlatform
@@ -26,6 +32,7 @@ import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.stack.config.configAssignment
 import com.appgrowstack.stack.config.configFacts
 import com.appgrowstack.stack.config.configSource
+import com.appgrowstack.stack.media.startMedia
 import com.appgrowstack.stack.sessions.sessionSink
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -102,6 +109,8 @@ class Env {
     val stackStorage = MemoryAppGrowStackStorage(deviceId = "flow-device")
     val configStorage = InMemoryConfigStorage()
     val sessionStore = InMemorySessionStateStore()
+    val mediaStorage = InMemoryMediaCatalogStorage()
+    val mediaRoot: java.io.File = java.nio.file.Files.createTempDirectory("sdk-flow-media").toFile()
 
     fun record(name: String, params: JsonElement): Unit = synchronized(lock) { records.add(obj("name" to JsonPrimitive(name), "params" to params)) }
 
@@ -296,9 +305,73 @@ class SessionsStore(private val env: Env) : Store {
     private fun require(): AppSessions = sessions ?: throw FlowError("op_failed", "launch first")
 }
 
+class MediaStore(private val env: Env) : Store {
+    private var media: MediaLibrary? = null
+    private var lastPick: JsonElement = JsonNull
+    private var lastFile: JsonElement = JsonNull
+    private var lastRefresh: JsonElement = JsonNull
+    override val name = "media"
+    override val operations = listOf("launch", "refresh", "pick", "file")
+
+    override val state: JsonElement
+        get() {
+            val stored = env.mediaStorage.load()?.let { saved ->
+                obj("etag" to str(saved.etag), "version" to (runCatching { parse(saved.text).jsonObject["version"] }.getOrNull() ?: JsonNull))
+            } ?: JsonNull
+            return obj(
+                "stored" to stored,
+                "country" to str(env.mediaStorage.country),
+                "catalog_version" to JsonPrimitive(media?.catalogVersion ?: 0),
+                "last_refresh" to lastRefresh,
+                "last_pick" to lastPick,
+                "last_file" to lastFile,
+            )
+        }
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                val stack = env.stack(null)
+                media = stack.startMedia(
+                    cacheDir = env.mediaRoot,
+                    filesDir = env.mediaRoot,
+                    avif = true,
+                    storage = env.mediaStorage,
+                    files = MediaFileStore(java.io.File(env.mediaRoot, "files"), clock = stack.clock),
+                    record = { failure -> env.record(failure.name, failure.params) },
+                )
+                lastPick = JsonNull
+                lastFile = JsonNull
+                lastRefresh = JsonNull
+            }
+            "refresh" -> lastRefresh = obj("saved" to JsonPrimitive(runBlocking { require().refresh() }))
+            "pick" -> {
+                val key = args["key"].string ?: throw FlowError("bad_args", "key")
+                lastPick = when (val picked = require().pick(key, null, appearance(args), args["display_width"].long?.toDouble(), args["scale"].long?.toDouble())) {
+                    is MediaPickResult.Picked -> obj("variant" to JsonPrimitive(picked.pick.variant), "sha256" to JsonPrimitive(picked.pick.file.sha256))
+                    is MediaPickResult.Failed -> obj("reason" to JsonPrimitive(picked.reason.wire))
+                }
+            }
+            "file" -> {
+                val key = args["key"].string ?: throw FlowError("bad_args", "key")
+                val result = runBlocking { require().file(key, null, appearance(args), args["display_width"].long?.toDouble(), args["scale"].long?.toDouble()) }
+                lastFile = when (result) {
+                    is MediaResult.Ready -> obj("name" to JsonPrimitive(result.file.name))
+                    is MediaResult.Fallback -> obj("reason" to JsonPrimitive(result.reason.wire))
+                }
+            }
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun appearance(args: JsonObject): MediaAppearance? = args["appearance"].string?.let { MediaAppearance.of(it) }
+
+    private fun require(): MediaLibrary = media ?: throw FlowError("op_failed", "launch first")
+}
+
 fun main() {
     val env = Env()
-    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env))
+    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env), MediaStore(env))
     val out = System.out
     fun write(value: JsonElement) {
         out.print(text(value) + "\n")

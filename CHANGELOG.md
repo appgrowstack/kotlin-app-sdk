@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-14
+
+### Added
+
+- Media: images, Lottie files, videos and sounds by a logical name, changed without an app update. iOS `MediaCore`, `MediaSwiftUI` (`MediaImage(name:)`) and `MediaAppGrowStack` (`stack.startMedia`); Android `media-core`, `media-compose` (`MediaImage(name = …)`) and `media-appgrowstack`. The catalog is read with its ETag and the `AppGrowStack-Country` answer header and used from the next launch; the file for this device is picked by appearance (8), group (4), country (2) and language (1), then AVIF or WebP at the display width; `prefetch` keys are downloaded after the catalog; files are kept by SHA-256 up to 200 MB; premium files use signed URLs from `POST /v1/media/private-urls` with the user token. When nothing fits, the bundled `media_<name>` image is shown and `media_failed` is recorded once per key, reason and catalog version in a launch. Lottie, video and sound return the local file for the app's own player.
+
 ## [0.22.1] - 2026-12-14
 
 ### Fixed

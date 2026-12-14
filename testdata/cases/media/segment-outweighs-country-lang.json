@@ -1,0 +1,62 @@
+{
+  "description": "グループ（4）は国（2）と言語（1）の合計より重い",
+  "entry": {
+    "kind": "image",
+    "access": "public",
+    "prefetch": true,
+    "variants": [
+      {
+        "when": {
+          "segment": [
+            "lapsed"
+          ]
+        },
+        "files": [
+          {
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "when": {
+          "country": [
+            "JP"
+          ]
+        },
+        "langs": [
+          "ja"
+        ],
+        "files": [
+          {
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "today": "2027-02-01",
+    "lang": "ja",
+    "country": "JP",
+    "segments": [
+      "lapsed"
+    ],
+    "platform": "ios",
+    "appearance": "light",
+    "avif": true,
+    "scale": 2,
+    "display_width": 343
+  },
+  "expect": {
+    "variant": 0,
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  }
+}

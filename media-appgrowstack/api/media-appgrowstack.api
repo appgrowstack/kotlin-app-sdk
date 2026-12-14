@@ -1,0 +1,46 @@
+public final class com/appgrowstack/stack/media/AppGrowStackMediaCatalogSource : com/appgrowstack/media/MediaCatalogSource {
+	public static final field COUNTRY_HEADER Ljava/lang/String;
+	public static final field Companion Lcom/appgrowstack/stack/media/AppGrowStackMediaCatalogSource$Companion;
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/media/AppGrowStackMediaCatalogSource$Companion {
+}
+
+public final class com/appgrowstack/stack/media/AppGrowStackMediaDownloader : com/appgrowstack/media/MediaDownloader {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun download (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/media/AppGrowStackMediaPrivateUrls : com/appgrowstack/media/MediaPrivateUrlSource {
+	public static final field Companion Lcom/appgrowstack/stack/media/AppGrowStackMediaPrivateUrls$Companion;
+	public static final field MAX_ITEMS I
+	public static final field USER_HEADER Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;)V
+	public fun urls (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/media/AppGrowStackMediaPrivateUrls$Companion {
+}
+
+public final class com/appgrowstack/stack/media/MediaAppGrowStackKt {
+	public static final field MEDIA_DIRECTORY_NAME Ljava/lang/String;
+	public static final fun mediaContext (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/media/MediaAppearance;DZ)Lcom/appgrowstack/media/MediaContext;
+	public static synthetic fun mediaContext$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/media/MediaAppearance;DZILjava/lang/Object;)Lcom/appgrowstack/media/MediaContext;
+	public static final fun mediaDownloader (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/media/AppGrowStackMediaDownloader;
+	public static final fun mediaPrivateUrls (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/stack/media/AppGrowStackMediaPrivateUrls;
+	public static final fun mediaSource (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/media/AppGrowStackMediaCatalogSource;
+	public static final fun startMedia (Lcom/appgrowstack/stack/AppGrowStack;Ljava/io/File;Ljava/io/File;ZLcom/appgrowstack/media/MediaCatalogStorage;Lcom/appgrowstack/media/MediaFileStore;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/media/MediaLibrary;
+	public static synthetic fun startMedia$default (Lcom/appgrowstack/stack/AppGrowStack;Ljava/io/File;Ljava/io/File;ZLcom/appgrowstack/media/MediaCatalogStorage;Lcom/appgrowstack/media/MediaFileStore;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaLibrary;
+}
+
+public final class com/appgrowstack/stack/media/MediaCatalogFetchFailure : java/lang/Exception {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/stack/media/MediaCatalogSignatureFailure : java/lang/Exception {
+	public fun <init> ()V
+}
+

@@ -12,6 +12,8 @@ dependencies {
     implementation(project(":campaign-core"))
     implementation(project(":config-core"))
     implementation(project(":config-appgrowstack"))
+    implementation(project(":media-core"))
+    implementation(project(":media-appgrowstack"))
     implementation(project(":sessions-core"))
     implementation(project(":sessions-appgrowstack"))
     implementation(libs.serialization.json)

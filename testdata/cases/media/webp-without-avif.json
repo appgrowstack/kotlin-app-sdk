@@ -1,0 +1,181 @@
+{
+  "description": "AVIF を読めない端末は WebP",
+  "entry": {
+    "kind": "image",
+    "access": "public",
+    "prefetch": true,
+    "variants": [
+      {
+        "when": {
+          "country": [
+            "CN",
+            "TW",
+            "HK",
+            "SG",
+            "VN",
+            "KR"
+          ]
+        },
+        "langs": [
+          "zh-Hans",
+          "zh-Hant",
+          "vi",
+          "ko",
+          "en"
+        ],
+        "from": "2027-01-27",
+        "until": "2027-02-14",
+        "files": [
+          {
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "type": "image/webp",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "type": "image/avif",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          },
+          {
+            "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "type": "image/webp",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          }
+        ]
+      },
+      {
+        "langs": [
+          "ja"
+        ],
+        "files": [
+          {
+            "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "type": "image/webp",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "type": "image/avif",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          },
+          {
+            "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "type": "image/webp",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          }
+        ]
+      },
+      {
+        "langs": [
+          "en"
+        ],
+        "files": [
+          {
+            "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "type": "image/webp",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "type": "image/avif",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          },
+          {
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "type": "image/webp",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          }
+        ]
+      },
+      {
+        "langs": [
+          "zh-Hant"
+        ],
+        "files": [
+          {
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "type": "image/webp",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          },
+          {
+            "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "type": "image/avif",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          },
+          {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "type": "image/webp",
+            "bytes": 2029,
+            "width": 1029,
+            "height": 514
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "today": "2027-02-01",
+    "lang": "ja",
+    "country": "JP",
+    "segments": [],
+    "platform": "ios",
+    "appearance": "light",
+    "avif": false,
+    "scale": 2,
+    "display_width": 343
+  },
+  "expect": {
+    "variant": 1,
+    "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "description": "ライトの端末は見た目が dark の候補を外す",
+  "entry": {
+    "kind": "image",
+    "access": "public",
+    "prefetch": true,
+    "variants": [
+      {
+        "when": {
+          "country": [
+            "JP"
+          ]
+        },
+        "files": [
+          {
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "type": "image/avif",
+            "bytes": 1000,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "when": {
+          "appearance": "dark"
+        },
+        "files": [
+          {
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "type": "image/avif",
+            "bytes": 1000,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "files": [
+          {
+            "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "type": "image/avif",
+            "bytes": 1000,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "today": "2027-02-01",
+    "lang": "ja",
+    "country": "JP",
+    "segments": [],
+    "platform": "ios",
+    "appearance": "light",
+    "avif": true,
+    "scale": 2,
+    "display_width": 343
+  },
+  "expect": {
+    "variant": 0,
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  }
+}

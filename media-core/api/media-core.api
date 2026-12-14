@@ -1,0 +1,568 @@
+public final class com/appgrowstack/media/FileMediaCatalogStorage : com/appgrowstack/media/MediaCatalogStorage {
+	public fun <init> (Ljava/io/File;)V
+	public fun getCountry ()Ljava/lang/String;
+	public final fun getDirectory ()Ljava/io/File;
+	public fun load ()Lcom/appgrowstack/media/MediaSavedCatalog;
+	public fun save (Lcom/appgrowstack/media/MediaSavedCatalog;)V
+	public fun setCountry (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/media/InMemoryMediaCatalogStorage : com/appgrowstack/media/MediaCatalogStorage {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/media/MediaSavedCatalog;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/media/MediaSavedCatalog;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getCountry ()Ljava/lang/String;
+	public fun load ()Lcom/appgrowstack/media/MediaSavedCatalog;
+	public fun save (Lcom/appgrowstack/media/MediaSavedCatalog;)V
+	public fun setCountry (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/media/MediaAccess : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/media/MediaAccess$Companion;
+	public static final field PREMIUM Lcom/appgrowstack/media/MediaAccess;
+	public static final field PUBLIC Lcom/appgrowstack/media/MediaAccess;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/media/MediaAccess;
+	public static fun values ()[Lcom/appgrowstack/media/MediaAccess;
+}
+
+public final class com/appgrowstack/media/MediaAccess$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaAppearance : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/media/MediaAppearance$Companion;
+	public static final field DARK Lcom/appgrowstack/media/MediaAppearance;
+	public static final field LIGHT Lcom/appgrowstack/media/MediaAppearance;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/media/MediaAppearance;
+	public static fun values ()[Lcom/appgrowstack/media/MediaAppearance;
+}
+
+public final class com/appgrowstack/media/MediaAppearance$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/media/MediaAppearance;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaBundled {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaBundled;
+	public final fun name (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaCatalog {
+	public static final field Companion Lcom/appgrowstack/media/MediaCatalog$Companion;
+	public static final field SUPPORTED_SCHEMA_VERSION I
+	public fun <init> (ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun copy (ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/media/MediaCatalog;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaCatalog;ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaCatalog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getFileNames ()Ljava/util/Set;
+	public final fun getMedia ()Ljava/util/Map;
+	public final fun getProject ()Ljava/lang/String;
+	public final fun getSchemaVersion ()I
+	public final fun getStage ()Ljava/lang/String;
+	public final fun getVersion ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun urlOf (Lcom/appgrowstack/media/MediaFile;Lcom/appgrowstack/media/MediaEntry;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaCatalog$Companion {
+	public final fun decode (Ljava/lang/String;)Lcom/appgrowstack/media/MediaCatalog;
+}
+
+public abstract interface class com/appgrowstack/media/MediaCatalogFetch {
+}
+
+public final class com/appgrowstack/media/MediaCatalogFetch$Fetched : com/appgrowstack/media/MediaCatalogFetch {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/media/MediaCatalogFetch$Fetched;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaCatalogFetch$Fetched;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaCatalogFetch$Fetched;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCountry ()Ljava/lang/String;
+	public final fun getEtag ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaCatalogFetch$NotModified : com/appgrowstack/media/MediaCatalogFetch {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/media/MediaCatalogFetch$NotModified;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaCatalogFetch$NotModified;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaCatalogFetch$NotModified;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCountry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/media/MediaCatalogSource {
+	public abstract fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/media/MediaCatalogStorage {
+	public abstract fun getCountry ()Ljava/lang/String;
+	public abstract fun load ()Lcom/appgrowstack/media/MediaSavedCatalog;
+	public abstract fun save (Lcom/appgrowstack/media/MediaSavedCatalog;)V
+	public abstract fun setCountry (Ljava/lang/String;)V
+}
+
+public final class com/appgrowstack/media/MediaContext {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Lcom/appgrowstack/media/MediaAppearance;ZD)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Lcom/appgrowstack/media/MediaAppearance;ZDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun component4 ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun component5 ()Z
+	public final fun component6 ()D
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Lcom/appgrowstack/media/MediaAppearance;ZD)Lcom/appgrowstack/media/MediaContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaContext;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Lcom/appgrowstack/media/MediaAppearance;ZDILjava/lang/Object;)Lcom/appgrowstack/media/MediaContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun getAvif ()Z
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getScale ()D
+	public final fun getSegments ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaDevice {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Lcom/appgrowstack/media/MediaAppearance;ZDLjava/lang/Double;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Set;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun component7 ()Z
+	public final fun component8 ()D
+	public final fun component9 ()Ljava/lang/Double;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Lcom/appgrowstack/media/MediaAppearance;ZDLjava/lang/Double;)Lcom/appgrowstack/media/MediaDevice;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaDevice;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Lcom/appgrowstack/media/MediaAppearance;ZDLjava/lang/Double;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun getAvif ()Z
+	public final fun getCountry ()Ljava/lang/String;
+	public final fun getDisplayWidth ()Ljava/lang/Double;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getScale ()D
+	public final fun getSegments ()Ljava/util/Set;
+	public final fun getToday ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaDownloadFailure : java/lang/Exception {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public abstract interface class com/appgrowstack/media/MediaDownloader {
+	public abstract fun download (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/media/MediaEntry {
+	public static final field Companion Lcom/appgrowstack/media/MediaEntry$Companion;
+	public fun <init> (Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAccess;Ljava/lang/String;ZLjava/util/Map;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAccess;Ljava/lang/String;ZLjava/util/Map;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/media/MediaKind;
+	public final fun component2 ()Lcom/appgrowstack/media/MediaAccess;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/Map;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAccess;Ljava/lang/String;ZLjava/util/Map;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/media/MediaEntry;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaEntry;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAccess;Ljava/lang/String;ZLjava/util/Map;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccess ()Lcom/appgrowstack/media/MediaAccess;
+	public final fun getAlt ()Ljava/util/Map;
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getKind ()Lcom/appgrowstack/media/MediaKind;
+	public final fun getPoster ()Ljava/util/List;
+	public final fun getPrefetch ()Z
+	public final fun getVariants ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/media/MediaEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/media/MediaEntry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/media/MediaEntry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaFailure {
+	public static final field Companion Lcom/appgrowstack/media/MediaFailure$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/media/MediaFailureReason;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/media/MediaFailureReason;
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/media/MediaFailureReason;I)Lcom/appgrowstack/media/MediaFailure;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaFailure;Ljava/lang/String;Lcom/appgrowstack/media/MediaFailureReason;IILjava/lang/Object;)Lcom/appgrowstack/media/MediaFailure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCatalogVersion ()I
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getReason ()Lcom/appgrowstack/media/MediaFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaFailure$Companion {
+}
+
+public final class com/appgrowstack/media/MediaFailureReason : java/lang/Enum {
+	public static final field DOWNLOAD_FAILED Lcom/appgrowstack/media/MediaFailureReason;
+	public static final field HASH_MISMATCH Lcom/appgrowstack/media/MediaFailureReason;
+	public static final field KIND_MISMATCH Lcom/appgrowstack/media/MediaFailureReason;
+	public static final field NOT_ENTITLED Lcom/appgrowstack/media/MediaFailureReason;
+	public static final field NO_VARIANT Lcom/appgrowstack/media/MediaFailureReason;
+	public static final field UNKNOWN_KEY Lcom/appgrowstack/media/MediaFailureReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/media/MediaFailureReason;
+	public static fun values ()[Lcom/appgrowstack/media/MediaFailureReason;
+}
+
+public final class com/appgrowstack/media/MediaFile {
+	public static final field Companion Lcom/appgrowstack/media/MediaFile$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;)Lcom/appgrowstack/media/MediaFile;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaFile;Ljava/lang/String;Ljava/lang/String;JLjava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaFile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()J
+	public final fun getDurationMs ()Ljava/lang/Long;
+	public final fun getFileExtension ()Ljava/lang/String;
+	public final fun getFileName ()Ljava/lang/String;
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getType ()Ljava/lang/String;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/media/MediaFile$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaFile$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/media/MediaFile;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/media/MediaFile;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaFile$Companion {
+	public final fun getEXTENSIONS ()Ljava/util/Map;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaFileStore {
+	public static final field Companion Lcom/appgrowstack/media/MediaFileStore$Companion;
+	public static final field DEFAULT_LIMIT J
+	public fun <init> (Ljava/io/File;JLjava/time/Clock;)V
+	public synthetic fun <init> (Ljava/io/File;JLjava/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun file (Ljava/lang/String;)Ljava/io/File;
+	public final fun getDirectory ()Ljava/io/File;
+	public final fun getLimit ()J
+	public final fun getTotalBytes ()J
+	public final fun sweep (Ljava/util/Set;)Ljava/util/List;
+	public final fun touch (Ljava/lang/String;)V
+	public final fun write ([BLjava/lang/String;)Ljava/io/File;
+}
+
+public final class com/appgrowstack/media/MediaFileStore$Companion {
+}
+
+public final class com/appgrowstack/media/MediaHash {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaHash;
+	public final fun sha256 ([B)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaKind : java/lang/Enum {
+	public static final field AUDIO Lcom/appgrowstack/media/MediaKind;
+	public static final field Companion Lcom/appgrowstack/media/MediaKind$Companion;
+	public static final field IMAGE Lcom/appgrowstack/media/MediaKind;
+	public static final field LOTTIE Lcom/appgrowstack/media/MediaKind;
+	public static final field VIDEO Lcom/appgrowstack/media/MediaKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/media/MediaKind;
+	public static fun values ()[Lcom/appgrowstack/media/MediaKind;
+}
+
+public final class com/appgrowstack/media/MediaKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaLang {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaLang;
+	public final fun matches (Ljava/util/List;Ljava/lang/String;)Z
+}
+
+public final class com/appgrowstack/media/MediaLibrary {
+	public static final field Companion Lcom/appgrowstack/media/MediaLibrary$Companion;
+	public static final field GRANT_MARGIN_MS J
+	public fun <init> (Lcom/appgrowstack/media/MediaCatalogSource;Lcom/appgrowstack/media/MediaCatalogStorage;Lcom/appgrowstack/media/MediaFileStore;Lcom/appgrowstack/media/MediaDownloader;Lcom/appgrowstack/media/MediaPrivateUrlSource;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/media/MediaCatalogSource;Lcom/appgrowstack/media/MediaCatalogStorage;Lcom/appgrowstack/media/MediaFileStore;Lcom/appgrowstack/media/MediaDownloader;Lcom/appgrowstack/media/MediaPrivateUrlSource;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun cachedFile (Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;)Ljava/io/File;
+	public static synthetic fun cachedFile$default (Lcom/appgrowstack/media/MediaLibrary;Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)Ljava/io/File;
+	public final fun cleanUp ()Ljava/util/List;
+	public final fun device (Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;)Lcom/appgrowstack/media/MediaDevice;
+	public static synthetic fun device$default (Lcom/appgrowstack/media/MediaLibrary;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaDevice;
+	public final fun entry (Ljava/lang/String;)Lcom/appgrowstack/media/MediaEntry;
+	public final fun file (Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun file$default (Lcom/appgrowstack/media/MediaLibrary;Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getCatalog ()Lcom/appgrowstack/media/MediaCatalog;
+	public final fun getCatalogVersion ()I
+	public final fun getCountry ()Ljava/lang/String;
+	public final fun getFiles ()Lcom/appgrowstack/media/MediaFileStore;
+	public final fun pick (Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;)Lcom/appgrowstack/media/MediaPickResult;
+	public static synthetic fun pick$default (Lcom/appgrowstack/media/MediaLibrary;Ljava/lang/String;Lcom/appgrowstack/media/MediaKind;Lcom/appgrowstack/media/MediaAppearance;Ljava/lang/Double;Ljava/lang/Double;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaPickResult;
+	public final fun prefetch (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/media/MediaLibrary$Companion {
+	public final fun getCurrent ()Lcom/appgrowstack/media/MediaLibrary;
+	public final fun setCurrent (Lcom/appgrowstack/media/MediaLibrary;)V
+}
+
+public final class com/appgrowstack/media/MediaPick {
+	public fun <init> (ILcom/appgrowstack/media/MediaFile;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lcom/appgrowstack/media/MediaFile;
+	public final fun copy (ILcom/appgrowstack/media/MediaFile;)Lcom/appgrowstack/media/MediaPick;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaPick;ILcom/appgrowstack/media/MediaFile;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaPick;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lcom/appgrowstack/media/MediaFile;
+	public final fun getVariant ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/media/MediaPickResult {
+}
+
+public final class com/appgrowstack/media/MediaPickResult$Failed : com/appgrowstack/media/MediaPickResult {
+	public fun <init> (Lcom/appgrowstack/media/MediaFailureReason;)V
+	public final fun component1 ()Lcom/appgrowstack/media/MediaFailureReason;
+	public final fun copy (Lcom/appgrowstack/media/MediaFailureReason;)Lcom/appgrowstack/media/MediaPickResult$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaPickResult$Failed;Lcom/appgrowstack/media/MediaFailureReason;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaPickResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/appgrowstack/media/MediaFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaPickResult$Picked : com/appgrowstack/media/MediaPickResult {
+	public fun <init> (Lcom/appgrowstack/media/MediaPick;)V
+	public final fun component1 ()Lcom/appgrowstack/media/MediaPick;
+	public final fun copy (Lcom/appgrowstack/media/MediaPick;)Lcom/appgrowstack/media/MediaPickResult$Picked;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaPickResult$Picked;Lcom/appgrowstack/media/MediaPick;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaPickResult$Picked;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPick ()Lcom/appgrowstack/media/MediaPick;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaPicker {
+	public static final field APPEARANCE_WEIGHT I
+	public static final field COUNTRY_WEIGHT I
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaPicker;
+	public static final field LANG_WEIGHT I
+	public static final field SEGMENT_WEIGHT I
+	public final fun file (Ljava/util/List;Lcom/appgrowstack/media/MediaDevice;)Lcom/appgrowstack/media/MediaFile;
+	public final fun pick (Lcom/appgrowstack/media/MediaEntry;Lcom/appgrowstack/media/MediaDevice;)Lcom/appgrowstack/media/MediaPick;
+	public final fun variant (Ljava/util/List;Lcom/appgrowstack/media/MediaDevice;)Ljava/lang/Integer;
+}
+
+public final class com/appgrowstack/media/MediaPrivateGrant {
+	public fun <init> (Ljava/util/Map;J)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()J
+	public final fun copy (Ljava/util/Map;J)Lcom/appgrowstack/media/MediaPrivateGrant;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaPrivateGrant;Ljava/util/Map;JILjava/lang/Object;)Lcom/appgrowstack/media/MediaPrivateGrant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUntilMs ()J
+	public final fun getUrls ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/appgrowstack/media/MediaPrivateUrlError : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/media/MediaPrivateUrlError$Failed : com/appgrowstack/media/MediaPrivateUrlError {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/media/MediaPrivateUrlError$NotEntitled : com/appgrowstack/media/MediaPrivateUrlError {
+	public fun <init> ()V
+}
+
+public abstract interface class com/appgrowstack/media/MediaPrivateUrlSource {
+	public abstract fun urls (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/media/MediaResult {
+	public abstract fun getFile ()Ljava/io/File;
+}
+
+public final class com/appgrowstack/media/MediaResult$Fallback : com/appgrowstack/media/MediaResult {
+	public fun <init> (Lcom/appgrowstack/media/MediaFailureReason;)V
+	public final fun component1 ()Lcom/appgrowstack/media/MediaFailureReason;
+	public final fun copy (Lcom/appgrowstack/media/MediaFailureReason;)Lcom/appgrowstack/media/MediaResult$Fallback;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaResult$Fallback;Lcom/appgrowstack/media/MediaFailureReason;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaResult$Fallback;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getFile ()Ljava/io/File;
+	public final fun getReason ()Lcom/appgrowstack/media/MediaFailureReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaResult$Ready : com/appgrowstack/media/MediaResult {
+	public fun <init> (Ljava/io/File;)V
+	public final fun component1 ()Ljava/io/File;
+	public final fun copy (Ljava/io/File;)Lcom/appgrowstack/media/MediaResult$Ready;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaResult$Ready;Ljava/io/File;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaResult$Ready;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getFile ()Ljava/io/File;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaSavedCatalog {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/media/MediaSavedCatalog;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaSavedCatalog;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaSavedCatalog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEtag ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaSdk {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public final class com/appgrowstack/media/MediaVariant {
+	public static final field Companion Lcom/appgrowstack/media/MediaVariant$Companion;
+	public fun <init> (Lcom/appgrowstack/media/MediaWhen;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/media/MediaWhen;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/media/MediaWhen;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/media/MediaWhen;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/media/MediaVariant;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaVariant;Lcom/appgrowstack/media/MediaWhen;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaVariant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFiles ()Ljava/util/List;
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getLangs ()Ljava/util/List;
+	public final fun getUntil ()Ljava/lang/String;
+	public final fun getWhen ()Lcom/appgrowstack/media/MediaWhen;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/media/MediaVariant$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaVariant$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/media/MediaVariant;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/media/MediaVariant;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaVariant$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaWhen {
+	public static final field Companion Lcom/appgrowstack/media/MediaWhen$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/appgrowstack/media/MediaAppearance;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/appgrowstack/media/MediaAppearance;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun copy (Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/appgrowstack/media/MediaAppearance;)Lcom/appgrowstack/media/MediaWhen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/media/MediaWhen;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/appgrowstack/media/MediaAppearance;ILjava/lang/Object;)Lcom/appgrowstack/media/MediaWhen;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/appgrowstack/media/MediaAppearance;
+	public final fun getCountry ()Ljava/util/List;
+	public final fun getPlatform ()Ljava/util/List;
+	public final fun getSegment ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/appgrowstack/media/MediaWhen$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/appgrowstack/media/MediaWhen$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/appgrowstack/media/MediaWhen;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/appgrowstack/media/MediaWhen;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/MediaWhen$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/appgrowstack/media/UrlConnectionMediaDownloader : com/appgrowstack/media/MediaDownloader {
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

@@ -1,0 +1,50 @@
+{
+  "description": "端末の言語が無ければ langs のある候補を外す",
+  "entry": {
+    "kind": "image",
+    "access": "public",
+    "prefetch": true,
+    "variants": [
+      {
+        "langs": [
+          "ja"
+        ],
+        "files": [
+          {
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "files": [
+          {
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "type": "image/avif",
+            "bytes": 1686,
+            "width": 686,
+            "height": 343
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "today": "2027-02-01",
+    "lang": null,
+    "country": "JP",
+    "segments": [],
+    "platform": "ios",
+    "appearance": "light",
+    "avif": true,
+    "scale": 2,
+    "display_width": 343
+  },
+  "expect": {
+    "variant": 1,
+    "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  }
+}

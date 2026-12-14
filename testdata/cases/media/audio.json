@@ -1,0 +1,35 @@
+{
+  "description": "幅の無いファイルは最初の物",
+  "entry": {
+    "kind": "audio",
+    "access": "premium",
+    "prefetch": false,
+    "variants": [
+      {
+        "files": [
+          {
+            "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "type": "audio/mp4",
+            "bytes": 4120331,
+            "duration_ms": 1800000
+          }
+        ]
+      }
+    ]
+  },
+  "device": {
+    "today": "2027-02-01",
+    "lang": "ja",
+    "country": "JP",
+    "segments": [],
+    "platform": "ios",
+    "appearance": "light",
+    "avif": true,
+    "scale": 2,
+    "display_width": null
+  },
+  "expect": {
+    "variant": 0,
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  }
+}
