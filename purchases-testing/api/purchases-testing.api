@@ -1,0 +1,51 @@
+public final class com/appgrowstack/purchases/testing/FakeEntitlementServer : com/appgrowstack/purchases/EntitlementServer {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;Z)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAnswer ()Lcom/appgrowstack/purchases/ServerEntitlement;
+	public final fun getReachable ()Z
+	public final fun getReads ()I
+	public final fun getSent ()Ljava/util/List;
+	public fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun send (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setAnswer (Lcom/appgrowstack/purchases/ServerEntitlement;)V
+	public final fun setReachable (Z)V
+}
+
+public final class com/appgrowstack/purchases/testing/FakePurchasing : com/appgrowstack/purchases/StorePurchasing {
+	public static final field Companion Lcom/appgrowstack/purchases/testing/FakePurchasing$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lcom/appgrowstack/purchases/RestoreOutcome;Ljava/util/List;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/PurchaseFailure;)V
+	public synthetic fun <init> (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lcom/appgrowstack/purchases/RestoreOutcome;Ljava/util/List;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/PurchaseFailure;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun emit (Lcom/appgrowstack/purchases/StoreTransaction;)V
+	public final fun getOfferingFailure ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public final fun getOfferings ()Ljava/util/Map;
+	public final fun getPurchaseOutcome ()Lkotlin/jvm/functions/Function2;
+	public final fun getPurchases ()Ljava/util/List;
+	public final fun getRestoreOutcome ()Lcom/appgrowstack/purchases/RestoreOutcome;
+	public final fun getRestores ()I
+	public final fun getStoreEntitlement ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public final fun getTransactions ()Ljava/util/List;
+	public fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOfferingFailure (Lcom/appgrowstack/purchases/PurchaseFailure;)V
+	public final fun setOfferings (Ljava/util/Map;)V
+	public final fun setPurchaseOutcome (Lkotlin/jvm/functions/Function2;)V
+	public final fun setRestoreOutcome (Lcom/appgrowstack/purchases/RestoreOutcome;)V
+	public final fun setStoreEntitlement (Lcom/appgrowstack/purchases/StoreEntitlement;)V
+	public final fun setTransactions (Ljava/util/List;)V
+	public fun storeEntitlement (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transactionUpdates ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/appgrowstack/purchases/testing/FakePurchasing$Companion {
+	public final fun transaction (Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;)Lcom/appgrowstack/purchases/StoreTransaction;
+	public static synthetic fun transaction$default (Lcom/appgrowstack/purchases/testing/FakePurchasing$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/StoreTransaction;
+}
+
+public final class com/appgrowstack/purchases/testing/PurchasesTestingKt {
+	public static final fun fake (Lcom/appgrowstack/purchases/Purchasing$Companion;Lcom/appgrowstack/purchases/testing/FakePurchasing;)Lcom/appgrowstack/purchases/Purchasing;
+}
+

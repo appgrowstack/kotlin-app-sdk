@@ -1,0 +1,40 @@
+{
+  "description": "上書きを読める時は、上書きを先に返し、サーバーを読まない",
+  "now": 1800000000000,
+  "override": {
+    "kind": "premium",
+    "product_id": "app_premium_annual"
+  },
+  "override_readable": true,
+  "cache": null,
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": null,
+    "state": "none",
+    "expires_at": null,
+    "will_renew": null,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": null,
+      "will_renew": null,
+      "source": "override",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": false,
+    "writes_cache": false
+  }
+}

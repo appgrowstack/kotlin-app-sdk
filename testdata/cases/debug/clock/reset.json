@@ -1,0 +1,17 @@
+{
+  "description": "戻すと差は0",
+  "device_now": 1800000000000,
+  "offset_s": 259200,
+  "ops": [
+    {
+      "reset": true
+    }
+  ],
+  "reads_overrides": true,
+  "expect": {
+    "offset_s": 0,
+    "now": 1800000000000,
+    "event_time": 1800000000000,
+    "clock_offset_s": null
+  }
+}

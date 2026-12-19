@@ -1,0 +1,20 @@
+{
+  "description": "TestFlight はマークが無ければ読む項目だけ。上書きは出さず読まない",
+  "reason": "testflight",
+  "marks": [],
+  "expect": {
+    "build": "test",
+    "groups": {
+      "read": true,
+      "override": false,
+      "development": false
+    },
+    "reads_overrides": false,
+    "opens": {
+      "shake": true,
+      "tap": true,
+      "link": true,
+      "launch": false
+    }
+  }
+}

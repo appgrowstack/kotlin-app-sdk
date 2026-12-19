@@ -1,11 +1,489 @@
+public final class com/appgrowstack/screens/MemoryOfferWindowStorage : com/appgrowstack/screens/OfferWindowStorage {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getUnsent ()Ljava/util/Set;
+	public fun getWindows ()Ljava/util/List;
+	public fun setUnsent (Ljava/util/Set;)V
+	public fun setWindows (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/screens/MinimalPaywall {
+	public final fun getBusy ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getLegal ()Lcom/appgrowstack/screens/PaywallLegal;
+	public final fun getPlacement ()Ljava/lang/String;
+	public final fun getProducts ()Ljava/util/List;
+	public final fun purchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/screens/OfferWindow {
+	public fun <init> (Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun component4 ()Lcom/appgrowstack/screens/OfferWindowState;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun copy (Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;)Lcom/appgrowstack/screens/OfferWindow;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/OfferWindow;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/screens/OfferWindow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndsAt ()Ljava/time/Instant;
+	public final fun getOfferId ()Ljava/lang/String;
+	public final fun getStartedAt ()Ljava/time/Instant;
+	public final fun getState ()Lcom/appgrowstack/screens/OfferWindowState;
+	public final fun getUsedAt ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/OfferWindowPurchase {
+	public static final field Companion Lcom/appgrowstack/screens/OfferWindowPurchase$Companion;
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchaseStore;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/OfferWindowPurchase;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/OfferWindowPurchase;Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/OfferWindowPurchase;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getStore ()Lcom/appgrowstack/purchases/PurchaseStore;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/OfferWindowPurchase$Companion {
+	public final fun of (Lcom/appgrowstack/purchases/StoreTransaction;)Lcom/appgrowstack/screens/OfferWindowPurchase;
+}
+
+public final class com/appgrowstack/screens/OfferWindowRules {
+	public static final field INSTANCE Lcom/appgrowstack/screens/OfferWindowRules;
+	public final fun getMAX_CLOCK_AHEAD ()Ljava/time/Duration;
+	public final fun matches (Lcom/appgrowstack/screens/OfferWindowPurchase;Ljava/util/List;)Z
+	public final fun merge (Lcom/appgrowstack/screens/OfferWindow;Lcom/appgrowstack/screens/OfferWindow;Ljava/time/Instant;)Lcom/appgrowstack/screens/OfferWindow;
+	public final fun start (Lcom/appgrowstack/screens/OfferWindow;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;I)Lcom/appgrowstack/screens/OfferWindow;
+	public final fun state (Lcom/appgrowstack/screens/OfferWindow;Ljava/time/Instant;)Lcom/appgrowstack/screens/OfferWindowState;
+	public final fun use (Lcom/appgrowstack/screens/OfferWindow;Ljava/util/List;Lcom/appgrowstack/screens/OfferWindowPurchase;Ljava/time/Instant;)Lcom/appgrowstack/screens/OfferWindow;
+}
+
+public abstract interface class com/appgrowstack/screens/OfferWindowServer {
+	public abstract fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun list (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun start (Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun use (Ljava/lang/String;Lcom/appgrowstack/screens/OfferWindowPurchase;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/screens/OfferWindowState : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/screens/OfferWindowState$Companion;
+	public static final field EXPIRED Lcom/appgrowstack/screens/OfferWindowState;
+	public static final field OPEN Lcom/appgrowstack/screens/OfferWindowState;
+	public static final field USED Lcom/appgrowstack/screens/OfferWindowState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/OfferWindowState;
+	public static fun values ()[Lcom/appgrowstack/screens/OfferWindowState;
+}
+
+public final class com/appgrowstack/screens/OfferWindowState$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/OfferWindowState;
+}
+
+public abstract interface class com/appgrowstack/screens/OfferWindowStorage {
+	public abstract fun getUnsent ()Ljava/util/Set;
+	public abstract fun getWindows ()Ljava/util/List;
+	public abstract fun setUnsent (Ljava/util/Set;)V
+	public abstract fun setWindows (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/screens/OfferWindows {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/screens/OfferWindowStorage;Lcom/appgrowstack/screens/OfferWindowServer;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/OfferWindowStorage;Lcom/appgrowstack/screens/OfferWindowServer;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun forget (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAll ()Ljava/util/List;
+	public final fun getUnsent ()Ljava/util/Set;
+	public final fun getUpdates ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun offer (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallOffer;
+	public final fun open (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun purchased (Lcom/appgrowstack/purchases/StoreTransaction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun screenOffer (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenOffer;
+	public final fun state (Ljava/lang/String;)Lcom/appgrowstack/screens/OfferWindowState;
+	public final fun states ()Ljava/util/Map;
+	public final fun sync (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun window (Ljava/lang/String;)Lcom/appgrowstack/screens/OfferWindow;
+}
+
+public final class com/appgrowstack/screens/Paywall {
+	public static final field Companion Lcom/appgrowstack/screens/Paywall$Companion;
+	public static final field MAX_TRACES I
+	public static final field VIA_BANNER Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/purchases/EntitlementResolver;Lcom/appgrowstack/screens/OfferWindows;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/screens/PaywallBundled;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/time/Clock;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/purchases/EntitlementResolver;Lcom/appgrowstack/screens/OfferWindows;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/screens/PaywallBundled;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/time/Clock;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getEntitlements ()Lcom/appgrowstack/purchases/EntitlementResolver;
+	public final fun getMinimal ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getOfferWindows ()Lcom/appgrowstack/screens/OfferWindows;
+	public final fun getScreens ()Lcom/appgrowstack/screens/RemoteScreens;
+	public final fun getTraces ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun present (Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun present$default (Lcom/appgrowstack/screens/Paywall;Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun presentUnconditionally (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenDecision$Show;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun presentationResult (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun register (Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/jvm/functions/Function0;)Lkotlinx/coroutines/Job;
+	public static synthetic fun register$default (Lcom/appgrowstack/screens/Paywall;Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
+	public final fun reportClosed (Lcom/appgrowstack/screens/ScreenPaywallClose;)V
+}
+
+public final class com/appgrowstack/screens/Paywall$Companion {
+	public final fun valuesOf (Lcom/appgrowstack/screens/ScreenDecision$Show;)Lcom/appgrowstack/screens/PaywallValues;
+}
+
+public abstract interface class com/appgrowstack/screens/PaywallBundled {
+	public abstract fun decision (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/screens/PaywallCloseButton : java/lang/Enum {
+	public static final field ALWAYS Lcom/appgrowstack/screens/PaywallCloseButton;
+	public static final field Companion Lcom/appgrowstack/screens/PaywallCloseButton$Companion;
+	public static final field IF_FOLLOW_UP Lcom/appgrowstack/screens/PaywallCloseButton;
+	public static final field NEVER Lcom/appgrowstack/screens/PaywallCloseButton;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallCloseButton;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallCloseButton;
+}
+
+public final class com/appgrowstack/screens/PaywallCloseButton$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallCloseButton;
+}
+
+public final class com/appgrowstack/screens/PaywallFollowUp : java/lang/Enum {
+	public static final field AFTER_CLOSE Lcom/appgrowstack/screens/PaywallFollowUp;
+	public static final field NONE Lcom/appgrowstack/screens/PaywallFollowUp;
+	public static final field OVER_ORIGINAL Lcom/appgrowstack/screens/PaywallFollowUp;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallFollowUp;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallFollowUp;
+}
+
+public final class com/appgrowstack/screens/PaywallFollowUpResult : java/lang/Enum {
+	public static final field CLOSED Lcom/appgrowstack/screens/PaywallFollowUpResult;
+	public static final field PURCHASED Lcom/appgrowstack/screens/PaywallFollowUpResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallFollowUpResult;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallFollowUpResult;
+}
+
+public final class com/appgrowstack/screens/PaywallGate : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/screens/PaywallGate$Companion;
+	public static final field NONE Lcom/appgrowstack/screens/PaywallGate;
+	public static final field PURCHASE Lcom/appgrowstack/screens/PaywallGate;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallGate;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallGate;
+}
+
+public final class com/appgrowstack/screens/PaywallGate$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallGate;
+}
+
+public final class com/appgrowstack/screens/PaywallGateDecision {
+	public fun <init> (Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallFollowUp;ZZLcom/appgrowstack/screens/PaywallOutcomeKind;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/PaywallShown;
+	public final fun component2 ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun component3 ()Ljava/lang/Boolean;
+	public final fun component4 ()Ljava/lang/Boolean;
+	public final fun component5 ()Lcom/appgrowstack/screens/PaywallFollowUp;
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun copy (Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallFollowUp;ZZLcom/appgrowstack/screens/PaywallOutcomeKind;)Lcom/appgrowstack/screens/PaywallGateDecision;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallGateDecision;Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallFollowUp;ZZLcom/appgrowstack/screens/PaywallOutcomeKind;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallGateDecision;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackCloses ()Ljava/lang/Boolean;
+	public final fun getBackToOriginal ()Z
+	public final fun getCloseButtonShown ()Ljava/lang/Boolean;
+	public final fun getFeatureCalled ()Z
+	public final fun getFollowUp ()Lcom/appgrowstack/screens/PaywallFollowUp;
+	public final fun getGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun getOutcome ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun getShown ()Lcom/appgrowstack/screens/PaywallShown;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallGateInput {
+	public fun <init> (ZLcom/appgrowstack/screens/PaywallPlacement;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/PaywallValues;ZLcom/appgrowstack/screens/PaywallShownResult;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/appgrowstack/screens/PaywallPlacement;
+	public final fun component3 ()Lcom/appgrowstack/screens/PaywallValues;
+	public final fun component4 ()Lcom/appgrowstack/screens/PaywallValues;
+	public final fun component5 ()Z
+	public final fun component6 ()Lcom/appgrowstack/screens/PaywallShownResult;
+	public final fun copy (ZLcom/appgrowstack/screens/PaywallPlacement;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/PaywallValues;ZLcom/appgrowstack/screens/PaywallShownResult;)Lcom/appgrowstack/screens/PaywallGateInput;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallGateInput;ZLcom/appgrowstack/screens/PaywallPlacement;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/PaywallValues;ZLcom/appgrowstack/screens/PaywallShownResult;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallGateInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBundled ()Lcom/appgrowstack/screens/PaywallValues;
+	public final fun getCampaign ()Lcom/appgrowstack/screens/PaywallValues;
+	public final fun getEntitled ()Z
+	public final fun getFollowUp ()Z
+	public final fun getPlacement ()Lcom/appgrowstack/screens/PaywallPlacement;
+	public final fun getResult ()Lcom/appgrowstack/screens/PaywallShownResult;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallLegal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallLegal;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallLegal;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallLegal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPrivacy ()Ljava/lang/String;
+	public final fun getTerms ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOffer {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallOffer;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getOffering ()Ljava/lang/String;
+	public final fun getStoreOfferAndroid ()Ljava/lang/String;
+	public final fun getStoreOfferIos ()Ljava/lang/String;
+	public final fun getWindowMinutes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/screens/PaywallOutcome {
+	public abstract fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcome$Closed : com/appgrowstack/screens/PaywallOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/screens/PaywallOutcome$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcome$Entitled : com/appgrowstack/screens/PaywallOutcome {
+	public fun <init> (Lcom/appgrowstack/purchases/EntitlementSource;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public final fun copy (Lcom/appgrowstack/purchases/EntitlementSource;)Lcom/appgrowstack/screens/PaywallOutcome$Entitled;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallOutcome$Entitled;Lcom/appgrowstack/purchases/EntitlementSource;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallOutcome$Entitled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun getSource ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcome$Purchased : com/appgrowstack/screens/PaywallOutcome {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallOutcome$Purchased;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallOutcome$Purchased;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallOutcome$Purchased;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcome$Restored : com/appgrowstack/screens/PaywallOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/screens/PaywallOutcome$Restored;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcome$Skipped : com/appgrowstack/screens/PaywallOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/screens/PaywallOutcome$Skipped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKind ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallOutcomeKind : java/lang/Enum {
+	public static final field CLOSED Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static final field ENTITLED Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static final field PURCHASED Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static final field RESTORED Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static final field SKIPPED Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallOutcomeKind;
+}
+
+public final class com/appgrowstack/screens/PaywallPlacement {
+	public static final field Companion Lcom/appgrowstack/screens/PaywallPlacement$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;Z)Lcom/appgrowstack/screens/PaywallPlacement;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallPlacement;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;ZILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallPlacement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFallbackGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun getForEntitled ()Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallPlacement$Companion {
+	public final fun getFOR_ENTITLED ()Ljava/util/Set;
+}
+
+public final class com/appgrowstack/screens/PaywallPreview {
+	public fun <init> (Lcom/appgrowstack/screens/PaywallShown;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/PaywallShown;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun component4 ()Ljava/lang/Boolean;
+	public final fun copy (Lcom/appgrowstack/screens/PaywallShown;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;)Lcom/appgrowstack/screens/PaywallPreview;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallPreview;Lcom/appgrowstack/screens/PaywallShown;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallPreview;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCampaign ()Ljava/lang/String;
+	public final fun getCloseButtonShown ()Ljava/lang/Boolean;
+	public final fun getGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun getShown ()Lcom/appgrowstack/screens/PaywallShown;
+	public final fun getShows ()Z
+	public fun hashCode ()I
+	public final fun isHard ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallRules {
+	public static final field INSTANCE Lcom/appgrowstack/screens/PaywallRules;
+	public final fun closeShown (Lcom/appgrowstack/screens/PaywallCloseButton;Z)Z
+	public final fun gate (Lcom/appgrowstack/screens/PaywallGateInput;)Lcom/appgrowstack/screens/PaywallGateDecision;
+	public final fun shown (Lcom/appgrowstack/screens/PaywallGateInput;)Lkotlin/Pair;
+}
+
+public final class com/appgrowstack/screens/PaywallShown : java/lang/Enum {
+	public static final field BUNDLED Lcom/appgrowstack/screens/PaywallShown;
+	public static final field CAMPAIGN Lcom/appgrowstack/screens/PaywallShown;
+	public static final field MINIMAL Lcom/appgrowstack/screens/PaywallShown;
+	public static final field NOTHING Lcom/appgrowstack/screens/PaywallShown;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallShown;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallShown;
+}
+
+public final class com/appgrowstack/screens/PaywallShownKind : java/lang/Enum {
+	public static final field CLOSED Lcom/appgrowstack/screens/PaywallShownKind;
+	public static final field ENTITLED_WHILE_SHOWN Lcom/appgrowstack/screens/PaywallShownKind;
+	public static final field PURCHASED Lcom/appgrowstack/screens/PaywallShownKind;
+	public static final field RESTORED Lcom/appgrowstack/screens/PaywallShownKind;
+	public static final field SCREEN_FAILED Lcom/appgrowstack/screens/PaywallShownKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallShownKind;
+	public static fun values ()[Lcom/appgrowstack/screens/PaywallShownKind;
+}
+
+public final class com/appgrowstack/screens/PaywallShownResult {
+	public fun <init> (Lcom/appgrowstack/screens/PaywallShownKind;Lcom/appgrowstack/screens/PaywallFollowUpResult;Lcom/appgrowstack/screens/PaywallShownKind;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/PaywallShownKind;Lcom/appgrowstack/screens/PaywallFollowUpResult;Lcom/appgrowstack/screens/PaywallShownKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/PaywallShownKind;
+	public final fun component2 ()Lcom/appgrowstack/screens/PaywallFollowUpResult;
+	public final fun component3 ()Lcom/appgrowstack/screens/PaywallShownKind;
+	public final fun copy (Lcom/appgrowstack/screens/PaywallShownKind;Lcom/appgrowstack/screens/PaywallFollowUpResult;Lcom/appgrowstack/screens/PaywallShownKind;)Lcom/appgrowstack/screens/PaywallShownResult;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallShownResult;Lcom/appgrowstack/screens/PaywallShownKind;Lcom/appgrowstack/screens/PaywallFollowUpResult;Lcom/appgrowstack/screens/PaywallShownKind;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallShownResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFollowUp ()Lcom/appgrowstack/screens/PaywallFollowUpResult;
+	public final fun getKind ()Lcom/appgrowstack/screens/PaywallShownKind;
+	public final fun getMinimal ()Lcom/appgrowstack/screens/PaywallShownKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallTrace {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallOutcomeKind;ZLjava/time/Instant;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/screens/PaywallShown;
+	public final fun component4 ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun component5 ()Ljava/lang/Boolean;
+	public final fun component6 ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/time/Instant;
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallOutcomeKind;ZLjava/time/Instant;J)Lcom/appgrowstack/screens/PaywallTrace;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallTrace;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/screens/PaywallShown;Lcom/appgrowstack/screens/PaywallGate;Ljava/lang/Boolean;Lcom/appgrowstack/screens/PaywallOutcomeKind;ZLjava/time/Instant;JILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallTrace;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Ljava/time/Instant;
+	public final fun getCampaign ()Ljava/lang/String;
+	public final fun getCloseButtonShown ()Ljava/lang/Boolean;
+	public final fun getFeatureCalled ()Z
+	public final fun getGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun getMs ()J
+	public final fun getOutcome ()Lcom/appgrowstack/screens/PaywallOutcomeKind;
+	public final fun getPlacement ()Ljava/lang/String;
+	public final fun getShown ()Lcom/appgrowstack/screens/PaywallShown;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallValues {
+	public static final field Companion Lcom/appgrowstack/screens/PaywallValues$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/screens/PaywallGate;Lcom/appgrowstack/screens/PaywallCloseButton;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/PaywallGate;Lcom/appgrowstack/screens/PaywallCloseButton;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun component2 ()Lcom/appgrowstack/screens/PaywallCloseButton;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/screens/PaywallGate;Lcom/appgrowstack/screens/PaywallCloseButton;Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallValues;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/PaywallGate;Lcom/appgrowstack/screens/PaywallCloseButton;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/PaywallValues;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloseButton ()Lcom/appgrowstack/screens/PaywallCloseButton;
+	public final fun getGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public final fun getOffering ()Ljava/lang/String;
+	public final fun getResolvedCloseButton ()Lcom/appgrowstack/screens/PaywallCloseButton;
+	public final fun getResolvedGate ()Lcom/appgrowstack/screens/PaywallGate;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/PaywallValues$Companion {
+	public final fun getMINIMAL ()Lcom/appgrowstack/screens/PaywallValues;
+}
+
 public final class com/appgrowstack/screens/RemoteScreens {
 	public static final field Companion Lcom/appgrowstack/screens/RemoteScreens$Companion;
 	public static final field NOT_READY_WAIT_MILLIS J
 	public static final field ON_EVENT Ljava/lang/String;
-	public fun <init> (Lcom/appgrowstack/screens/ScreenDecider;Ljava/util/List;Lcom/appgrowstack/screens/ScreenBundleStore;Lcom/appgrowstack/screens/ScreenStore;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/screens/ScreenBundleSource;)V
-	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenDecider;Ljava/util/List;Lcom/appgrowstack/screens/ScreenBundleStore;Lcom/appgrowstack/screens/ScreenStore;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/screens/ScreenBundleSource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/screens/ScreenDecider;Ljava/util/List;Lcom/appgrowstack/screens/ScreenBundleStore;Lcom/appgrowstack/screens/ScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/screens/ScreenBundleSource;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenDecider;Ljava/util/List;Lcom/appgrowstack/screens/ScreenBundleStore;Lcom/appgrowstack/screens/ScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/screens/ScreenBundleSource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun awaitReady (Lcom/appgrowstack/screens/ScreenPresentation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun closeCorner (Lcom/appgrowstack/screens/ScreenPlan;)Lcom/appgrowstack/screens/ScreenClose$Corner;
+	public final fun decision (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun decision$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun declined (Lcom/appgrowstack/screens/ScreenPaywallClose;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun dismiss (Lcom/appgrowstack/screens/ScreenShowing;)V
 	public final fun dropHeld ()V
 	public final fun dropStale (Ljava/util/Set;)V
 	public final fun fallback (Lcom/appgrowstack/screens/ScreenPlan;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -16,20 +494,27 @@ public final class com/appgrowstack/screens/RemoteScreens {
 	public final fun getOnAction ()Lkotlin/jvm/functions/Function3;
 	public final fun getPlacements ()Ljava/util/Map;
 	public final fun getPresenting ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getPurchases ()Lcom/appgrowstack/screens/ScreenPurchases;
+	public final fun getStack ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getSurfaces ()Lkotlin/jvm/functions/Function1;
 	public final fun load (Lcom/appgrowstack/screens/ScreenPlan;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun open (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun open$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun paywallClosed (Lcom/appgrowstack/screens/ScreenPaywallClose;Ljava/util/Map;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun paywallClosed$default (Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/screens/ScreenPaywallClose;Ljava/util/Map;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun peekDecision (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun peekDecision$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun register (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun register$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun registerAfter (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun registerAfter$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Lkotlin/time/TimeMark;Ljava/lang/Long;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun reopen (Lcom/appgrowstack/screens/ScreenShowing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun session (Lcom/appgrowstack/screens/ScreenPlan;)Lcom/appgrowstack/screens/ScreenSession;
 	public final fun setSurfaces (Lkotlin/jvm/functions/Function1;)V
 	public final fun sheetStarted (Lcom/appgrowstack/screens/ScreenPresentation;)V
 	public final fun sheetUp (Lcom/appgrowstack/screens/ScreenPresentation;)V
+	public final fun show (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/util/Map;Lcom/appgrowstack/screens/ScreenOffer;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun show$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/util/Map;Lcom/appgrowstack/screens/ScreenOffer;Ljava/lang/String;ZZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun step (Lcom/appgrowstack/screens/ScreenSession;Lcom/appgrowstack/screens/ScreenInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun visible (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)V
 	public static synthetic fun visible$default (Lcom/appgrowstack/screens/RemoteScreens;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)V
@@ -107,9 +592,9 @@ public final class com/appgrowstack/screens/ScreenBundleOpen$Ready : com/appgrow
 }
 
 public final class com/appgrowstack/screens/ScreenBundleRef {
-	public static final field APP Ljava/lang/String;
 	public static final field Companion Lcom/appgrowstack/screens/ScreenBundleRef$Companion;
 	public static final field DISMISS_AFTER_SECONDS I
+	public static final field SKIP Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/screens/ScreenPresentationStyle;Lcom/appgrowstack/screens/ScreenClose;I)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/screens/ScreenPresentationStyle;Lcom/appgrowstack/screens/ScreenClose;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -226,6 +711,7 @@ public abstract interface class com/appgrowstack/screens/ScreenDecider {
 	public abstract fun decide (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun declined (Lcom/appgrowstack/screens/ScreenDeclineSignal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getDeclines ()I
+	public fun peek (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -237,6 +723,7 @@ public final class com/appgrowstack/screens/ScreenDecider$DefaultImpls {
 	public static fun decide (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun declined (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDeclineSignal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun getDeclines (Lcom/appgrowstack/screens/ScreenDecider;)I
+	public static fun peek (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun peek (Lcom/appgrowstack/screens/ScreenDecider;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun presented (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun shown (Lcom/appgrowstack/screens/ScreenDecider;Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -246,21 +733,31 @@ public abstract interface class com/appgrowstack/screens/ScreenDecision {
 }
 
 public final class com/appgrowstack/screens/ScreenDecision$Show : com/appgrowstack/screens/ScreenDecision {
-	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOption;Lcom/appgrowstack/screens/ScreenFlowStep;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOption;Lcom/appgrowstack/screens/ScreenFlowStep;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/Map;
+	public final fun component11 ()Lcom/appgrowstack/purchases/PurchaseOption;
+	public final fun component12 ()Lcom/appgrowstack/screens/ScreenFlowStep;
 	public final fun component2 ()Lcom/appgrowstack/screens/ScreenBundleRef;
 	public final fun component3 ()Ljava/util/Map;
 	public final fun component4 ()I
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6 ()Ljava/lang/String;
 	public final fun component7 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/screens/ScreenDecision$Show;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public final fun component8 ()Lcom/appgrowstack/screens/PaywallValues;
+	public final fun component9 ()Lcom/appgrowstack/screens/ScreenFlow;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOption;Lcom/appgrowstack/screens/ScreenFlowStep;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/util/Map;ILjava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/PaywallValues;Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOption;Lcom/appgrowstack/screens/ScreenFlowStep;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenDecision$Show;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCampaign ()Ljava/lang/String;
+	public final fun getFlow ()Lcom/appgrowstack/screens/ScreenFlow;
+	public final fun getFlowScreens ()Ljava/util/Map;
+	public final fun getFlowStep ()Lcom/appgrowstack/screens/ScreenFlowStep;
 	public final fun getOffering ()Ljava/lang/String;
+	public final fun getOption ()Lcom/appgrowstack/purchases/PurchaseOption;
 	public final fun getParams ()Ljava/util/List;
+	public final fun getPaywall ()Lcom/appgrowstack/screens/PaywallValues;
 	public final fun getPriceTier ()Ljava/lang/String;
 	public final fun getScreen ()Lcom/appgrowstack/screens/ScreenBundleRef;
 	public final fun getScreens ()Ljava/util/Map;
@@ -373,6 +870,26 @@ public final class com/appgrowstack/screens/ScreenEffect$Haptic : com/appgrowsta
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/screens/ScreenEffect$Next : com/appgrowstack/screens/ScreenEffect {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenEffect$Next;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenEffect$Next;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenEffect$Next;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenEffect$OpenOffer : com/appgrowstack/screens/ScreenEffect {
+	public static final field INSTANCE Lcom/appgrowstack/screens/ScreenEffect$OpenOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/screens/ScreenEffect$OpenUrl : com/appgrowstack/screens/ScreenEffect {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -459,6 +976,183 @@ public final class com/appgrowstack/screens/ScreenFallbackReason : java/lang/Enu
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFallbackReason;
 	public static fun values ()[Lcom/appgrowstack/screens/ScreenFallbackReason;
+}
+
+public final class com/appgrowstack/screens/ScreenFlow {
+	public static final field Companion Lcom/appgrowstack/screens/ScreenFlow$Companion;
+	public static final field END Ljava/lang/String;
+	public static final field MAX_STEPS I
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/screens/ScreenFlow;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlow;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStart ()Ljava/lang/String;
+	public final fun getSteps ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlow$Companion {
+}
+
+public final class com/appgrowstack/screens/ScreenFlow$Step {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/screens/ScreenFlow$Step;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlow$Step;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlow$Step;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNext ()Ljava/util/Map;
+	public final fun getOffer ()Ljava/lang/String;
+	public final fun getOffering ()Ljava/lang/String;
+	public final fun getScreen ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/screens/ScreenFlowInput {
+}
+
+public final class com/appgrowstack/screens/ScreenFlowInput$Bridge : com/appgrowstack/screens/ScreenFlowInput {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowInput$Bridge;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowInput$Bridge;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowInput$Bridge;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowInput$Sdk : com/appgrowstack/screens/ScreenFlowInput {
+	public fun <init> (Lcom/appgrowstack/screens/ScreenFlowResult;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/ScreenFlowResult;
+	public final fun copy (Lcom/appgrowstack/screens/ScreenFlowResult;)Lcom/appgrowstack/screens/ScreenFlowInput$Sdk;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowInput$Sdk;Lcom/appgrowstack/screens/ScreenFlowResult;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowInput$Sdk;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResult ()Lcom/appgrowstack/screens/ScreenFlowResult;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowMove {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowPresentation;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowOutcome;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Lcom/appgrowstack/screens/ScreenFlowOutcome;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowPresentation;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowOutcome;)Lcom/appgrowstack/screens/ScreenFlowMove;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowMove;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowPresentation;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowOutcome;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowMove;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Ljava/lang/String;
+	public final fun getOutcome ()Lcom/appgrowstack/screens/ScreenFlowOutcome;
+	public final fun getPresentation ()Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public final fun getSkipped ()Ljava/util/List;
+	public final fun getStack ()Ljava/util/List;
+	public final fun getTo ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowOffer {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Lcom/appgrowstack/screens/ScreenFlowOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowOffer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getOffering ()Ljava/lang/String;
+	public final fun getWindowMinutes ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowOutcome : java/lang/Enum {
+	public static final field CLOSED Lcom/appgrowstack/screens/ScreenFlowOutcome;
+	public static final field PURCHASED Lcom/appgrowstack/screens/ScreenFlowOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowOutcome;
+	public static fun values ()[Lcom/appgrowstack/screens/ScreenFlowOutcome;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowPresentation : java/lang/Enum {
+	public static final field CLOSE Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public static final field OVERLAY Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public static final field POP Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public static final field REPLACE Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowPresentation;
+	public static fun values ()[Lcom/appgrowstack/screens/ScreenFlowPresentation;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowProblem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowProblem;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowProblem;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowProblem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCheck ()Ljava/lang/String;
+	public final fun getStep ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowResult : java/lang/Enum {
+	public static final field CLOSE Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static final field Companion Lcom/appgrowstack/screens/ScreenFlowResult$Companion;
+	public static final field EXPIRED Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static final field FAILED Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static final field PURCHASED Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static final field RESTORED Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowResult;
+	public static fun values ()[Lcom/appgrowstack/screens/ScreenFlowResult;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowResult$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenFlowResult;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowRules {
+	public static final field INSTANCE Lcom/appgrowstack/screens/ScreenFlowRules;
+	public static final field UNKNOWN_STEP Ljava/lang/String;
+	public final fun check (Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+	public final fun step (Lcom/appgrowstack/screens/ScreenFlow;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenFlowInput;)Lcom/appgrowstack/screens/ScreenFlowMove;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowStep {
+	public static final field Companion Lcom/appgrowstack/screens/ScreenFlowStep$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Z)V
+	public synthetic fun <init> (Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/Set;Z)Lcom/appgrowstack/screens/ScreenFlowStep;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenFlowStep;Ljava/util/Set;ZILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenFlowStep;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNext ()Ljava/util/Set;
+	public final fun getOfferBanner ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenFlowStep$Companion {
+	public final fun getNAME ()Lkotlin/text/Regex;
+	public final fun getRESERVED ()Ljava/util/Set;
 }
 
 public final class com/appgrowstack/screens/ScreenHeight {
@@ -638,15 +1332,20 @@ public final class com/appgrowstack/screens/ScreenInput$Tick : com/appgrowstack/
 }
 
 public final class com/appgrowstack/screens/ScreenInput$Update : com/appgrowstack/screens/ScreenInput {
-	public fun <init> (JLjava/util/Map;Ljava/util/List;)V
+	public fun <init> (JLjava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;Z)V
+	public synthetic fun <init> (JLjava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/util/Map;
 	public final fun component3 ()Ljava/util/List;
-	public final fun copy (JLjava/util/Map;Ljava/util/List;)Lcom/appgrowstack/screens/ScreenInput$Update;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenInput$Update;JLjava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenInput$Update;
+	public final fun component4 ()Lcom/appgrowstack/screens/ScreenOffer;
+	public final fun component5 ()Z
+	public final fun copy (JLjava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;Z)Lcom/appgrowstack/screens/ScreenInput$Update;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenInput$Update;JLjava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;ZILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenInput$Update;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getAtMs ()J
+	public final fun getClosable ()Z
 	public final fun getFacts ()Ljava/util/Map;
+	public final fun getOffer ()Lcom/appgrowstack/screens/ScreenOffer;
 	public final fun getProducts ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -654,9 +1353,6 @@ public final class com/appgrowstack/screens/ScreenInput$Update : com/appgrowstac
 
 public final class com/appgrowstack/screens/ScreenIntroOffer {
 	public static final field Companion Lcom/appgrowstack/screens/ScreenIntroOffer$Companion;
-	public static final field FREE_TRIAL Ljava/lang/String;
-	public static final field PAY_AS_YOU_GO Ljava/lang/String;
-	public static final field PAY_UP_FRONT Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
@@ -679,7 +1375,7 @@ public final class com/appgrowstack/screens/ScreenIntroOffer {
 }
 
 public final class com/appgrowstack/screens/ScreenIntroOffer$Companion {
-	public final fun fromPricingPhases (Ljava/util/List;)Lcom/appgrowstack/screens/ScreenIntroOffer;
+	public final fun of (Lcom/appgrowstack/purchases/PurchaseIntroOffer;)Lcom/appgrowstack/screens/ScreenIntroOffer;
 }
 
 public final class com/appgrowstack/screens/ScreenKind : java/lang/Enum {
@@ -700,6 +1396,27 @@ public final class com/appgrowstack/screens/ScreenKind : java/lang/Enum {
 
 public final class com/appgrowstack/screens/ScreenKind$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenKind;
+}
+
+public final class com/appgrowstack/screens/ScreenOffer {
+	public static final field Companion Lcom/appgrowstack/screens/ScreenOffer$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/screens/OfferWindowState;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;)Lcom/appgrowstack/screens/ScreenOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenOffer;Ljava/lang/String;Lcom/appgrowstack/screens/OfferWindowState;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndsAt ()Ljava/time/Instant;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getState ()Lcom/appgrowstack/screens/OfferWindowState;
+	public fun hashCode ()I
+	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenOffer$Companion {
+	public final fun of (Lkotlinx/serialization/json/JsonObject;)Lcom/appgrowstack/screens/ScreenOffer;
 }
 
 public abstract interface class com/appgrowstack/screens/ScreenOpen {
@@ -907,10 +1624,12 @@ public final class com/appgrowstack/screens/ScreenPlacement {
 }
 
 public final class com/appgrowstack/screens/ScreenPlan {
-	public fun <init> (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;)V
-	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOffer;Z)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOffer;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/screens/ScreenPlacement;
 	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Lcom/appgrowstack/screens/ScreenOffer;
+	public final fun component12 ()Z
 	public final fun component2 ()Lcom/appgrowstack/screens/ScreenDecision$Show;
 	public final fun component3 ()Lcom/appgrowstack/screens/ScreenBundleRef;
 	public final fun component4 ()Ljava/io/File;
@@ -919,12 +1638,14 @@ public final class com/appgrowstack/screens/ScreenPlan {
 	public final fun component7 ()J
 	public final fun component8 ()J
 	public final fun component9 ()Ljava/util/Set;
-	public final fun copy (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenPlan;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPlan;Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPlan;
+	public final fun copy (Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOffer;Z)Lcom/appgrowstack/screens/ScreenPlan;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPlan;Lcom/appgrowstack/screens/ScreenPlacement;Lcom/appgrowstack/screens/ScreenDecision$Show;Lcom/appgrowstack/screens/ScreenBundleRef;Ljava/io/File;Lkotlinx/coroutines/Deferred;Ljava/util/Map;JJLjava/util/Set;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOffer;ZILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPlan;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClosable ()Z
 	public final fun getDecision ()Lcom/appgrowstack/screens/ScreenDecision$Show;
 	public final fun getFacts ()Ljava/util/Map;
 	public final fun getFile ()Ljava/io/File;
+	public final fun getOffer ()Lcom/appgrowstack/screens/ScreenOffer;
 	public final fun getPlacement ()Lcom/appgrowstack/screens/ScreenPlacement;
 	public final fun getPreparedAtMs ()J
 	public final fun getProducts ()Lkotlinx/coroutines/Deferred;
@@ -937,6 +1658,7 @@ public final class com/appgrowstack/screens/ScreenPlan {
 }
 
 public final class com/appgrowstack/screens/ScreenPresentation {
+	public final fun getClosable ()Z
 	public final fun getPlan ()Lcom/appgrowstack/screens/ScreenPlan;
 	public final fun getRun ()Lcom/appgrowstack/screens/ScreenRun;
 }
@@ -986,32 +1708,6 @@ public final class com/appgrowstack/screens/ScreenPresented {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/appgrowstack/screens/ScreenPricingPhase {
-	public static final field Companion Lcom/appgrowstack/screens/ScreenPricingPhase$Companion;
-	public static final field FINITE_RECURRING I
-	public static final field INFINITE_RECURRING I
-	public static final field NON_RECURRING I
-	public fun <init> (Ljava/lang/String;JLjava/lang/String;II)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()J
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()I
-	public final fun component5 ()I
-	public final fun copy (Ljava/lang/String;JLjava/lang/String;II)Lcom/appgrowstack/screens/ScreenPricingPhase;
-	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenPricingPhase;Ljava/lang/String;JLjava/lang/String;IIILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenPricingPhase;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBillingCycleCount ()I
-	public final fun getBillingPeriod ()Ljava/lang/String;
-	public final fun getFormattedPrice ()Ljava/lang/String;
-	public final fun getPriceAmountMicros ()J
-	public final fun getRecurrenceMode ()I
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/appgrowstack/screens/ScreenPricingPhase$Companion {
-}
-
 public final class com/appgrowstack/screens/ScreenProduct {
 	public static final field Companion Lcom/appgrowstack/screens/ScreenProduct$Companion;
 	public static final field PASS Ljava/lang/String;
@@ -1052,19 +1748,30 @@ public final class com/appgrowstack/screens/ScreenProduct {
 }
 
 public final class com/appgrowstack/screens/ScreenProduct$Companion {
+	public final fun of (Lcom/appgrowstack/purchases/PurchasePackage;Ljava/util/Locale;)Lcom/appgrowstack/screens/ScreenProduct;
+	public static synthetic fun of$default (Lcom/appgrowstack/screens/ScreenProduct$Companion;Lcom/appgrowstack/purchases/PurchasePackage;Ljava/util/Locale;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenProduct;
 	public final fun pricePerDay (JLjava/lang/String;ILjava/util/Locale;)Ljava/lang/String;
 	public static synthetic fun pricePerDay$default (Lcom/appgrowstack/screens/ScreenProduct$Companion;JLjava/lang/String;ILjava/util/Locale;ILjava/lang/Object;)Ljava/lang/String;
 }
 
-public final class com/appgrowstack/screens/ScreenPurchaseResult : java/lang/Enum {
-	public static final field CANCELLED Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public static final field FAILED Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public static final field PENDING Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public static final field PURCHASED Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getWire ()Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public static fun values ()[Lcom/appgrowstack/screens/ScreenPurchaseResult;
+public final class com/appgrowstack/screens/ScreenPurchases {
+	public fun <init> (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/EntitlementResolver;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/EntitlementResolver;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBusy ()Z
+	public final fun getEntitlements ()Lcom/appgrowstack/purchases/EntitlementResolver;
+	public final fun getOnPurchased ()Lkotlin/jvm/functions/Function2;
+	public final fun getPurchasing ()Lcom/appgrowstack/purchases/StorePurchasing;
+	public final fun offering (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun products (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun purchase (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun purchase$default (Lcom/appgrowstack/screens/ScreenPurchases;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOnPurchased (Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/appgrowstack/screens/ScreenPurchasesKt {
+	public static final fun getWire (Lcom/appgrowstack/purchases/PurchaseOutcome;)Ljava/lang/String;
+	public static final fun getWire (Lcom/appgrowstack/purchases/RestoreOutcome;)Ljava/lang/String;
 }
 
 public abstract interface class com/appgrowstack/screens/ScreenPush {
@@ -1101,16 +1808,6 @@ public final class com/appgrowstack/screens/ScreenRender : java/lang/Enum {
 	public static fun values ()[Lcom/appgrowstack/screens/ScreenRender;
 }
 
-public final class com/appgrowstack/screens/ScreenRestoreResult : java/lang/Enum {
-	public static final field FAILED Lcom/appgrowstack/screens/ScreenRestoreResult;
-	public static final field NOTHING Lcom/appgrowstack/screens/ScreenRestoreResult;
-	public static final field RESTORED Lcom/appgrowstack/screens/ScreenRestoreResult;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getWire ()Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenRestoreResult;
-	public static fun values ()[Lcom/appgrowstack/screens/ScreenRestoreResult;
-}
-
 public final class com/appgrowstack/screens/ScreenResult : java/lang/Enum {
 	public static final field CLOSED Lcom/appgrowstack/screens/ScreenResult;
 	public static final field PURCHASED Lcom/appgrowstack/screens/ScreenResult;
@@ -1130,6 +1827,8 @@ public final class com/appgrowstack/screens/ScreenRun {
 	public final fun getHeight ()Ljava/lang/Double;
 	public final fun getOnClose ()Lkotlin/jvm/functions/Function1;
 	public final fun getOnGone ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnNext ()Lkotlin/jvm/functions/Function1;
+	public final fun getOnOpenOffer ()Lkotlin/jvm/functions/Function0;
 	public final fun getPlan ()Lcom/appgrowstack/screens/ScreenPlan;
 	public final fun getSession ()Lcom/appgrowstack/screens/ScreenSession;
 	public final fun getSurface ()Lcom/appgrowstack/screens/ScreenSurface;
@@ -1142,22 +1841,89 @@ public final class com/appgrowstack/screens/ScreenRun {
 	public final fun receive (Ljava/lang/String;Lcom/appgrowstack/screens/ScreenOrigin;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setOnClose (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnGone (Lkotlin/jvm/functions/Function0;)V
-	public final fun update (Ljava/util/Map;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOnNext (Lkotlin/jvm/functions/Function1;)V
+	public final fun setOnOpenOffer (Lkotlin/jvm/functions/Function0;)V
+	public final fun update (Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun update$default (Lcom/appgrowstack/screens/ScreenRun;Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun waitReady (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/screens/ScreenSession {
-	public fun <init> (Lcom/appgrowstack/screens/ScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/screens/ScreenStore;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;)V
-	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/screens/ScreenStore;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun changes (Ljava/util/Map;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun <init> (Lcom/appgrowstack/screens/ScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/screens/ScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lcom/appgrowstack/screens/ScreenFlowStep;)V
+	public synthetic fun <init> (Lcom/appgrowstack/screens/ScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/screens/ScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lcom/appgrowstack/screens/ScreenFlowStep;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun changes (Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/screens/ScreenOffer;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun context (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun contextNow ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getFlowStep ()Lcom/appgrowstack/screens/ScreenFlowStep;
 	public final fun getPaywallClose ()Lcom/appgrowstack/screens/ScreenPaywallClose;
 	public final fun getPaywallId ()Ljava/lang/String;
 	public final fun getPhase ()Lcom/appgrowstack/screens/ScreenPhase;
 	public final fun getPlan ()Lcom/appgrowstack/screens/ScreenPlan;
+	public final fun getRestored ()Z
 	public final fun getStartedAtMs ()J
 	public final fun step (Lcom/appgrowstack/screens/ScreenInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/screens/ScreenShowResult {
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$Closed : com/appgrowstack/screens/ScreenShowResult {
+	public fun <init> (Lcom/appgrowstack/screens/ScreenPaywallClose;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/ScreenPaywallClose;
+	public final fun copy (Lcom/appgrowstack/screens/ScreenPaywallClose;)Lcom/appgrowstack/screens/ScreenShowResult$Closed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenShowResult$Closed;Lcom/appgrowstack/screens/ScreenPaywallClose;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenShowResult$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClose ()Lcom/appgrowstack/screens/ScreenPaywallClose;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$Failed : com/appgrowstack/screens/ScreenShowResult {
+	public fun <init> (Lcom/appgrowstack/screens/ScreenFallbackReason;)V
+	public final fun component1 ()Lcom/appgrowstack/screens/ScreenFallbackReason;
+	public final fun copy (Lcom/appgrowstack/screens/ScreenFallbackReason;)Lcom/appgrowstack/screens/ScreenShowResult$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenShowResult$Failed;Lcom/appgrowstack/screens/ScreenFallbackReason;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenShowResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/appgrowstack/screens/ScreenFallbackReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$Next : com/appgrowstack/screens/ScreenShowResult {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenShowResult$Next;
+	public static synthetic fun copy$default (Lcom/appgrowstack/screens/ScreenShowResult$Next;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenShowResult$Next;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$OpenOffer : com/appgrowstack/screens/ScreenShowResult {
+	public static final field INSTANCE Lcom/appgrowstack/screens/ScreenShowResult$OpenOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$Purchased : com/appgrowstack/screens/ScreenShowResult {
+	public static final field INSTANCE Lcom/appgrowstack/screens/ScreenShowResult$Purchased;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowResult$Restored : com/appgrowstack/screens/ScreenShowResult {
+	public static final field INSTANCE Lcom/appgrowstack/screens/ScreenShowResult$Restored;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/screens/ScreenShowing {
+	public final fun getPresentation ()Lcom/appgrowstack/screens/ScreenPresentation;
+	public final fun next (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/screens/ScreenSpareSlot : java/lang/Enum {
@@ -1215,12 +1981,6 @@ public final class com/appgrowstack/screens/ScreenStep {
 	public final fun getReply ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public abstract interface class com/appgrowstack/screens/ScreenStore {
-	public abstract fun products (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun purchase (Lcom/appgrowstack/screens/ScreenProduct;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class com/appgrowstack/screens/ScreenSurface {

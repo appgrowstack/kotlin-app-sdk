@@ -1,0 +1,269 @@
+{
+  "description": "オンボーディングのコホートの判定（docs/design/onboarding-watch.md 3節）。普段の値の人数が60人より多い時は、割合を保って60人ぶん（完了は四捨五入）に縮める。今のコホートの完了率を Beta(1+x, 1+n−x)、普段の値を Beta(1+X, 1+N−X) として、[0, 1] を2000に分けた区間の真ん中の点で前が後より小さい確率（prob_lower）を積分する。worse になる確率の基準は 1 − 0.05 × min(1, n ÷ 45)（3人で0.9967・18人で0.98・45人から0.95）で、24時間を過ぎた人が3人以上・prob_lower がその基準以上・点の差が5ポイント以上で worse。判定に要る人数（needed）は普段の値から20ポイント下がった時に worse になる確率が0.8以上の一番少ない人数（200人まで・届かなければ null・普段の値が無ければ30）。完了率の95%の幅の上の端（high・ベータ分布の97.5%の点）が0.60を下回れば below_floor を true にし、worse でなければ verdict も below_floor にする。needed に届いて worse でも below_floor でもなければ ok、ほかは waiting で、remaining はあと何人。確率と幅は小数4桁で丸めて比べる",
+  "vectors": [
+    {
+      "description": "ごほうび習慣の3.3.4の公開2日目: 24時間を過ぎた人が2人で3人に届かないので、低い確率が高くても人数待ち",
+      "input": {
+        "current": {
+          "n": 2,
+          "x": 1
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": 0.9342,
+        "high": 0.9057,
+        "needed": 64,
+        "remaining": 62
+      }
+    },
+    {
+      "description": "3.3.4の公開3日目: 4人中1人で普段の28/32より低い確率0.9957が4人の基準0.9956以上・差が5ポイント以上なのでworse",
+      "input": {
+        "current": {
+          "n": 4,
+          "x": 1
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "worse",
+        "below_floor": false,
+        "prob_lower": 0.9957,
+        "high": 0.7164,
+        "needed": 64,
+        "remaining": null
+      }
+    },
+    {
+      "description": "普段の値21/24に対し3人中1人は低い確率0.98で、3人の基準0.9967に届かないので人数待ち",
+      "input": {
+        "current": {
+          "n": 3,
+          "x": 1
+        },
+        "baseline": {
+          "n": 24,
+          "x": 21
+        }
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": 0.98,
+        "high": 0.8059,
+        "needed": 126,
+        "remaining": 123
+      }
+    },
+    {
+      "description": "3.3.4の公開10日目: 18人中6人はworseで、95%の幅の上の端も0.60を下回るので両方を書く",
+      "input": {
+        "current": {
+          "n": 18,
+          "x": 6
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "worse",
+        "below_floor": true,
+        "prob_lower": 0.9999,
+        "high": 0.5655,
+        "needed": 64,
+        "remaining": null
+      }
+    },
+    {
+      "description": "3.3.6: 5人中3人は差が大きくても低い確率が5人の基準0.9944に届かず、判定に要る64人まであと59人",
+      "input": {
+        "current": {
+          "n": 5,
+          "x": 3
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": 0.9413,
+        "high": 0.8819,
+        "needed": 64,
+        "remaining": 59
+      }
+    },
+    {
+      "description": "人数が増えると基準が下がる: 20人の基準は0.9778で、20人中12人（低い確率0.9872）はworse",
+      "input": {
+        "current": {
+          "n": 20,
+          "x": 12
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "worse",
+        "below_floor": false,
+        "prob_lower": 0.9872,
+        "high": 0.7818,
+        "needed": 64,
+        "remaining": null
+      }
+    },
+    {
+      "description": "20人中13人は低い確率0.9705が20人の基準0.9778に届かず人数待ち",
+      "input": {
+        "current": {
+          "n": 20,
+          "x": 13
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": 0.9705,
+        "high": 0.8189,
+        "needed": 64,
+        "remaining": 44
+      }
+    },
+    {
+      "description": "判定に要る人数に届いてworseでなければok",
+      "input": {
+        "current": {
+          "n": 64,
+          "x": 56
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "ok",
+        "below_floor": false,
+        "prob_lower": 0.4591,
+        "high": 0.9347,
+        "needed": 64,
+        "remaining": null
+      }
+    },
+    {
+      "description": "普段の値1000/900は60/54に縮めて比べ、200人中172人（4ポイント下）は低い確率0.76でok",
+      "input": {
+        "current": {
+          "n": 200,
+          "x": 172
+        },
+        "baseline": {
+          "n": 1000,
+          "x": 900
+        }
+      },
+      "expect": {
+        "verdict": "ok",
+        "below_floor": false,
+        "prob_lower": 0.7559,
+        "high": 0.9012,
+        "needed": 33,
+        "remaining": null
+      }
+    },
+    {
+      "description": "24時間を過ぎた人がまだいなければ人数待ちで、確率と幅を出さない",
+      "input": {
+        "current": {
+          "n": 0,
+          "x": 0
+        },
+        "baseline": {
+          "n": 32,
+          "x": 28
+        }
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": null,
+        "high": null,
+        "needed": 64,
+        "remaining": 64
+      }
+    },
+    {
+      "description": "普段の値が無い製品は、30人まで人数待ち",
+      "input": {
+        "current": {
+          "n": 12,
+          "x": 10
+        },
+        "baseline": null
+      },
+      "expect": {
+        "verdict": "waiting",
+        "below_floor": false,
+        "prob_lower": null,
+        "high": 0.9496,
+        "needed": 30,
+        "remaining": 18
+      }
+    },
+    {
+      "description": "普段の値が無くても、95%の幅の上の端が0.60を下回ればbelow_floor",
+      "input": {
+        "current": {
+          "n": 40,
+          "x": 5
+        },
+        "baseline": null
+      },
+      "expect": {
+        "verdict": "below_floor",
+        "below_floor": true,
+        "prob_lower": null,
+        "high": 0.262,
+        "needed": 30,
+        "remaining": null
+      }
+    },
+    {
+      "description": "普段の値が無い製品は、30人に届いて0.60を下回らなければok",
+      "input": {
+        "current": {
+          "n": 30,
+          "x": 27
+        },
+        "baseline": null
+      },
+      "expect": {
+        "verdict": "ok",
+        "below_floor": false,
+        "prob_lower": null,
+        "high": 0.9637,
+        "needed": 30,
+        "remaining": null
+      }
+    }
+  ]
+}

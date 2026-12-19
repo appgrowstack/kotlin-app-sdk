@@ -1,0 +1,32 @@
+{
+  "description": "サーバーに届かなくても、ストアだけの答えが Premium なら Premium（local）",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": {
+    "product_id": "app_premium_monthly",
+    "expires_at": 1801728000000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_premium_monthly",
+      "plan": "monthly",
+      "expires_at": 1801728000000,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

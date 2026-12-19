@@ -1,0 +1,29 @@
+{
+  "description": "gate purchase の件を閉じると、閉じた後の件を元の画面の上に出す。買わずに終われば元の画面に戻る",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "if_follow_up",
+    "offering": "default"
+  },
+  "bundled": null,
+  "follow_up": true,
+  "result": {
+    "kind": "closed",
+    "follow_up": "closed"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "over_original",
+    "back_to_original": true,
+    "feature_called": false,
+    "outcome": null
+  }
+}

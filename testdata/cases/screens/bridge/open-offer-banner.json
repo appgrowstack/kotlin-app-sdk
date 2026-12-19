@@ -1,0 +1,172 @@
+{
+  "description": "閉じた後の件から戻った元のペイウォールで、オファーの期間が open なら、context に offer と closable を置き、openOffer でオファーの段階を開き直す",
+  "setup": {
+    "plan": {
+      "screen": "paywall_dark_gold_v1",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "paywall",
+      "placement": "locked_feature",
+      "campaign": "paywall_locked_feature",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": null
+    },
+    "step": {
+      "next": [],
+      "offer_banner": true
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "screen_facts": [
+      "habit_name",
+      "achieved_count"
+    ],
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12,
+      "secret_note": "x"
+    },
+    "offer": {
+      "id": "annual_first_year",
+      "state": "open",
+      "ends_at": "2026-12-19T10:10:00.000Z"
+    },
+    "closable": false,
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "context": {
+    "lang": "ja",
+    "region": "JP",
+    "facts": {
+      "habit_name": "読書",
+      "achieved_count": 12
+    },
+    "offer": {
+      "id": "annual_first_year",
+      "state": "open",
+      "ends_at": "2026-12-19T10:10:00.000Z"
+    },
+    "closable": false,
+    "products": [
+      {
+        "package_id": "$rc_annual",
+        "product_id": "gohobi_premium_yearly",
+        "price": "¥6,000",
+        "price_per_month": "¥500",
+        "period": "year",
+        "has_intro_offer": false
+      },
+      {
+        "package_id": "$rc_monthly",
+        "product_id": "gohobi_premium_monthly",
+        "price": "¥1,500",
+        "period": "month",
+        "has_intro_offer": false
+      }
+    ],
+    "placement": "locked_feature",
+    "screen": "paywall_dark_gold_v1"
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 300,
+        "message": "{\"id\":1,\"method\":\"ready\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": null
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "paywall_dark_gold_v1",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "locked_feature",
+              "campaign": "paywall_locked_feature",
+              "price_tier": null,
+              "ready_ms": 300,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 400,
+        "message": "{\"id\":2,\"method\":\"openOffer\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "open_offer"
+          }
+        ],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

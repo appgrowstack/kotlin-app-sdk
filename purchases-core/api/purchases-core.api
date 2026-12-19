@@ -1,0 +1,770 @@
+public final class com/appgrowstack/purchases/Entitlement {
+	public static final field Companion Lcom/appgrowstack/purchases/Entitlement$Companion;
+	public fun <init> (ZLcom/appgrowstack/purchases/EntitlementState;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementSource;Lcom/appgrowstack/purchases/EntitlementGrant;Ljava/time/Instant;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/appgrowstack/purchases/EntitlementState;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun component7 ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public final fun component8 ()Lcom/appgrowstack/purchases/EntitlementGrant;
+	public final fun component9 ()Ljava/time/Instant;
+	public final fun copy (ZLcom/appgrowstack/purchases/EntitlementState;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementSource;Lcom/appgrowstack/purchases/EntitlementGrant;Ljava/time/Instant;)Lcom/appgrowstack/purchases/Entitlement;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/Entitlement;ZLcom/appgrowstack/purchases/EntitlementState;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementSource;Lcom/appgrowstack/purchases/EntitlementGrant;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/purchases/Entitlement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun facts ()Ljava/util/Map;
+	public final fun getCheckedAt ()Ljava/time/Instant;
+	public final fun getExpiresAt ()Ljava/time/Instant;
+	public final fun getGrant ()Lcom/appgrowstack/purchases/EntitlementGrant;
+	public final fun getPlan ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getSource ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public final fun getState ()Lcom/appgrowstack/purchases/EntitlementState;
+	public final fun getWillRenew ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public final fun isPremium ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/Entitlement$Companion {
+	public final fun getINITIAL ()Lcom/appgrowstack/purchases/Entitlement;
+}
+
+public final class com/appgrowstack/purchases/EntitlementCache {
+	public fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/time/Instant;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/ServerEntitlement;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun copy (Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/time/Instant;)Lcom/appgrowstack/purchases/EntitlementCache;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementCache;Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntitlement ()Lcom/appgrowstack/purchases/ServerEntitlement;
+	public final fun getReadAt ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementChange {
+	public fun <init> (Lcom/appgrowstack/purchases/Entitlement;Lcom/appgrowstack/purchases/Entitlement;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun component2 ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun copy (Lcom/appgrowstack/purchases/Entitlement;Lcom/appgrowstack/purchases/Entitlement;)Lcom/appgrowstack/purchases/EntitlementChange;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementChange;Lcom/appgrowstack/purchases/Entitlement;Lcom/appgrowstack/purchases/Entitlement;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementChange;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun getTo ()Lcom/appgrowstack/purchases/Entitlement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementGrant {
+	public fun <init> (Lcom/appgrowstack/purchases/EntitlementGrantKind;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/EntitlementGrantKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/purchases/EntitlementGrantKind;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementGrant;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementGrant;Lcom/appgrowstack/purchases/EntitlementGrantKind;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementGrant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBy ()Ljava/lang/String;
+	public final fun getKind ()Lcom/appgrowstack/purchases/EntitlementGrantKind;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getUntil ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementGrantKind : java/lang/Enum {
+	public static final field APP Lcom/appgrowstack/purchases/EntitlementGrantKind;
+	public static final field Companion Lcom/appgrowstack/purchases/EntitlementGrantKind$Companion;
+	public static final field PLATFORM Lcom/appgrowstack/purchases/EntitlementGrantKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementGrantKind;
+	public static fun values ()[Lcom/appgrowstack/purchases/EntitlementGrantKind;
+}
+
+public final class com/appgrowstack/purchases/EntitlementGrantKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementGrantKind;
+}
+
+public final class com/appgrowstack/purchases/EntitlementOverride {
+	public fun <init> (Lcom/appgrowstack/purchases/EntitlementOverrideKind;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/EntitlementOverrideKind;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/purchases/EntitlementOverrideKind;Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementOverride;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementOverride;Lcom/appgrowstack/purchases/EntitlementOverrideKind;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementOverride;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementOverrideKind : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/purchases/EntitlementOverrideKind$Companion;
+	public static final field EXPIRED Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public static final field FREE Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public static final field PREMIUM Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+	public static fun values ()[Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+}
+
+public final class com/appgrowstack/purchases/EntitlementOverrideKind$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementOverrideKind;
+}
+
+public abstract interface class com/appgrowstack/purchases/EntitlementOverriding {
+	public abstract fun entitlementOverride ()Lcom/appgrowstack/purchases/EntitlementOverride;
+}
+
+public final class com/appgrowstack/purchases/EntitlementResolution {
+	public fun <init> (Lcom/appgrowstack/purchases/Entitlement;ZLcom/appgrowstack/purchases/EntitlementCache;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public final fun copy (Lcom/appgrowstack/purchases/Entitlement;ZLcom/appgrowstack/purchases/EntitlementCache;)Lcom/appgrowstack/purchases/EntitlementResolution;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementResolution;Lcom/appgrowstack/purchases/Entitlement;ZLcom/appgrowstack/purchases/EntitlementCache;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementResolution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswer ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun getReadsServer ()Z
+	public final fun getWritesCache ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementResolver {
+	public static final field Companion Lcom/appgrowstack/purchases/EntitlementResolver$Companion;
+	public static final field UNSENT_LIMIT I
+	public fun <init> (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/EntitlementServer;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/EntitlementServer;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun foreground (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun forget (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getCachedAt ()Ljava/time/Instant;
+	public final fun getCurrent ()Lcom/appgrowstack/purchases/Entitlement;
+	public final fun getStoreAnswer ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public final fun getUpdates ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun purchase$default (Lcom/appgrowstack/purchases/EntitlementResolver;Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun ready-VtjQ1oo (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun ready-VtjQ1oo$default (Lcom/appgrowstack/purchases/EntitlementResolver;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun record (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun refresh (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun refresh$default (Lcom/appgrowstack/purchases/EntitlementResolver;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun start (Lkotlinx/coroutines/CoroutineScope;)Lkotlinx/coroutines/Job;
+}
+
+public final class com/appgrowstack/purchases/EntitlementResolver$Companion {
+	public final fun getREADY_TIMEOUT-UwyO8pc ()J
+	public final fun merged (Ljava/util/List;)Ljava/util/List;
+	public final fun sentKey (Ljava/util/List;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/EntitlementRules {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/EntitlementRules;
+	public final fun getFRESH ()Ljava/time/Duration;
+	public final fun resolve (Ljava/time/Instant;Lcom/appgrowstack/purchases/EntitlementOverride;Lcom/appgrowstack/purchases/EntitlementCache;Lcom/appgrowstack/purchases/StoreEntitlement;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resolve$default (Lcom/appgrowstack/purchases/EntitlementRules;Ljava/time/Instant;Lcom/appgrowstack/purchases/EntitlementOverride;Lcom/appgrowstack/purchases/EntitlementCache;Lcom/appgrowstack/purchases/StoreEntitlement;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/purchases/EntitlementServer {
+	public abstract fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun send (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/EntitlementSource : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/purchases/EntitlementSource$Companion;
+	public static final field GRANT Lcom/appgrowstack/purchases/EntitlementSource;
+	public static final field LOCAL Lcom/appgrowstack/purchases/EntitlementSource;
+	public static final field OVERRIDE Lcom/appgrowstack/purchases/EntitlementSource;
+	public static final field STORE Lcom/appgrowstack/purchases/EntitlementSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementSource;
+	public static fun values ()[Lcom/appgrowstack/purchases/EntitlementSource;
+}
+
+public final class com/appgrowstack/purchases/EntitlementSource$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementSource;
+}
+
+public final class com/appgrowstack/purchases/EntitlementState : java/lang/Enum {
+	public static final field ACTIVE Lcom/appgrowstack/purchases/EntitlementState;
+	public static final field BILLING_RETRY Lcom/appgrowstack/purchases/EntitlementState;
+	public static final field Companion Lcom/appgrowstack/purchases/EntitlementState$Companion;
+	public static final field EXPIRED Lcom/appgrowstack/purchases/EntitlementState;
+	public static final field GRACE Lcom/appgrowstack/purchases/EntitlementState;
+	public static final field NONE Lcom/appgrowstack/purchases/EntitlementState;
+	public static final field REVOKED Lcom/appgrowstack/purchases/EntitlementState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementState;
+	public static fun values ()[Lcom/appgrowstack/purchases/EntitlementState;
+}
+
+public final class com/appgrowstack/purchases/EntitlementState$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/EntitlementState;
+}
+
+public abstract interface class com/appgrowstack/purchases/EntitlementStore {
+	public abstract fun getCache ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public abstract fun getSentKey ()Ljava/lang/String;
+	public abstract fun getUnsent ()Ljava/util/List;
+	public abstract fun setCache (Lcom/appgrowstack/purchases/EntitlementCache;)V
+	public abstract fun setSentKey (Ljava/lang/String;)V
+	public abstract fun setUnsent (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/purchases/FileEntitlementStore : com/appgrowstack/purchases/EntitlementStore {
+	public fun <init> (Ljava/io/File;)V
+	public fun getCache ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun getSentKey ()Ljava/lang/String;
+	public fun getUnsent ()Ljava/util/List;
+	public fun setCache (Lcom/appgrowstack/purchases/EntitlementCache;)V
+	public fun setSentKey (Ljava/lang/String;)V
+	public fun setUnsent (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/purchases/MemoryEntitlementStore : com/appgrowstack/purchases/EntitlementStore {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getCache ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun getSentKey ()Ljava/lang/String;
+	public fun getUnsent ()Ljava/util/List;
+	public fun setCache (Lcom/appgrowstack/purchases/EntitlementCache;)V
+	public fun setSentKey (Ljava/lang/String;)V
+	public fun setUnsent (Ljava/util/List;)V
+}
+
+public final class com/appgrowstack/purchases/OfferingID {
+	public static final field Companion Lcom/appgrowstack/purchases/OfferingID$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/appgrowstack/purchases/OfferingID;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/OfferingID$Companion {
+	public final fun getDEFAULT-sENVVM0 ()Ljava/lang/String;
+	public final fun getNAME ()Lkotlin/text/Regex;
+}
+
+public final class com/appgrowstack/purchases/PurchaseAndroidProduct {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseAndroidProduct;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseAndroidProduct;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseAndroidProduct;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getProduct ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseCatalog {
+	public static final field Companion Lcom/appgrowstack/purchases/PurchaseCatalog$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/Map;Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseCatalog;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllPackages ()Ljava/util/List;
+	public final fun getAndroidProducts ()Ljava/util/Set;
+	public final fun getEntitlement ()Ljava/lang/String;
+	public final fun getIosProducts ()Ljava/util/Set;
+	public final fun getOfferings ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun owns (Ljava/lang/String;)Z
+	public final fun packages-zBhZoKc (Ljava/lang/String;)Ljava/util/List;
+	public final fun plan (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePlan;
+	public static synthetic fun plan$default (Lcom/appgrowstack/purchases/PurchaseCatalog;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchasePlan;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseCatalog$Companion {
+	public final fun getEMPTY ()Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public final fun of (Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public final fun parse (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseCatalog;
+}
+
+public final class com/appgrowstack/purchases/PurchaseCatalogPackage {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseAndroidProduct;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseAndroidProduct;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/purchases/PurchaseAndroidProduct;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseAndroidProduct;)Lcom/appgrowstack/purchases/PurchaseCatalogPackage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseCatalogPackage;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchaseAndroidProduct;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseCatalogPackage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAndroid ()Lcom/appgrowstack/purchases/PurchaseAndroidProduct;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIos ()Ljava/lang/String;
+	public final fun getPlan ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseCommitment {
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;)Lcom/appgrowstack/purchases/PurchaseCommitment;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseCommitment;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseCommitment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstallments ()I
+	public final fun getPrice ()Ljava/lang/String;
+	public final fun getTotalPrice ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/appgrowstack/purchases/PurchaseFailure : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun fillInStackTrace ()Ljava/lang/Throwable;
+	public final fun getWire ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$AlreadyOwned : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$AlreadyOwned;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$Network : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$Network;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$NotAllowed : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$NotAllowed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$ProductNotFound : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$ProductNotFound;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$Store : com/appgrowstack/purchases/PurchaseFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseFailure$Store;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseFailure$Store;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseFailure$Store;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$StoreUnavailable : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$StoreUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseFailure$Verification : com/appgrowstack/purchases/PurchaseFailure {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseFailure$Verification;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseIntroOffer {
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;IILcom/appgrowstack/purchases/PurchasePaymentMode;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;IILcom/appgrowstack/purchases/PurchasePaymentMode;Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseIntroOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseIntroOffer;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;IILcom/appgrowstack/purchases/PurchasePaymentMode;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseIntroOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCycles ()I
+	public final fun getPaymentMode ()Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public final fun getPeriod ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun getPeriodCount ()I
+	public final fun getPrice ()Ljava/lang/String;
+	public final fun getRenewalPrice ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOffering {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-sENVVM0 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy-XryniFY (Ljava/lang/String;Ljava/util/List;)Lcom/appgrowstack/purchases/PurchaseOffering;
+	public static synthetic fun copy-XryniFY$default (Lcom/appgrowstack/purchases/PurchaseOffering;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOffering;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-sENVVM0 ()Ljava/lang/String;
+	public final fun getPackages ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun pkg (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePackage;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/purchases/PurchaseOption {
+}
+
+public final class com/appgrowstack/purchases/PurchaseOption$PlayOffer : com/appgrowstack/purchases/PurchaseOption {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseOption$PlayOffer;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseOption$PlayOffer;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOption$PlayOffer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTag ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOption$Promotional : com/appgrowstack/purchases/PurchaseOption {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseOption$Promotional;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseOption$Promotional;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOption$Promotional;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOfferId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOption$WinBack : com/appgrowstack/purchases/PurchaseOption {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseOption$WinBack;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseOption$WinBack;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOption$WinBack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOfferId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/purchases/PurchaseOutcome {
+}
+
+public final class com/appgrowstack/purchases/PurchaseOutcome$Cancelled : com/appgrowstack/purchases/PurchaseOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseOutcome$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOutcome$Failed : com/appgrowstack/purchases/PurchaseOutcome {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseFailure;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public final fun copy (Lcom/appgrowstack/purchases/PurchaseFailure;)Lcom/appgrowstack/purchases/PurchaseOutcome$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseOutcome$Failed;Lcom/appgrowstack/purchases/PurchaseFailure;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOutcome$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOutcome$Pending : com/appgrowstack/purchases/PurchaseOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchaseOutcome$Pending;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchaseOutcome$Purchased : com/appgrowstack/purchases/PurchaseOutcome {
+	public fun <init> (Lcom/appgrowstack/purchases/StoreTransaction;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public final fun copy (Lcom/appgrowstack/purchases/StoreTransaction;)Lcom/appgrowstack/purchases/PurchaseOutcome$Purchased;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchaseOutcome$Purchased;Lcom/appgrowstack/purchases/StoreTransaction;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseOutcome$Purchased;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTransaction ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchasePackage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchaseIntroOffer;ZLcom/appgrowstack/purchases/PurchaseCommitment;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchaseIntroOffer;ZLcom/appgrowstack/purchases/PurchaseCommitment;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component11 ()Lcom/appgrowstack/purchases/PurchaseCommitment;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun component8 ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun component9 ()Lcom/appgrowstack/purchases/PurchaseIntroOffer;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchaseIntroOffer;ZLcom/appgrowstack/purchases/PurchaseCommitment;Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePackage;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchasePackage;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchaseIntroOffer;ZLcom/appgrowstack/purchases/PurchaseCommitment;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchasePackage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getCommitment ()Lcom/appgrowstack/purchases/PurchaseCommitment;
+	public final fun getCurrencyCode ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIntroEligible ()Z
+	public final fun getIntroOffer ()Lcom/appgrowstack/purchases/PurchaseIntroOffer;
+	public final fun getPassLength ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun getPeriod ()Lcom/appgrowstack/purchases/PurchasePeriod;
+	public final fun getPlan ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun getPrice ()Ljava/lang/String;
+	public final fun getPriceAmountMicros ()J
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchasePaymentMode : java/lang/Enum {
+	public static final field FREE_TRIAL Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public static final field PAY_AS_YOU_GO Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public static final field PAY_UP_FRONT Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePaymentMode;
+	public static fun values ()[Lcom/appgrowstack/purchases/PurchasePaymentMode;
+}
+
+public final class com/appgrowstack/purchases/PurchasePeriod {
+	public static final field Companion Lcom/appgrowstack/purchases/PurchasePeriod$Companion;
+	public fun <init> (Lcom/appgrowstack/purchases/PurchasePeriodUnit;I)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public final fun component2 ()I
+	public final fun copy (Lcom/appgrowstack/purchases/PurchasePeriodUnit;I)Lcom/appgrowstack/purchases/PurchasePeriod;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchasePeriod;Lcom/appgrowstack/purchases/PurchasePeriodUnit;IILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchasePeriod;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getUnit ()Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/PurchasePeriod$Companion {
+	public final fun iso8601 (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePeriod;
+}
+
+public final class com/appgrowstack/purchases/PurchasePeriodUnit : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/purchases/PurchasePeriodUnit$Companion;
+	public static final field DAY Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public static final field MONTH Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public static final field WEEK Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public static final field YEAR Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+	public static fun values ()[Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+}
+
+public final class com/appgrowstack/purchases/PurchasePeriodUnit$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePeriodUnit;
+}
+
+public final class com/appgrowstack/purchases/PurchasePlan : java/lang/Enum {
+	public static final field ANNUAL Lcom/appgrowstack/purchases/PurchasePlan;
+	public static final field Companion Lcom/appgrowstack/purchases/PurchasePlan$Companion;
+	public static final field LIFETIME Lcom/appgrowstack/purchases/PurchasePlan;
+	public static final field MONTHLY Lcom/appgrowstack/purchases/PurchasePlan;
+	public static final field PASS Lcom/appgrowstack/purchases/PurchasePlan;
+	public static final field WEEKLY Lcom/appgrowstack/purchases/PurchasePlan;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePlan;
+	public static fun values ()[Lcom/appgrowstack/purchases/PurchasePlan;
+}
+
+public final class com/appgrowstack/purchases/PurchasePlan$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchasePlan;
+}
+
+public abstract interface class com/appgrowstack/purchases/PurchaseSimulating {
+	public abstract fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/PurchaseStore : java/lang/Enum {
+	public static final field APP_STORE Lcom/appgrowstack/purchases/PurchaseStore;
+	public static final field Companion Lcom/appgrowstack/purchases/PurchaseStore$Companion;
+	public static final field PLAY_STORE Lcom/appgrowstack/purchases/PurchaseStore;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseStore;
+	public static fun values ()[Lcom/appgrowstack/purchases/PurchaseStore;
+}
+
+public final class com/appgrowstack/purchases/PurchaseStore$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/purchases/PurchaseStore;
+}
+
+public final class com/appgrowstack/purchases/PurchasesSdk {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/PurchasesSdk;
+	public static final field NAME Ljava/lang/String;
+	public static final field VERSION Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/purchases/Purchasing {
+	public static final field Companion Lcom/appgrowstack/purchases/Purchasing$Companion;
+	public abstract fun make (Lcom/appgrowstack/purchases/PurchasingContext;)Lcom/appgrowstack/purchases/StorePurchasing;
+}
+
+public final class com/appgrowstack/purchases/Purchasing$Companion {
+}
+
+public final class com/appgrowstack/purchases/PurchasingContext {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/jvm/functions/Function0;
+	public final fun component3 ()Lkotlin/jvm/functions/Function0;
+	public final fun copy (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/purchases/PurchasingContext;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/PurchasingContext;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchasingContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCatalog ()Lkotlin/jvm/functions/Function0;
+	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getNow ()Lkotlin/jvm/functions/Function0;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/purchases/RestoreOutcome {
+}
+
+public final class com/appgrowstack/purchases/RestoreOutcome$Failed : com/appgrowstack/purchases/RestoreOutcome {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseFailure;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public final fun copy (Lcom/appgrowstack/purchases/PurchaseFailure;)Lcom/appgrowstack/purchases/RestoreOutcome$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/RestoreOutcome$Failed;Lcom/appgrowstack/purchases/PurchaseFailure;ILjava/lang/Object;)Lcom/appgrowstack/purchases/RestoreOutcome$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/RestoreOutcome$NothingToRestore : com/appgrowstack/purchases/RestoreOutcome {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/RestoreOutcome$NothingToRestore;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/RestoreOutcome$Restored : com/appgrowstack/purchases/RestoreOutcome {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/appgrowstack/purchases/RestoreOutcome$Restored;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/RestoreOutcome$Restored;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/purchases/RestoreOutcome$Restored;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTransactions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/ServerEntitlement {
+	public static final field Companion Lcom/appgrowstack/purchases/ServerEntitlement$Companion;
+	public fun <init> (ZLcom/appgrowstack/purchases/EntitlementSource;Ljava/lang/String;Lcom/appgrowstack/purchases/EntitlementState;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementGrant;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/purchases/EntitlementState;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun component7 ()Lcom/appgrowstack/purchases/EntitlementGrant;
+	public final fun copy (ZLcom/appgrowstack/purchases/EntitlementSource;Ljava/lang/String;Lcom/appgrowstack/purchases/EntitlementState;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementGrant;)Lcom/appgrowstack/purchases/ServerEntitlement;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/ServerEntitlement;ZLcom/appgrowstack/purchases/EntitlementSource;Ljava/lang/String;Lcom/appgrowstack/purchases/EntitlementState;Ljava/time/Instant;Ljava/lang/Boolean;Lcom/appgrowstack/purchases/EntitlementGrant;ILjava/lang/Object;)Lcom/appgrowstack/purchases/ServerEntitlement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActive ()Z
+	public final fun getExpiresAt ()Ljava/time/Instant;
+	public final fun getGrant ()Lcom/appgrowstack/purchases/EntitlementGrant;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getSource ()Lcom/appgrowstack/purchases/EntitlementSource;
+	public final fun getState ()Lcom/appgrowstack/purchases/EntitlementState;
+	public final fun getWillRenew ()Ljava/lang/Boolean;
+	public fun hashCode ()I
+	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/ServerEntitlement$Companion {
+	public final fun getNONE ()Lcom/appgrowstack/purchases/ServerEntitlement;
+	public final fun of (Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/purchases/ServerEntitlement;
+	public final fun parse (Ljava/lang/String;)Lcom/appgrowstack/purchases/ServerEntitlement;
+}
+
+public final class com/appgrowstack/purchases/StoreEntitlement {
+	public fun <init> (Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)Lcom/appgrowstack/purchases/StoreEntitlement;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/StoreEntitlement;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/StoreEntitlement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getExpiresAt ()Ljava/time/Instant;
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/purchases/StorePurchasing {
+	public abstract fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun purchase$default (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun storeEntitlement (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun transactionUpdates ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/appgrowstack/purchases/StorePurchasing$DefaultImpls {
+	public static synthetic fun purchase$default (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/StoreTransaction {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchaseStore;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/time/Instant;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/purchases/StoreTransaction;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/StoreTransaction;Lcom/appgrowstack/purchases/PurchaseStore;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/StoreTransaction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getEnvironment ()Ljava/lang/String;
+	public final fun getExpiresAt ()Ljava/time/Instant;
+	public final fun getOriginalId ()Ljava/lang/String;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getPurchasedAt ()Ljava/time/Instant;
+	public final fun getSigned ()Ljava/lang/String;
+	public final fun getStore ()Lcom/appgrowstack/purchases/PurchaseStore;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

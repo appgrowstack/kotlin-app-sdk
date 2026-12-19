@@ -1,0 +1,28 @@
+{
+  "description": "表示中に権利が付いたら（ほかの端末の購入・遠隔の付与）閉じて続きを呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "if_follow_up",
+    "offering": "default"
+  },
+  "bundled": null,
+  "follow_up": false,
+  "result": {
+    "kind": "entitled_while_shown"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": false,
+    "back_closes": false,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "entitled"
+  }
+}

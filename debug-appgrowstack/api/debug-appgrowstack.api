@@ -1,0 +1,63 @@
+public final class com/appgrowstack/stack/debug/AppGrowStackDebugLaunch {
+	public static final field INSTANCE Lcom/appgrowstack/stack/debug/AppGrowStackDebugLaunch;
+	public static final field MENU_ARGUMENT Ljava/lang/String;
+	public static final field MENU_EXTRA Ljava/lang/String;
+	public static final field SCENARIO_ARGUMENT Ljava/lang/String;
+	public static final field SCENARIO_ENVIRONMENT Ljava/lang/String;
+	public static final field SCENARIO_EXTRA Ljava/lang/String;
+	public final fun arguments (Ljava/util/List;Ljava/util/Map;)Lcom/appgrowstack/debug/DebugLaunchRequest;
+	public static synthetic fun arguments$default (Lcom/appgrowstack/stack/debug/AppGrowStackDebugLaunch;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/debug/DebugLaunchRequest;
+	public final fun extras (Ljava/util/Map;)Lcom/appgrowstack/debug/DebugLaunchRequest;
+}
+
+public final class com/appgrowstack/stack/debug/CampaignEngineDebugging : com/appgrowstack/debug/DebugCampaigns {
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/environment/AppEnvironment$Value;)V
+	public fun campaigns ()Ljava/util/List;
+	public fun experiments ()Ljava/util/Map;
+	public fun explain (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun placements ()Ljava/util/List;
+	public fun presentCampaign (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presentPlacement (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presentScreen (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun screens ()Ljava/util/List;
+	public fun set ()Lcom/appgrowstack/debug/DebugSetView;
+	public fun steps (Ljava/lang/String;)Ljava/util/List;
+	public fun traces ()Ljava/util/List;
+}
+
+public final class com/appgrowstack/stack/debug/DebugAppGrowStackKt {
+	public static final fun debugMenu (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/debug/DebugStorage;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/debug/DebugInternalDevice;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;)Lcom/appgrowstack/debug/DebugMenu;
+	public static synthetic fun debugMenu$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/debug/DebugStorage;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/debug/DebugInternalDevice;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;ILjava/lang/Object;)Lcom/appgrowstack/debug/DebugMenu;
+	public static final fun debugServer (Lcom/appgrowstack/debug/DebugStorage;Lcom/appgrowstack/environment/AppEnvironment$Reason;Lcom/appgrowstack/stack/AppGrowStackServer;)Lcom/appgrowstack/stack/AppGrowStackServer;
+	public static synthetic fun debugServer$default (Lcom/appgrowstack/debug/DebugStorage;Lcom/appgrowstack/environment/AppEnvironment$Reason;Lcom/appgrowstack/stack/AppGrowStackServer;ILjava/lang/Object;)Lcom/appgrowstack/stack/AppGrowStackServer;
+	public static final fun envelopeDebug (Lcom/appgrowstack/debug/DebugMenu;)Lcom/appgrowstack/analytics/EnvelopeDebug;
+	public static final fun getEntitlementOverriding (Lcom/appgrowstack/debug/DebugMenu;)Lcom/appgrowstack/purchases/EntitlementOverriding;
+	public static final fun purchaseSimulating (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/purchases/PurchaseStore;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/purchases/PurchaseSimulating;
+	public static synthetic fun purchaseSimulating$default (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/purchases/PurchaseStore;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/purchases/PurchaseSimulating;
+	public static final fun tracking (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/analytics/AnalyticsClient;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/analytics/AnalyticsClient;
+	public static synthetic fun tracking$default (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/analytics/AnalyticsClient;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/analytics/AnalyticsClient;
+}
+
+public final class com/appgrowstack/stack/debug/OfferWindowsDebugging : com/appgrowstack/debug/DebugOffers {
+	public fun <init> (Lcom/appgrowstack/screens/OfferWindows;)V
+	public fun clear (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun offers ()Ljava/util/List;
+}
+
+public final class com/appgrowstack/stack/debug/PaywallDebugging : com/appgrowstack/debug/DebugCampaigns {
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/Paywall;Lcom/appgrowstack/environment/AppEnvironment$Value;Lkotlinx/coroutines/CoroutineScope;)V
+	public fun campaigns ()Ljava/util/List;
+	public fun experiments ()Ljava/util/Map;
+	public fun explain (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun placements ()Ljava/util/List;
+	public fun presentCampaign (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presentPlacement (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun presentScreen (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun screens ()Ljava/util/List;
+	public fun set ()Lcom/appgrowstack/debug/DebugSetView;
+	public fun steps (Ljava/lang/String;)Ljava/util/List;
+	public fun traces ()Ljava/util/List;
+}
+

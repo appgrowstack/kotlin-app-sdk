@@ -1,0 +1,35 @@
+{
+  "description": "上書きの無料は、ストアだけの答えが Premium でも無料",
+  "now": 1800000000000,
+  "override": {
+    "kind": "free",
+    "product_id": null
+  },
+  "override_readable": true,
+  "cache": null,
+  "server": null,
+  "store": {
+    "product_id": "app_premium_monthly",
+    "expires_at": 1801728000000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "override",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": false,
+    "writes_cache": false
+  }
+}

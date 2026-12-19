@@ -1,0 +1,57 @@
+{
+  "description": "ブリッジの next(name) で next の先へ。kind paywall は同じ入れ物の中で入れ替え",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {
+    "annual_first_year": null
+  },
+  "stack": [
+    "envelope"
+  ],
+  "result": {
+    "bridge": "open"
+  },
+  "expect": {
+    "error": null,
+    "to": "offer",
+    "skipped": [],
+    "presentation": "replace",
+    "stack": [
+      "offer"
+    ],
+    "campaign_result": null
+  }
+}

@@ -1,5 +1,13 @@
 package com.appgrowstack.screens
 
+import com.appgrowstack.purchases.PurchaseFailure
+import com.appgrowstack.purchases.PurchaseOption
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.StorePurchasing
+import com.appgrowstack.purchases.testing.FakePurchasing
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
+
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -30,16 +38,19 @@ class PaywallParityTest {
     }
 
     private val annual = ScreenProduct("\$rc_annual", "pro.annual", "¥6,000", "year")
-    private val result = ScreenPurchaseResult.entries.first { it.wire == steps.getValue("result").jsonPrimitive.content }
+    private val result: PurchaseOutcome = when (steps.getValue("result").jsonPrimitive.content) {
+        "purchased" -> PurchaseOutcome.Purchased(FakePurchasing.transaction("pro.annual"))
+        "cancelled" -> PurchaseOutcome.Cancelled
+        "pending" -> PurchaseOutcome.Pending
+        else -> PurchaseOutcome.Failed(PurchaseFailure.Network)
+    }
 
-    private val slowStore = object : ScreenStore {
-        override suspend fun products(offering: String?): List<ScreenProduct> = listOf(annual)
-        override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
+    private val slowStore = ScreenPurchases(object : StorePurchasing by FakeScreenPurchasing(products = mapOf(null to listOf(annual))) {
+        override suspend fun purchase(pkg: PurchasePackage, option: PurchaseOption?): PurchaseOutcome {
             now = now.plusSeconds(seconds("result_s") - seconds("tapped_s"))
             return result
         }
-        override suspend fun restore(): ScreenRestoreResult = ScreenRestoreResult.NOTHING
-    }
+    })
 
     private fun plan(source: String?): ScreenPlan {
         val screen = ScreenBundleRef(planJson.getValue("screen").jsonPrimitive.content, "a".repeat(64), ScreenKind.PAYWALL, "A".repeat(43) + "=")

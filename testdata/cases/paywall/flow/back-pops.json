@@ -1,0 +1,58 @@
+{
+  "description": "重ねた段階から next で下の段階に戻ると、重ねた物を閉じる",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {
+    "annual_first_year": "open"
+  },
+  "stack": [
+    "offer",
+    "confirm"
+  ],
+  "result": {
+    "bridge": "back"
+  },
+  "expect": {
+    "error": null,
+    "to": "offer",
+    "skipped": [],
+    "presentation": "pop",
+    "stack": [
+      "offer"
+    ],
+    "campaign_result": null
+  }
+}

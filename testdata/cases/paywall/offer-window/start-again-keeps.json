@@ -1,0 +1,22 @@
+{
+  "description": "同じ人の同じオファーの2回目は始まりを変えず今の行を返す",
+  "op": "start",
+  "existing": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799998800000,
+    "ends_at": 1799999700000,
+    "state": "open",
+    "used_at": null
+  },
+  "offer_id": "annual_first_year",
+  "started_at": 1800000000000,
+  "server_now": 1800000000000,
+  "window_minutes": 15,
+  "expect": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799998800000,
+    "ends_at": 1799999700000,
+    "state": "expired",
+    "used_at": null
+  }
+}

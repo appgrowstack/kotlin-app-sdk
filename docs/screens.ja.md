@@ -15,10 +15,16 @@ Androidのアプリのペイウォール・オンボーディング・シート�
   さらに続きは開かない。続きのプレースメントはSDKが登録する（型`paywall`・fact`paywall_declines`）。
   `CampaignEngine.paywallDeclines`が断った回数を端末で数える。ページが`track("plan_selected")`を送ると、合図の`plan_selected`が入る
 - **出来事の後の画面。** `RemoteScreens`が`on_event`（型`modal`・`sheet`・`banner`・`fullscreen`・`paywall`）を登録し、キャンペーンが出来事で画面を選んだら`remoteScreens(engine, …)`がそれを開く。組み込みの画面は無いので、バンドルが無い時は`screen_failed(bundle_missing)`を記録して何も出さない。`presentation: "overlay"`の`banner`はアプリの上に重ねる帯（フォーカスを取らない`Popup`）で、下の画面はそのまま操作できる。上から出て、`dismiss.after_seconds`（3〜10、既定は6。`ScreenBundleRef.dismissAfterSeconds`）で自分で閉じ、タップはブリッジの`action`を呼ぶ。枠の中の帯は`on_event`では出さず、重ねる帯は`on_event`だけで出す
-- **バンドルは2回検証する。** 中身のsha256が名前と合う物だけを保存し、開くたびに検証し直す。無い・変わった・ホストが古い・1.5秒で`ready`が来ない・ブリッジが動かない時は`fallback`（別の画面かアプリの画面）を出す
+- **バンドルは2回検証する。** 中身のsha256が名前と合う物だけを保存し、開くたびに検証し直す。無い・変わった・ホストが古い・1.5秒で`ready`が来ない・ブリッジが動かない時は`fallback`（別の画面か、何も出さない`skip`）を出す
 - **外へ出られないWebView。** ページは保存したファイルから`default-src 'none'`で出し、`connect-src`を持たず、`script-src`は組の`script_sha256`だけを許す。ほかのリクエストは404、遷移は全部止める。Cookie・保存・ファイルの読み込みは無く、許可は全部断り、JSのダイアログは出さない
-- **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は9つ。ページの値（`lang`・`region`・画面のfacts・商品・プレースメント・画面）は、ページのJSより前に`window.agsScreenContext`に置く。新しい値は`{push: "update", context}`で送り、閉じた後に使い回すページには`{push: "reset"}`を送る。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に入れる。`screen`と`action`の名前のpropsは断る）
-- **プレースメントのOffering。** 組の`placement_offerings`にあるプレースメントは、その人の値段の段階の代わりにそのOfferingを売る。`ScreenStore.products(offering)`と`purchase(product, offering)`にそのidが来る
+- **狭いブリッジ。** `window.agsScreenHost`は、バンドルの起点のメインフレームだけに開いた`WebMessageListener`（`addJavascriptInterface`は使わない）。送るのは`{id, method, args}`、返すのは`{id, ok, result | error}`で、断る理由は10。ページの値（`lang`・`region`・画面のfacts・商品・プレースメント・画面）は、ページのJSより前に`window.agsScreenContext`に置く。新しい値は`{push: "update", context}`で送り、閉じた後に使い回すページには`{push: "reset"}`を送る。`purchase`は割り当てたOfferingの商品だけ、`openURL`は書いたホストのhttpsだけ、`action`は書いた動きと型の合う引数だけ、`track`は`screen_action`（`screen`・`action`と、短い文字のprops5つまでを同じ階層に入れる。`screen`と`action`の名前のpropsは断る）。件の`flow`の段階（`ScreenSession(flowStep = ScreenFlowStep(next, offerBanner))`）では、`next(name)`が`name`に書いた段階へ進め（`ScreenEffect.Next`）、`openOffer()`が元のペイウォールの帯からオファーを開き直す（`ScreenEffect.OpenOffer`）。書いていない名前・SDKが決める結果（`close`・`purchased`・`restored`・`failed`・`expired`）・流れの無い1枚の件は`unknown_step`で断る
+- **キャンペーンのOffering。** キャンペーンの`paywall.offering`があれば、その人の値段の段階の代わりにそのOfferingを売る。画面は`ScreenPurchases(purchasing, entitlements)`を通して買う。アプリの`StorePurchasing`からOfferingを読み、`ScreenProduct.of(PurchasePackage)`で画面の値にする
+- **お試しの値段。** `intro_offer`にストアのお試しの値段が入る。`has_intro_offer`は、その人がまだ使える時（`PurchasePackage.introEligible`）だけtrue
+- **プレースメントの名前でペイウォールを出す。** `Paywall(screens, entitlements, offerWindows, …)`か`stack.paywall(screens, engine, entitlements)`が、プレースメントの名前からペイウォールを出す。`paywall.register("onboarding_end") { openApp() }`はキャンペーンが許した時に機能を呼ぶ。`paywall.present("onboarding_end")`は`PaywallOutcome`（`Entitled`・`Purchased`・`Restored`・`Closed`・`Skipped`）を返す。もう権利のある人にはペイウォールを出さずに進める。`presentationResult`は出さずに何が出るか（`PaywallPreview`）を返し、`reportClosed`はアプリのペイウォールの閉じ方を渡す
+- **買うまで進めないペイウォール。** キャンペーンの`paywall.gate: "purchase"`は、購入・復元・権利が届くまで機能を呼ばない。×は`close_button`が許す時だけ出す（`always`・`never`・続きが出る時だけの`if_follow_up`）。×が無い時は戻るボタンでも閉じない。続きは元の上に開き、続きを閉じると元に戻る。ほかの所から権利が届いたらすぐ閉じる。決まりは`PaywallRules`で、共通の表`paywall/gate`に合わせる
+- **流れ。** キャンペーンの`flow`（`ScreenFlow`）は段階の組。`next(name)`は`name`に書いた段階へ進め、モーダルの段階は下の段階の上に重なり、`back`で下に戻る。`close`・`purchased`・`restored`・`failed`・`expired`は流れに書いた通りに進む。段階ごとに`paywall_step_shown`を記録する。決まりは`ScreenFlowRules`で、共通の表`paywall/flow`に合わせる
+- **オファーの期限。** オファーの段階は期限を開く（`OfferWindows`）。期限は端末で始めて端末に持つので通信できなくても動き、その後サーバーに送って読み直す。期限の中でオファーに合う購入をしたら、使ったと記録する。画面の`context`には`offer`（`ScreenOffer`の`id`・`state`・`ends_at`）が入り、×を出さない時は`closable`が`false`になる。段階はオファーのストアのオファー（`PurchaseOption.PlayOffer`）を売る。期限が切れたら流れは`expired`で進む。決まりは`OfferWindowRules`で、共通の表`paywall/offer-window`に合わせる
+- **通信できない時のペイウォール。** 組を取れない時は、`stack.paywall(…, bundled = …)`が同梱の`appgrowstack-campaigns.json`（署名した組とバンドル）を読む。何も読めない時は、`fallback_gate: "purchase"`のプレースメントが最小のペイウォールを出す（`Paywall.minimal`。`screens-android`の`MinimalPaywallHost`）。中身はアプリの名前・商品・復元・規約のリンク
 - **プランの値段。** `ScreenProduct`は`pricePerDay`（`price_per_day`）と、自動で更新しないパスの`period = ScreenProduct.PASS`と`passLength`（`pass_length`）を持つ。`ScreenProduct.pricePerDay(micros, currencyCode, days)`がストアの値段を1日あたりの文字にする。値段の数（`priceAmountMicros`・`price_amount_micros`）と通貨（`currencyCode`・`currency_code`・ISO 4217）も渡す。画面は、年額の行に月額×12の額を出すのに使う。RevenueCatでは`storeProduct.price.amountMicros`と`storeProduct.price.currencyCode`
 - **購入は1回に1つ。** 購入の途中に来た2回目の`purchase`は同じ答えを返し、何も記録しない。2回タップしても買うのは1回で、`paywall_purchase_result`も1つだけ。メッセージは1つずつ順に扱う
 - **ホストの判断は純粋な関数。** `ScreenSession.step(input)`がメッセージ・時刻・ネイティブの閉じる操作から、返事・すること・計測・状態を返す。WebViewなしでブリッジを全部テストできる
@@ -38,7 +44,7 @@ val screens = RemoteScreens(
     decider = myDecider,               // which screen a placement shows
     placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
     bundles = ScreenBundleStore(filesDir),
-    store = myStore,                   // your billing: products(offering), purchase(product, offering), restore
+    purchases = ScreenPurchases(purchasing, entitlements),
     record = { event -> analytics.log(event.name, event.params) },
     lang = { "ja" },
     actions = mapOf("start_trial" to ScreenAction()),
@@ -55,6 +61,22 @@ setContent {
 screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name)), source = "limit") { result ->
     if (result == ScreenResult.SKIPPED) showOwnPaywall()
 }
+```
+
+AppGrowStackの接続で、プレースメントの名前からペイウォールを出す形。
+
+```kotlin
+val paywall = stack.paywall(screens, engine, entitlements, bundled = { assets.open(BundledPaywallFile.RESOURCE).reader().readText() })
+
+setContent {
+    AppTheme {
+        Home()
+        RemoteScreenHost(screens, webViews)
+        MinimalPaywallHost(paywall, appName = "My App")
+    }
+}
+
+paywall.register("onboarding_end") { openHome() }
 ```
 
 ボタンが見えている間、画面を持つ形。
@@ -74,6 +96,9 @@ RemoteScreenVisible(screens, "home_trial", source = "home")
 | `ScreenWebView`・`ScreenWebViews`（`screens-android`） | AndroidのWebViewのホスト |
 | `ScreenSession`・`ScreenHostRules` | WebViewなしのブリッジとホストの決まり |
 | `ScreenBundleSource`・`ScreenBundleStore` | sha256で取って端末に持つバンドル |
-| `ScreenStore` | ホストが買う・戻すのに使うinterface。アプリの課金のコードが実装する |
+| `ScreenPurchases` | アプリの`StorePurchasing`を通して買う・戻し、画面の値を作る |
+| `Paywall`・`PaywallRules`・`PaywallOutcome`・`PaywallPreview`・`MinimalPaywall` | プレースメントの名前で出すペイウォールと、その決まりと答え |
+| `ScreenFlow`・`ScreenFlowRules` | キャンペーンの`flow`の段階 |
+| `OfferWindows`・`OfferWindowRules`・`OfferWindowServer` | 端末に持ってサーバーに送る、オファーの期限 |
 | `ScreenEvent`・`ScreenResult` | アプリの計測に渡す記録と、画面の終わり方 |
-| `screens-testing` | `FakeScreenBundleSource`・`FakeScreenDecider`・`FakeScreenStore`・`ScreenEventRecorder` |
+| `screens-testing` | `FakeScreenBundleSource`・`FakeScreenDecider`・`FakeScreenPurchasing`・`ScreenEventRecorder` |

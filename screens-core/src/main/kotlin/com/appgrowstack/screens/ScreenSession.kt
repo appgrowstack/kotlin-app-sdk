@@ -1,5 +1,7 @@
 package com.appgrowstack.screens
 
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.RestoreOutcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.sync.Mutex
@@ -15,6 +17,9 @@ import kotlinx.serialization.json.put
 import java.net.URI
 import java.security.SecureRandom
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 public sealed interface ScreenInput {
     public val atMs: Long
@@ -25,7 +30,13 @@ public sealed interface ScreenInput {
     public data class Background(override val atMs: Long) : ScreenInput
     public data class Expire(override val atMs: Long) : ScreenInput
     public data class Broken(override val atMs: Long) : ScreenInput
-    public data class Update(override val atMs: Long, val facts: Map<String, JsonPrimitive>, val products: List<ScreenProduct>) : ScreenInput
+    public data class Update(
+        override val atMs: Long,
+        val facts: Map<String, JsonPrimitive>,
+        val products: List<ScreenProduct>,
+        val offer: ScreenOffer? = null,
+        val closable: Boolean = true,
+    ) : ScreenInput
     public data class Reset(override val atMs: Long) : ScreenInput
 }
 
@@ -50,6 +61,8 @@ public sealed interface ScreenEffect {
     public data class OpenUrl(val url: String) : ScreenEffect
     public data class Haptic(val kind: String) : ScreenEffect
     public data class Fallback(val reason: ScreenFailure) : ScreenEffect
+    public data class Next(val name: String) : ScreenEffect
+    public data object OpenOffer : ScreenEffect
 
     public fun toJson(): JsonObject = buildJsonObject {
         when (val e = this@ScreenEffect) {
@@ -61,7 +74,42 @@ public sealed interface ScreenEffect {
             is OpenUrl -> { put("do", "open_url"); put("url", e.url) }
             is Haptic -> { put("do", "haptic"); put("kind", e.kind) }
             is Fallback -> { put("do", "fallback"); put("reason", e.reason.wire) }
+            is Next -> { put("do", "next"); put("name", e.name) }
+            OpenOffer -> put("do", "open_offer")
         }
+    }
+}
+
+public data class ScreenOffer(
+    val id: String,
+    val state: OfferWindowState,
+    val endsAt: Instant,
+) {
+    public fun toJson(): JsonObject = buildJsonObject {
+        put("id", id)
+        put("state", state.wire)
+        put("ends_at", ENDS_AT.format(endsAt))
+    }
+
+    public companion object {
+        private val ENDS_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
+
+        public fun of(json: JsonObject): ScreenOffer? {
+            val id = (json["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+            val state = OfferWindowState.of((json["state"] as? JsonPrimitive)?.content) ?: return null
+            val endsAt = (json["ends_at"] as? JsonPrimitive)?.content?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
+            return ScreenOffer(id, state, endsAt)
+        }
+    }
+}
+
+public data class ScreenFlowStep(
+    val next: Set<String> = emptySet(),
+    val offerBanner: Boolean = false,
+) {
+    public companion object {
+        public val NAME: Regex = Regex("[a-z][a-z0-9_]{0,31}")
+        public val RESERVED: Set<String> = setOf("close", "purchased", "restored", "failed", "expired")
     }
 }
 
@@ -83,10 +131,14 @@ public class ScreenSession(
     private val region: String?,
     private val actions: Map<String, ScreenAction>,
     private val urlHosts: Set<String>,
-    private val store: ScreenStore,
+    private val purchases: ScreenPurchases,
     private val paywallNth: () -> Int = { 1 },
     private val clock: Clock = Clock.systemUTC(),
+    flowStep: ScreenFlowStep? = null,
 ) {
+    public var flowStep: ScreenFlowStep? = flowStep
+        internal set
+
     public var plan: ScreenPlan = plan
         private set
 
@@ -102,7 +154,10 @@ public class ScreenSession(
     private val isPaywall = plan.screen.kind == ScreenKind.PAYWALL
     private var shownAt = 0L
     private var lastProduct: ScreenProduct? = null
-    private var lastPurchase: ScreenPurchaseResult? = null
+    private var lastPurchase: PurchaseOutcome? = null
+
+    public var restored: Boolean = false
+        private set
     private var planSelected = false
     internal var holding: Boolean = false
 
@@ -115,7 +170,7 @@ public class ScreenSession(
     private val paywallEvents = mutableListOf<ScreenEvent>()
 
     private val turn = Mutex()
-    private var buying: CompletableDeferred<ScreenPurchaseResult>? = null
+    private var buying: CompletableDeferred<String>? = null
 
     private class Refused(val code: String) : Exception(code)
 
@@ -123,7 +178,7 @@ public class ScreenSession(
         val inFlight = buying
         if (inFlight != null && input is ScreenInput.Message) {
             val id = purchaseId(input.text)
-            if (id != null) return ScreenStep(answer(id, result = JsonPrimitive(inFlight.await().wire)), emptyList(), emptyList(), phase)
+            if (id != null) return ScreenStep(answer(id, result = JsonPrimitive(inFlight.await())), emptyList(), emptyList(), phase)
         }
         return turn.withLock { take(input) }
     }
@@ -163,7 +218,7 @@ public class ScreenSession(
                 null
             }
             is ScreenInput.Update -> {
-                plan = plan.copy(facts = input.facts, products = CompletableDeferred(input.products))
+                plan = plan.copy(facts = input.facts, products = CompletableDeferred(input.products), offer = input.offer, closable = input.closable)
                 if (phase == ScreenPhase.LOADING || phase == ScreenPhase.SHOWN) push = ScreenPush.Update(context())
                 null
             }
@@ -174,6 +229,7 @@ public class ScreenSession(
                     shownAt = 0
                     lastProduct = null
                     lastPurchase = null
+                    restored = false
                     planSelected = false
                     paywallClose = null
                     paywallShownLater = false
@@ -231,6 +287,8 @@ public class ScreenSession(
             JsonNull
         }
         "track" -> track(args)
+        "next" -> next(args)
+        "openOffer" -> openOffer()
         else -> throw Refused("unknown_method")
     }
 
@@ -263,8 +321,8 @@ public class ScreenSession(
         plan = next
     }
 
-    public suspend fun changes(facts: Map<String, JsonPrimitive>, products: List<ScreenProduct>): Boolean =
-        screenFacts(facts) != screenFacts(plan.facts) || products != plan.products.await()
+    public suspend fun changes(facts: Map<String, JsonPrimitive>, products: List<ScreenProduct>, offer: ScreenOffer?, closable: Boolean): Boolean =
+        screenFacts(facts) != screenFacts(plan.facts) || products != plan.products.await() || offer != plan.offer || closable != plan.closable
 
     private fun screenFacts(facts: Map<String, JsonPrimitive>) = facts.filterKeys { it in plan.screen.facts }
 
@@ -279,6 +337,8 @@ public class ScreenSession(
             put("lang", lang)
             put("region", region)
             put("facts", JsonObject(screenFacts(plan.facts)))
+            plan.offer?.let { put("offer", it.toJson()) }
+            if (!plan.closable) put("closable", false)
             put("products", JsonArray(products.map { it.toJson() }))
             put("placement", plan.placement.name)
             put("screen", plan.screen.id)
@@ -292,25 +352,25 @@ public class ScreenSession(
         effects += ScreenEffect.Purchase(packageId)
         if (isPaywall) paywallEvents += ScreenEvents.purchaseTapped(plan, paywallId, product, seconds(shownAt, at))
         val tappedAtMs = clock.millis()
-        val pending = CompletableDeferred<ScreenPurchaseResult>()
+        val pending = CompletableDeferred<String>()
         buying = pending
         val result = try {
-            runCatching { store.purchase(product, plan.decision.offering) }.getOrDefault(ScreenPurchaseResult.FAILED)
+            purchases.purchase(packageId, plan.decision.offering, plan.decision.option)
         } finally {
             buying = null
         }
-        pending.complete(result)
+        pending.complete(result.wire)
         lastPurchase = result
         val sheetMs = maxOf(0L, clock.millis() - tappedAtMs)
-        if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result, sheetMs / 1000)
-        if (result == ScreenPurchaseResult.PURCHASED) close(at + sheetMs, ScreenCloseHow.PURCHASED)
+        if (isPaywall) paywallEvents += ScreenEvents.purchaseResult(plan, paywallId, product, result.wire, sheetMs / 1000)
+        if (result is PurchaseOutcome.Purchased) close(at + sheetMs, ScreenCloseHow.PURCHASED)
         return JsonPrimitive(result.wire)
     }
 
     private suspend fun restore(at: Long): JsonElement {
         effects += ScreenEffect.Restore
-        val result = runCatching { store.restore() }.getOrDefault(ScreenRestoreResult.FAILED)
-        if (result == ScreenRestoreResult.RESTORED) close(at, ScreenCloseHow.PURCHASED, restored = true)
+        val result = purchases.restore()
+        if (result is RestoreOutcome.Restored) close(at, ScreenCloseHow.PURCHASED, restored = true)
         return JsonPrimitive(result.wire)
     }
 
@@ -378,9 +438,24 @@ public class ScreenSession(
         return JsonNull
     }
 
+    private fun next(args: JsonObject): JsonElement {
+        val name = args["name"]?.stringOrNull()?.takeIf { ScreenFlowStep.NAME.matches(it) } ?: throw Refused("bad_args")
+        val step = flowStep ?: throw Refused("unknown_step")
+        if (name in ScreenFlowStep.RESERVED || name !in step.next) throw Refused("unknown_step")
+        effects += ScreenEffect.Next(name)
+        return JsonNull
+    }
+
+    private fun openOffer(): JsonElement {
+        if (flowStep?.offerBanner != true) throw Refused("unknown_step")
+        effects += ScreenEffect.OpenOffer
+        return JsonNull
+    }
+
     private fun close(at: Long, how: ScreenCloseHow, restored: Boolean = false) {
         val wasShown = phase == ScreenPhase.SHOWN
         phase = ScreenPhase.CLOSED
+        this.restored = restored
         val purchased = how == ScreenCloseHow.PURCHASED
         effects += ScreenEffect.Close(how, if (purchased) ScreenResult.PURCHASED else ScreenResult.CLOSED)
         if (wasShown) {
@@ -404,9 +479,9 @@ public class ScreenSession(
         val plan = lastProduct?.planPeriod
         return when {
             how == ScreenCloseHow.PURCHASED -> ScreenPaywallOutcome.Purchased
-            lastPurchase == ScreenPurchaseResult.PENDING -> ScreenPaywallOutcome.Pending
-            lastPurchase == ScreenPurchaseResult.CANCELLED && plan != null -> ScreenPaywallOutcome.Abandoned(plan)
-            lastPurchase == ScreenPurchaseResult.FAILED && plan != null -> ScreenPaywallOutcome.Failed(plan)
+            lastPurchase == PurchaseOutcome.Pending -> ScreenPaywallOutcome.Pending
+            lastPurchase == PurchaseOutcome.Cancelled && plan != null -> ScreenPaywallOutcome.Abandoned(plan)
+            lastPurchase is PurchaseOutcome.Failed && plan != null -> ScreenPaywallOutcome.Failed(plan)
             else -> ScreenPaywallOutcome.Declined
         }
     }
@@ -427,7 +502,7 @@ public class ScreenSession(
 
     private companion object {
         const val PLAN_SELECTED = "plan_selected"
-        val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track")
+        val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track", "next", "openOffer")
     }
 }
 
@@ -476,9 +551,9 @@ public object ScreenEvents {
     internal fun purchaseTapped(plan: ScreenPlan, pwId: String, product: ScreenProduct, openSeconds: Long): ScreenEvent =
         ScreenEvent("paywall_purchase_tapped", JsonObject(paywall(plan, pwId) + mapOf("product" to JsonPrimitive(product.planPeriod), "open_s" to JsonPrimitive(openSeconds))))
 
-    internal fun purchaseResult(plan: ScreenPlan, pwId: String, product: ScreenProduct, result: ScreenPurchaseResult, sheetSeconds: Long): ScreenEvent =
+    internal fun purchaseResult(plan: ScreenPlan, pwId: String, product: ScreenProduct, result: String, sheetSeconds: Long): ScreenEvent =
         ScreenEvent("paywall_purchase_result", JsonObject(paywall(plan, pwId) + mapOf(
-            "product" to JsonPrimitive(product.planPeriod), "result" to JsonPrimitive(result.wire), "sheet_s" to JsonPrimitive(sheetSeconds),
+            "product" to JsonPrimitive(product.planPeriod), "result" to JsonPrimitive(result), "sheet_s" to JsonPrimitive(sheetSeconds),
         )))
 
     internal fun paywallBackgrounded(plan: ScreenPlan, pwId: String, openSeconds: Long): ScreenEvent =

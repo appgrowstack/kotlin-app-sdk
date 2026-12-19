@@ -1,0 +1,17 @@
+{
+  "description": "好きな日時にすると、端末の時刻との差（秒に切り捨て）にする",
+  "device_now": 1800000000000,
+  "offset_s": 86400,
+  "ops": [
+    {
+      "set_at": 1800259201500
+    }
+  ],
+  "reads_overrides": true,
+  "expect": {
+    "offset_s": 259201,
+    "now": 1800259201000,
+    "event_time": 1800000000000,
+    "clock_offset_s": 259201
+  }
+}

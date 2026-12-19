@@ -18,7 +18,7 @@ public class AppGrowStack(
     installId: String,
     firstSeenAt: Instant? = null,
     public val app: AppGrowStackApp,
-    public val clock: Clock = Clock.systemDefaultZone(),
+    clock: Clock = Clock.systemDefaultZone(),
     public val isInternalDevice: () -> Boolean = { false },
     private val storage: AppGrowStackStorage,
     deviceId: String? = null,
@@ -26,6 +26,8 @@ public class AppGrowStack(
     signingKeys: List<String> = emptyList(),
 ) {
     private val startedNanos = System.nanoTime()
+
+    public val clock: AppGrowStackClock = clock as? AppGrowStackClock ?: AppGrowStackClock(clock)
 
     public val installId: String = installId.lowercase()
 
@@ -66,6 +68,18 @@ public class AppGrowStack(
         val id = AppGrowStackIdentity.validPersonId(identity.personId) ?: return
         adopted = id
         storage.personId = id
+    }
+
+    public fun forgetFirstSeen() {
+        storage.firstSeenAt = null
+    }
+
+    public fun forgetLocalState() {
+        storage.firstSeenAt = null
+        storage.personId = null
+        storage.segments = null
+        storage.segmentsFetchedAt = null
+        adopted = null
     }
 
     public fun clientHeader(sdk: String, version: String): String = "${app.platform}/${app.version}/$sdk/$version"

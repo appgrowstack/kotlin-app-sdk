@@ -19,6 +19,7 @@ public class AnalyticsBatchSink(
     private val authorize: suspend () -> Map<String, String> = { emptyMap() },
     private val uid: () -> String? = { null },
     private val extraProps: () -> Map<String, String> = { emptyMap() },
+    private val debug: () -> EnvelopeDebug? = { null },
     private val policy: BatchPolicy = BatchPolicy.STANDARD,
     private val transport: BatchTransport = UrlConnectionBatchTransport(),
     private val makeId: () -> String = { UUID.randomUUID().toString().lowercase() },
@@ -44,6 +45,7 @@ public class AnalyticsBatchSink(
             appVersion = device.appVersion,
             build = device.build,
             uid = uid(),
+            debug = debug(),
         )
         val startsFlush = synchronized(lock) {
             state.events += spooled

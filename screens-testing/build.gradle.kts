@@ -4,4 +4,5 @@ plugins {
 
 dependencies {
     api(project(":screens-core"))
+    api(project(":purchases-testing"))
 }

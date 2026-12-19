@@ -2,7 +2,7 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
@@ -40,7 +40,7 @@ class HeldScreensTest {
     private val shaA = ScreenBundleStore.sha256(pageA)
     private val shaB = ScreenBundleStore.sha256(pageB)
     private val script = "A".repeat(43) + "="
-    private val refB = ScreenBundleRef("b", shaB, ScreenKind.PAYWALL, script, "app", "0.1.0")
+    private val refB = ScreenBundleRef("b", shaB, ScreenKind.PAYWALL, script, "skip", "0.1.0")
     private val refA = ScreenBundleRef("a", shaA, ScreenKind.PAYWALL, script, "b", "0.1.0", facts = listOf("streak"))
     private val show = ScreenDecision.Show("c1", refA, mapOf("a" to refA, "b" to refB), 3, offering = "o")
     private val decider = FakeScreenDecider(mapOf("locked" to show, "settings" to show.copy(campaign = "c2", setVersion = 4)))
@@ -64,7 +64,7 @@ class HeldScreensTest {
         val placements = listOf("locked", "settings").map { ScreenPlacement(it, setOf(ScreenKind.PAYWALL), setOf("streak")) }
         return RemoteScreens(
             decider = decider, placements = placements, bundles = bundles,
-            store = FakeScreenStore(products = mapOf("o" to listOf(annual))), record = recorder.record, lang = { "ja" }, clock = clock,
+            purchases = FakeScreenPurchasing(products = mapOf("o" to listOf(annual))).purchases, record = recorder.record, lang = { "ja" }, clock = clock,
             callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope, bundleSource = server,
         ).apply {
             surfaces = { plan ->

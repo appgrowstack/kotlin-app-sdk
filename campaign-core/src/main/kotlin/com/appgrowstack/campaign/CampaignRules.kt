@@ -178,10 +178,7 @@ public object CampaignRules {
         val eligible = mutableListOf<CampaignDecision.Eligible>()
         previewed(input, placement)?.let { (campaign, choice) ->
             outcomes[campaign.id] = CampaignOutcome.Show
-            return PlacementResult(
-                CampaignPlacementDecision.Show(campaign.id, choice.screen, version, 1.0, set.screens, choice.params),
-                outcomes, records, eligible,
-            )
+            return PlacementResult(show(campaign, choice, version, 1.0, input), outcomes, records, eligible)
         }
         val reader = FactReader(input, facts)
         val inGlobalHoldout = inGlobalHoldout(input)
@@ -242,13 +239,24 @@ public object CampaignRules {
         }
         val (campaign, choice) = winner
         outcomes[campaign.id] = CampaignOutcome.Show
-        return PlacementResult(
-            CampaignPlacementDecision.Show(campaign.id, choice.screen, version, propensity(campaign, CampaignSide.TREATMENT, input), set.screens, choice.params),
-            outcomes, records, eligible,
-        )
+        return PlacementResult(show(campaign, choice, version, propensity(campaign, CampaignSide.TREATMENT, input), input), outcomes, records, eligible)
     }
 
     private class ScreenChoice(val screen: CampaignScreenBundle, val params: List<String>)
+
+    private fun show(campaign: Campaign, choice: ScreenChoice, version: Int, propensity: Double, input: CampaignDecisionInput): CampaignPlacementDecision.Show {
+        val spec = campaign.screen
+        val flow = spec?.flow
+        val steps = flow?.steps.orEmpty().mapNotNull { (id, step) -> screenOf(step.screen, input.set, input.params)?.let { id to it } }
+        val params = (choice.params + steps.flatMap { it.second.params }).distinct()
+        return CampaignPlacementDecision.Show(
+            campaign.id, choice.screen, version, propensity, input.set.screens, params,
+            paywall = spec?.paywall, flow = flow, flowScreens = steps.associate { (id, step) -> id to step.screen },
+        )
+    }
+
+    public fun screenShow(campaign: Campaign, screen: CampaignScreenBundle, input: CampaignDecisionInput, params: List<String>): CampaignPlacementDecision.Show =
+        show(campaign, ScreenChoice(screen, params), input.set.version, propensity(campaign, CampaignSide.TREATMENT, input), input)
 
     private fun previewed(input: CampaignDecisionInput, placement: String): Pair<Campaign, ScreenChoice>? {
         val set = input.set

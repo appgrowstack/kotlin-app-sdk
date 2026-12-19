@@ -1,0 +1,17 @@
+{
+  "description": "1日を足すと now が1日進み、送るイベントの時刻は本当の時刻のまま",
+  "device_now": 1800000000000,
+  "offset_s": 0,
+  "ops": [
+    {
+      "add_s": 86400
+    }
+  ],
+  "reads_overrides": true,
+  "expect": {
+    "offset_s": 86400,
+    "now": 1800086400000,
+    "event_time": 1800000000000,
+    "clock_offset_s": 86400
+  }
+}

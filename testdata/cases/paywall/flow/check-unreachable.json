@@ -1,0 +1,29 @@
+{
+  "description": "どこからも来ない段階は落とす",
+  "op": "check",
+  "flow": {
+    "start": "a",
+    "steps": {
+      "a": {
+        "screen": "s1"
+      },
+      "b": {
+        "screen": "s2"
+      }
+    }
+  },
+  "offers": [
+    {
+      "id": "annual_first_year",
+      "offering": "annual_offer",
+      "window_minutes": 15
+    }
+  ],
+  "other_offer_steps": [],
+  "expect": [
+    {
+      "check": "flow.unreachable_step",
+      "step": "b"
+    }
+  ]
+}

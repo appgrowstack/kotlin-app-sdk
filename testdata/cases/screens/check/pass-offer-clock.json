@@ -1,0 +1,8 @@
+{
+  "description": "オファーの期間が開いている時、オファーの時計（data-ags-offer-clock）から出した残りの時間と期限の言葉は通る",
+  "kind": "paywall",
+  "fixture": "gohobi-offer",
+  "expect": {
+    "failures": []
+  }
+}

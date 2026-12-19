@@ -1,6 +1,39 @@
+public final class com/appgrowstack/stack/screens/AppGrowStackBundledPaywall : com/appgrowstack/screens/PaywallBundled {
+	public fun <init> (Lcom/appgrowstack/screens/RemoteScreens;Lkotlin/jvm/functions/Function0;)V
+	public fun decision (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getFile ()Lcom/appgrowstack/stack/screens/BundledPaywallFile;
+}
+
+public final class com/appgrowstack/stack/screens/AppGrowStackOfferWindowServer : com/appgrowstack/screens/OfferWindowServer {
+	public static final field Companion Lcom/appgrowstack/stack/screens/AppGrowStackOfferWindowServer$Companion;
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
+	public fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun list (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun use (Ljava/lang/String;Lcom/appgrowstack/screens/OfferWindowPurchase;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/screens/AppGrowStackOfferWindowServer$Companion {
+	public final fun windowOf (Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/screens/OfferWindow;
+}
+
 public final class com/appgrowstack/stack/screens/AppGrowStackScreenBundleSource : com/appgrowstack/screens/ScreenBundleSource {
 	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;)V
 	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/screens/BundledPaywallFile : com/appgrowstack/screens/ScreenBundleSource {
+	public static final field Companion Lcom/appgrowstack/stack/screens/BundledPaywallFile$Companion;
+	public static final field RESOURCE Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignSet;Ljava/util/Map;)V
+	public final fun decision (Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getBundles ()Ljava/util/Map;
+	public final fun getSet ()Lcom/appgrowstack/campaign/CampaignSet;
+}
+
+public final class com/appgrowstack/stack/screens/BundledPaywallFile$Companion {
+	public final fun parse (Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignEngine;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/stack/screens/BundledPaywallFile;
 }
 
 public final class com/appgrowstack/stack/screens/CampaignScreenDecider : com/appgrowstack/screens/ScreenDecider {
@@ -12,9 +45,27 @@ public final class com/appgrowstack/stack/screens/CampaignScreenDecider : com/ap
 	public fun decide (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun declined (Lcom/appgrowstack/screens/ScreenDeclineSignal;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getDeclines ()I
+	public fun peek (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/screens/PaywallAppGrowStackKt {
+	public static final field DEBUG_CAMPAIGN Ljava/lang/String;
+	public static final fun offerStep (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public static final fun offerWindows (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/OfferWindowStorage;)Lcom/appgrowstack/screens/OfferWindows;
+	public static synthetic fun offerWindows$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/OfferWindowStorage;ILjava/lang/Object;)Lcom/appgrowstack/screens/OfferWindows;
+	public static final fun paywall (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/purchases/EntitlementResolver;Lcom/appgrowstack/screens/OfferWindows;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/screens/Paywall;
+	public static synthetic fun paywall$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/purchases/EntitlementResolver;Lcom/appgrowstack/screens/OfferWindows;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/screens/Paywall;
+	public static final fun paywallLegal (Lcom/appgrowstack/campaign/CampaignSet;)Lcom/appgrowstack/screens/PaywallLegal;
+	public static final fun paywallOffers (Lcom/appgrowstack/campaign/CampaignSet;)Ljava/util/List;
+	public static final fun paywallPlacement (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallPlacement;
+	public static final fun purchaseCatalog (Lcom/appgrowstack/campaign/CampaignSet;)Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public static final fun screenDecision (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public static synthetic fun screenDecision$default (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public static final fun screenDecisionFor (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
+	public static synthetic fun screenDecisionFor$default (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenDecision$Show;
 }
 
 public final class com/appgrowstack/stack/screens/ScreenBundleFetchFailure : java/lang/Exception {
@@ -25,11 +76,14 @@ public final class com/appgrowstack/stack/screens/ScreenBundleFetchFailure : jav
 public final class com/appgrowstack/stack/screens/ScreensAppGrowStackKt {
 	public static final fun offeringFor (Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 	public static final fun prefetch (Lcom/appgrowstack/screens/RemoteScreens;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/ScreenBundleSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun remoteScreens (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/screens/ScreenStore;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/screens/RemoteScreens;
-	public static synthetic fun remoteScreens$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/screens/ScreenStore;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/screens/RemoteScreens;
+	public static final fun remoteScreens (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementResolver;)Lcom/appgrowstack/screens/RemoteScreens;
+	public static synthetic fun remoteScreens$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Ljava/util/List;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lcom/appgrowstack/config/RemoteConfigValues;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementResolver;ILjava/lang/Object;)Lcom/appgrowstack/screens/RemoteScreens;
 	public static final fun screenBundleSource (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/stack/screens/AppGrowStackScreenBundleSource;
 	public static final fun startEvent (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/screens/ScreenEvent;
 	public static final fun toCampaign (Lcom/appgrowstack/screens/ScreenPresented;)Lcom/appgrowstack/campaign/CampaignScreenPresented;
+	public static final fun toPaywallValues (Lcom/appgrowstack/campaign/CampaignPaywall;)Lcom/appgrowstack/screens/PaywallValues;
 	public static final fun toScreenBundle (Lcom/appgrowstack/campaign/CampaignScreenBundle;)Lcom/appgrowstack/screens/ScreenBundleRef;
+	public static final fun toScreenDecision (Lcom/appgrowstack/campaign/CampaignPlacementDecision$Show;Ljava/util/List;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/screens/ScreenDecision;
+	public static final fun toScreenFlow (Lcom/appgrowstack/campaign/CampaignFlow;)Lcom/appgrowstack/screens/ScreenFlow;
 }
 

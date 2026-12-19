@@ -1,0 +1,20 @@
+{
+  "description": "Android の sideloaded はストアのビルド",
+  "reason": "sideloaded",
+  "marks": [],
+  "expect": {
+    "build": "store",
+    "groups": {
+      "read": false,
+      "override": false,
+      "development": false
+    },
+    "reads_overrides": false,
+    "opens": {
+      "shake": false,
+      "tap": false,
+      "link": false,
+      "launch": false
+    }
+  }
+}

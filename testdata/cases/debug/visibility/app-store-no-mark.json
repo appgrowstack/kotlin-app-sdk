@@ -1,0 +1,22 @@
+{
+  "description": "ストアのビルドでマークが無ければ何も出さず、開けない",
+  "reason": "app_store",
+  "marks": [
+    "paid"
+  ],
+  "expect": {
+    "build": "store",
+    "groups": {
+      "read": false,
+      "override": false,
+      "development": false
+    },
+    "reads_overrides": false,
+    "opens": {
+      "shake": false,
+      "tap": false,
+      "link": false,
+      "launch": false
+    }
+  }
+}

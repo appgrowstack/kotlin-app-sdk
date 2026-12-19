@@ -1,0 +1,47 @@
+{
+  "description": "遠隔の付与で Premium。source は grant で grant を渡す",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": true,
+    "source": "grant",
+    "product_id": null,
+    "state": "active",
+    "expires_at": 1800604800000,
+    "will_renew": null,
+    "grant": {
+      "kind": "platform",
+      "reason": "tester",
+      "until": 1800604800000,
+      "by": "owner"
+    }
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": null,
+      "plan": null,
+      "expires_at": 1800604800000,
+      "will_renew": null,
+      "source": "grant",
+      "grant": {
+        "kind": "platform",
+        "reason": "tester",
+        "until": 1800604800000,
+        "by": "owner"
+      },
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

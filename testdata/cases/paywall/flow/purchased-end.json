@@ -1,0 +1,55 @@
+{
+  "description": "purchased は件の結果を purchased にして終わる",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {
+    "annual_first_year": "open"
+  },
+  "stack": [
+    "offer"
+  ],
+  "result": {
+    "sdk": "purchased"
+  },
+  "expect": {
+    "error": null,
+    "to": "end",
+    "skipped": [],
+    "presentation": "close",
+    "stack": [],
+    "campaign_result": "purchased"
+  }
+}

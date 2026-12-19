@@ -1,0 +1,10 @@
+{
+  "description": "オファーの期間が切れているのに、オファーの時計が数え続ける",
+  "kind": "paywall",
+  "fixture": "gohobi-offer-expired",
+  "expect": {
+    "failures": [
+      "countdown"
+    ]
+  }
+}

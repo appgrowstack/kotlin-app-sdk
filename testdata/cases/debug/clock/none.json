@@ -1,0 +1,13 @@
+{
+  "description": "差が無ければ now は端末の時刻で、context.debug に差を入れない",
+  "device_now": 1800000000000,
+  "offset_s": 0,
+  "ops": [],
+  "reads_overrides": true,
+  "expect": {
+    "offset_s": 0,
+    "now": 1800000000000,
+    "event_time": 1800000000000,
+    "clock_offset_s": null
+  }
+}

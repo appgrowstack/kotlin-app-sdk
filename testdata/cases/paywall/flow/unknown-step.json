@@ -1,0 +1,55 @@
+{
+  "description": "その段階の next に無い名前は unknown_step で断る",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {},
+  "stack": [
+    "envelope"
+  ],
+  "result": {
+    "bridge": "later"
+  },
+  "expect": {
+    "error": "unknown_step",
+    "to": null,
+    "skipped": [],
+    "presentation": null,
+    "stack": [
+      "envelope"
+    ],
+    "campaign_result": null
+  }
+}

@@ -25,6 +25,8 @@ public data class EnvelopeContext(
     }
 }
 
+public data class EnvelopeDebug(val overrides: List<String>, val clockOffsetS: Long?)
+
 public data class BatchResponse(val status: Int, val retryAfter: String? = null)
 
 public fun interface BatchTransport {

@@ -1,0 +1,26 @@
+{
+  "description": "端末とサーバーの始まりが違えば早い方を正とする（ほかの端末で先に開いた）",
+  "op": "merge",
+  "local": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799999880000,
+    "ends_at": 1800000780000,
+    "state": "open",
+    "used_at": null
+  },
+  "server": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799999400000,
+    "ends_at": 1800000300000,
+    "state": "open",
+    "used_at": null
+  },
+  "now": 1800000000000,
+  "expect": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799999400000,
+    "ends_at": 1800000300000,
+    "state": "open",
+    "used_at": null
+  }
+}

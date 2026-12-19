@@ -1,0 +1,26 @@
+{
+  "description": "for_entitled のプレースメントは権利があっても件を出す",
+  "entitled": true,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": true
+  },
+  "campaign": {
+    "gate": "none"
+  },
+  "bundled": null,
+  "follow_up": false,
+  "result": {
+    "kind": "closed"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "none",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "closed"
+  }
+}

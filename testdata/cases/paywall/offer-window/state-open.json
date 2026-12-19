@@ -1,0 +1,13 @@
+{
+  "description": "最初に出した時から window_minutes までは open",
+  "op": "state",
+  "window": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799999160000,
+    "ends_at": 1800000060000,
+    "state": "open",
+    "used_at": null
+  },
+  "now": 1800000000000,
+  "expect": "open"
+}

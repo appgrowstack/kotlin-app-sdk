@@ -2,7 +2,10 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.purchases.OfferingID
+import com.appgrowstack.purchases.PurchaseOffering
+import com.appgrowstack.purchases.StorePurchasing
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
@@ -31,7 +34,7 @@ class ScreenRunTest {
     private val shaA = ScreenBundleStore.sha256(pageA)
     private val shaB = ScreenBundleStore.sha256(pageB)
     private val script = "A".repeat(43) + "="
-    private val refB = ScreenBundleRef("b", shaB, ScreenKind.PAYWALL, script, "app", "0.1.0")
+    private val refB = ScreenBundleRef("b", shaB, ScreenKind.PAYWALL, script, "skip", "0.1.0")
     private val refA = ScreenBundleRef("a", shaA, ScreenKind.PAYWALL, script, "b", "0.1.0")
     private val decider = FakeScreenDecider(mapOf("locked" to ScreenDecision.Show("c1", refA, mapOf("a" to refA, "b" to refB), 3, offering = "o")))
     private val recorder = ScreenEventRecorder()
@@ -45,13 +48,13 @@ class ScreenRunTest {
 
     private suspend fun TestScope.screens(
         stored: Map<String, ByteArray> = mapOf(shaA to pageA, shaB to pageB),
-        store: ScreenStore = FakeScreenStore(products = mapOf("o" to listOf(annual))),
+        store: StorePurchasing = FakeScreenPurchasing(products = mapOf("o" to listOf(annual))),
     ): RemoteScreens {
         val bundles = ScreenBundleStore(Files.createTempDirectory("run").toFile())
         bundles.prefetch(stored.keys.toList(), FakeScreenBundleSource(stored))
         return RemoteScreens(
             decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL, ScreenKind.FULLSCREEN), emptySet())), bundles = bundles,
-            store = store, record = recorder.record, lang = { "ja" }, clock = clock, scope = backgroundScope,
+            purchases = ScreenPurchases(store), record = recorder.record, lang = { "ja" }, clock = clock, scope = backgroundScope,
         )
     }
 
@@ -147,10 +150,11 @@ class ScreenRunTest {
         val welcome = refA.copy(kind = ScreenKind.FULLSCREEN)
         decider.decisions = mapOf("locked" to ScreenDecision.Show("c1", welcome, mapOf("a" to welcome, "b" to refB), 3, offering = "o"))
         val prices = CompletableDeferred<Unit>()
-        val store = object : ScreenStore by FakeScreenStore() {
-            override suspend fun products(offering: String?): List<ScreenProduct> {
+        val fake = FakeScreenPurchasing(products = mapOf("o" to listOf(annual)))
+        val store = object : StorePurchasing by fake {
+            override suspend fun offering(id: OfferingID): Result<PurchaseOffering> {
                 prices.await()
-                return listOf(annual)
+                return fake.offering(id)
             }
         }
         val made = mutableListOf<FakeScreenSurface>()

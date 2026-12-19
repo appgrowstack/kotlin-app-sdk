@@ -27,21 +27,49 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   and its taps run the bridge's `action`. An inline banner is not shown on `on_event`, and an overlay banner only there
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
-  `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen or your own)
+  `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen, or `skip` to show nothing)
 - **A WebView that cannot leave.** The page is served from the stored file with
   `default-src 'none'`, no `connect-src`, and `script-src` allowing only the set's `script_sha256`; every other request gets a 404 and every navigation is
   stopped. No cookies, no storage, no file access; every permission is denied and JavaScript dialogs
   never show
 - **A narrow bridge.** `window.agsScreenHost`, a `WebMessageListener` open only to the bundle's origin
   in the main frame (no `addJavascriptInterface`). Messages are `{id, method, args}` and replies
-  `{id, ok, result | error}` with nine refusal codes. The page's values (`lang`, `region`, the screen's facts,
+  `{id, ok, result | error}` with ten refusal codes. The page's values (`lang`, `region`, the screen's facts,
   the products, the placement and the screen) are in `window.agsScreenContext` before its script runs; new
   values come as `{push: "update", context}` and a reused page gets `{push: "reset"}` after it is closed. `purchase` sells only packages of the assigned
   Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
-  with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused)
-- **Offering by placement.** A placement listed in the set's `placement_offerings` sells that Offering
-  instead of the person's price tier. `ScreenStore.products(offering)` and `purchase(product, offering)`
-  get its id
+  with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused). In a step of a campaign `flow` (`ScreenSession(flowStep = ScreenFlowStep(next, offerBanner))`), `next(name)` moves to the step written for `name` (`ScreenEffect.Next`) and `openOffer()` opens the offer again from the original paywall's banner (`ScreenEffect.OpenOffer`); other names, the results the SDK decides (`close`, `purchased`, `restored`, `failed`, `expired`) and single-screen campaigns get `unknown_step`
+- **Offering by campaign.** A campaign's `paywall.offering` sells that Offering instead of the person's
+  price tier. The screen buys through `ScreenPurchases(purchasing, entitlements)`, which reads the Offering
+  from your `StorePurchasing` and makes the screen values with `ScreenProduct.of(PurchasePackage)`
+- **Intro offers.** `intro_offer` carries the store's intro price, and `has_intro_offer` is true only when
+  the person can still use it (`PurchasePackage.introEligible`)
+- **Paywall by placement name.** `Paywall(screens, entitlements, offerWindows, …)` or
+  `stack.paywall(screens, engine, entitlements)` opens a paywall from a placement name.
+  `paywall.register("onboarding_end") { openApp() }` runs the feature when the campaign allows it, and
+  `paywall.present("onboarding_end")` returns `PaywallOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`,
+  `Skipped`). A person who already has the entitlement goes on without a paywall. `presentationResult`
+  says what would show (`PaywallPreview`) without showing it, and `reportClosed` passes how your own paywall
+  was closed
+- **Hard paywalls.** A campaign's `paywall.gate: "purchase"` runs the feature only after a purchase, a restore
+  or the entitlement arriving. The close button shows only when `close_button` allows it
+  (`always`, `never`, or `if_follow_up`: only when a follow-up would show); without it, back does nothing.
+  A follow-up opens over the original, and the original comes back when the follow-up closes. The paywall
+  closes as soon as the entitlement arrives from elsewhere. The rules are `PaywallRules` and follow the
+  shared table `paywall/gate`
+- **Flows.** A campaign `flow` (`ScreenFlow`) is a set of steps. `next(name)` moves to the step written for
+  `name`, a modal step stacks over the one below and `back` returns to it, and `close`, `purchased`,
+  `restored`, `failed` and `expired` move as the flow says. Each step sends `paywall_step_shown`. The rules are
+  `ScreenFlowRules` and follow the shared table `paywall/flow`
+- **Offer windows.** An offer step opens a timed window (`OfferWindows`). The window starts on the device and
+  is kept locally, so it works offline, then is sent to the server and read back; a purchase that matches
+  the offer in the window marks it used. The screen's `context` gets `offer` (`ScreenOffer`: `id`, `state`,
+  `ends_at`), and `closable` is `false` when the native close button is hidden. The step sells the offer's store offer (`PurchaseOption.PlayOffer`). When the window ends the flow moves on
+  `expired`. The rules are `OfferWindowRules` and follow the shared table `paywall/offer-window`
+- **A paywall without the network.** When the set cannot be fetched, `stack.paywall(…, bundled = …)` reads the
+  bundled `appgrowstack-campaigns.json` (the signed set and its bundles). When nothing can be read, a placement
+  with `fallback_gate: "purchase"` shows a minimal paywall (`Paywall.minimal`; `MinimalPaywallHost` in
+  `screens-android`): the app name, the products, restore and the legal links
 - **Plan prices.** `ScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
   renew, `period = ScreenProduct.PASS` with `passLength` (`pass_length`). `ScreenProduct.pricePerDay(micros,
   currencyCode, days)` formats the store price per day. Pass the price as a number too, `priceAmountMicros`
@@ -99,7 +127,7 @@ val screens = RemoteScreens(
     decider = myDecider,               // which screen a placement shows
     placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
     bundles = ScreenBundleStore(filesDir),
-    store = myStore,                   // your billing: products(offering), purchase(product, offering), restore
+    purchases = ScreenPurchases(purchasing, entitlements),
     record = { event -> analytics.log(event.name, event.params) },
     lang = { "ja" },
     actions = mapOf("start_trial" to ScreenAction()),
@@ -116,6 +144,22 @@ setContent {
 screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name)), source = "limit") { result ->
     if (result == ScreenResult.SKIPPED) showOwnPaywall()
 }
+```
+
+A paywall by placement name, with the AppGrowStack connector.
+
+```kotlin
+val paywall = stack.paywall(screens, engine, entitlements, bundled = { assets.open(BundledPaywallFile.RESOURCE).reader().readText() })
+
+setContent {
+    AppTheme {
+        Home()
+        RemoteScreenHost(screens, webViews)
+        MinimalPaywallHost(paywall, appName = "My App")
+    }
+}
+
+paywall.register("onboarding_end") { openHome() }
 ```
 
 Held while the button is on screen.
@@ -135,6 +179,9 @@ Main types.
 | `ScreenWebView`, `ScreenWebViews` (`screens-android`) | The Android web view host |
 | `ScreenSession`, `ScreenHostRules` | The bridge and the host rules, without a web view |
 | `ScreenBundleSource`, `ScreenBundleStore` | Bundles fetched by sha256 and kept on the device |
-| `ScreenStore` | The port the host buys and restores through; your purchase code implements it |
+| `ScreenPurchases` | Buys and restores through your `StorePurchasing` and makes the screen values |
+| `Paywall`, `PaywallRules`, `PaywallOutcome`, `PaywallPreview`, `MinimalPaywall` | A paywall by placement name, its gate rules and its answers |
+| `ScreenFlow`, `ScreenFlowRules` | The steps of a campaign `flow` |
+| `OfferWindows`, `OfferWindowRules`, `OfferWindowServer` | Timed offer windows, kept on the device and sent to the server |
 | `ScreenEvent`, `ScreenResult` | The measurements handed to your analytics, and how a screen ended |
-| `screens-testing` | `FakeScreenBundleSource`, `FakeScreenDecider`, `FakeScreenStore` and `ScreenEventRecorder` |
+| `screens-testing` | `FakeScreenBundleSource`, `FakeScreenDecider`, `FakeScreenPurchasing` and `ScreenEventRecorder` |

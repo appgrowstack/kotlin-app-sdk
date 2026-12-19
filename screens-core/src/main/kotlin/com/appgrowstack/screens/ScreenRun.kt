@@ -73,6 +73,8 @@ public class ScreenRun internal constructor(
         private set
     public var onClose: (ScreenResult) -> Unit = {}
     public var onGone: () -> Unit = {}
+    public var onNext: (String) -> Unit = {}
+    public var onOpenOffer: () -> Unit = {}
 
     public val plan: ScreenPlan get() = session.plan
     public val isHeld: Boolean get() = hold != null
@@ -113,9 +115,14 @@ public class ScreenRun internal constructor(
         scope.launch { input(ScreenInput.Background(at())) }
     }
 
-    public suspend fun update(facts: Map<String, JsonPrimitive>, products: List<ScreenProduct>) {
-        if (!session.changes(facts, products)) return
-        input(ScreenInput.Update(at(), facts, products))
+    public suspend fun update(
+        facts: Map<String, JsonPrimitive>,
+        products: List<ScreenProduct>,
+        offer: ScreenOffer? = session.plan.offer,
+        closable: Boolean = session.plan.closable,
+    ) {
+        if (!session.changes(facts, products, offer, closable)) return
+        input(ScreenInput.Update(at(), facts, products, offer, closable))
     }
 
     public suspend fun waitReady(untilMs: Long): Boolean {
@@ -168,6 +175,8 @@ public class ScreenRun internal constructor(
         height = null
         onClose = {}
         onGone = {}
+        onNext = {}
+        onOpenOffer = {}
         input(ScreenInput.Reset(at()))
         armTimeout()
     }
@@ -213,6 +222,8 @@ public class ScreenRun internal constructor(
                 is ScreenEffect.OpenUrl -> runCatching { surface.openUrl(effect.url) }
                 is ScreenEffect.Haptic -> surface.haptic(effect.kind)
                 is ScreenEffect.Fallback -> failed.complete(Unit)
+                is ScreenEffect.Next -> onNext(effect.name)
+                ScreenEffect.OpenOffer -> onOpenOffer()
                 is ScreenEffect.Purchase, ScreenEffect.Restore -> Unit
             }
         }

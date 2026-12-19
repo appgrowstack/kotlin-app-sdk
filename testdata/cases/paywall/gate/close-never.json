@@ -1,0 +1,25 @@
+{
+  "description": "close_button never は閉じた後の件が当たっても×を出さない",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "never"
+  },
+  "bundled": null,
+  "follow_up": true,
+  "result": null,
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": false,
+    "back_closes": false,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": false,
+    "outcome": null
+  }
+}

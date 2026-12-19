@@ -1,0 +1,16 @@
+{
+  "description": "端末の始まりがサーバーの時刻より10分以上先ならサーバーの時刻にする",
+  "op": "start",
+  "existing": null,
+  "offer_id": "annual_first_year",
+  "started_at": 1800000600000,
+  "server_now": 1800000000000,
+  "window_minutes": 15,
+  "expect": {
+    "offer_id": "annual_first_year",
+    "started_at": 1800000000000,
+    "ends_at": 1800000900000,
+    "state": "open",
+    "used_at": null
+  }
+}

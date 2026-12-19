@@ -1,0 +1,51 @@
+{
+  "description": "流れを始めると start の段階を出す",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {},
+  "stack": [],
+  "result": null,
+  "expect": {
+    "error": null,
+    "to": "envelope",
+    "skipped": [],
+    "presentation": "replace",
+    "stack": [
+      "envelope"
+    ],
+    "campaign_result": null
+  }
+}

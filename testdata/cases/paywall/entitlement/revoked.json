@@ -1,0 +1,37 @@
+{
+  "description": "返金はサーバーだけが知る。サーバーが revoked でストアにも無ければ Premium でない",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": "app_premium_annual",
+    "state": "revoked",
+    "expires_at": 1825920000000,
+    "will_renew": false,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "revoked",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1825920000000,
+      "will_renew": false,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

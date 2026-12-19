@@ -1,0 +1,22 @@
+{
+  "description": "TestFlight でテスターのマークがあれば上書きも出す",
+  "reason": "testflight",
+  "marks": [
+    "internal_tester"
+  ],
+  "expect": {
+    "build": "test",
+    "groups": {
+      "read": true,
+      "override": true,
+      "development": false
+    },
+    "reads_overrides": true,
+    "opens": {
+      "shake": true,
+      "tap": true,
+      "link": true,
+      "launch": false
+    }
+  }
+}

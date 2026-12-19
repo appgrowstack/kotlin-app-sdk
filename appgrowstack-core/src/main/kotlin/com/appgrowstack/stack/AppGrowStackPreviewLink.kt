@@ -84,3 +84,10 @@ public fun AppGrowStack.handlePreview(url: String): Boolean {
 public fun AppGrowStack.onPreview(listener: (AppGrowStackPreviewLink) -> Unit) {
     previewBox.listen(listener)
 }
+
+public fun AppGrowStack.pinExperiments(variants: Map<String, String>) {
+    val current = previewBox.link ?: AppGrowStackPreviewLink()
+    val pinned = variants.map { (experiment, variant) -> AppGrowStackPreviewLink.Experiment(experiment, variant) }
+    if (pinned == current.experiments) return
+    previewBox.set(current.copy(experiments = pinned))
+}

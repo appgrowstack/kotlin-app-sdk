@@ -1,0 +1,99 @@
+{
+  "description": "段階は12まで",
+  "op": "check",
+  "flow": {
+    "start": "s0",
+    "steps": {
+      "s0": {
+        "screen": "p0",
+        "next": {
+          "go": "s1"
+        }
+      },
+      "s1": {
+        "screen": "p1",
+        "next": {
+          "go": "s2"
+        }
+      },
+      "s2": {
+        "screen": "p2",
+        "next": {
+          "go": "s3"
+        }
+      },
+      "s3": {
+        "screen": "p3",
+        "next": {
+          "go": "s4"
+        }
+      },
+      "s4": {
+        "screen": "p4",
+        "next": {
+          "go": "s5"
+        }
+      },
+      "s5": {
+        "screen": "p5",
+        "next": {
+          "go": "s6"
+        }
+      },
+      "s6": {
+        "screen": "p6",
+        "next": {
+          "go": "s7"
+        }
+      },
+      "s7": {
+        "screen": "p7",
+        "next": {
+          "go": "s8"
+        }
+      },
+      "s8": {
+        "screen": "p8",
+        "next": {
+          "go": "s9"
+        }
+      },
+      "s9": {
+        "screen": "p9",
+        "next": {
+          "go": "s10"
+        }
+      },
+      "s10": {
+        "screen": "p10",
+        "next": {
+          "go": "s11"
+        }
+      },
+      "s11": {
+        "screen": "p11",
+        "next": {
+          "go": "s12"
+        }
+      },
+      "s12": {
+        "screen": "p12",
+        "next": {}
+      }
+    }
+  },
+  "offers": [
+    {
+      "id": "annual_first_year",
+      "offering": "annual_offer",
+      "window_minutes": 15
+    }
+  ],
+  "other_offer_steps": [],
+  "expect": [
+    {
+      "check": "flow.too_many_steps",
+      "step": null
+    }
+  ]
+}

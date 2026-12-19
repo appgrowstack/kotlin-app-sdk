@@ -23,6 +23,7 @@ public final class com/appgrowstack/screens/testing/FakeScreenDecider : com/appg
 	public final fun getPresented ()Ljava/util/List;
 	public final fun getShown ()Ljava/util/List;
 	public final fun getSignals ()Ljava/util/List;
+	public fun peek (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun peek (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun presented (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lcom/appgrowstack/screens/ScreenPresented;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setDecisions (Ljava/util/Map;)V
@@ -30,22 +31,35 @@ public final class com/appgrowstack/screens/testing/FakeScreenDecider : com/appg
 	public fun shown (Lcom/appgrowstack/screens/ScreenDecision$Show;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class com/appgrowstack/screens/testing/FakeScreenStore : com/appgrowstack/screens/ScreenStore {
+public final class com/appgrowstack/screens/testing/FakeScreenPurchasing : com/appgrowstack/purchases/StorePurchasing {
+	public static final field Companion Lcom/appgrowstack/screens/testing/FakeScreenPurchasing$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/util/Map;Lcom/appgrowstack/screens/ScreenPurchaseResult;Lcom/appgrowstack/screens/ScreenRestoreResult;)V
-	public synthetic fun <init> (Ljava/util/Map;Lcom/appgrowstack/screens/ScreenPurchaseResult;Lcom/appgrowstack/screens/ScreenRestoreResult;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;)V
+	public synthetic fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getAskedOfferings ()Ljava/util/List;
 	public final fun getBought ()Ljava/util/List;
 	public final fun getBoughtFrom ()Ljava/util/List;
+	public final fun getGate ()Lkotlinx/coroutines/CompletableDeferred;
 	public final fun getProducts ()Ljava/util/Map;
-	public final fun getPurchaseResult ()Lcom/appgrowstack/screens/ScreenPurchaseResult;
-	public final fun getRestoreResult ()Lcom/appgrowstack/screens/ScreenRestoreResult;
-	public fun products (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun purchase (Lcom/appgrowstack/screens/ScreenProduct;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getPurchaseOutcome ()Lcom/appgrowstack/purchases/PurchaseOutcome;
+	public final fun getPurchases ()Lcom/appgrowstack/screens/ScreenPurchases;
+	public final fun getRestoreOutcome ()Lcom/appgrowstack/purchases/RestoreOutcome;
+	public final fun getStoreEntitlement ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setGate (Lkotlinx/coroutines/CompletableDeferred;)V
 	public final fun setProducts (Ljava/util/Map;)V
-	public final fun setPurchaseResult (Lcom/appgrowstack/screens/ScreenPurchaseResult;)V
-	public final fun setRestoreResult (Lcom/appgrowstack/screens/ScreenRestoreResult;)V
+	public final fun setPurchaseOutcome (Lcom/appgrowstack/purchases/PurchaseOutcome;)V
+	public final fun setRestoreOutcome (Lcom/appgrowstack/purchases/RestoreOutcome;)V
+	public final fun setStoreEntitlement (Lcom/appgrowstack/purchases/StoreEntitlement;)V
+	public fun storeEntitlement (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transactionUpdates ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/appgrowstack/screens/testing/FakeScreenPurchasing$Companion {
+	public final fun packageOf (Lcom/appgrowstack/screens/ScreenProduct;)Lcom/appgrowstack/purchases/PurchasePackage;
 }
 
 public final class com/appgrowstack/screens/testing/FakeScreenSurface : com/appgrowstack/screens/ScreenSurface {

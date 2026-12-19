@@ -1,0 +1,8 @@
+{
+  "description": "ネイティブの×を出さない件の画面は、右上にボタンがあっても close_area にしない",
+  "kind": "paywall",
+  "fixture": "gohobi-hard",
+  "expect": {
+    "failures": []
+  }
+}

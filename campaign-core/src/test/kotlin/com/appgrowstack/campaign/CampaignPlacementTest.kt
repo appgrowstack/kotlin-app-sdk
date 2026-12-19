@@ -20,11 +20,15 @@ class CampaignPlacementTest {
     private fun set(campaigns: String) = """
         {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{"max_per_session":1},"targets":{},
          "screens":{
-           "paywall_current_v1":{"sha256":"$a","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":100,"script_sha256":"$script"},
+           "paywall_current_v1":{"sha256":"$a","kind":"paywall","fallback":"skip","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":100,"script_sha256":"$script"},
            "paywall_dark_gold_v1":{"sha256":"$b","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":100,"script_sha256":"$script","presentation":"sheet","close":"end"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
-         "placement_offerings":{"after_close":"offer_after_close","Bad-Name":"x","empty":""},
+         "offerings":{"default":{"packages":[{"id":"${'$'}rc_annual","plan":"annual","android":{"product":"premium","base_plan":"annual"}}]}},
+         "entitlement":"premium",
+         "legal":{"terms":"https://example.com/terms","privacy":"https://example.com/privacy"},
+         "placements":{"onboarding_end":{"fallback_gate":"purchase"},"Bad-Name":{"fallback_gate":"purchase"},"locked_feature":{"fallback_gate":"none"}},
+         "offers":[{"id":"annual_first_year","offering":"default","window_minutes":15,"store_offer":{"android":"first-year"}}],
          "campaigns":[],"screen_campaigns":[$campaigns]}
     """.trimIndent()
 
@@ -65,8 +69,48 @@ class CampaignPlacementTest {
         assertEquals("full", read.set.screens.getValue("paywall_current_v1").presentation)
         assertEquals("end", read.set.screens.getValue("paywall_dark_gold_v1").close)
         assertEquals(null, read.set.screens.getValue("paywall_current_v1").close)
-        assertEquals(mapOf("after_close" to "offer_after_close"), read.set.placementOfferings)
+        assertEquals(mapOf("onboarding_end" to CampaignSetPlacement("purchase"), "locked_feature" to CampaignSetPlacement("none")), read.set.placements)
+        assertEquals(CampaignLegal("https://example.com/terms", "https://example.com/privacy"), read.set.legal)
+        assertEquals(listOf(CampaignTimedOffer("annual_first_year", "default", 15, storeOfferAndroid = "first-year")), read.set.offers)
+        assertEquals(setOf("offerings", "entitlement"), read.set.catalog?.keys)
         assertEquals(listOf(CampaignPriceTier("t4800", "tier_4800"), CampaignPriceTier("t6000", "no_trial", default = true)), read.set.pricing)
+    }
+
+    private val hardFlow = """
+        {"id":"onboarding-end-hard","type":"screen","status":"active","placements":["onboarding_end"],
+         "audience":null,
+         "paywall":{"gate":"purchase","close_button":"if_follow_up","offering":"default"},
+         "flow":{"start":"envelope","steps":{
+           "envelope":{"screen":"paywall_current_v1","next":{"open":"offer","close":"end"}},
+           "offer":{"screen":"paywall_dark_gold_v1","offer":"annual_first_year","next":{"close":"end"}}}},
+         "layer":"onboarding-end-hard","holdout":null}
+    """.trimIndent()
+
+    @Test
+    fun aHardCampaignWithAFlowCarriesItsGateAndStepsToTheDecision() = kotlinx.coroutines.test.runTest {
+        val read = loaded(set(hardFlow))
+        assertEquals(emptyList(), read.rejections)
+        val spec = read.set.campaigns.single().screen!!
+        assertEquals(CampaignPaywall("purchase", "if_follow_up", "default"), spec.paywall)
+        assertEquals("envelope", spec.flow!!.start)
+        assertEquals(CampaignScreenRef.Id("paywall_current_v1"), spec.screen)
+        assertEquals(mapOf("open" to "offer", "close" to "end"), spec.flow!!.steps.getValue("envelope").next)
+        val engine = engine(set(hardFlow)).also { it.refresh() }
+        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("onboarding_end"))
+        assertEquals("paywall_current_v1", show.screen.id)
+        assertEquals("purchase", show.paywall?.gate)
+        assertEquals(setOf("envelope", "offer"), show.flowScreens.keys)
+        assertEquals(b, show.flowScreens.getValue("offer").sha256)
+    }
+
+    @Test
+    fun aCampaignWithBothAScreenAndAFlowOrABadGateIsRejected() {
+        val both = hardFlow.replace("\"audience\":null,", "\"audience\":null,\"screen\":\"paywall_current_v1\",")
+        assertEquals(listOf(CampaignRejectReason.INVALID), loaded(set(both)).rejections.map { it.reason })
+        val badGate = hardFlow.replace("\"gate\":\"purchase\"", "\"gate\":\"always\"")
+        assertEquals(listOf(CampaignRejectReason.INVALID), loaded(set(badGate)).rejections.map { it.reason })
+        val loop = hardFlow.replace("\"next\":{\"close\":\"end\"}", "\"next\":{\"close\":\"missing step\"}")
+        assertEquals(listOf(CampaignRejectReason.INVALID), loaded(set(loop)).rejections.map { it.reason })
     }
 
     @Test

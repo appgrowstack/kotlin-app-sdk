@@ -308,10 +308,7 @@ public class CampaignEngine(
             if (shown.campaign.type == CampaignType.SCREEN) {
                 val opener = screenOpener ?: return
                 val bundle = shown.screen?.let { onHand.screens[it] } ?: return
-                eventScreen = CampaignPlacementDecision.Show(
-                    shown.campaign.id, bundle, setVersion, CampaignRules.propensity(shown.campaign, CampaignSide.TREATMENT, context.internalDevice),
-                    onHand.screens, shown.params,
-                )
+                eventScreen = CampaignRules.screenShow(shown.campaign, bundle, input(onHand, current, now, event, launchEvents.toList()), shown.params)
                 return@withLock Handoff.Screen(opener, event.props)
             }
             val presentation = CampaignPresentation(
@@ -421,13 +418,15 @@ public class CampaignEngine(
     @Volatile
     public var preview: CampaignPreview = CampaignPreview.None
 
-    public suspend fun peek(placement: String): CampaignPlacementDecision {
+    public suspend fun peek(placement: String): CampaignPlacementDecision = peek(placement, emptyMap())
+
+    public suspend fun peek(placement: String, signal: Map<String, CampaignValue>): CampaignPlacementDecision {
         if (placement == CampaignSetLoader.ON_EVENT) return CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN)
         prepare()
         return mutex.withLock {
             val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
             val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            rule(placement, set, current).decision
+            rule(placement, set, current, signal).decision
         }
     }
 
@@ -607,6 +606,36 @@ public class CampaignEngine(
         }
     }
 
+    public suspend fun resetState(parts: Set<CampaignStatePart>) {
+        prepare()
+        mutex.withLock {
+            val current = state ?: return@withLock
+            var next = current
+            if (CampaignStatePart.COUNTS in parts) {
+                next = next.copy(history = CampaignHistory(), paywallDeclines = 0)
+                sessionShown = 0
+            }
+            if (CampaignStatePart.SIDES in parts) next = next.copy(sides = emptyMap())
+            if (CampaignStatePart.SET in parts) {
+                set = null
+                lastLoad = null
+                next = next.copy(etag = null, fetchedAt = null, staleReportedVersion = null, reportedRejections = emptySet())
+                storage.saveSet("")
+            }
+            if (CampaignStatePart.FIRST_LAUNCH in parts) {
+                next = next.copy(firstSeenAt = clock.now(), lastAppVersion = null, sessionNumber = 0, lastBackgroundAt = null)
+            }
+            state = next
+            storage.saveState(next)
+        }
+    }
+
+    public val loadResult: String? get() = lastLoad?.result?.code
+
+    public val fetchedAt: Long? get() = state?.fetchedAt
+
+    public val etag: String? get() = state?.etag
+
     public val history: CampaignHistory get() = state?.history ?: CampaignHistory()
 
     public val sides: Map<String, CampaignSide> get() = state?.sides ?: emptyMap()
@@ -618,6 +647,8 @@ public class CampaignEngine(
         return maxOf(0, ChronoUnit.DAYS.between(from, to).toInt())
     }
 }
+
+public enum class CampaignStatePart { COUNTS, SIDES, SET, FIRST_LAUNCH }
 
 private const val SCREEN_VIEWED = "screen_viewed"
 private const val SESSION_STARTED = "session_started"

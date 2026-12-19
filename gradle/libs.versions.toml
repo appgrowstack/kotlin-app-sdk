@@ -12,6 +12,8 @@ androidx-core = "1.19.1"
 play-review = "2.0.2"
 install-referrer = "2.2"
 firebase-messaging = "26.0.2"
+play-billing = "9.2.1"
+revenuecat = "11.10.1"
 
 [libraries]
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -32,6 +34,8 @@ androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 install-referrer = { module = "com.android.installreferrer:installreferrer", version.ref = "install-referrer" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
+play-billing = { module = "com.android.billingclient:billing", version.ref = "play-billing" }
+revenuecat = { module = "com.revenuecat.purchases:purchases", version.ref = "revenuecat" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

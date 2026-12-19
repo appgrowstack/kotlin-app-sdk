@@ -23,7 +23,10 @@ import com.appgrowstack.screens.ScreenPlacement
 import com.appgrowstack.screens.ScreenPresentationStyle
 import com.appgrowstack.screens.ScreensSdk
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.screens.PaywallCloseButton
+import com.appgrowstack.screens.PaywallGate
+import com.appgrowstack.screens.PaywallValues
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.ScreenEventRecorder
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
@@ -51,15 +54,14 @@ class ScreensAppGrowStackTest {
     private val set = """
         {"schema_version":1,"project":"gamification-app","version":9,"published_at":1,"policy":{},"targets":{},
          "screens":{
-           "paywall_current_v1":{"sha256":"$currentSha","kind":"paywall","fallback":"app","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":20,"script_sha256":"$script"},
+           "paywall_current_v1":{"sha256":"$currentSha","kind":"paywall","fallback":"skip","min_host":{"android":"0.1.0"},"facts":["habit_name"],"bytes":20,"script_sha256":"$script"},
            "paywall_dark_gold_v1":{"sha256":"$darkSha","kind":"paywall","fallback":"paywall_current_v1","min_host":{"android":"0.1.0"},"facts":[],"bytes":17,"script_sha256":"$script","presentation":"sheet","close":"end"}
          },
          "pricing":{"tiers":[{"id":"t4800","offering":"tier_4800"},{"id":"t6000","offering":"no_trial","default":true}]},
-         "placement_offerings":{"after_close":"offer_after_close"},
          "campaigns":[],"screen_campaigns":[{"id":"paywall-locked-feature","type":"screen","status":"active","placements":["locked_feature"],
            "screen":"paywall_dark_gold_v1","layer":"paywall-locked-feature","holdout":null},
            {"id":"offer-after-close","type":"screen","status":"active","placements":["after_close"],
-           "screen":"paywall_current_v1","layer":"offer-after-close","holdout":null},
+           "screen":"paywall_current_v1","paywall":{"offering":"offer_after_close","close_button":"never","gate":"purchase"},"layer":"offer-after-close","holdout":null},
            {"id":"after-decline-locked","type":"screen","status":"active","placements":["after_decline"],
            "signal_where":{"prop":"placement","eq":"locked_feature"},
            "screen":"paywall_current_v1","layer":"after-decline-locked","holdout":null}]}
@@ -101,12 +103,12 @@ class ScreensAppGrowStackTest {
 
         val storage = MemoryAppGrowStackStorage(segments = """{"segments":[],"price_tier":"t4800","computed_at":"2026-12-10T00:00:00Z"}""")
         val stack = AppGrowStack("pk_x", installId = "A1", app = app, storage = storage, deviceId = "9774d56d682e549c")
-        val store = FakeScreenStore(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year"))))
+        val store = FakeScreenPurchasing(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year"))))
         val recorder = ScreenEventRecorder()
         val screens = stack.remoteScreens(
             engine = engine,
             placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("habit_name"))),
-            store = store,
+            purchasing = store,
             directory = Files.createTempDirectory("screens").toFile(),
             record = recorder.record,
         )
@@ -121,11 +123,12 @@ class ScreensAppGrowStackTest {
     }
 
     @Test
-    fun aPlacementWithItsOwnOfferingSellsThatOfferingInsteadOfThePersonsTier() = runTest {
+    fun aCampaignWithItsOwnOfferingSellsThatOfferingInsteadOfThePersonsTier() = runTest {
         val engine = engine().also { it.refresh() }
         val decision = assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("after_close"))
         assertEquals("offer_after_close", decision.offering)
         assertNull(decision.priceTier)
+        assertEquals(PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER, "offer_after_close"), decision.paywall)
         assertEquals("tier_4800", assertIs<ScreenDecision.Show>(CampaignScreenDecider(engine, priceTier = { "t4800" }).decide("locked_feature")).offering)
     }
 
@@ -155,7 +158,7 @@ class ScreensAppGrowStackTest {
         val screens = stack.remoteScreens(
             engine = engine,
             placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("habit_name"))),
-            store = FakeScreenStore(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year")))),
+            purchasing = FakeScreenPurchasing(products = mapOf("tier_4800" to listOf(ScreenProduct("\$rc_annual", "pro.annual.4800", "¥4,800", "year")))),
             directory = Files.createTempDirectory("screens").toFile(),
             record = recorder.record,
         )

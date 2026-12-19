@@ -1,0 +1,40 @@
+{
+  "description": "買い切りは無期限なので、届かない間もキャッシュを使い続ける",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_lifetime",
+      "state": "active",
+      "expires_at": null,
+      "will_renew": null,
+      "grant": null
+    },
+    "read_at": 1782720000000
+  },
+  "server": null,
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_lifetime",
+      "plan": "lifetime",
+      "expires_at": null,
+      "will_renew": null,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1782720000000
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

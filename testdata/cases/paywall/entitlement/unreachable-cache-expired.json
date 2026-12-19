@@ -1,0 +1,40 @@
+{
+  "description": "サーバーに届かず、キャッシュの期限も過ぎていれば使わない。ストアにも無ければ最初の答えと同じ",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_monthly",
+      "state": "active",
+      "expires_at": 1799996400000,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1796544000000
+  },
+  "server": null,
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

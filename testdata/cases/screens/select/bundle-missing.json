@@ -7,7 +7,7 @@
         "ios": "0.1.0",
         "android": "0.1.0"
       },
-      "fallback": "app",
+      "fallback": "skip",
       "facts": [],
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "bytes": 1000,
@@ -19,7 +19,7 @@
   "host_version": "0.1.0",
   "stored": {},
   "expect": {
-    "shown": "app",
+    "shown": "skip",
     "sha256": null,
     "failed": [
       {

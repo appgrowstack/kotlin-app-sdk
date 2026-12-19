@@ -1,0 +1,26 @@
+{
+  "description": "gate purchase の件を買わずに閉じたら続きを呼ばない",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase"
+  },
+  "bundled": null,
+  "follow_up": false,
+  "result": {
+    "kind": "closed"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": false,
+    "outcome": "closed"
+  }
+}

@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +64,7 @@ import com.appgrowstack.screens.ScreenClose
 import com.appgrowstack.screens.ScreenCloseHow
 import com.appgrowstack.screens.ScreenOpen
 import com.appgrowstack.screens.ScreenPage
+import com.appgrowstack.screens.ScreenPresentation
 import com.appgrowstack.screens.ScreenRun
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
@@ -96,7 +98,6 @@ private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
-    val presentation by screens.presenting.collectAsState()
     val insets = safeArea()
     val window = LocalWindowInfo.current.containerSize
     val context = LocalContext.current.applicationContext
@@ -119,7 +120,15 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
             screens.dropHeld()
         }
     }
-    val current = presentation ?: return
+    val stack by screens.stack.collectAsState()
+    for (shown in stack) {
+        key(shown) { PresentedScreen(screens, shown) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PresentedScreen(screens: RemoteScreens, current: ScreenPresentation) {
     val up = current.run
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { up.backgrounded() }
     var revealed by remember(current) { mutableStateOf(up.isReady) }
@@ -162,17 +171,17 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
             }
         }
     } else if (screen.presentsAsSheet) {
-        val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { screen.swipeToDismiss })
+        val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || (screen.swipeToDismiss && current.closable) })
         LaunchedEffect(up) {
             reveal()
             snapshotFlow { state.currentValue }.first { it == SheetValue.Expanded }
             screens.sheetUp(current)
         }
         val tall = screen.kind.needsCloseButton
-        ModalBottomSheet(onDismissRequest = { up.close(ScreenCloseHow.SWIPE) }, sheetState = state) {
+        ModalBottomSheet(onDismissRequest = { if (current.closable) up.close(ScreenCloseHow.SWIPE) }, sheetState = state) {
             Box(if (tall) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
                 page(if (tall) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
-                if (tall) {
+                if (tall && current.closable) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
                         modifier = Modifier.align(closeCorner).padding(6.dp),
@@ -187,16 +196,17 @@ public fun RemoteScreenHost(screens: RemoteScreens, webViews: ScreenWebViews) {
             screens.sheetUp(current)
         }
         Dialog(
-            onDismissRequest = { up.close(ScreenCloseHow.SWIPE) },
+            onDismissRequest = { if (current.closable) up.close(ScreenCloseHow.SWIPE) },
             properties = DialogProperties(
+                dismissOnBackPress = current.closable,
                 usePlatformDefaultWidth = !full,
-                dismissOnClickOutside = !full && screen.swipeToDismiss,
+                dismissOnClickOutside = !full && screen.swipeToDismiss && current.closable,
                 decorFitsSystemWindows = false,
             ),
         ) {
             Box(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
                 page(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
-                if (full) {
+                if (full && current.closable) {
                     CloseButton(
                         onClick = { up.close(ScreenCloseHow.CLOSE_BUTTON) },
                         modifier = Modifier.align(closeCorner).windowInsetsPadding(WindowInsets.safeDrawing).padding(6.dp),

@@ -1,0 +1,20 @@
+{
+  "description": "Android の debuggable は開発のビルド",
+  "reason": "debuggable",
+  "marks": [],
+  "expect": {
+    "build": "development",
+    "groups": {
+      "read": true,
+      "override": true,
+      "development": true
+    },
+    "reads_overrides": true,
+    "opens": {
+      "shake": true,
+      "tap": true,
+      "link": true,
+      "launch": true
+    }
+  }
+}

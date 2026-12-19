@@ -1,0 +1,26 @@
+{
+  "description": "if_follow_up は閉じた後の件が当たる時だけ×を出し、戻るボタンも×と同じに働く",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "if_follow_up",
+    "offering": "default"
+  },
+  "bundled": null,
+  "follow_up": true,
+  "result": null,
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": false,
+    "outcome": null
+  }
+}

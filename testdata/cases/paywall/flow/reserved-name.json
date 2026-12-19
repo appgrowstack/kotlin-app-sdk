@@ -1,0 +1,55 @@
+{
+  "description": "SDK が決める結果（close など）は next(name) で呼べない",
+  "op": "step",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "envelope": "fullscreen",
+    "offer": "paywall",
+    "confirm": "modal"
+  },
+  "windows": {},
+  "stack": [
+    "confirm"
+  ],
+  "result": {
+    "bridge": "close"
+  },
+  "expect": {
+    "error": "unknown_step",
+    "to": null,
+    "skipped": [],
+    "presentation": null,
+    "stack": [
+      "confirm"
+    ],
+    "campaign_result": null
+  }
+}

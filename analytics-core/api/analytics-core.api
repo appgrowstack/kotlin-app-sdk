@@ -1,6 +1,6 @@
 public final class com/appgrowstack/analytics/AnalyticsBatchSink : com/appgrowstack/analytics/AnalyticsClient {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/analytics/BatchPolicy;Lcom/appgrowstack/analytics/BatchTransport;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/analytics/BatchPolicy;Lcom/appgrowstack/analytics/BatchTransport;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/analytics/BatchPolicy;Lcom/appgrowstack/analytics/BatchTransport;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/io/File;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/analytics/BatchPolicy;Lcom/appgrowstack/analytics/BatchTransport;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun flush (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun flush$default (Lcom/appgrowstack/analytics/AnalyticsBatchSink;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun getPendingCount ()I
@@ -160,6 +160,19 @@ public final class com/appgrowstack/analytics/EnvelopeContext {
 
 public final class com/appgrowstack/analytics/EnvelopeContext$Companion {
 	public final fun languageTag (Ljava/util/Locale;)Ljava/lang/String;
+}
+
+public final class com/appgrowstack/analytics/EnvelopeDebug {
+	public fun <init> (Ljava/util/List;Ljava/lang/Long;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Ljava/util/List;Ljava/lang/Long;)Lcom/appgrowstack/analytics/EnvelopeDebug;
+	public static synthetic fun copy$default (Lcom/appgrowstack/analytics/EnvelopeDebug;Ljava/util/List;Ljava/lang/Long;ILjava/lang/Object;)Lcom/appgrowstack/analytics/EnvelopeDebug;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClockOffsetS ()Ljava/lang/Long;
+	public final fun getOverrides ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/analytics/FlushReport {

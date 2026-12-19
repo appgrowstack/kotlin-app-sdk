@@ -11,10 +11,29 @@ import com.appgrowstack.screens.ScreenOrigin
 import com.appgrowstack.screens.ScreenPage
 import com.appgrowstack.screens.ScreenRun
 import com.appgrowstack.screens.ScreenSurface
+import com.appgrowstack.purchases.OfferingID
+import com.appgrowstack.purchases.PurchaseCommitment
+import com.appgrowstack.purchases.PurchaseFailure
+import com.appgrowstack.purchases.PurchaseIntroOffer
+import com.appgrowstack.purchases.PurchaseOffering
+import com.appgrowstack.purchases.PurchaseOption
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.PurchasePaymentMode
+import com.appgrowstack.purchases.PurchasePeriod
+import com.appgrowstack.purchases.PurchasePeriodUnit
+import com.appgrowstack.purchases.PurchasePlan
+import com.appgrowstack.purchases.RestoreOutcome
+import com.appgrowstack.purchases.StoreEntitlement
+import com.appgrowstack.purchases.StorePurchasing
+import com.appgrowstack.purchases.StoreTransaction
+import com.appgrowstack.purchases.testing.FakePurchasing
 import com.appgrowstack.screens.ScreenProduct
-import com.appgrowstack.screens.ScreenPurchaseResult
-import com.appgrowstack.screens.ScreenRestoreResult
-import com.appgrowstack.screens.ScreenStore
+import com.appgrowstack.screens.ScreenPurchases
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -55,27 +74,66 @@ public class FakeScreenDecider(
     }
 }
 
-public class FakeScreenStore(
+public class FakeScreenPurchasing(
     public var products: Map<String?, List<ScreenProduct>> = emptyMap(),
-    public var purchaseResult: ScreenPurchaseResult = ScreenPurchaseResult.PURCHASED,
-    public var restoreResult: ScreenRestoreResult = ScreenRestoreResult.NOTHING,
-) : ScreenStore {
-    public val bought: MutableList<ScreenProduct> = CopyOnWriteArrayList()
+    public var purchaseOutcome: PurchaseOutcome? = null,
+    public var restoreOutcome: RestoreOutcome = RestoreOutcome.NothingToRestore,
+    public var storeEntitlement: StoreEntitlement? = null,
+) : StorePurchasing {
+    public val bought: MutableList<PurchasePackage> = CopyOnWriteArrayList()
     public val askedOfferings: MutableList<String?> = CopyOnWriteArrayList()
-    public val boughtFrom: MutableList<String?> = CopyOnWriteArrayList()
+    public val boughtFrom: MutableList<PurchaseOption?> = CopyOnWriteArrayList()
+    public var gate: CompletableDeferred<PurchaseOutcome>? = null
+    private val updates = MutableSharedFlow<StoreTransaction>(extraBufferCapacity = 16)
 
-    override suspend fun products(offering: String?): List<ScreenProduct> {
-        askedOfferings += offering
-        return products[offering].orEmpty()
+    public val purchases: ScreenPurchases by lazy { ScreenPurchases(this) }
+
+    override suspend fun offering(id: OfferingID): Result<PurchaseOffering> {
+        askedOfferings += id.value
+        val list = products[id.value] ?: if (id == OfferingID.DEFAULT) products[null] else null
+        return list?.let { Result.success(PurchaseOffering(id, it.map(::packageOf))) } ?: Result.failure(PurchaseFailure.ProductNotFound)
     }
 
-    override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
-        bought += product
-        boughtFrom += offering
-        return purchaseResult
+    override suspend fun purchase(pkg: PurchasePackage, option: PurchaseOption?): PurchaseOutcome {
+        bought += pkg
+        boughtFrom += option
+        gate?.let { return it.await() }
+        return purchaseOutcome ?: PurchaseOutcome.Purchased(FakePurchasing.transaction(pkg.productId, basePlan = pkg.basePlan))
     }
 
-    override suspend fun restore(): ScreenRestoreResult = restoreResult
+    override suspend fun restore(): RestoreOutcome = restoreOutcome
+
+    override suspend fun currentTransactions(): List<StoreTransaction> = emptyList()
+
+    override fun transactionUpdates(): Flow<StoreTransaction> = updates.asSharedFlow()
+
+    override suspend fun storeEntitlement(): StoreEntitlement? = storeEntitlement
+
+    public companion object {
+        public fun packageOf(product: ScreenProduct): PurchasePackage = PurchasePackage(
+            id = product.packageId,
+            productId = product.productId,
+            plan = when (product.period) {
+                "year" -> PurchasePlan.ANNUAL
+                "month" -> PurchasePlan.MONTHLY
+                "week" -> PurchasePlan.WEEKLY
+                ScreenProduct.PASS -> PurchasePlan.PASS
+                else -> PurchasePlan.LIFETIME
+            },
+            price = product.price,
+            priceAmountMicros = product.priceAmountMicros ?: -1,
+            currencyCode = product.currencyCode ?: "",
+            passLength = product.passLength?.let { p -> PurchasePeriodUnit.of(p.unit)?.let { PurchasePeriod(it, p.count) } },
+            introOffer = product.introOffer?.let { o ->
+                PurchaseIntroOffer(
+                    o.price, PurchasePeriod(PurchasePeriodUnit.of(o.period) ?: PurchasePeriodUnit.DAY, o.periodCount), o.periodCount, o.cycles,
+                    PurchasePaymentMode.entries.first { it.wire == o.paymentMode }, o.renewalPrice,
+                )
+            },
+            introEligible = product.hasIntroOffer,
+            commitment = product.commitment?.let { PurchaseCommitment(it.price, it.installments, it.totalPrice) },
+        )
+    }
 }
 
 public class FakeScreenBundleSource(public val bundles: Map<String, ByteArray>) : ScreenBundleSource {

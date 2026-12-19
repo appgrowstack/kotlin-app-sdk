@@ -1,0 +1,22 @@
+{
+  "description": "ストアのビルドでマークがあれば読む項目だけ。上書きは出さず、保存した上書きも読まない",
+  "reason": "app_store",
+  "marks": [
+    "internal_tester"
+  ],
+  "expect": {
+    "build": "store",
+    "groups": {
+      "read": true,
+      "override": false,
+      "development": false
+    },
+    "reads_overrides": false,
+    "opens": {
+      "shake": false,
+      "tap": true,
+      "link": true,
+      "launch": false
+    }
+  }
+}

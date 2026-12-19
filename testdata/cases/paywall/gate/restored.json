@@ -1,0 +1,24 @@
+{
+  "description": "復元したら閉じてから続きを呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {},
+  "bundled": null,
+  "follow_up": false,
+  "result": {
+    "kind": "restored"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "none",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "restored"
+  }
+}

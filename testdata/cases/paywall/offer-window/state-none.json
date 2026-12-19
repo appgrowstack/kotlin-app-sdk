@@ -1,0 +1,7 @@
+{
+  "description": "まだ出していなければ期間は無い",
+  "op": "state",
+  "window": null,
+  "now": 1800000000000,
+  "expect": null
+}

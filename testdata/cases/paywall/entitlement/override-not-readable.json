@@ -1,0 +1,40 @@
+{
+  "description": "上書きの組を出せない時（ストアのビルド）は保存した上書きを読まない",
+  "now": 1800000000000,
+  "override": {
+    "kind": "premium",
+    "product_id": "app_premium_annual"
+  },
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": null,
+    "state": "none",
+    "expires_at": null,
+    "will_renew": null,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

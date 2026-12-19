@@ -68,8 +68,10 @@ public object CampaignSetLoader {
             }
         }
         return Result.Loaded(
-            CampaignSet(project, version, policy(root["policy"]), targets, campaigns, releasesOf(root["releases"]), screens, pricingOf(root["pricing"]),
-                placementOfferingsOf(root["placement_offerings"])),
+            CampaignSet(
+                project, version, policy(root["policy"]), targets, campaigns, releasesOf(root["releases"]), screens, pricingOf(root["pricing"]),
+                catalog = catalogOf(root), legal = legalOf(root["legal"]), placements = setPlacementsOf(root["placements"]), offers = offersOf(root["offers"]),
+            ),
             rejections,
         )
     }
@@ -82,12 +84,83 @@ public object CampaignSetLoader {
     private val SCREEN_KINDS = setOf("paywall", "fullscreen", "sheet", "modal", "card", "banner")
     private val SCRIPT_SHA256 = Regex("^[A-Za-z0-9+/]{43}=$")
 
-    private fun placementOfferingsOf(json: JsonElement?): Map<String, String> {
+    private val OFFERING = Regex("^[a-z][a-z0-9_]{0,39}$")
+    private val STEP_ID = Regex("^[a-z][a-z0-9_]{0,31}$")
+
+    private fun catalogOf(root: JsonObject): JsonObject? {
+        val offerings = root["offerings"] as? JsonObject ?: return null
+        return JsonObject(buildMap {
+            put("offerings", offerings)
+            root["entitlement"]?.let { put("entitlement", it) }
+        })
+    }
+
+    private fun legalOf(json: JsonElement?): CampaignLegal? {
+        val obj = json as? JsonObject ?: return null
+        val terms = string(obj["terms"])?.takeIf(CampaignNames::isHttpsUrl) ?: return null
+        val privacy = string(obj["privacy"])?.takeIf(CampaignNames::isHttpsUrl) ?: return null
+        return CampaignLegal(terms, privacy)
+    }
+
+    private fun setPlacementsOf(json: JsonElement?): Map<String, CampaignSetPlacement> {
         val obj = json as? JsonObject ?: return emptyMap()
-        return obj.mapNotNull { (placement, value) ->
-            val offering = string(value)?.takeIf { it.length in 1..100 } ?: return@mapNotNull null
-            if (CampaignNames.isName(placement)) placement to offering else null
+        return obj.mapNotNull { (name, value) ->
+            if (!CampaignNames.isName(name)) return@mapNotNull null
+            val gate = string((value as? JsonObject)?.get("fallback_gate"))?.takeIf { it in CampaignPaywall.GATES } ?: return@mapNotNull null
+            name to CampaignSetPlacement(gate)
         }.toMap()
+    }
+
+    private fun offersOf(json: JsonElement?): List<CampaignTimedOffer> {
+        val items = json as? JsonArray ?: return emptyList()
+        return items.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val id = string(obj["id"])?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val offering = string(obj["offering"])?.takeIf { OFFERING.matches(it) } ?: return@mapNotNull null
+            val minutes = int(obj["window_minutes"])?.takeIf { it in 1..10080 } ?: return@mapNotNull null
+            val store = obj["store_offer"] as? JsonObject
+            CampaignTimedOffer(id, offering, minutes, string(store?.get("ios")), string(store?.get("android")))
+        }
+    }
+
+    private fun screenRefOf(raw: JsonElement?, screens: Map<String, CampaignScreenBundle>): CampaignScreenRef = when (raw) {
+        is JsonObject -> CampaignScreenRef.Param(CampaignParams.keyOf(raw) ?: invalid())
+        else -> CampaignScreenRef.Id(string(raw)?.also { if (it !in screens) reject(CampaignRejectReason.UNKNOWN_VALUE) } ?: invalid())
+    }
+
+    private fun paywallOf(json: JsonElement?): CampaignPaywall? {
+        if (json == null || json is JsonNull) return null
+        val obj = json as? JsonObject ?: invalid()
+        val gate = obj["gate"]?.let { string(it)?.takeIf { g -> g in CampaignPaywall.GATES } ?: invalid() } ?: CampaignPaywall.GATE_NONE
+        val close = obj["close_button"]?.let { string(it)?.takeIf { c -> c in CampaignPaywall.CLOSE_BUTTONS } ?: invalid() } ?: CampaignPaywall.CLOSE_ALWAYS
+        val offering = obj["offering"]?.let { string(it)?.takeIf { o -> OFFERING.matches(o) } ?: invalid() }
+        return CampaignPaywall(gate, close, offering)
+    }
+
+    private fun flowOf(json: JsonElement?, screens: Map<String, CampaignScreenBundle>): CampaignFlow? {
+        if (json == null || json is JsonNull) return null
+        val obj = json as? JsonObject ?: invalid()
+        val start = string(obj["start"])?.takeIf { STEP_ID.matches(it) && it != CampaignFlow.END } ?: invalid()
+        val items = obj["steps"] as? JsonObject ?: invalid()
+        if (items.isEmpty() || items.size > CampaignFlow.MAX_STEPS) invalid()
+        val steps = items.mapValues { (id, value) ->
+            if (!STEP_ID.matches(id) || id == CampaignFlow.END) invalid()
+            val step = value as? JsonObject ?: invalid()
+            val next = (step["next"] ?: JsonObject(emptyMap())).let { raw ->
+                (raw as? JsonObject ?: invalid()).mapValues { (name, target) ->
+                    if (!STEP_ID.matches(name)) invalid()
+                    string(target)?.takeIf { it == CampaignFlow.END || STEP_ID.matches(it) } ?: invalid()
+                }
+            }
+            CampaignFlowStep(
+                screen = screenRefOf(step["screen"], screens),
+                offering = step["offering"]?.let { string(it)?.takeIf { o -> OFFERING.matches(o) } ?: invalid() },
+                offer = step["offer"]?.let { string(it)?.takeIf { o -> o.isNotEmpty() } ?: invalid() },
+                next = next,
+            )
+        }
+        if (start !in steps) invalid()
+        return CampaignFlow(start, steps)
     }
 
     private fun pricingOf(json: JsonElement?): List<CampaignPriceTier> {
@@ -108,7 +181,7 @@ public object CampaignSetLoader {
             if (!CampaignNames.isName(id)) return@mapNotNull null
             val sha = string(entry["sha256"])?.takeIf { SHA256.matches(it) } ?: return@mapNotNull null
             val kind = string(entry["kind"])?.takeIf { it in SCREEN_KINDS } ?: return@mapNotNull null
-            val fallback = string(entry["fallback"])?.takeIf { it == "app" || CampaignNames.isName(it) } ?: "app"
+            val fallback = string(entry["fallback"])?.takeIf { it == "skip" || CampaignNames.isName(it) } ?: "skip"
             val minHost = (entry["min_host"] as? JsonObject)?.mapNotNull { (os, v) -> string(v)?.let { os to it } }?.toMap().orEmpty()
             val facts = (entry["facts"] as? JsonArray)?.mapNotNull { string(it) }.orEmpty()
             val bytes = int(entry["bytes"])?.takeIf { it in 1..4_194_304 } ?: return@mapNotNull null
@@ -134,10 +207,10 @@ public object CampaignSetLoader {
         val holdout = holdoutOf(obj)
         val placements = (obj["placements"] as? JsonArray)?.map { string(it)?.takeIf(CampaignNames::isName) ?: invalid() }
             ?.takeIf { it.isNotEmpty() } ?: invalid()
-        val screen = when (val raw = obj["screen"]) {
-            is JsonObject -> CampaignScreenRef.Param(CampaignParams.keyOf(raw) ?: invalid())
-            else -> CampaignScreenRef.Id(string(raw)?.also { if (it !in screens) reject(CampaignRejectReason.UNKNOWN_VALUE) } ?: invalid())
-        }
+        val flow = flowOf(obj["flow"], screens)
+        if ((flow == null) == (obj["screen"] == null || obj["screen"] is JsonNull)) invalid()
+        val screen = flow?.let { it.steps.getValue(it.start).screen } ?: screenRefOf(obj["screen"], screens)
+        val paywall = paywallOf(obj["paywall"])
         val limits = obj["limits"]?.let { if (it is JsonNull) null else limitsOf(it, registry) }
         val onEvent = ON_EVENT in placements
         val triggers = if (!onEvent && obj["triggers"] == null) emptyList() else {
@@ -157,7 +230,7 @@ public object CampaignSetLoader {
             limits = limits ?: CampaignLimits(Int.MAX_VALUE, null, 0.0, 0.0, 0.0),
             layer = layer, holdout = holdout, placement = CampaignType.SCREEN.code, values = emptyMap(), textKey = null,
             onTap = CampaignTap.Link(""),
-            screen = CampaignScreenSpec(placements, screen, anyAppVersion = appVersion == null).also { spec ->
+            screen = CampaignScreenSpec(placements, screen, anyAppVersion = appVersion == null, paywall = paywall, flow = flow).also { spec ->
                 spec.signalWhere = obj["signal_where"]?.let { if (it is JsonNull) null else CampaignCondition.parse(it, CampaignCondition.Companion.Kind.PROP, registry) }
             },
         )

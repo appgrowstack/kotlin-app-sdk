@@ -1,0 +1,29 @@
+{
+  "description": "閉じた後の件で買えば続きを呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "if_follow_up",
+    "offering": "default"
+  },
+  "bundled": null,
+  "follow_up": true,
+  "result": {
+    "kind": "closed",
+    "follow_up": "purchased"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "purchase",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "over_original",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "purchased"
+  }
+}

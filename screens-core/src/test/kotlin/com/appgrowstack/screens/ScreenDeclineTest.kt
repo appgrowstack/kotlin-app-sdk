@@ -2,7 +2,8 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
@@ -28,15 +29,15 @@ class ScreenDeclineTest {
     private val shaA = ScreenBundleStore.sha256(pageA)
     private val shaB = ScreenBundleStore.sha256(pageB)
     private val script = "A".repeat(43) + "="
-    private val paywall = ScreenBundleRef("paywall_a", shaA, ScreenKind.PAYWALL, script, "app", "0.1.0")
-    private val offer = ScreenBundleRef("paywall_offer", shaB, ScreenKind.PAYWALL, script, "app", "0.1.0", facts = listOf("paywall_declines"))
+    private val paywall = ScreenBundleRef("paywall_a", shaA, ScreenKind.PAYWALL, script, "skip", "0.1.0")
+    private val offer = ScreenBundleRef("paywall_offer", shaB, ScreenKind.PAYWALL, script, "skip", "0.1.0", facts = listOf("paywall_declines"))
     private val decider = FakeScreenDecider(mapOf(
         "locked" to ScreenDecision.Show("paywall-locked", paywall, mapOf(paywall.id to paywall), 3, offering = "o"),
         "after_decline" to ScreenDecision.Show("offer-after-decline", offer, mapOf(offer.id to offer), 3, offering = "o"),
     ))
     private val recorder = ScreenEventRecorder()
     private val yearly = ScreenProduct("p1", "pro.annual", "¥4,800", "year")
-    private val store = FakeScreenStore(products = mapOf("o" to listOf(yearly)))
+    private val store = FakeScreenPurchasing(products = mapOf("o" to listOf(yearly)))
     private var now = 1_000L
     private val clock = object : Clock() {
         override fun getZone(): ZoneId = ZoneOffset.UTC
@@ -49,7 +50,7 @@ class ScreenDeclineTest {
         bundles.prefetch(listOf(shaA, shaB), FakeScreenBundleSource(mapOf(shaA to pageA, shaB to pageB)))
         return RemoteScreens(
             decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL))), bundles = bundles,
-            store = store, record = recorder.record, lang = { "ja" }, clock = clock,
+            purchases = store.purchases, record = recorder.record, lang = { "ja" }, clock = clock,
             callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope,
         ).apply { surfaces = { FakeScreenSurface(Behavior.Ready(), advance = { now += it }, stepMs = 10) } }
     }
@@ -88,7 +89,7 @@ class ScreenDeclineTest {
 
     @Test
     fun aCancelledPurchaseIsAnAbandonAndAsksForAfterAbandon() = runTest {
-        store.purchaseResult = ScreenPurchaseResult.CANCELLED
+        store.purchaseOutcome = PurchaseOutcome.Cancelled
         val screens = screens()
         val first = screens.shown("locked")
         screens.step(first.run.session, ScreenInput.Message(now, """{"id":2,"method":"purchase","args":{"packageId":"p1"}}"""))

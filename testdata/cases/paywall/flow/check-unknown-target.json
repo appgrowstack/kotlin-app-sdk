@@ -1,0 +1,29 @@
+{
+  "description": "next の先が無い段階は落とす",
+  "op": "check",
+  "flow": {
+    "start": "a",
+    "steps": {
+      "a": {
+        "screen": "s1",
+        "next": {
+          "open": "missing"
+        }
+      }
+    }
+  },
+  "offers": [
+    {
+      "id": "annual_first_year",
+      "offering": "annual_offer",
+      "window_minutes": 15
+    }
+  ],
+  "other_offer_steps": [],
+  "expect": [
+    {
+      "check": "flow.unknown_target",
+      "step": "a"
+    }
+  ]
+}

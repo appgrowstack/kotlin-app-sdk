@@ -1,0 +1,19 @@
+{
+  "description": "1枚の件（flow の無い件）で next(name) を呼ぶと unknown_step で断る",
+  "op": "step",
+  "flow": null,
+  "kinds": {},
+  "windows": {},
+  "stack": [],
+  "result": {
+    "bridge": "open"
+  },
+  "expect": {
+    "error": "unknown_step",
+    "to": null,
+    "skipped": [],
+    "presentation": null,
+    "stack": [],
+    "campaign_result": null
+  }
+}

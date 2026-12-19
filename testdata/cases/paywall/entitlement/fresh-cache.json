@@ -1,0 +1,48 @@
+{
+  "description": "キャッシュを読んだ時から15分以内なら、サーバーを読まずにキャッシュを使う",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "state": "active",
+      "expires_at": 1825920000000,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799999160000
+  },
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": null,
+    "state": "none",
+    "expires_at": null,
+    "will_renew": null,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1825920000000,
+      "will_renew": true,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1799999160000
+    },
+    "reads_server": false,
+    "writes_cache": false
+  }
+}

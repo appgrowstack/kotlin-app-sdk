@@ -1,0 +1,45 @@
+{
+  "description": "end に着かないループは落とす",
+  "op": "check",
+  "flow": {
+    "start": "a",
+    "steps": {
+      "a": {
+        "screen": "s1",
+        "next": {
+          "close": "b",
+          "purchased": "b",
+          "restored": "b",
+          "failed": "b"
+        }
+      },
+      "b": {
+        "screen": "s2",
+        "next": {
+          "close": "a",
+          "purchased": "a",
+          "restored": "a",
+          "failed": "a"
+        }
+      }
+    }
+  },
+  "offers": [
+    {
+      "id": "annual_first_year",
+      "offering": "annual_offer",
+      "window_minutes": 15
+    }
+  ],
+  "other_offer_steps": [],
+  "expect": [
+    {
+      "check": "flow.no_end",
+      "step": "a"
+    },
+    {
+      "check": "flow.no_end",
+      "step": "b"
+    }
+  ]
+}

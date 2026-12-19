@@ -22,6 +22,23 @@ import com.appgrowstack.links.Attribution
 import com.appgrowstack.links.InMemoryAppLinksStorage
 import com.appgrowstack.links.LinkEventValue
 import com.appgrowstack.links.LinkFactValue
+import com.appgrowstack.purchases.Entitlement
+import com.appgrowstack.purchases.EntitlementResolver
+import com.appgrowstack.purchases.MemoryEntitlementStore
+import com.appgrowstack.purchases.PurchaseCatalog
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.PurchasePlan
+import com.appgrowstack.purchases.PurchaseStore
+import com.appgrowstack.purchases.Purchasing
+import com.appgrowstack.purchases.StoreEntitlement
+import com.appgrowstack.purchases.StoreTransaction
+import com.appgrowstack.purchases.testing.FakePurchasing
+import com.appgrowstack.stack.purchases.AppGrowStackPurchases
+import com.appgrowstack.screens.MemoryOfferWindowStorage
+import com.appgrowstack.screens.OfferWindows
+import com.appgrowstack.screens.PaywallOffer
+import com.appgrowstack.stack.screens.AppGrowStackOfferWindowServer
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionPlatform
@@ -152,12 +169,12 @@ class Env {
         AppGrowStackResponse(answer.first, answer.second.toByteArray(Charsets.UTF_8), answer.third.mapKeys { it.key.lowercase() })
     }
 
-    fun stack(firstSeenMs: Long?): AppGrowStack = AppGrowStack(
+    fun stack(firstSeenMs: Long?, reason: AppEnvironment.Reason = AppEnvironment.Reason.SIMULATOR): AppGrowStack = AppGrowStack(
         publicKey = "pk_flow",
         server = AppGrowStackServer.Staging,
         installId = "flow-install",
         firstSeenAt = firstSeenMs?.let { Instant.ofEpochMilli(it) },
-        app = AppGrowStackApp("2.0.0", "200", AppEnvironment(AppEnvironment.Reason.SIMULATOR), "ja", "JP", platform = "ios"),
+        app = AppGrowStackApp("2.0.0", "200", AppEnvironment(reason), "ja", "JP", platform = "ios"),
         clock = FlowClock { clock.nowMs() },
         storage = stackStorage,
         http = http,
@@ -443,9 +460,156 @@ class LinksStore(private val env: Env) : Store {
     private fun require(): AppLinks = links ?: throw FlowError("op_failed", "launch first")
 }
 
+class PurchasesStore(private val env: Env) : Store {
+    private val saved = MemoryEntitlementStore()
+    private val fake = FakePurchasing()
+    private var catalog = PurchaseCatalog.EMPTY
+    private var resolver: EntitlementResolver? = null
+    private var lastOutcome: JsonElement = JsonNull
+    override val name = "purchases"
+    override val operations = listOf("launch", "foreground", "refresh", "purchase")
+
+    override val state: JsonElement
+        get() {
+            val answer = resolver?.current ?: Entitlement.INITIAL
+            fun ms(at: Instant?): JsonElement = at?.let { JsonPrimitive(it.toEpochMilli()) } ?: JsonNull
+            return obj(
+                "entitlement" to obj(
+                    "is_premium" to JsonPrimitive(answer.isPremium),
+                    "state" to JsonPrimitive(answer.state.wire),
+                    "source" to JsonPrimitive(answer.source.wire),
+                    "product_id" to str(answer.productId),
+                    "plan" to str(answer.plan?.wire),
+                    "expires_at" to ms(answer.expiresAt),
+                    "checked_at" to ms(answer.checkedAt),
+                ),
+                "cached_at" to ms(saved.cache?.readAt),
+                "unsent" to JsonPrimitive(saved.unsent.size),
+                "last_outcome" to lastOutcome,
+            )
+        }
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                catalog = args["catalog"]?.let { PurchaseCatalog.of(it) } ?: PurchaseCatalog.EMPTY
+                fake.storeEntitlement = (args["store_entitlement"] as? JsonObject)?.let { e ->
+                    StoreEntitlement(e["product_id"].string ?: throw FlowError("bad_args", "product_id"), basePlan = e["base_plan"].string)
+                }
+                fake.transactions = (args["transactions"] as? JsonArray)?.map { transaction(it as JsonObject) } ?: emptyList()
+                val stack = env.stack(null)
+                val created = AppGrowStackPurchases(
+                    stack, Purchasing { fake }, saved, { catalog },
+                ).entitlements
+                resolver = created
+                lastOutcome = JsonNull
+                runBlocking { created.foreground() }
+            }
+            "foreground" -> runBlocking { require().foreground() }
+            "refresh" -> runBlocking { require().refresh(force = args["force"].bool == true) }
+            "purchase" -> {
+                val bought = transaction(args)
+                val pkg = PurchasePackage(
+                    id = args["package_id"].string ?: throw FlowError("bad_args", "package_id"),
+                    productId = bought.productId,
+                    plan = args["plan"].string?.let { PurchasePlan.of(it) } ?: throw FlowError("bad_args", "plan"),
+                    price = "", priceAmountMicros = 0, currencyCode = "",
+                    basePlan = bought.basePlan,
+                )
+                fake.purchaseOutcome = { _, _ ->
+                    fake.storeEntitlement = StoreEntitlement(bought.productId, basePlan = bought.basePlan)
+                    PurchaseOutcome.Purchased(bought)
+                }
+                val outcome = runBlocking { require().purchase(pkg) }
+                lastOutcome = JsonPrimitive(if (outcome is PurchaseOutcome.Purchased) "purchased" else outcome.toString())
+            }
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun transaction(o: JsonObject): StoreTransaction {
+        val original = o["original_id"].string ?: throw FlowError("bad_args", "original_id")
+        return StoreTransaction(
+            store = o["store"].string?.let { PurchaseStore.of(it) } ?: throw FlowError("bad_args", "store"),
+            productId = o["product_id"].string ?: throw FlowError("bad_args", "product_id"),
+            originalId = original,
+            purchasedAt = Instant.ofEpochMilli(o["purchased_at"].long ?: env.clock.nowMs()),
+            signed = original,
+            basePlan = o["base_plan"].string,
+        )
+    }
+
+    private fun require(): EntitlementResolver = resolver ?: throw FlowError("op_failed", "launch first")
+}
+
+class PaywallStore(private val env: Env) : Store {
+    private val saved = MemoryOfferWindowStorage()
+    private var windows: OfferWindows? = null
+    private var offers: List<PaywallOffer> = emptyList()
+    private var catalog = PurchaseCatalog.EMPTY
+    override val name = "paywall"
+    override val operations = listOf("launch", "open", "sync", "purchased")
+
+    override val state: JsonElement
+        get() {
+            fun ms(at: Instant?): JsonElement = at?.let { JsonPrimitive(it.toEpochMilli()) } ?: JsonNull
+            val current = windows
+            return obj(
+                "windows" to JsonArray(offers.mapNotNull { offer -> current?.window(offer.id) }.map { w ->
+                    obj(
+                        "offer_id" to JsonPrimitive(w.offerId),
+                        "started_at" to ms(w.startedAt),
+                        "ends_at" to ms(w.endsAt),
+                        "state" to JsonPrimitive(w.state.wire),
+                        "used_at" to ms(w.usedAt),
+                    )
+                }),
+                "unsent" to JsonArray(saved.unsent.sorted().map { JsonPrimitive(it) }),
+            )
+        }
+
+    override fun run(op: String, args: JsonObject) {
+        when (op) {
+            "launch" -> {
+                catalog = args["catalog"]?.let { PurchaseCatalog.of(it) } ?: PurchaseCatalog.EMPTY
+                offers = (args["offers"] as? JsonArray)?.map { offer(it as JsonObject) } ?: emptyList()
+                windows = OfferWindows(saved, AppGrowStackOfferWindowServer(env.stack(null)), { Instant.ofEpochMilli(env.clock.nowMs()) }, { offers }, { catalog })
+            }
+            "open" -> runBlocking { require().open(args["offer"].string ?: throw FlowError("bad_args", "offer")) }
+            "sync" -> runBlocking { require().sync() }
+            "purchased" -> {
+                val original = args["original_id"].string ?: "flow-transaction"
+                val transaction = StoreTransaction(
+                    store = args["store"].string?.let { PurchaseStore.of(it) } ?: throw FlowError("bad_args", "store"),
+                    productId = args["product_id"].string ?: throw FlowError("bad_args", "product_id"),
+                    originalId = original,
+                    purchasedAt = Instant.ofEpochMilli(args["purchased_at"].long ?: env.clock.nowMs()),
+                    signed = original,
+                    basePlan = args["base_plan"].string,
+                )
+                runBlocking { require().purchased(transaction) }
+            }
+            else -> throw FlowError("unknown_op", op)
+        }
+    }
+
+    private fun offer(o: JsonObject): PaywallOffer {
+        val store = o["store_offer"] as? JsonObject
+        return PaywallOffer(
+            id = o["id"].string ?: throw FlowError("bad_args", "id"),
+            offering = o["offering"].string ?: throw FlowError("bad_args", "offering"),
+            windowMinutes = o["window_minutes"].long?.toInt() ?: throw FlowError("bad_args", "window_minutes"),
+            storeOfferIos = store?.get("ios").string,
+            storeOfferAndroid = store?.get("android").string,
+        )
+    }
+
+    private fun require(): OfferWindows = windows ?: throw FlowError("op_failed", "launch first")
+}
+
 fun main() {
     val env = Env()
-    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env), MediaStore(env), LinksStore(env))
+    val stores = listOf(EnvStore(env), ConfigStore(env), BundledStore(), SessionsStore(env), MediaStore(env), LinksStore(env), PurchasesStore(env), PaywallStore(env), DebugStore(env))
     val out = System.out
     fun write(value: JsonElement) {
         out.print(text(value) + "\n")

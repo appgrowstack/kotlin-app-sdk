@@ -1,0 +1,13 @@
+{
+  "description": "上書きの組を出せない時は保存した差を読まない（保存は残す）",
+  "device_now": 1800000000000,
+  "offset_s": 259200,
+  "ops": [],
+  "reads_overrides": false,
+  "expect": {
+    "offset_s": 259200,
+    "now": 1800000000000,
+    "event_time": 1800000000000,
+    "clock_offset_s": null
+  }
+}

@@ -1,6 +1,9 @@
 package com.appgrowstack.screens
 
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.purchases.PurchaseFailure
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.RestoreOutcome
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -23,7 +26,7 @@ class BridgeCasesTest {
     @Test
     fun everyBridgeCase() = runTest {
         val files = directory.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
-        assertEquals(18, files.size)
+        assertEquals(22, files.size)
         for (file in files) run(file)
     }
 
@@ -65,11 +68,28 @@ class BridgeCasesTest {
         }
         val urlHosts = manifest.getValue("url_hosts").jsonArray.map { it.str() }.toSet()
         val storeAnswers = setup.getValue("store").jsonObject
-        val store = FakeScreenStore(
-            purchaseResult = ScreenPurchaseResult.entries.first { it.wire == storeAnswers.getValue("purchase").str() },
-            restoreResult = ScreenRestoreResult.entries.first { it.wire == storeAnswers.getValue("restore").str() },
+        val store = FakeScreenPurchasing(
+            products = mapOf(decision.offering to products),
+            purchaseOutcome = when (storeAnswers.getValue("purchase").str()) {
+                "purchased" -> null
+                "cancelled" -> PurchaseOutcome.Cancelled
+                "pending" -> PurchaseOutcome.Pending
+                else -> PurchaseOutcome.Failed(PurchaseFailure.Network)
+            },
+            restoreOutcome = when (storeAnswers.getValue("restore").str()) {
+                "restored" -> RestoreOutcome.Restored(emptyList())
+                "nothing" -> RestoreOutcome.NothingToRestore
+                else -> RestoreOutcome.Failed(PurchaseFailure.Network)
+            },
+        ).purchases
+        val flowStep = (setup["step"] as? JsonObject)?.let {
+            ScreenFlowStep(it.getValue("next").jsonArray.map { name -> name.str() }.toSet(), it.getValue("offer_banner").str().toBoolean())
+        }
+        val offer = (setup["offer"] as? JsonObject)?.let { ScreenOffer.of(it)!! }
+        val closable = setup["closable"]?.str()?.toBoolean() ?: true
+        val session = ScreenSession(
+            plan.copy(offer = offer, closable = closable), setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store, flowStep = flowStep,
         )
-        val session = ScreenSession(plan, setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store)
         case["context"]?.let { assertEquals(it, session.context(), "${file.name} context") }
 
         for ((index, stepJson) in case.getValue("steps").jsonArray.withIndex()) {

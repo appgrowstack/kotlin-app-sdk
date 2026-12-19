@@ -2,7 +2,7 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.FakeScreenSurface
 import com.appgrowstack.screens.testing.FakeScreenSurface.Behavior
 import com.appgrowstack.screens.testing.ScreenEventRecorder
@@ -32,7 +32,7 @@ class OnEventScreensTest {
         bundles.prefetch(listOf(sha), FakeScreenBundleSource(mapOf(sha to page)))
         return RemoteScreens(
             decider = decider.apply { decisions = mapOf(RemoteScreens.ON_EVENT to decision) }, placements = emptyList(), bundles = bundles,
-            store = FakeScreenStore(), record = recorder.record, lang = { "ja" },
+            purchases = FakeScreenPurchasing().purchases, record = recorder.record, lang = { "ja" },
             callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope,
         ).apply { surfaces = { FakeScreenSurface(Behavior.Ready()) } }
     }

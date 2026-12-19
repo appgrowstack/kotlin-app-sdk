@@ -82,7 +82,7 @@
           "ios": "0.22.0",
           "android": "0.22.0"
         },
-        "fallback": "app",
+        "fallback": "skip",
         "facts": [],
         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "bytes": 2048,
@@ -95,7 +95,7 @@
           "ios": "0.22.0",
           "android": "0.22.0"
         },
-        "fallback": "app",
+        "fallback": "skip",
         "facts": [],
         "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "bytes": 2048,

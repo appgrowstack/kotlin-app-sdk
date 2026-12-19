@@ -7,7 +7,7 @@
         "ios": "0.1.0",
         "android": "0.1.0"
       },
-      "fallback": "app",
+      "fallback": "skip",
       "facts": [],
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "bytes": 1000,

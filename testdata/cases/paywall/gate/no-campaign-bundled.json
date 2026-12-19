@@ -1,0 +1,25 @@
+{
+  "description": "当たる件が無く fallback_gate が purchase なら同梱のファイルの件を出す",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "purchase",
+    "for_entitled": false
+  },
+  "campaign": null,
+  "bundled": {
+    "gate": "purchase",
+    "close_button": "never"
+  },
+  "follow_up": false,
+  "result": null,
+  "expect": {
+    "shown": "bundled",
+    "gate": "purchase",
+    "close_button_shown": false,
+    "back_closes": false,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": false,
+    "outcome": null
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Play のテストの配布で本人のマークがあれば上書きも出す",
+  "reason": "play_test",
+  "marks": [
+    "paid",
+    "internal_owner"
+  ],
+  "expect": {
+    "build": "test",
+    "groups": {
+      "read": true,
+      "override": true,
+      "development": false
+    },
+    "reads_overrides": true,
+    "opens": {
+      "shake": true,
+      "tap": true,
+      "link": true,
+      "launch": false
+    }
+  }
+}

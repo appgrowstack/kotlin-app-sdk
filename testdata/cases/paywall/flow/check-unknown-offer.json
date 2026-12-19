@@ -1,0 +1,48 @@
+{
+  "description": "window_minutes を持たないオファーは段階の offer に書けない",
+  "op": "check",
+  "flow": {
+    "start": "envelope",
+    "steps": {
+      "envelope": {
+        "screen": "offer_envelope_v1",
+        "next": {
+          "open": "offer",
+          "close": "end"
+        }
+      },
+      "offer": {
+        "screen": "annual_offer_v1",
+        "offering": "annual_offer",
+        "offer": "annual_first_year",
+        "next": {
+          "close": "confirm",
+          "purchased": "end",
+          "restored": "end"
+        }
+      },
+      "confirm": {
+        "screen": "offer_confirm_v1",
+        "next": {
+          "back": "offer",
+          "close": "end"
+        }
+      }
+    }
+  },
+  "offers": [
+    {
+      "id": "annual_first_year",
+      "store_offer": {
+        "ios": "promo"
+      }
+    }
+  ],
+  "other_offer_steps": [],
+  "expect": [
+    {
+      "check": "flow.unknown_offer",
+      "step": "offer"
+    }
+  ]
+}

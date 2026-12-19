@@ -2,7 +2,9 @@ package com.appgrowstack.screens
 
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
-import com.appgrowstack.screens.testing.FakeScreenStore
+import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.PurchasePlan
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
 import com.appgrowstack.screens.testing.ScreenEventRecorder
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,13 +30,13 @@ class RemoteScreensTest {
     private val currentSha = ScreenBundleStore.sha256(current)
     private val script = "A".repeat(43) + "="
 
-    private val currentRef = ScreenBundleRef("paywall_current_v1", currentSha, ScreenKind.PAYWALL, script, "app", "0.1.0", listOf("habit_name"))
+    private val currentRef = ScreenBundleRef("paywall_current_v1", currentSha, ScreenKind.PAYWALL, script, "skip", "0.1.0", listOf("habit_name"))
     private val darkRef = ScreenBundleRef("paywall_dark_gold_v1", darkSha, ScreenKind.PAYWALL, script, "paywall_current_v1", "0.1.0", listOf("habit_name", "feature"))
     private fun show(screen: ScreenBundleRef = darkRef) = ScreenDecision.Show(
         "paywall-locked-feature", screen, mapOf(currentRef.id to currentRef, darkRef.id to darkRef), 9, priceTier = "t4800", offering = "tier_4800",
     )
 
-    private val annual = ScreenProduct("\$rc_annual", "gohobi.pro.annual.4800", "¥4,800", "year", hasIntroOffer = true, pricePerMonth = "¥400")
+    private val annual = ScreenProduct.of(PurchasePackage("\$rc_annual", "gohobi.pro.annual.4800", PurchasePlan.ANNUAL, "¥4,800", 4_800_000_000, "JPY"))
 
     private var now = Instant.parse("2026-12-10T03:00:00Z")
     private val clock = object : Clock() {
@@ -46,14 +48,14 @@ class RemoteScreensTest {
     private val directory: File = Files.createTempDirectory("screens").toFile()
     private val recorder = ScreenEventRecorder()
     private val decider = FakeScreenDecider(mapOf("locked_feature" to show()))
-    private val store = FakeScreenStore(products = mapOf("tier_4800" to listOf(annual)))
+    private val store = FakeScreenPurchasing(products = mapOf("tier_4800" to listOf(annual)))
     private val placements = listOf(
         ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), setOf("feature", "habit_name")),
         ScreenPlacement("home_top", setOf(ScreenKind.CARD, ScreenKind.BANNER), setOf("achieved_count"), ScreenHeight(64.0, 160.0)),
     )
 
     private fun screens(bundles: ScreenBundleStore = ScreenBundleStore(directory)) = RemoteScreens(
-        decider = decider, placements = placements, bundles = bundles, store = store, record = recorder.record,
+        decider = decider, placements = placements, bundles = bundles, purchases = store.purchases, record = recorder.record,
         lang = { "ja" }, region = { "JP" }, urlHosts = setOf("gohobishukan.com"), clock = clock,
     )
 
@@ -131,7 +133,7 @@ class RemoteScreensTest {
 
     @Test
     fun aCardOpensWithoutWaitingForPrices() = runTest {
-        val cardRef = ScreenBundleRef("home_card_v1", darkSha, ScreenKind.CARD, script, "app", "0.1.0", listOf("achieved_count"))
+        val cardRef = ScreenBundleRef("home_card_v1", darkSha, ScreenKind.CARD, script, "skip", "0.1.0", listOf("achieved_count"))
         decider.decisions = mapOf("home_top" to ScreenDecision.Show("home-card", cardRef, mapOf(cardRef.id to cardRef), 9, offering = "tier_4800"))
         val plan = assertIs<ScreenOpen.Ready>(screens(stored()).open("home_top")).plan
         assertEquals(emptyList(), plan.products.await())
@@ -162,7 +164,7 @@ class RemoteScreensTest {
     @Test
     fun theAppCountsTheShownPaywalls() = runTest {
         val screens = RemoteScreens(
-            decider = decider, placements = placements, bundles = stored(), store = store, record = recorder.record,
+            decider = decider, placements = placements, bundles = stored(), purchases = store.purchases, record = recorder.record,
             lang = { "ja" }, region = { "JP" }, clock = clock, paywallCount = { 12 },
         )
         val session = screens.session(assertIs<ScreenOpen.Ready>(screens.open("locked_feature")).plan)
@@ -201,7 +203,7 @@ class RemoteScreensTest {
         val session = screens.session(plan)
         screens.step(session, ScreenInput.Message(200, """{"id":1,"method":"ready"}"""))
         screens.step(session, ScreenInput.Message(4_200, """{"id":2,"method":"purchase","args":{"packageId":"${'$'}rc_annual"}}"""))
-        assertEquals(listOf<String?>("tier_4800"), store.boughtFrom)
+        assertEquals(listOf("\$rc_annual"), store.bought.map { it.id })
         assertEquals(listOf("paywall-locked-feature"), decider.shown)
         assertEquals(listOf("paywall-locked-feature" to ScreenCloseHow.PURCHASED), decider.closed)
         assertEquals(

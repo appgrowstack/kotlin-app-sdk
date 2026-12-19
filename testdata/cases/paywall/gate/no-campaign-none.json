@@ -1,0 +1,22 @@
+{
+  "description": "当たる件が無く fallback_gate が none なら、出さずに続きを呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": null,
+  "bundled": null,
+  "follow_up": false,
+  "result": null,
+  "expect": {
+    "shown": "nothing",
+    "gate": null,
+    "close_button_shown": null,
+    "back_closes": null,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "skipped"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": "足す操作は前の差に足す",
+  "device_now": 1800000000000,
+  "offset_s": 3600,
+  "ops": [
+    {
+      "add_s": 604800
+    },
+    {
+      "add_s": 3600
+    }
+  ],
+  "reads_overrides": true,
+  "expect": {
+    "offset_s": 612000,
+    "now": 1800612000000,
+    "event_time": 1800000000000,
+    "clock_offset_s": 612000
+  }
+}

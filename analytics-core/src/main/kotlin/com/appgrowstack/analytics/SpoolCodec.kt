@@ -53,10 +53,11 @@ internal data class SpooledEvent(
     val appVersion: String,
     val build: String,
     val uid: String?,
+    val debug: EnvelopeDebug? = null,
 ) {
-    data class Origin(val appVersion: String, val build: String, val uid: String?)
+    data class Origin(val appVersion: String, val build: String, val uid: String?, val debug: EnvelopeDebug? = null)
 
-    val origin: Origin get() = Origin(appVersion, build, uid)
+    val origin: Origin get() = Origin(appVersion, build, uid, debug)
 }
 
 internal object SpoolCodec {
@@ -73,6 +74,7 @@ internal object SpoolCodec {
                 "appVersion" to JsonPrimitive(event.appVersion),
                 "build" to JsonPrimitive(event.build),
                 "uid" to (event.uid?.let(::JsonPrimitive) ?: JsonNull),
+                "debug" to (event.debug?.let(::debugJson) ?: JsonNull),
             ))
         }),
     )).toString()
@@ -90,9 +92,20 @@ internal object SpoolCodec {
                 appVersion = o.string("appVersion"),
                 build = o.string("build"),
                 uid = o["uid"]?.jsonPrimitive?.contentOrNull,
+                debug = (o["debug"] as? JsonObject)?.let(::debugOf),
             )
         }
     }.getOrDefault(emptyList())
+
+    fun debugJson(debug: EnvelopeDebug): JsonObject = JsonObject(sortedMapOf(
+        "overrides" to JsonArray(debug.overrides.map(::JsonPrimitive)),
+        "clock_offset_s" to (debug.clockOffsetS?.let(::JsonPrimitive) ?: JsonNull),
+    ))
+
+    private fun debugOf(o: JsonObject): EnvelopeDebug = EnvelopeDebug(
+        overrides = (o["overrides"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList(),
+        clockOffsetS = o["clock_offset_s"]?.jsonPrimitive?.longOrNull,
+    )
 
     private fun JsonObject.string(key: String): String = getValue(key).jsonPrimitive.content
 }
@@ -126,6 +139,7 @@ internal class BatchLayout(private val policy: BatchPolicy) {
         put("region", JsonPrimitive(context.region))
         put("sent_at", JsonPrimitive(sentAt))
         origin.uid?.let { put("uid", JsonPrimitive(it)) }
+        origin.debug?.let { put("context", JsonObject(mapOf("debug" to SpoolCodec.debugJson(it)))) }
     }
 
     fun batch(candidates: List<SpooledEvent>, header: Map<String, JsonElement>): Batch {

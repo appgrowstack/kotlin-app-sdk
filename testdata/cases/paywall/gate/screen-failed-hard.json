@@ -1,0 +1,29 @@
+{
+  "description": "gate purchase の画面を出せなければ最小のペイウォールを出し、権利が付いた時だけ呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {
+    "gate": "purchase",
+    "close_button": "if_follow_up",
+    "offering": "default"
+  },
+  "bundled": null,
+  "follow_up": false,
+  "result": {
+    "kind": "screen_failed",
+    "minimal": "purchased"
+  },
+  "expect": {
+    "shown": "minimal",
+    "gate": "purchase",
+    "close_button_shown": false,
+    "back_closes": false,
+    "follow_up": "none",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "purchased"
+  }
+}

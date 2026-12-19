@@ -1,0 +1,25 @@
+{
+  "description": "gate none の件は元の画面を閉じてから閉じた後の件を出し、終われば続きを呼ぶ",
+  "entitled": false,
+  "placement": {
+    "fallback_gate": "none",
+    "for_entitled": false
+  },
+  "campaign": {},
+  "bundled": null,
+  "follow_up": true,
+  "result": {
+    "kind": "closed",
+    "follow_up": "closed"
+  },
+  "expect": {
+    "shown": "campaign",
+    "gate": "none",
+    "close_button_shown": true,
+    "back_closes": true,
+    "follow_up": "after_close",
+    "back_to_original": false,
+    "feature_called": true,
+    "outcome": "closed"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": "入れ直して手元に無い期間はサーバーの期間を足す",
+  "op": "merge",
+  "local": null,
+  "server": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799998200000,
+    "ends_at": 1799999100000,
+    "state": "open",
+    "used_at": null
+  },
+  "now": 1800000000000,
+  "expect": {
+    "offer_id": "annual_first_year",
+    "started_at": 1799998200000,
+    "ends_at": 1799999100000,
+    "state": "expired",
+    "used_at": null
+  }
+}

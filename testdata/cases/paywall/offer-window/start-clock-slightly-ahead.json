@@ -1,0 +1,16 @@
+{
+  "description": "10分より短い先は端末の始まりのまま",
+  "op": "start",
+  "existing": null,
+  "offer_id": "annual_first_year",
+  "started_at": 1800000540000,
+  "server_now": 1800000000000,
+  "window_minutes": 15,
+  "expect": {
+    "offer_id": "annual_first_year",
+    "started_at": 1800000540000,
+    "ends_at": 1800001440000,
+    "state": "open",
+    "used_at": null
+  }
+}

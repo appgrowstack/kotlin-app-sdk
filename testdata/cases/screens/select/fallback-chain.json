@@ -1,5 +1,5 @@
 {
-  "description": "fallback もたどれなければその次。最後は app",
+  "description": "fallback もたどれなければその次。最後は skip",
   "screens": {
     "p1": {
       "kind": "paywall",
@@ -31,7 +31,7 @@
         "ios": "0.1.0",
         "android": "0.1.0"
       },
-      "fallback": "app",
+      "fallback": "skip",
       "facts": [],
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "bytes": 1000,
@@ -45,7 +45,7 @@
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
   },
   "expect": {
-    "shown": "app",
+    "shown": "skip",
     "sha256": null,
     "failed": [
       {

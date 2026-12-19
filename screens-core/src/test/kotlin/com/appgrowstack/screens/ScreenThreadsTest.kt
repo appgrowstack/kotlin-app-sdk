@@ -1,5 +1,9 @@
 package com.appgrowstack.screens
 
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.testing.FakePurchasing
+import com.appgrowstack.screens.testing.FakeScreenPurchasing
+
 import com.appgrowstack.screens.testing.FakeScreenBundleSource
 import com.appgrowstack.screens.testing.FakeScreenDecider
 import com.appgrowstack.screens.testing.FakeScreenSurface
@@ -24,7 +28,7 @@ import kotlin.test.assertEquals
 class ScreenThreadsTest {
     private val page = "<html>pay</html>".toByteArray()
     private val sha = ScreenBundleStore.sha256(page)
-    private val ref = ScreenBundleRef("pay_v1", sha, ScreenKind.PAYWALL, "A".repeat(43) + "=", "app", "0.1.0")
+    private val ref = ScreenBundleRef("pay_v1", sha, ScreenKind.PAYWALL, "A".repeat(43) + "=", "skip", "0.1.0")
     private val decider = FakeScreenDecider(mapOf("locked" to ScreenDecision.Show("c1", ref, mapOf(ref.id to ref), 1, offering = "o")))
     private val annual = ScreenProduct("annual", "pro.annual", "¥4,800", "year")
     private val recorder = ScreenEventRecorder()
@@ -38,29 +42,20 @@ class ScreenThreadsTest {
     @AfterTest
     fun stop() = mainExecutor.shutdown()
 
-    private class SlowStore(private val product: ScreenProduct) : ScreenStore {
-        val release = CompletableDeferred<ScreenPurchaseResult>()
-        val bought: MutableList<ScreenProduct> = CopyOnWriteArrayList()
-        override suspend fun products(offering: String?): List<ScreenProduct> = listOf(product)
-        override suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult {
-            bought += product
-            return release.await()
-        }
-        override suspend fun restore(): ScreenRestoreResult = ScreenRestoreResult.NOTHING
-    }
+    private fun slowStore(product: ScreenProduct) = FakeScreenPurchasing(products = mapOf("o" to listOf(product))).apply { gate = CompletableDeferred() }
 
-    private suspend fun screens(store: ScreenStore, onAction: suspend (String, JsonObject) -> Unit = { _, _ -> }): RemoteScreens {
+    private suspend fun screens(store: FakeScreenPurchasing, onAction: suspend (String, JsonObject) -> Unit = { _, _ -> }): RemoteScreens {
         val bundles = ScreenBundleStore(Files.createTempDirectory("threads").toFile())
         bundles.prefetch(listOf(sha), FakeScreenBundleSource(mapOf(sha to page)))
         return RemoteScreens(
             decider = decider, placements = listOf(ScreenPlacement("locked", setOf(ScreenKind.PAYWALL))), bundles = bundles,
-            store = store, record = recorder.record, lang = { "ja" }, onAction = onAction, callbacks = main,
+            purchases = store.purchases, record = recorder.record, lang = { "ja" }, onAction = onAction, callbacks = main,
         ).apply { surfaces = { FakeScreenSurface(FakeScreenSurface.Behavior.Ready()) } }
     }
 
     @Test
     fun registerAnswersOnTheCallbackThread() = runTest {
-        val screens = screens(SlowStore(annual))
+        val screens = screens(slowStore(annual))
         val thread = CompletableDeferred<Pair<ScreenResult, Boolean>>()
         screens.register("unknown") { result -> thread.complete(result to onMain(Thread.currentThread().name)) }
         assertEquals(ScreenResult.SKIPPED to true, real { thread.await() })
@@ -68,7 +63,7 @@ class ScreenThreadsTest {
 
     @Test
     fun finishAnswersOnceOnTheCallbackThread() = runTest {
-        val screens = screens(SlowStore(annual))
+        val screens = screens(slowStore(annual))
         val answers = CopyOnWriteArrayList<Pair<ScreenResult, Boolean>>()
         val done = CompletableDeferred<Unit>()
         screens.register("locked") { result ->
@@ -85,14 +80,14 @@ class ScreenThreadsTest {
     @Test
     fun actionsRunOnTheCallbackThread() = runTest {
         val thread = CompletableDeferred<Boolean>()
-        val screens = screens(SlowStore(annual)) { _, _ -> thread.complete(onMain(Thread.currentThread().name)) }
+        val screens = screens(slowStore(annual)) { _, _ -> thread.complete(onMain(Thread.currentThread().name)) }
         screens.act("start_trial", JsonObject(emptyMap()))
         assertEquals(true, real { thread.await() })
     }
 
     @Test
     fun aDoubleTapBuysOnceAndRecordsOneResult() = runTest {
-        val store = SlowStore(annual)
+        val store = slowStore(annual)
         val screens = screens(store)
         val plan = (screens.open("locked") as ScreenOpen.Ready).plan
         val session = screens.session(plan)
@@ -102,7 +97,7 @@ class ScreenThreadsTest {
         testScheduler.advanceUntilIdle()
         val second = async { screens.step(session, ScreenInput.Message(2_100, purchase.format(3))) }
         testScheduler.advanceUntilIdle()
-        store.release.complete(ScreenPurchaseResult.PURCHASED)
+        store.gate!!.complete(PurchaseOutcome.Purchased(FakePurchasing.transaction("pro.annual")))
         assertEquals("""{"id":2,"ok":true,"result":"purchased"}""", first.await().reply)
         assertEquals("""{"id":3,"ok":true,"result":"purchased"}""", second.await().reply)
         assertEquals(1, store.bought.size)

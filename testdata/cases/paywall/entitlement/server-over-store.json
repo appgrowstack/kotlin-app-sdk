@@ -1,0 +1,37 @@
+{
+  "description": "サーバーが Premium でストアに無い時はサーバーを正とする（ほかの端末の購入・Play の通知）",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": true,
+    "source": "store",
+    "product_id": "app_premium_annual",
+    "state": "active",
+    "expires_at": 1825920000000,
+    "will_renew": true,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1825920000000,
+      "will_renew": true,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

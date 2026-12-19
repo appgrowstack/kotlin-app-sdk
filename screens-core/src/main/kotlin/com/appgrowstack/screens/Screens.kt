@@ -1,5 +1,9 @@
 package com.appgrowstack.screens
 
+import com.appgrowstack.purchases.PurchaseIntroOffer
+import com.appgrowstack.purchases.PurchaseOption
+import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.PurchasePlan
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.text.NumberFormat
@@ -8,7 +12,7 @@ import java.util.Locale
 
 public object ScreensSdk {
     public const val NAME: String = "kotlin-app-screens"
-    public const val VERSION: String = "0.25.1"
+    public const val VERSION: String = "0.26.0"
 }
 
 public enum class ScreenKind(public val wire: String) {
@@ -66,7 +70,7 @@ public data class ScreenBundleRef(
     val sha256: String,
     val kind: ScreenKind,
     val scriptSha256: String,
-    val fallback: String = APP,
+    val fallback: String = SKIP,
     val minHost: String? = null,
     val facts: List<String> = emptyList(),
     val swipeToDismiss: Boolean = true,
@@ -82,7 +86,7 @@ public data class ScreenBundleRef(
     val isInline: Boolean get() = kind.isInline && !isOverlay
 
     public companion object {
-        public const val APP: String = "app"
+        public const val SKIP: String = "skip"
         public const val DISMISS_AFTER_SECONDS: Int = 6
     }
 }
@@ -96,6 +100,11 @@ public sealed interface ScreenDecision {
         val priceTier: String? = null,
         val offering: String? = null,
         val params: List<String> = emptyList(),
+        val paywall: PaywallValues? = null,
+        val flow: ScreenFlow? = null,
+        val flowScreens: Map<String, ScreenBundleRef> = emptyMap(),
+        val option: PurchaseOption? = null,
+        val flowStep: ScreenFlowStep? = null,
     ) : ScreenDecision
 
     public data class Skip(val reason: String) : ScreenDecision
@@ -105,6 +114,7 @@ public interface ScreenDecider {
     public suspend fun decide(placement: String): ScreenDecision
     public suspend fun decide(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision = decide(placement)
     public suspend fun peek(placement: String): ScreenDecision = ScreenDecision.Skip("no_peek")
+    public suspend fun peek(placement: String, signal: Map<String, JsonPrimitive>): ScreenDecision = peek(placement)
     public suspend fun shown(decision: ScreenDecision.Show, placement: String): List<ScreenEvent> = emptyList()
     public suspend fun closed(campaign: String, purchased: Boolean) {}
     public suspend fun closed(decision: ScreenDecision.Show, placement: String, how: ScreenCloseHow) {
@@ -113,20 +123,6 @@ public interface ScreenDecider {
     public suspend fun presented(decision: ScreenDecision.Show, placement: String, presented: ScreenPresented) {}
     public suspend fun declined(signal: ScreenDeclineSignal) {}
     public val declines: Int get() = 0
-}
-
-public data class ScreenPricingPhase(
-    val formattedPrice: String,
-    val priceAmountMicros: Long,
-    val billingPeriod: String,
-    val billingCycleCount: Int,
-    val recurrenceMode: Int,
-) {
-    public companion object {
-        public const val INFINITE_RECURRING: Int = 1
-        public const val FINITE_RECURRING: Int = 2
-        public const val NON_RECURRING: Int = 3
-    }
 }
 
 public data class ScreenIntroOffer(
@@ -147,32 +143,14 @@ public data class ScreenIntroOffer(
     })
 
     public companion object {
-        public const val FREE_TRIAL: String = "free_trial"
-        public const val PAY_UP_FRONT: String = "pay_up_front"
-        public const val PAY_AS_YOU_GO: String = "pay_as_you_go"
-
-        private val isoPeriod = Regex("^P(\\d+)([DWMY])$")
-
-        public fun fromPricingPhases(phases: List<ScreenPricingPhase>): ScreenIntroOffer? {
-            if (phases.size < 2) return null
-            val intro = phases.first()
-            val renewal = phases.last()
-            if (renewal.recurrenceMode != ScreenPricingPhase.INFINITE_RECURRING) return null
-            val (count, unit) = isoPeriod.find(intro.billingPeriod)?.destructured ?: return null
-            val cycles = maxOf(1, intro.billingCycleCount)
-            return ScreenIntroOffer(
-                price = intro.formattedPrice,
-                period = when (unit) { "D" -> "day"; "W" -> "week"; "M" -> "month"; else -> "year" },
-                periodCount = count.toInt().coerceAtLeast(1),
-                cycles = cycles,
-                paymentMode = when {
-                    intro.priceAmountMicros == 0L -> FREE_TRIAL
-                    intro.recurrenceMode == ScreenPricingPhase.NON_RECURRING || cycles == 1 -> PAY_UP_FRONT
-                    else -> PAY_AS_YOU_GO
-                },
-                renewalPrice = renewal.formattedPrice,
-            )
-        }
+        public fun of(offer: PurchaseIntroOffer): ScreenIntroOffer = ScreenIntroOffer(
+            price = offer.price,
+            period = offer.period.unit.wire,
+            periodCount = offer.periodCount.coerceAtLeast(1),
+            cycles = offer.cycles.coerceAtLeast(1),
+            paymentMode = offer.paymentMode.wire,
+            renewalPrice = offer.renewalPrice,
+        )
     }
 }
 
@@ -256,6 +234,34 @@ public data class ScreenProduct(
     public companion object {
         public const val PASS: String = "pass"
 
+        public fun of(pkg: PurchasePackage, locale: Locale = Locale.getDefault()): ScreenProduct {
+            val period = when (pkg.plan) {
+                PurchasePlan.ANNUAL -> "year"
+                PurchasePlan.MONTHLY -> "month"
+                PurchasePlan.WEEKLY -> "week"
+                PurchasePlan.LIFETIME -> "lifetime"
+                PurchasePlan.PASS -> PASS
+            }
+            val passLength = pkg.passLength?.takeIf { pkg.plan == PurchasePlan.PASS }?.let { ScreenPassLength(it.unit.wire, it.count) }
+            val money = pkg.priceAmountMicros >= 0 && CURRENCY.matches(pkg.currencyCode)
+            val base = ScreenProduct(
+                packageId = pkg.id,
+                productId = pkg.productId,
+                price = pkg.price,
+                period = period,
+                hasIntroOffer = pkg.introOffer != null && pkg.introEligible,
+                introOffer = pkg.introOffer?.let(ScreenIntroOffer::of),
+                commitment = pkg.commitment?.let { ScreenCommitment(pkg.id, it.price, it.installments, it.totalPrice) },
+                passLength = passLength,
+                priceAmountMicros = pkg.priceAmountMicros.takeIf { money },
+                currencyCode = pkg.currencyCode.takeIf { money },
+            )
+            if (!money) return base
+            val perMonth = if (period == "year") runCatching { pricePerDay(pkg.priceAmountMicros, pkg.currencyCode, 12, locale) }.getOrNull() else null
+            val perDay = base.days?.let { days -> runCatching { pricePerDay(pkg.priceAmountMicros, pkg.currencyCode, days, locale) }.getOrNull() }
+            return base.copy(pricePerMonth = perMonth, pricePerDay = perDay)
+        }
+
         private val CURRENCY = Regex("^[A-Z]{3}$")
 
         public fun pricePerDay(priceAmountMicros: Long, currencyCode: String, days: Int, locale: Locale = Locale.getDefault()): String {
@@ -264,16 +270,6 @@ public data class ScreenProduct(
             return format.format(priceAmountMicros / 1_000_000.0 / days.coerceAtLeast(1))
         }
     }
-}
-
-public enum class ScreenPurchaseResult(public val wire: String) { PURCHASED("purchased"), CANCELLED("cancelled"), PENDING("pending"), FAILED("failed") }
-
-public enum class ScreenRestoreResult(public val wire: String) { RESTORED("restored"), NOTHING("nothing"), FAILED("failed") }
-
-public interface ScreenStore {
-    public suspend fun products(offering: String?): List<ScreenProduct>
-    public suspend fun purchase(product: ScreenProduct, offering: String?): ScreenPurchaseResult
-    public suspend fun restore(): ScreenRestoreResult
 }
 
 public enum class ScreenResult(public val wire: String) { PURCHASED("purchased"), CLOSED("closed"), SKIPPED("skipped") }

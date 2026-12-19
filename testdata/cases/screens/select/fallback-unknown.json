@@ -19,7 +19,7 @@
   "host_version": "0.1.0",
   "stored": {},
   "expect": {
-    "shown": "app",
+    "shown": "skip",
     "sha256": null,
     "failed": [
       {
