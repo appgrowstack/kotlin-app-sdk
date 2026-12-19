@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-19
+
+### Fixed
+
+- iOS and Kotlin: session recordings keep the parameters of every event in the common catalog. The list the recorder used had only the first 22 events, so `screen_failed` (`reason`), `screen_shown`, `screen_closed`, `paywall_declined`, `sdk_start`, `app_updated`, `link_opened` and the other later events were kept with their name only. The list now matches `swift/Schema/common/common.yaml`, and a test fails when they differ.
+
 ## [0.25.0] - 2026-12-19
 
 ### Changed
