@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-19
+
+### Changed
+
+- Breaking: the common catalog (version 14) gives `onboarding_completed` the required `steps` (the number of steps passed) and the optional `flow`, and adds the optional `flow` to `onboarding_step`. `flow` is a token of up to 64 characters that changes whenever the order of the screens changes; an app that builds the order from a config parameter sends the config set version it read (`c17`). `onboarding_completed` is sent once per person when they move forward past the last step of a flow, and not when they close or skip it. Apps that generate code from a catalog that includes `common` must pass `steps` to `onboardingCompleted`.
+
 ## [0.24.0] - 2026-12-14
 
 ### Changed

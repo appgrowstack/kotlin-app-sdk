@@ -1,0 +1,10 @@
+{
+  "description": "購入のボタンの面が後ろと同じ色で、文字だけが浮く",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "contrast"
+    ]
+  }
+}
