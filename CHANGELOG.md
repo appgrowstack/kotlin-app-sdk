@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-20
+
+### Added
+
+- The analytics catalog generator reads `titles:` on an `enum` parameter (a map from value to the name people read, up to 40 characters) and writes it to `--json` as `titles`. `extend:` can add titles to a common enum parameter. appgrowstack shows these names on the console answers screen.
+
 ## [0.26.0] - 2026-12-19
 
 ### Changed
