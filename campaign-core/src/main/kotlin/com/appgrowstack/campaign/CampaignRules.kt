@@ -304,8 +304,8 @@ public object CampaignRules {
         limits.maxPerAppVersion?.let { max ->
             if ((record.shownByAppVersion[input.context.appVersion] ?: 0) >= max) return CampaignOutcome.Limited("max_per_app_version")
         }
-        record.lastShownAt?.let { if (now - it < limits.minHoursBetween * 3_600_000) return CampaignOutcome.Limited("min_hours_between") }
-        record.dismissedAt?.let { if (now - it < limits.afterDismissDays * 86_400_000) return CampaignOutcome.Limited("after_dismiss") }
+        record.lastShownAt?.let { if (limits.minHoursBetween > 0 && now - it < limits.minHoursBetween * 3_600_000) return CampaignOutcome.Limited("min_hours_between") }
+        record.dismissedAt?.let { if (limits.afterDismissDays > 0 && now - it < limits.afterDismissDays * 86_400_000) return CampaignOutcome.Limited("after_dismiss") }
         record.actionCompletedAt?.let { completed ->
             val days = limits.afterActionDays ?: return CampaignOutcome.Limited("after_action")
             if (now - completed < days * 86_400_000) return CampaignOutcome.Limited("after_action")
@@ -411,8 +411,8 @@ public object CampaignRules {
         limits.maxPerAppVersion?.let { max ->
             if ((record.shownByAppVersion[input.context.appVersion] ?: 0) >= max) return CampaignOutcome.Limited("max_per_app_version")
         }
-        record.lastShownAt?.let { if (now - it < limits.minHoursBetween * 3_600_000) return CampaignOutcome.Limited("min_hours_between") }
-        record.dismissedAt?.let { if (now - it < limits.afterDismissDays * 86_400_000) return CampaignOutcome.Limited("after_dismiss") }
+        record.lastShownAt?.let { if (limits.minHoursBetween > 0 && now - it < limits.minHoursBetween * 3_600_000) return CampaignOutcome.Limited("min_hours_between") }
+        record.dismissedAt?.let { if (limits.afterDismissDays > 0 && now - it < limits.afterDismissDays * 86_400_000) return CampaignOutcome.Limited("after_dismiss") }
         record.actionCompletedAt?.let { completed ->
             val days = limits.afterActionDays ?: return CampaignOutcome.Limited("after_action")
             if (now - completed < days * 86_400_000) return CampaignOutcome.Limited("after_action")

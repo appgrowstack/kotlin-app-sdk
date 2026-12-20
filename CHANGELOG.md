@@ -2,7 +2,12 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
-## [Unreleased]
+## [0.26.2] - 2026-12-20
+
+### Fixed
+
+- iOS: the banner shown while an override is on no longer covers the top of the app. `.debugMenu(_:)` adds the banner's height (`DebugBanner.height`, 22 pt) to the top safe area of the app's view while the banner shows, and the banner keeps that height at every text size.
+- A screen campaign whose `min_hours_between` or `after_dismiss_days` is 0 is no longer limited when the clock moves back past the last time it was shown or dismissed (the debug menu fixing the clock on every launch, or a changed device clock). Before, a hard paywall then fell to the minimal paywall. Swift and Kotlin.
 
 ## [0.26.1] - 2026-12-20
 
