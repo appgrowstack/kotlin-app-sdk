@@ -38,7 +38,7 @@ public data class PlayStorePage(val packageName: String, val referrer: String? =
             return out
         }
 
-        private fun decode(text: String): String = runCatching { URLDecoder.decode(text, Charsets.UTF_8) }.getOrDefault(text)
-        private fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8).replace("+", "%20")
+        private fun decode(text: String): String = runCatching { URLDecoder.decode(text, "UTF-8") }.getOrDefault(text)
+        private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
     }
 }

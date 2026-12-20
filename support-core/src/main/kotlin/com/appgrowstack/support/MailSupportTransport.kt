@@ -23,5 +23,5 @@ public class MailSupportTransport(
         return "mailto:$to?subject=${encode(subject)}&body=${encode(body)}"
     }
 
-    private fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8).replace("+", "%20")
+    private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
 }

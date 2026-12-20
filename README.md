@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.27.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.27.1")
 }
 ```
 

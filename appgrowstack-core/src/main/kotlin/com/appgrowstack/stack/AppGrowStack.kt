@@ -107,7 +107,7 @@ public class AppGrowStack(
 
     public fun send(request: AppGrowStackRequest): AppGrowStackResponse = http.send(request)
 
-    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8).replace("+", "%20")
+    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     public companion object {
         public fun deviceHash(publicKey: String, deviceId: String): String =

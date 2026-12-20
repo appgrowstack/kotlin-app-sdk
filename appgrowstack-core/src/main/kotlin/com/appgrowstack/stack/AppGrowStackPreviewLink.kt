@@ -27,7 +27,7 @@ public data class AppGrowStackPreviewLink(
             if (!raw.startsWith(PATH)) return null
             val encoded = raw.removePrefix(PATH)
             if (encoded.contains("/")) return null
-            val payload = runCatching { URLDecoder.decode(encoded.replace("+", "%2B"), Charsets.UTF_8) }.getOrNull() ?: return null
+            val payload = runCatching { URLDecoder.decode(encoded.replace("+", "%2B"), "UTF-8") }.getOrNull() ?: return null
             return parsePayload(payload)
         }
 

@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 public object ReviewSdk {
     public const val NAME: String = "kotlin-app-review"
-    public const val VERSION: String = "0.27.0"
+    public const val VERSION: String = "0.27.1"
 }
 
 public enum class ReviewAbandonment(public val wire: String) {
@@ -45,7 +45,7 @@ public object WriteReviewLink {
     public fun market(packageName: String): String = "market://details?id=${checked(packageName)}"
 
     public fun web(packageName: String): String =
-        "https://play.google.com/store/apps/details?id=${URLEncoder.encode(checked(packageName), Charsets.UTF_8)}"
+        "https://play.google.com/store/apps/details?id=${URLEncoder.encode(checked(packageName), "UTF-8")}"
 
     private fun checked(packageName: String): String {
         require(PACKAGE.matches(packageName)) { "package name: $packageName" }

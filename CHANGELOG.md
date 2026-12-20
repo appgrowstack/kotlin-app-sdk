@@ -2,6 +2,12 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.27.1] - 2026-12-20
+
+### Fixed
+
+- Kotlin: apps no longer crash on Android 8 to 12 (API 26 to 32). The SDK called `URLEncoder.encode(String, Charset)` and `URLDecoder.decode(String, Charset)`, which Android adds in API 33. The first request with query parameters (the notices feed when the app comes to the foreground) threw `NoSuchMethodError` and killed the app, and decoding a Play install referrer or a preview link quietly failed. The SDK now passes `"UTF-8"` as a string. `scripts/check-sdk-core.py` stops these two calls.
+
 ## [0.27.0] - 2026-12-20
 
 ### Changed
