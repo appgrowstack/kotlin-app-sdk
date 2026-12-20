@@ -2,6 +2,17 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.27.0] - 2026-12-20
+
+### Changed
+
+- The debug menu is laid out like the iOS Settings app, in Swift and Kotlin alike. Each item is one line with a colored icon and its current value. The items are grouped into sections (`DebugSection`: common, show a screen, erase, this device, inspect, development) and ordered by how often they are used: the subscription override (Premium or free) is first, read-only boards are last. `DebugItem` has `section`. The labels are rewritten in plain Japanese and English (for example "Subscription status" for the entitlement override and "Why a screen showed or not" for the decision traces). An app reset shows as "Erase <title>" (and the same in Japanese), so register its title as a noun.
+- The first line of the menu says what is changed ("Changed for testing: Premium · Date +3d" or "No changes", and the same in Japanese): `DebugMenu.summary` and `isChanged` (Kotlin: `summary(text)` and `isChanged`), `DebugText.summary(_:)`.
+
+### Removed
+
+- The banner over the app while an override is on, and the space `.debugMenu(_:)` added above the app for it: `DebugBanner`, `DebugMenu.bannerText` and `DebugScenarioContext.hideBanner()` (Kotlin: `DebugMenu.banner()`, `DebugText.banner()`, `DebugScenarioContext.hideBanner()`, `DebugOverrides.bannerHidden` and `DebugMenuTags.BANNER`). Events sent while overriding still carry `context.debug`.
+
 ## [0.26.2] - 2026-12-20
 
 ### Fixed

@@ -81,7 +81,9 @@ public class DebugMenu(
 
     public fun entitlementOverride(): DebugEntitlementOverride? = effective.entitlement
 
-    public fun banner(text: DebugText = DebugText.of()): String? = effective.takeUnless { it.bannerHidden }?.let(text::banner)
+    public fun summary(text: DebugText = DebugText.of()): String = text.summary(effective)
+
+    public val isChanged: Boolean get() = effective.isActive
 
     public fun refreshVisibility() {
         val next = DebugVisibility.of(host.reason, host.marks())
@@ -323,10 +325,6 @@ public class DebugMenu(
         override fun isolate() {
             change("isolate", JsonPrimitive("on"), group = DebugGroup.DEVELOPMENT) { it.copy(isolated = true) }
         }
-
-        override fun hideBanner() {
-            change("banner", JsonPrimitive("hidden"), group = DebugGroup.DEVELOPMENT) { it.copy(bannerHidden = true) }
-        }
     }
 
     private fun change(
@@ -361,6 +359,6 @@ public class DebugMenu(
     private fun effective(overrides: DebugOverrides, visibility: DebugVisibility): DebugOverrides = when {
         !visibility.readsOverrides -> DebugOverrides.NONE
         visibility.shows(DebugGroup.DEVELOPMENT) -> overrides
-        else -> overrides.copy(source = null, isolated = false, bannerHidden = false)
+        else -> overrides.copy(source = null, isolated = false)
     }
 }

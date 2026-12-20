@@ -1,6 +1,8 @@
 package com.appgrowstack.debug
 
-public data class DebugItem(val id: String, val group: DebugGroup)
+public enum class DebugSection { MAIN, SHOW, ERASE, DEVICE, INSPECT, DEVELOPMENT }
+
+public data class DebugItem(val id: String, val group: DebugGroup, val section: DebugSection)
 
 public object DebugItems {
     public const val BOARD_STATE: String = "debug.board.state"
@@ -28,26 +30,34 @@ public object DebugItems {
     public const val SOURCE: String = "debug.source"
     public const val SCENARIO_PREFIX: String = "debug.scenario."
 
-    private val READS = listOf(
-        BOARD_STATE, BOARD_ENTITLEMENT, BOARD_SET, BOARD_CAMPAIGNS, BOARD_TRACES, BOARD_EXPLAIN, BOARD_EVENTS,
-        BOARD_SESSIONS, BOARD_OFFERS, EXPORT, INTERNAL_DEVICE,
+    public val ERASED_IN_MENU: List<String> = listOf(
+        DebugReset.CAMPAIGN_COUNTS, DebugReset.FIRST_LAUNCH, DebugReset.CAMPAIGN_SIDES, DebugReset.OFFERS, DebugReset.ENTITLEMENT_CACHE,
+        DebugReset.CAMPAIGN_SET,
     )
-    private val PRESENTS = listOf(ENTITLEMENT_OVERRIDE, PURCHASE_SIMULATE, PRESENT_PLACEMENT, PRESENT_CAMPAIGN, PRESENT_SCREEN, PRESENT_LINK)
-    private val AFTER_RESETS = listOf(CLOCK_OFFSET, EXPERIMENT_PIN, OFFERS_CLEAR)
+    private val MAIN_AFTER_ONBOARDING = listOf(CLOCK_OFFSET, PURCHASE_SIMULATE, EXPERIMENT_PIN, RESET_PREFIX + DebugReset.OVERRIDES)
+    private val SHOWS = listOf(PRESENT_PLACEMENT, PRESENT_SCREEN, PRESENT_CAMPAIGN, PRESENT_LINK)
+    private val BOARDS = listOf(
+        BOARD_ENTITLEMENT, BOARD_TRACES, BOARD_EXPLAIN, BOARD_EVENTS, BOARD_CAMPAIGNS, BOARD_OFFERS, BOARD_SET, BOARD_SESSIONS, BOARD_STATE,
+    )
 
     public fun reset(id: String): String = RESET_PREFIX + id
 
     public fun scenario(id: String): String = SCENARIO_PREFIX + id
 
     public fun all(resets: List<String>, scenarios: List<String>, sessions: Boolean): List<DebugItem> = buildList {
-        if (DebugReset.ONBOARDING in resets) add(DebugItem(reset(DebugReset.ONBOARDING), DebugGroup.OVERRIDE))
-        READS.filter { sessions || it != BOARD_SESSIONS }.forEach { add(DebugItem(it, DebugGroup.READ)) }
-        PRESENTS.forEach { add(DebugItem(it, DebugGroup.OVERRIDE)) }
-        (resets.filter { it != DebugReset.ONBOARDING } + DebugReset.SDK).forEach { add(DebugItem(reset(it), DebugGroup.OVERRIDE)) }
-        add(DebugItem(RESET_EVERYTHING, DebugGroup.OVERRIDE))
-        AFTER_RESETS.forEach { add(DebugItem(it, DebugGroup.OVERRIDE)) }
-        add(DebugItem(SOURCE, DebugGroup.DEVELOPMENT))
-        scenarios.forEach { add(DebugItem(scenario(it), DebugGroup.DEVELOPMENT)) }
+        add(DebugItem(ENTITLEMENT_OVERRIDE, DebugGroup.OVERRIDE, DebugSection.MAIN))
+        if (DebugReset.ONBOARDING in resets) add(DebugItem(reset(DebugReset.ONBOARDING), DebugGroup.OVERRIDE, DebugSection.MAIN))
+        MAIN_AFTER_ONBOARDING.forEach { add(DebugItem(it, DebugGroup.OVERRIDE, DebugSection.MAIN)) }
+        SHOWS.forEach { add(DebugItem(it, DebugGroup.OVERRIDE, DebugSection.SHOW)) }
+        resets.filter { it != DebugReset.ONBOARDING }.forEach { add(DebugItem(reset(it), DebugGroup.OVERRIDE, DebugSection.ERASE)) }
+        add(DebugItem(OFFERS_CLEAR, DebugGroup.OVERRIDE, DebugSection.ERASE))
+        ERASED_IN_MENU.forEach { add(DebugItem(reset(it), DebugGroup.OVERRIDE, DebugSection.ERASE)) }
+        add(DebugItem(RESET_EVERYTHING, DebugGroup.OVERRIDE, DebugSection.ERASE))
+        add(DebugItem(INTERNAL_DEVICE, DebugGroup.READ, DebugSection.DEVICE))
+        add(DebugItem(EXPORT, DebugGroup.READ, DebugSection.DEVICE))
+        BOARDS.filter { sessions || it != BOARD_SESSIONS }.forEach { add(DebugItem(it, DebugGroup.READ, DebugSection.INSPECT)) }
+        add(DebugItem(SOURCE, DebugGroup.DEVELOPMENT, DebugSection.DEVELOPMENT))
+        scenarios.forEach { add(DebugItem(scenario(it), DebugGroup.DEVELOPMENT, DebugSection.DEVELOPMENT)) }
     }
 
     public fun visible(visibility: DebugVisibility, resets: List<String>, scenarios: List<String>, sessions: Boolean): List<DebugItem> =

@@ -306,14 +306,16 @@ public abstract interface class com/appgrowstack/debug/DebugInternalDevice {
 }
 
 public final class com/appgrowstack/debug/DebugItem {
-	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;)V
+	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;Lcom/appgrowstack/debug/DebugSection;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lcom/appgrowstack/debug/DebugGroup;
-	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;)Lcom/appgrowstack/debug/DebugItem;
-	public static synthetic fun copy$default (Lcom/appgrowstack/debug/DebugItem;Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;ILjava/lang/Object;)Lcom/appgrowstack/debug/DebugItem;
+	public final fun component3 ()Lcom/appgrowstack/debug/DebugSection;
+	public final fun copy (Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;Lcom/appgrowstack/debug/DebugSection;)Lcom/appgrowstack/debug/DebugItem;
+	public static synthetic fun copy$default (Lcom/appgrowstack/debug/DebugItem;Ljava/lang/String;Lcom/appgrowstack/debug/DebugGroup;Lcom/appgrowstack/debug/DebugSection;ILjava/lang/Object;)Lcom/appgrowstack/debug/DebugItem;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getGroup ()Lcom/appgrowstack/debug/DebugGroup;
 	public final fun getId ()Ljava/lang/String;
+	public final fun getSection ()Lcom/appgrowstack/debug/DebugSection;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -345,6 +347,7 @@ public final class com/appgrowstack/debug/DebugItems {
 	public static final field SCENARIO_PREFIX Ljava/lang/String;
 	public static final field SOURCE Ljava/lang/String;
 	public final fun all (Ljava/util/List;Ljava/util/List;Z)Ljava/util/List;
+	public final fun getERASED_IN_MENU ()Ljava/util/List;
 	public final fun reset (Ljava/lang/String;)Ljava/lang/String;
 	public final fun scenario (Ljava/lang/String;)Ljava/lang/String;
 	public final fun visible (Lcom/appgrowstack/debug/DebugVisibility;Ljava/util/List;Ljava/util/List;Z)Ljava/util/List;
@@ -438,8 +441,6 @@ public final class com/appgrowstack/debug/DebugMenu {
 	public final fun answer (Lcom/appgrowstack/debug/DebugAnswer;)Z
 	public final fun applyScenario (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun ask (Lcom/appgrowstack/debug/DebugQuestion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun banner (Lcom/appgrowstack/debug/DebugText;)Ljava/lang/String;
-	public static synthetic fun banner$default (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/debug/DebugText;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun clearOffers (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun close ()V
 	public final fun entitlementOverride ()Lcom/appgrowstack/debug/DebugEntitlementOverride;
@@ -457,6 +458,7 @@ public final class com/appgrowstack/debug/DebugMenu {
 	public final fun getVisibility ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getWebDomain ()Ljava/lang/String;
 	public final fun handle (Ljava/lang/String;)Z
+	public final fun isChanged ()Z
 	public final fun isOpen ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun launch (Lcom/appgrowstack/debug/DebugLaunchRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun moveClock (Lcom/appgrowstack/debug/DebugClockOp;)Z
@@ -478,6 +480,8 @@ public final class com/appgrowstack/debug/DebugMenu {
 	public final fun simulatedPurchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun simulatedRestore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun snapshot ()Lcom/appgrowstack/debug/DebugSnapshot;
+	public final fun summary (Lcom/appgrowstack/debug/DebugText;)Ljava/lang/String;
+	public static synthetic fun summary$default (Lcom/appgrowstack/debug/DebugMenu;Lcom/appgrowstack/debug/DebugText;ILjava/lang/Object;)Ljava/lang/String;
 	public final fun switchSource (Lcom/appgrowstack/debug/DebugSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -536,20 +540,18 @@ public final class com/appgrowstack/debug/DebugOverrideKind : java/lang/Enum {
 public final class com/appgrowstack/debug/DebugOverrides {
 	public static final field Companion Lcom/appgrowstack/debug/DebugOverrides$Companion;
 	public fun <init> ()V
-	public fun <init> (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZZ)V
-	public synthetic fun <init> (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;Z)V
+	public synthetic fun <init> (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/debug/DebugEntitlementOverride;
 	public final fun component2 ()Z
 	public final fun component3 ()J
 	public final fun component4 ()Ljava/util/Map;
 	public final fun component5 ()Lcom/appgrowstack/debug/DebugSource;
 	public final fun component6 ()Z
-	public final fun component7 ()Z
-	public final fun copy (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZZ)Lcom/appgrowstack/debug/DebugOverrides;
-	public static synthetic fun copy$default (Lcom/appgrowstack/debug/DebugOverrides;Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZZILjava/lang/Object;)Lcom/appgrowstack/debug/DebugOverrides;
+	public final fun copy (Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;Z)Lcom/appgrowstack/debug/DebugOverrides;
+	public static synthetic fun copy$default (Lcom/appgrowstack/debug/DebugOverrides;Lcom/appgrowstack/debug/DebugEntitlementOverride;ZJLjava/util/Map;Lcom/appgrowstack/debug/DebugSource;ZILjava/lang/Object;)Lcom/appgrowstack/debug/DebugOverrides;
 	public final fun encode ()Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBannerHidden ()Z
 	public final fun getClockOffsetS ()J
 	public final fun getEntitlement ()Lcom/appgrowstack/debug/DebugEntitlementOverride;
 	public final fun getExperiments ()Ljava/util/Map;
@@ -626,10 +628,21 @@ public final class com/appgrowstack/debug/DebugScenario$Companion {
 
 public abstract interface class com/appgrowstack/debug/DebugScenarioContext {
 	public abstract fun fixClock (Ljava/time/Instant;)V
-	public abstract fun hideBanner ()V
 	public abstract fun isolate ()V
 	public abstract fun overrideEntitlement (Lcom/appgrowstack/debug/DebugEntitlementOverride;)V
 	public abstract fun simulatePurchases (Z)V
+}
+
+public final class com/appgrowstack/debug/DebugSection : java/lang/Enum {
+	public static final field DEVELOPMENT Lcom/appgrowstack/debug/DebugSection;
+	public static final field DEVICE Lcom/appgrowstack/debug/DebugSection;
+	public static final field ERASE Lcom/appgrowstack/debug/DebugSection;
+	public static final field INSPECT Lcom/appgrowstack/debug/DebugSection;
+	public static final field MAIN Lcom/appgrowstack/debug/DebugSection;
+	public static final field SHOW Lcom/appgrowstack/debug/DebugSection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/debug/DebugSection;
+	public static fun values ()[Lcom/appgrowstack/debug/DebugSection;
 }
 
 public final class com/appgrowstack/debug/DebugSessionView {
@@ -776,29 +789,47 @@ public abstract interface class com/appgrowstack/debug/DebugStorage {
 public final class com/appgrowstack/debug/DebugText {
 	public static final field Companion Lcom/appgrowstack/debug/DebugText$Companion;
 	public final fun answer (Lcom/appgrowstack/debug/DebugAnswer;)Ljava/lang/String;
-	public final fun banner (Lcom/appgrowstack/debug/DebugOverrides;)Ljava/lang/String;
 	public final fun clock (J)Ljava/lang/String;
+	public final fun entitlement (Lcom/appgrowstack/debug/DebugEntitlementKind;)Ljava/lang/String;
+	public final fun erase (Ljava/lang/String;)Ljava/lang/String;
 	public final fun getActual ()Ljava/lang/String;
-	public final fun getApply ()Ljava/lang/String;
+	public final fun getBack ()Ljava/lang/String;
 	public final fun getCancel ()Ljava/lang/String;
+	public final fun getCannotUndo ()Ljava/lang/String;
+	public final fun getChanged ()Ljava/lang/String;
+	public final fun getClockSteps ()Ljava/util/List;
 	public final fun getClose ()Ljava/lang/String;
 	public final fun getConfirm ()Ljava/lang/String;
-	public final fun getConfirmReset ()Ljava/lang/String;
+	public final fun getCopied ()Ljava/lang/String;
 	public final fun getCopy ()Ljava/lang/String;
+	public final fun getDate ()Ljava/lang/String;
+	public final fun getExperiments ()Ljava/lang/String;
 	public final fun getExpired ()Ljava/lang/String;
 	public final fun getFree ()Ljava/lang/String;
 	public final fun getLocal ()Ljava/lang/String;
+	public final fun getMenuTitle ()Ljava/lang/String;
+	public final fun getNoChanges ()Ljava/lang/String;
 	public final fun getNone ()Ljava/lang/String;
 	public final fun getOpen ()Ljava/lang/String;
 	public final fun getPremium ()Ljava/lang/String;
+	public final fun getProduct ()Ljava/lang/String;
 	public final fun getProduction ()Ljava/lang/String;
 	public final fun getPurchaseQuestion ()Ljava/lang/String;
-	public final fun getRefresh ()Ljava/lang/String;
-	public final fun getReset ()Ljava/lang/String;
+	public final fun getReload ()Ljava/lang/String;
+	public final fun getResetClock ()Ljava/lang/String;
+	public final fun getRestartNote ()Ljava/lang/String;
 	public final fun getRestoreQuestion ()Ljava/lang/String;
+	public final fun getRun ()Ljava/lang/String;
 	public final fun getSendNow ()Ljava/lang/String;
+	public final fun getServer ()Ljava/lang/String;
+	public final fun getSetDate ()Ljava/lang/String;
+	public final fun getSimulatedPurchases ()Ljava/lang/String;
 	public final fun getStaging ()Ljava/lang/String;
+	public final fun getToday ()Ljava/lang/String;
 	public final fun getUnknownScenario ()Ljava/lang/String;
+	public final fun section (Lcom/appgrowstack/debug/DebugSection;)Ljava/lang/String;
+	public final fun source (Lcom/appgrowstack/debug/DebugSource;)Ljava/lang/String;
+	public final fun summary (Lcom/appgrowstack/debug/DebugOverrides;)Ljava/lang/String;
 	public final fun title (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
 	public static synthetic fun title$default (Lcom/appgrowstack/debug/DebugText;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ljava/lang/String;
 }

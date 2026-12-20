@@ -47,7 +47,6 @@ public data class DebugOverrides(
     val experiments: Map<String, String> = emptyMap(),
     val source: DebugSource? = null,
     val isolated: Boolean = false,
-    val bannerHidden: Boolean = false,
 ) {
     val kinds: List<DebugOverrideKind>
         get() = buildList {
@@ -67,7 +66,6 @@ public data class DebugOverrides(
         put("experiments", JsonObject(experiments.toSortedMap().mapValues { JsonPrimitive(it.value) }))
         put("source", source?.let { buildJsonObject { put("kind", it.wire); if (it is DebugSource.Local) put("url", it.url) } } ?: JsonNull)
         put("isolated", isolated)
-        put("banner_hidden", bannerHidden)
     }.toString()
 
     public companion object {
@@ -92,7 +90,6 @@ public data class DebugOverrides(
                 experiments = (o["experiments"] as? JsonObject)?.mapNotNull { (k, v) -> v.text()?.let { k to it } }?.toMap() ?: emptyMap(),
                 source = source,
                 isolated = o["isolated"].flag(),
-                bannerHidden = o["banner_hidden"].flag(),
             )
         }
 

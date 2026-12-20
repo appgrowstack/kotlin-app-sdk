@@ -11,8 +11,8 @@
 - **時計は1つ。** `stack.clock` は `AppGrowStackClock`。メニューで時計を進めると、`stack.clock` を読むSDKの機能（件の日数・オファーの期間・権利の期限）が全部進む。イベントの時刻は本当の時刻のままで、差は `context.debug.clock_offset_s` に入る。共通の判定の表 `debug/clock` に従う
 - **上書き中も計測を止めない。** 上書きが有効な間に送るイベントは、封筒に `context.debug`（`overrides`・`clock_offset_s`）を付け、別のバッチで送る。サーバーはその人を数から外せる
 - **模擬の購入。** `debug.purchase.simulate` を入れている間、`EntitlementResolver.purchase` と `restore` はストアを呼ばずに「成功・取り消し・保留・失敗」（復元は「戻す物あり・無し・失敗」）を聞く。成功ならその商品のPremiumに上書きする。ストアにもサーバーにも何も届かない
-- **シナリオは開発のビルドだけで動く。** シナリオは時計の固定・権利の上書き・模擬の購入・計測を止める・帯を消すを選べる。メニュー、起動のextra `appgrowstack_scenario`、引数 `-AppGrowStackScenario` と環境の値 `APPGROWSTACK_SCENARIO` から起こす
-- **上書き中の帯。** 上書きが1つでも有効な間、`DebugMenuHost` は画面の上に細い帯を出す。タップでメニューを開く
+- **シナリオは開発のビルドだけで動く。** シナリオは時計の固定・権利の上書き・模擬の購入・計測を止めるを選べる。メニュー、起動のextra `appgrowstack_scenario`、引数 `-AppGrowStackScenario` と環境の値 `APPGROWSTACK_SCENARIO` から起こす
+- **変えている物はメニューの一番上に出す。** メニューの最初の行に今変えている物を出す（`DebugMenu.summary()`・`isChanged`）。アプリの画面の上には何も出さない
 
 ## はじめ方
 
@@ -74,48 +74,55 @@ override fun onNewIntent(intent: Intent) {
 | ビルド | マーク無し | マーク有り |
 |---|---|---|
 | 開発（`debuggable`・`debug_build`・`simulator`・`xcode`・`development_signed`） | 全部。振る・7回タップ・リンク・起動で開く | 全部 |
-| テストの配布（`play_test`・`testflight`） | 読む項目。振る・7回タップ・リンクで開く | 読む項目と上書きの項目 |
-| ストア（`play_store`・`app_store`・`sideloaded`） | 何も出さず、開かない | 読む項目。7回タップ・リンクで開く |
+| テストの配布（`play_test`・`testflight`） | 読む項目。振る・7回タップ・リンクを入れて開く | 読む項目と上書きの項目 |
+| ストア（`play_store`・`app_store`・`sideloaded`） | 何も出さず、開かない | 読む項目。7回タップ・リンクを入れて開く |
 
 メニューを開くと、グループと権利を読み直す。リンク `https://<web_domain>/app/debug` は、開くかを決める前にグループを読み直す。
 
 ## 項目
 
-idと並びはSwiftのSDKと同じ。
+メニューはiOSの設定アプリと同じ作りにした。1項目1行で、左に色の付いたアイコン、右に今の値を出す。一番上の行に今変えている物を出し（「テスト用に変更中: Premium・日付 +3日」か「変更なし」）、アプリの画面の上には何も出さない。並びは使う頻度の順で、idと並びはSwiftとKotlinで同じ（`DebugItems`・`DebugSection`）。
 
-| id | 組 | 中身 |
-|---|---|---|
-| `debug.reset.onboarding` | 読む・上書き | オンボーディングをやり直す（アプリが `DebugReset.ONBOARDING` を登録した時だけ） |
-| `debug.board.state` | 読む | ビルド・環境の理由・SDKのバージョン・install id・person id・端末のハッシュ・マーク・グループ・値段の段階・時計の差・取得先 |
-| `debug.board.entitlement` | 読む | `Entitlement` の全部の項目・キャッシュの時刻・ストアだけの答え・遠隔の付与 |
-| `debug.board.set` | 読む | 組のバージョン・読み方・時刻・ETag・公開先 |
-| `debug.board.campaigns` | 読む | 件のid・種類・状態・`paywall` |
-| `debug.board.traces` | 読む | 直近の判定の跡 |
-| `debug.board.explain` | 読む | 出さず記録もせずに判定だけ回す |
-| `debug.board.events` | 読む | 直近50件のイベント。`context.debug` の付いた物にマーク |
-| `debug.board.sessions` | 読む | セッションの状態（行動の記録を入れた時だけ） |
-| `debug.board.offers` | 読む | オファーの期間 |
-| `debug.export` | 読む | 1つのJSON（`DebugExport`）をコピーする |
-| `debug.internal_device` | 読む | この端末を集計から外す |
-| `debug.entitlement.override` | 上書き | 実際のまま・Premium・無料・期限切れと商品 |
-| `debug.purchase.simulate` | 上書き | ストアを通さずに買う・戻す |
-| `debug.present.placement` | 上書き | 条件を飛ばしてプレースメントが選ぶ件を出す |
-| `debug.present.campaign` | 上書き | 件を出す |
-| `debug.present.screen` | 上書き | 画面を出す |
-| `debug.present.link` | 上書き | `/app/preview/` のリンクを開く |
-| `debug.reset.<id>` | 上書き | アプリの消す項目、続けて `campaign.counts`・`campaign.sides`・`campaign.set`・`entitlement.cache`・`offers`・`first_launch`・`overrides` |
-| `debug.reset.everything` | 上書き | 全部を消し、installを作り直してアプリを閉じる |
-| `debug.clock.offset` | 上書き | 1時間・1日・7日・30日を足す・日時を選ぶ・戻す |
-| `debug.experiment.pin` | 上書き | 実験ごとに案を固定する |
-| `debug.offers.clear` | 上書き | オファーの期間を消す |
-| `debug.source` | 開発だけ | 本番・staging・手元 |
-| `debug.scenario.<id>` | 開発だけ | アプリのシナリオ |
+| 区切り | id | 出る文言（日本語・英語） | 組 | 中身 |
+|---|---|---|---|---|
+| よく使う | `debug.entitlement.override` | 課金の状態・Subscription status | 上書き | 変えない・Premium・無料・期限切れとプラン |
+|  | `debug.reset.onboarding` | オンボーディングをやり直す・Redo onboarding | 上書き | アプリがオンボーディングの消す項目を登録した時だけ。`first_launch`と`campaign.counts`も消す |
+|  | `debug.clock.offset` | アプリの日付を進める・Move the app's date | 上書き | +1時間・+1日・+7日・+30日・日時を選ぶ・今日に戻す |
+|  | `debug.purchase.simulate` | お金を払わずに購入を試す・Test purchases without paying | 上書き | 購入と復元はストアを呼ばずに結果を聞く |
+|  | `debug.experiment.pin` | A/Bテストの案を選ぶ・Choose A/B test variants | 上書き | 実験ごとに案を1つ選ぶ |
+|  | `debug.reset.overrides` | テスト用の変更を全部戻す・Undo all test changes | 上書き | メニューで変えた物を全部消す |
+| 条件を無視して画面を出す | `debug.present.placement` | 場面を選んで出す・Show by placement | 上書き | 条件と上限を無視して、その場所で選ばれる件を出す |
+|  | `debug.present.screen` | 画面を選んで出す・Show a screen | 上書き | 選んだ場所の値で画面を出す |
+|  | `debug.present.campaign` | キャンペーンを選んで出す・Show a campaign | 上書き | 件、または流れの1段階を出す |
+|  | `debug.present.link` | リンクを入れて開く・Open from a link | 上書き | `/app/preview/`のリンクを開く |
+| 消す | `debug.reset.<id>` | <title>を消す・Erase <title> | 上書き | アプリの消す項目（titleは名詞で書く） |
+|  | `debug.offers.clear` | オファーを全部やり直す・Reset all offers | 上書き | オファーの期間とオファーの件の回数を消す |
+|  | `debug.reset.campaign.counts` | 画面を出した回数を消す・Erase screen show counts | 上書き |  |
+|  | `debug.reset.first_launch` | 初めて開いた日を消す・Erase the first open date | 上書き |  |
+|  | `debug.reset.campaign.sides` | A/Bテストの振り分けを消す・Erase A/B test groups | 上書き | holdoutの側と実験の割り当て |
+|  | `debug.reset.offers` | オファーの残り期間を消す・Erase offer timers | 上書き |  |
+|  | `debug.reset.entitlement.cache` | 保存した購入の確認を消す・Erase the saved purchase check | 上書き | 権利のキャッシュと送っていない取引 |
+|  | `debug.reset.campaign.set` | サーバーから読んだ設定を消す・Erase settings from the server | 上書き | 手元の組とバンドル |
+|  | `debug.reset.everything` | 全部消して最初から・Erase everything and start over | 上書き | 全部消し、install idを作り直してアプリを閉じる |
+| この端末 | `debug.internal_device` | この端末を集計から外す・Leave this device out of analytics | 読む |  |
+|  | `debug.export` | 今の状態をまとめてコピー・Copy the current state | 読む | 板・変更・直近20回の跡・直近50件のイベントを1つのJSON（`DebugExport`）にする |
+| 中身を見る | `debug.board.entitlement` | 課金の状態の詳細・Subscription details | 読む | 権利の全部の項目・ストアだけの答え・遠隔の付与 |
+|  | `debug.board.traces` | 画面を出した・出さなかった理由・Why a screen showed or not | 読む | 直近20回の判定の跡 |
+|  | `debug.board.explain` | 今どの画面が出るか・Which screen would show now | 読む | 出さず記録もせずに判定だけ回す |
+|  | `debug.board.events` | 送ったイベント・Sent events | 読む | 直近50件のイベント |
+|  | `debug.board.campaigns` | キャンペーンの一覧・Campaigns | 読む |  |
+|  | `debug.board.offers` | オファーの残り期間・Offer timers | 読む |  |
+|  | `debug.board.set` | サーバーから読んだ設定・Settings from the server | 読む | 組のバージョン・読み方・時刻・ETag |
+|  | `debug.board.sessions` | 操作の録画の状態・Session recording | 読む | 行動の記録を入れた時だけ |
+|  | `debug.board.state` | アプリと端末の情報・App and device | 読む | ビルド・SDKのバージョン・id・マーク・グループ・時計の差・サーバー |
+| 開発用 | `debug.source` | 接続先のサーバー・Server | 開発だけ | 本番・ステージング・手元。切り替えるとアプリを閉じる |
+|  | `debug.scenario.<id>` | （シナリオのtitle）・(the scenario's title) | 開発だけ | アプリのシナリオ |
 
 ## API
 
 | 型 | 中身 |
 |---|---|
-| `DebugMenu` | メニューの状態。`items`・`visibility`・`overrides`・`effective`・`isOpen`・`open(via)`・`handle(url)`・`launch(request)`・`overrideEntitlement`・`simulatePurchases`・`moveClock`・`pinExperiment`・`switchSource`・`reset(id)`・`resetEverything`・`clearOffers`・`applyScenario`・`present*`・`export()`・`banner()`・`context` |
+| `DebugMenu` | メニューの状態。`items`・`visibility`・`overrides`・`effective`・`isOpen`・`open(via)`・`handle(url)`・`launch(request)`・`overrideEntitlement`・`simulatePurchases`・`moveClock`・`pinExperiment`・`switchSource`・`reset(id)`・`resetEverything`・`clearOffers`・`applyScenario`・`present*`・`export()`・`summary()`・`isChanged`・`context` |
 | `DebugVisibility`・`DebugBuildKind`・`DebugGroup`・`DebugOpening` | 誰にどの組を出し、どう開くか（`debug/visibility`） |
 | `DebugClock`・`DebugClockOp` | 差を足す・決める・戻す（`debug/clock`） |
 | `DebugItems` | 項目のidと並び |
@@ -123,6 +130,6 @@ idと並びはSwiftのSDKと同じ。
 | `DebugOverrides`・`DebugStorage`・`FileDebugStorage`・`MemoryDebugStorage` | 保存した上書き |
 | `DebugCampaigns`・`DebugOffers`・`DebugSessions`・`DebugInternalDevice` | メニューが読む約束。ペイウォールや件の実行の層が `DebugCampaigns` を持つ |
 | `DebugExport`・`DebugSnapshot` | 書き出すJSON |
-| `DebugMenuHost`・`Modifier.debugMenuTrigger`・`DebugMenuScreen` | Composeのメニュー・帯・7回タップ（`debug-compose`） |
+| `DebugMenuHost`・`Modifier.debugMenuTrigger`・`DebugMenuScreen` | Composeのメニュー・7回タップ（`debug-compose`） |
 | `AppGrowStack.debugMenu`・`entitlementOverriding`・`purchaseSimulating`・`envelopeDebug`・`tracking`・`debugServer`・`AppGrowStackDebugLaunch`・`CampaignEngineDebugging` | AppGrowStackへのつなぎ（`debug-appgrowstack`） |
 | `PaywallDebugging`・`OfferWindowsDebugging` | メニューに出すペイウォールとオファーの期限。キャンペーンの判定・流れの段階・判定の跡・今の値で出るか・段階や画面を出す操作と、メニューの時計で読む期限（`debugMenu(paywall = …)`） |

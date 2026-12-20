@@ -28,7 +28,6 @@ public interface DebugScenarioContext {
     public fun overrideEntitlement(override: DebugEntitlementOverride?)
     public fun simulatePurchases(on: Boolean)
     public fun isolate()
-    public fun hideBanner()
 }
 
 public class DebugScenario(

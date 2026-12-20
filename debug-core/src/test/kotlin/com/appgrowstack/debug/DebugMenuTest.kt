@@ -30,24 +30,38 @@ class DebugMenuTest {
         val ids = menu(FakeDebugHost()).items.map { it.id }
         assertEquals(
             listOf(
-                "debug.reset.onboarding", "debug.board.state", "debug.board.entitlement", "debug.board.set", "debug.board.campaigns",
-                "debug.board.traces", "debug.board.explain", "debug.board.events", "debug.board.offers", "debug.export",
-                "debug.internal_device", "debug.entitlement.override", "debug.purchase.simulate", "debug.present.placement",
-                "debug.present.campaign", "debug.present.screen", "debug.present.link", "debug.reset.records",
-                "debug.reset.campaign.counts", "debug.reset.campaign.sides", "debug.reset.campaign.set", "debug.reset.entitlement.cache",
-                "debug.reset.offers", "debug.reset.first_launch", "debug.reset.overrides", "debug.reset.everything", "debug.clock.offset",
-                "debug.experiment.pin", "debug.offers.clear", "debug.source", "debug.scenario.offer_step",
+                "debug.entitlement.override", "debug.reset.onboarding", "debug.clock.offset", "debug.purchase.simulate",
+                "debug.experiment.pin", "debug.reset.overrides", "debug.present.placement", "debug.present.screen", "debug.present.campaign",
+                "debug.present.link", "debug.reset.records", "debug.offers.clear", "debug.reset.campaign.counts", "debug.reset.first_launch",
+                "debug.reset.campaign.sides", "debug.reset.offers", "debug.reset.entitlement.cache", "debug.reset.campaign.set",
+                "debug.reset.everything", "debug.internal_device", "debug.export", "debug.board.entitlement", "debug.board.traces",
+                "debug.board.explain", "debug.board.events", "debug.board.campaigns", "debug.board.offers", "debug.board.set",
+                "debug.board.state", "debug.source", "debug.scenario.offer_step",
             ),
             ids,
         )
     }
 
     @Test
+    fun theSectionsKeepTheItemsTogether() {
+        val sections = menu(FakeDebugHost()).items.map { it.section }
+        assertEquals(sections.sortedBy { it.ordinal }, sections)
+    }
+
+    @Test
+    fun appResetsSayWhatTheyErase() {
+        assertEquals("Recordsを消す", DebugText.JA.title("debug.reset.records", resets))
+        assertEquals("オンボーディングをやり直す", DebugText.JA.title("debug.reset.onboarding", resets))
+        assertEquals("Erase Records", DebugText.EN.title("debug.reset.records", resets))
+        assertEquals("今日", DebugText.JA.clock(0))
+    }
+
+    @Test
     fun aTestBuildWithoutAMarkShowsOnlyTheReadItems() {
         val items = menu(FakeDebugHost(AppEnvironment.Reason.PLAY_TEST)).items
         assertTrue(items.all { it.group == DebugGroup.READ })
-        assertEquals("debug.board.state", items.first().id)
-        assertEquals("debug.internal_device", items.last().id)
+        assertEquals("debug.internal_device", items.first().id)
+        assertEquals("debug.board.state", items.last().id)
     }
 
     @Test
@@ -110,8 +124,9 @@ class DebugMenuTest {
         debug.overrideEntitlement(DebugEntitlementOverride(DebugEntitlementKind.PREMIUM, "premium_annual"))
         debug.moveClock(DebugClockOp.Add(3 * DebugClock.DAY))
         assertEquals(DebugContext(listOf(DebugOverrideKind.ENTITLEMENT, DebugOverrideKind.CLOCK), 259_200), debug.context)
-        assertEquals("上書き中: Premium（premium_annual）・時計 +3日", debug.banner(DebugText.JA))
-        assertEquals("Overriding: Premium (premium_annual) · Clock +3d", debug.banner(DebugText.EN))
+        assertEquals("テスト用に変更中: Premium（premium_annual）・日付 +3日", debug.summary(DebugText.JA))
+        assertEquals("Changed for testing: Premium (premium_annual) · Date +3d", debug.summary(DebugText.EN))
+        assertTrue(debug.isChanged)
         val again = menu(FakeDebugHost(), storage)
         assertEquals(debug.overrides.value, again.overrides.value)
         val changed = host.recorded.filter { it.first == DebugEvents.OVERRIDE_CHANGED }.map { it.second }
@@ -121,7 +136,8 @@ class DebugMenuTest {
         debug.moveClock(DebugClockOp.Reset)
         debug.overrideEntitlement(null)
         assertNull(debug.context)
-        assertNull(debug.banner())
+        assertEquals("変更なし", debug.summary(DebugText.JA))
+        assertFalse(debug.isChanged)
         assertNull(storage.read())
     }
 
@@ -183,11 +199,9 @@ class DebugMenuTest {
         val host = FakeDebugHost()
         val debug = DebugMenu(host, MemoryDebugStorage(), scenarios = listOf(DebugScenario("day_3", "Day 3") {
             it.fixClock(Instant.ofEpochMilli(host.nowMs + 3 * 86_400_000L))
-            it.hideBanner()
         }))
         assertTrue(debug.applyScenario("day_3"))
         assertEquals(259_200, host.applied.clockOffsetS)
-        assertNull(debug.banner())
         assertEquals(1, host.exits)
     }
 
