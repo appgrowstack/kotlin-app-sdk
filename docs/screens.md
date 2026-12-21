@@ -69,7 +69,10 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **A paywall without the network.** When the set cannot be fetched, `stack.paywall(…, bundled = …)` reads the
   bundled `appgrowstack-campaigns.json` (the signed set and its bundles). When nothing can be read, a placement
   with `fallback_gate: "purchase"` shows a minimal paywall (`Paywall.minimal`; `MinimalPaywallHost` in
-  `screens-android`): the app name, the products, restore and the legal links
+  `screens-android`): the app name, the products, restore and the legal links. It cannot be closed by default.
+  An app that people can use without buying names the placements where it can be closed in
+  `Paywall.closableMinimalPlacements`: the close button and the back gesture then close it, `present` returns
+  `Closed`, and the feature does not run
 - **Plan prices.** `ScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
   renew, `period = ScreenProduct.PASS` with `passLength` (`pass_length`). `ScreenProduct.pricePerDay(micros,
   currencyCode, days)` formats the store price per day. Pass the price as a number too, `priceAmountMicros`
@@ -155,9 +158,11 @@ setContent {
     AppTheme {
         Home()
         RemoteScreenHost(screens, webViews)
-        MinimalPaywallHost(paywall, appName = "My App")
+        MinimalPaywallHost(paywall, appName = "My App", text = MinimalPaywallText.preferred())
     }
 }
+
+paywall.closableMinimalPlacements = setOf("settings", "feature_locked")
 
 paywall.register("onboarding_end") { openHome() }
 ```

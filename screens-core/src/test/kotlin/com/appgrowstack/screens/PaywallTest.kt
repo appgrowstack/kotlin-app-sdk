@@ -222,6 +222,45 @@ class PaywallTest {
     }
 
     @Test
+    fun theAppCanMakeTheMinimalPaywallClosableForAPlacement() = runTest {
+        val built = build(PaywallPlacement("onboarding_end", PaywallGate.PURCHASE))
+        built.paywall.closableMinimalPlacements = setOf("onboarding_end")
+        assertEquals(PaywallPreview(PaywallShown.MINIMAL, null, PaywallGate.PURCHASE, true), built.paywall.presentationResult("onboarding_end"))
+        var called = false
+        val job = built.paywall.register("onboarding_end") { called = true }
+        val minimal = built.paywall.minimal.first { it != null }!!
+        assertTrue(minimal.closable)
+        minimal.close()
+        job.join()
+        assertFalse(called)
+        assertNull(built.paywall.minimal.value)
+        assertEquals(JsonPrimitive("closed"), recorder.named("paywall_gate_resolved").single().params["outcome"])
+    }
+
+    @Test
+    fun closingTheMinimalPaywallAfterAHardPaywallFailedToLoadAnswersClosed() = runTest {
+        failing = setOf("paywall")
+        decider.decisions = mapOf("onboarding_end" to show("hard", paywall, PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)))
+        val built = build()
+        built.paywall.closableMinimalPlacements = setOf("onboarding_end")
+        val outcome = async { built.paywall.present("onboarding_end") }
+        built.paywall.minimal.first { it != null }!!.close()
+        assertEquals(PaywallOutcome.Closed, outcome.await())
+    }
+
+    @Test
+    fun theMinimalPaywallIgnoresCloseUnlessTheAppAllowsIt() = runTest {
+        val built = build(PaywallPlacement("onboarding_end", PaywallGate.PURCHASE))
+        assertEquals(false, built.paywall.presentationResult("onboarding_end").closeButtonShown)
+        val outcome = async { built.paywall.present("onboarding_end") }
+        val minimal = built.paywall.minimal.first { it != null }!!
+        minimal.close()
+        assertEquals(minimal, built.paywall.minimal.value)
+        assertEquals("purchased", minimal.purchase("\$rc_annual"))
+        assertEquals(PaywallOutcome.Purchased("premium"), outcome.await())
+    }
+
+    @Test
     fun aFlowOpensTheOfferWindowAndStacksTheConfirmStep() = runTest {
         val flow = ScreenFlow(
             "envelope",

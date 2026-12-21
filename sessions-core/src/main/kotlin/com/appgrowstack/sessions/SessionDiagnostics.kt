@@ -245,49 +245,102 @@ public class SessionDiagnosticOutbox(
     private val clock: SessionClock = SystemSessionClock,
 ) {
     public val directory: File = File(directory, "sessions/diagnostics")
+    private val files = SessionDiagnosticFiles(this.directory, maxFiles)
+    private val recovered by lazy { files.recover() }
 
     @Synchronized
     public fun add(diagnostic: SessionDiagnostic) {
-        directory.mkdirs()
-        runCatching { File(directory, "${clock.nowMs()}-${diagnostic.id}.json").writeText(diagnostic.jsonText()) }
-        val all = files()
-        all.take(maxOf(0, all.size - maxFiles)).forEach { it.delete() }
+        recovered
+        runCatching { files.add(diagnostic, clock.nowMs()) }
     }
 
     @Synchronized
-    public fun pending(): List<SessionDiagnostic> = files().mapNotNull(::read)
+    public fun waitingIds(): List<String> {
+        recovered
+        return files.waiting().map(SessionDiagnosticFiles::id)
+    }
 
     @Synchronized
     public fun flush() {
+        recovered
         val now = clock.nowMs()
-        for (file in files()) {
-            val added = file.name.substringBefore('-').toLongOrNull() ?: 0L
-            val diagnostic = if (now - added <= maxAgeMs) read(file) else null
-            if (diagnostic == null) {
-                file.delete()
+        for (name in files.waiting()) {
+            if (now - SessionDiagnosticFiles.addedAt(name) > maxAgeMs) {
+                files.remove(name)
                 continue
             }
+            val diagnostic = files.read(name) ?: continue
+            files.startSending(name)
             try {
                 sink.send(diagnostic)
             } catch (e: Exception) {
+                files.keepForLater(name)
                 return
             }
-            file.delete()
+            files.sent(name)
+        }
+    }
+}
+
+internal class SessionDiagnosticFiles(private val directory: File, private val maxFiles: Int) {
+    fun recover() {
+        for (name in names()) {
+            when {
+                name.endsWith(READING) || name.endsWith(KEPT + RETRIED + SENDING) -> remove(name)
+                name.endsWith(KEPT + SENDING) -> rename(name, name.removeSuffix(SENDING) + RETRIED)
+            }
         }
     }
 
-    private fun read(file: File): SessionDiagnostic? =
-        runCatching { SessionDiagnostic.fromJson(SessionJson.parse(file.readText()).asMap()) }.getOrNull()
+    fun add(diagnostic: SessionDiagnostic, atMs: Long) {
+        directory.mkdirs()
+        File(directory, "$atMs-${diagnostic.id}$KEPT").writeText(diagnostic.jsonText())
+        val waiting = waiting()
+        waiting.take(maxOf(0, waiting.size - maxFiles)).forEach(::remove)
+    }
 
-    private fun files(): List<File> =
-        directory.listFiles { f -> f.name.endsWith(".json") }
-            ?.sortedWith(compareBy<File>({ it.name.substringBefore('-').toLongOrNull() ?: 0L }, { it.name }))
-            ?: emptyList()
+    fun waiting(): List<String> =
+        names().filter { it.endsWith(KEPT) || it.endsWith(KEPT + RETRIED) }.sortedWith(compareBy(::addedAt, { it }))
+
+    fun read(name: String): SessionDiagnostic? {
+        if (!rename(name, name + READING)) return null
+        val file = File(directory, name + READING)
+        val diagnostic = if (file.length() > MAX_FILE_BYTES) null else {
+            runCatching { SessionDiagnostic.fromJson(SessionJson.parse(file.readText()).asMap()) }.getOrNull()
+        }
+        if (diagnostic == null) remove(name + READING)
+        return diagnostic
+    }
+
+    fun startSending(name: String) { rename(name + READING, name + SENDING) }
+
+    fun keepForLater(name: String) { rename(name + SENDING, name) }
+
+    fun sent(name: String) { remove(name + SENDING) }
+
+    fun remove(name: String) { File(directory, name).delete() }
+
+    private fun rename(name: String, other: String): Boolean = File(directory, name).renameTo(File(directory, other))
+
+    private fun names(): List<String> = directory.list()?.toList() ?: emptyList()
+
+    companion object {
+        private const val KEPT = ".json"
+        private const val READING = ".reading"
+        private const val SENDING = ".sending"
+        private const val RETRIED = ".retried"
+        private const val MAX_FILE_BYTES = 256L * 1024
+
+        fun addedAt(name: String): Long = name.substringBefore('-').toLongOrNull() ?: 0L
+
+        fun id(name: String): String = name.substringAfter('-').substringBefore('.')
+    }
 }
 
 public class SessionCrashStore(directory: File) {
     private val dir = File(directory, "sessions")
     private val crash = File(dir, "crash.json")
+    private val reading = File(dir, "crash.json.reading")
     private val seen = File(dir, "crash-exits-seen")
 
     public fun write(report: SessionCrashReport) {
@@ -297,9 +350,10 @@ public class SessionCrashStore(directory: File) {
 
     @Synchronized
     public fun take(): SessionCrashReport? {
-        if (!crash.exists()) return null
-        val report = runCatching { SessionCrashReport.fromJson(SessionJson.parse(crash.readText()).asMap()) }.getOrNull()
-        crash.delete()
+        reading.delete()
+        if (!crash.renameTo(reading)) return null
+        val report = runCatching { SessionCrashReport.fromJson(SessionJson.parse(reading.readText()).asMap()) }.getOrNull()
+        reading.delete()
         return report
     }
 

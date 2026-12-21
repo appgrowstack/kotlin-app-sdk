@@ -516,7 +516,7 @@ public final class com/appgrowstack/sessions/SessionDiagnosticOutbox {
 	public final fun getMaxAgeMs ()J
 	public final fun getMaxFiles ()I
 	public final fun getSink ()Lcom/appgrowstack/sessions/SessionDiagnosticSink;
-	public final fun pending ()Ljava/util/List;
+	public final fun waitingIds ()Ljava/util/List;
 }
 
 public final class com/appgrowstack/sessions/SessionDiagnosticReply : java/lang/Enum {
@@ -917,6 +917,21 @@ public final class com/appgrowstack/sessions/SessionJson {
 	public static final field INSTANCE Lcom/appgrowstack/sessions/SessionJson;
 	public final fun encode (Ljava/lang/Object;)Ljava/lang/String;
 	public final fun parse (Ljava/lang/String;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/sessions/SessionLaunchGuard {
+	public static final field Companion Lcom/appgrowstack/sessions/SessionLaunchGuard$Companion;
+	public static final field SETTLE_MS J
+	public static final field UNFINISHED_LIMIT I
+	public fun <init> (Ljava/io/File;Ljava/lang/String;)V
+	public final fun begin ()Z
+	public final fun finish ()V
+	public final fun getFile ()Ljava/io/File;
+	public final fun getUnfinishedLaunches ()I
+	public final fun getVersion ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/sessions/SessionLaunchGuard$Companion {
 }
 
 public abstract interface class com/appgrowstack/sessions/SessionLiveConnection {

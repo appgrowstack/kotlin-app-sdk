@@ -24,7 +24,7 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 - **買うまで進めないペイウォール。** キャンペーンの`paywall.gate: "purchase"`は、購入・復元・権利が届くまで機能を呼ばない。×は`close_button`が許す時だけ出す（`always`・`never`・続きが出る時だけの`if_follow_up`）。×が無い時は戻るボタンでも閉じない。続きは元の上に開き、続きを閉じると元に戻る。ほかの所から権利が届いたらすぐ閉じる。決まりは`PaywallRules`で、共通の表`paywall/gate`に合わせる
 - **流れ。** キャンペーンの`flow`（`ScreenFlow`）は段階の組。`next(name)`は`name`に書いた段階へ進め、モーダルの段階は下の段階の上に重なり、`back`で下に戻る。`close`・`purchased`・`restored`・`failed`・`expired`は流れに書いた通りに進む。段階ごとに`paywall_step_shown`を記録する。決まりは`ScreenFlowRules`で、共通の表`paywall/flow`に合わせる
 - **オファーの期限。** オファーの段階は期限を開く（`OfferWindows`）。期限は端末で始めて端末に持つので通信できなくても動き、その後サーバーに送って読み直す。期限の中でオファーに合う購入をしたら、使ったと記録する。画面の`context`には`offer`（`ScreenOffer`の`id`・`state`・`ends_at`）が入り、×を出さない時は`closable`が`false`になる。段階はオファーのストアのオファー（`PurchaseOption.PlayOffer`）を売る。期限が切れたら流れは`expired`で進む。決まりは`OfferWindowRules`で、共通の表`paywall/offer-window`に合わせる
-- **通信できない時のペイウォール。** 組を取れない時は、`stack.paywall(…, bundled = …)`が同梱の`appgrowstack-campaigns.json`（署名した組とバンドル）を読む。何も読めない時は、`fallback_gate: "purchase"`のプレースメントが最小のペイウォールを出す（`Paywall.minimal`。`screens-android`の`MinimalPaywallHost`）。中身はアプリの名前・商品・復元・規約のリンク
+- **通信できない時のペイウォール。** 組を取れない時は、`stack.paywall(…, bundled = …)`が同梱の`appgrowstack-campaigns.json`（署名した組とバンドル）を読む。何も読めない時は、`fallback_gate: "purchase"`のプレースメントが最小のペイウォールを出す（`Paywall.minimal`。`screens-android`の`MinimalPaywallHost`）。中身はアプリの名前・商品・復元・規約のリンク。指定しなければ閉じられない。買わなくても使えるアプリは、閉じられるプレースメントの名前を`Paywall.closableMinimalPlacements`に渡す。×と戻る操作で閉じられ、`present`は`Closed`を返し、機能は呼ばない
 - **プランの値段。** `ScreenProduct`は`pricePerDay`（`price_per_day`）と、自動で更新しないパスの`period = ScreenProduct.PASS`と`passLength`（`pass_length`）を持つ。`ScreenProduct.pricePerDay(micros, currencyCode, days)`がストアの値段を1日あたりの文字にする。値段の数（`priceAmountMicros`・`price_amount_micros`）と通貨（`currencyCode`・`currency_code`・ISO 4217）も渡す。画面は、年額の行に月額×12の額を出すのに使う。RevenueCatでは`storeProduct.price.amountMicros`と`storeProduct.price.currencyCode`
 - **購入は1回に1つ。** 購入の途中に来た2回目の`purchase`は同じ答えを返し、何も記録しない。2回タップしても買うのは1回で、`paywall_purchase_result`も1つだけ。メッセージは1つずつ順に扱う
 - **ホストの判断は純粋な関数。** `ScreenSession.step(input)`がメッセージ・時刻・ネイティブの閉じる操作から、返事・すること・計測・状態を返す。WebViewなしでブリッジを全部テストできる
@@ -72,9 +72,11 @@ setContent {
     AppTheme {
         Home()
         RemoteScreenHost(screens, webViews)
-        MinimalPaywallHost(paywall, appName = "My App")
+        MinimalPaywallHost(paywall, appName = "My App", text = MinimalPaywallText.preferred())
     }
 }
+
+paywall.closableMinimalPlacements = setOf("settings", "feature_locked")
 
 paywall.register("onboarding_end") { openHome() }
 ```

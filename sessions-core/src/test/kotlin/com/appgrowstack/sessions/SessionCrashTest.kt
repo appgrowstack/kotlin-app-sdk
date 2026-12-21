@@ -6,6 +6,7 @@ import com.appgrowstack.sessions.testing.InMemorySessionStateStore
 import com.appgrowstack.sessions.testing.RecordingSessionSink
 import com.appgrowstack.sessions.testing.SequenceSessionIds
 import com.appgrowstack.sessions.testing.test
+import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import kotlin.test.Test
@@ -114,11 +115,11 @@ class SessionCrashTest {
         clock.advance(10)
         outbox.add(base.copy(id = "dgn_bbbbbbbbbbbbbbbbbbbb"))
         outbox.flush()
-        assertEquals(2, outbox.pending().size)
+        assertEquals(listOf("dgn_aaaaaaaaaaaaaaaaaaaa", "dgn_bbbbbbbbbbbbbbbbbbbb"), outbox.waitingIds())
         fail = false
         outbox.flush()
         assertEquals(listOf("dgn_aaaaaaaaaaaaaaaaaaaa", "dgn_bbbbbbbbbbbbbbbbbbbb"), sent)
-        assertTrue(outbox.pending().isEmpty())
+        assertTrue(outbox.waitingIds().isEmpty())
         dir.deleteRecursively()
     }
 
@@ -133,6 +134,56 @@ class SessionCrashTest {
         assertNull(store.seenUpToMs())
         store.markSeen(99)
         assertEquals(99L, store.seenUpToMs())
+        dir.deleteRecursively()
+    }
+
+    private val report = SessionDiagnostic("dgn_aaaaaaaaaaaaaaaaaaaa", SessionDiagnosticKind.CRASH, "i", SessionPlatform.ANDROID, "1.0.0", "1", "16", "Pixel 9", "0.0.0", null, 1, 1, stack = SessionCrashRules.stack(emptyList()))
+
+    @Test
+    fun aReportBeingSentWhenTheAppDiedIsTriedOnceMoreThenDropped() {
+        val dir = Files.createTempDirectory("dgn").toFile()
+        val clock = FakeSessionClock()
+        var received = 0
+        fun launchThatDiesWhileSending() {
+            val outbox = SessionDiagnosticOutbox({ received++; throw ThreadDeath() }, dir, clock = clock)
+            runCatching { outbox.flush() }
+        }
+        SessionDiagnosticOutbox({ SessionDiagnosticReply.STORED }, dir, clock = clock).add(report)
+        repeat(3) { launchThatDiesWhileSending() }
+        assertEquals(2, received)
+        assertEquals(emptyList(), File(dir, "sessions/diagnostics").list()!!.toList())
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun filesThatAreBrokenHugeOrWereBeingReadAreThrownAway() {
+        val dir = Files.createTempDirectory("dgn").toFile()
+        val clock = FakeSessionClock()
+        val sent = mutableListOf<String>()
+        val folder = File(dir, "sessions/diagnostics").apply { mkdirs() }
+        val now = clock.nowMs()
+        File(folder, "$now-empty.json").writeText("")
+        File(folder, "$now-half.json").writeText(report.jsonText().take(80))
+        File(folder, "$now-open.json").writeText("[".repeat(200_000))
+        File(folder, "$now-huge.json").writeText(report.copy(appBinary = "x".repeat(300_000)).jsonText())
+        File(folder, "$now-read.json.reading").writeText(report.jsonText())
+        val outbox = SessionDiagnosticOutbox({ sent += it.id; SessionDiagnosticReply.STORED }, dir, clock = clock)
+        outbox.add(report.copy(id = "dgn_gggggggggggggggggggg"))
+        outbox.flush()
+        assertEquals(listOf("dgn_gggggggggggggggggggg"), sent)
+        assertEquals(emptyList(), folder.list()!!.toList())
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun aCrashFileThatWasBeingReadIsNotReadAgain() {
+        val dir = Files.createTempDirectory("crash").toFile()
+        val store = SessionCrashStore(dir)
+        store.write(SessionCrashReport(SessionCrashExit.CRASH, 7L))
+        val folder = File(dir, "sessions")
+        assertTrue(File(folder, "crash.json").renameTo(File(folder, "crash.json.reading")))
+        assertNull(store.take())
+        assertEquals(emptyList(), folder.list()!!.toList())
         dir.deleteRecursively()
     }
 }

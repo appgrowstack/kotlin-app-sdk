@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Window
@@ -27,12 +28,14 @@ import com.appgrowstack.sessions.SessionCrashStore
 import com.appgrowstack.sessions.SessionDiagnosticOutbox
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionExitInfo
+import com.appgrowstack.sessions.SessionLaunchGuard
 import com.appgrowstack.sessions.SessionPlatform
 import com.appgrowstack.sessions.SessionProcessExit
 import com.appgrowstack.sessions.SessionRect
 import com.appgrowstack.sessions.SessionRules
 import com.appgrowstack.sessions.SessionScreen
 import com.appgrowstack.sessions.SessionStateStore
+import com.appgrowstack.sessions.SessionsSdk
 import com.appgrowstack.sessions.appVersion
 import com.appgrowstack.sessions.blankReason
 import com.appgrowstack.sessions.build
@@ -53,8 +56,14 @@ public object SessionCapture {
         store: SessionStateStore,
         watchHangs: Boolean = true,
         replayOptions: SessionReplayOptions = SessionReplayOptions(),
+        launchGuard: SessionLaunchGuard = launchGuard(application),
     ) {
         if (!isMainProcess(application)) return
+        if (!launchGuard.begin()) {
+            Log.e(SessionsSdk.NAME, "Sessions are not recorded in this version: the app ended within seconds of starting ${SessionLaunchGuard.UNFINISHED_LIMIT} times in a row")
+            return
+        }
+        main.postDelayed({ launchGuard.finish() }, SessionLaunchGuard.SETTLE_MS)
         val legacy = Build.VERSION.SDK_INT < Build.VERSION_CODES.R
         val crashes = SessionCrashStore(application.filesDir)
         val diagnostics = sessions.sink.diagnosticSink()?.let { SessionDiagnosticOutbox(it, application.filesDir) }
@@ -72,7 +81,7 @@ public object SessionCapture {
             SessionReplayCapture(application, sessions, replayOptions)
         }
         sessions.closePrevious(exitInfo(application))
-        application.registerActivityLifecycleCallbacks(Lifecycle(sessions, replay))
+        application.registerActivityLifecycleCallbacks(Lifecycle(sessions, replay, launchGuard))
         val tick = object : Runnable {
             override fun run() {
                 sessions.tick()
@@ -86,6 +95,12 @@ public object SessionCapture {
                 .apply { isDaemon = true }
                 .start()
         }
+    }
+
+    public fun launchGuard(context: Context): SessionLaunchGuard {
+        val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+        val code = info?.let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
+        return SessionLaunchGuard(context.filesDir, "${info?.versionName} $code ${SessionsSdk.VERSION} ${info?.lastUpdateTime}")
     }
 
     private fun sendCrashes(application: Application, sessions: AppSessions, crashes: SessionCrashStore, outbox: SessionDiagnosticOutbox) {
@@ -172,7 +187,11 @@ public object SessionCapture {
         else -> "REASON_UNKNOWN"
     }
 
-    private class Lifecycle(private val sessions: AppSessions, private val replay: SessionReplayCapture?) : Application.ActivityLifecycleCallbacks {
+    private class Lifecycle(
+        private val sessions: AppSessions,
+        private val replay: SessionReplayCapture?,
+        private val launchGuard: SessionLaunchGuard,
+    ) : Application.ActivityLifecycleCallbacks {
         private var started = 0
 
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = attach(activity)
@@ -192,7 +211,10 @@ public object SessionCapture {
 
         override fun onActivityStopped(activity: Activity) {
             started = maxOf(0, started - 1)
-            if (started == 0 && !activity.isChangingConfigurations) sessions.enterBackground()
+            if (started == 0 && !activity.isChangingConfigurations) {
+                sessions.enterBackground()
+                launchGuard.finish()
+            }
         }
 
         override fun onActivityPaused(activity: Activity) {

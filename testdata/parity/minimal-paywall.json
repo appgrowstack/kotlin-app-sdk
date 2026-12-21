@@ -1,0 +1,217 @@
+{
+  "cases": [
+    {
+      "name": "default-has-no-close-button",
+      "description": "指定しない場面の最小の画面は閉じられない",
+      "minimal_closable": false,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": null,
+      "bundled": null,
+      "follow_up": false,
+      "result": null,
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": false,
+        "back_closes": false,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": null
+      }
+    },
+    {
+      "name": "closable-before-an-answer",
+      "description": "指定した場面の最小の画面は×と戻る操作で閉じられる",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": null,
+      "bundled": null,
+      "follow_up": false,
+      "result": null,
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": true,
+        "back_closes": true,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": null
+      }
+    },
+    {
+      "name": "closable-closed",
+      "description": "閉じたらclosedを返し、有料の機能は開かない",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": null,
+      "bundled": null,
+      "follow_up": false,
+      "result": {
+        "kind": "closed"
+      },
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": true,
+        "back_closes": true,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": "closed"
+      }
+    },
+    {
+      "name": "closable-purchased",
+      "description": "買ったら有料の機能を開く",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": null,
+      "bundled": null,
+      "follow_up": false,
+      "result": {
+        "kind": "purchased"
+      },
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": true,
+        "back_closes": true,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": true,
+        "outcome": "purchased"
+      }
+    },
+    {
+      "name": "screen-failed-default",
+      "description": "件の画面が出せず、指定しない場面の最小の画面に替わったら閉じられない",
+      "minimal_closable": false,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": {
+        "gate": "purchase",
+        "close_button": "never",
+        "offering": "default"
+      },
+      "bundled": null,
+      "follow_up": false,
+      "result": {
+        "kind": "screen_failed"
+      },
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": false,
+        "back_closes": false,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": null
+      }
+    },
+    {
+      "name": "screen-failed-closable-closed",
+      "description": "件の画面が出せず、指定した場面の最小の画面を閉じたらclosedを返し、有料の機能は開かない",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": {
+        "gate": "purchase",
+        "close_button": "never",
+        "offering": "default"
+      },
+      "bundled": null,
+      "follow_up": false,
+      "result": {
+        "kind": "screen_failed",
+        "minimal": "closed"
+      },
+      "expect": {
+        "shown": "minimal",
+        "gate": "purchase",
+        "close_button_shown": true,
+        "back_closes": true,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": "closed"
+      }
+    },
+    {
+      "name": "campaign-keeps-its-own-close-button",
+      "description": "件の画面が出る時は、件のclose_buttonのまま",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "purchase",
+        "for_entitled": false
+      },
+      "campaign": {
+        "gate": "purchase",
+        "close_button": "never",
+        "offering": "default"
+      },
+      "bundled": null,
+      "follow_up": false,
+      "result": null,
+      "expect": {
+        "shown": "campaign",
+        "gate": "purchase",
+        "close_button_shown": false,
+        "back_closes": false,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": false,
+        "outcome": null
+      }
+    },
+    {
+      "name": "no-gate-shows-nothing",
+      "description": "fallback_gateがnoneの場面は、指定しても最小の画面を出さない",
+      "minimal_closable": true,
+      "entitled": false,
+      "placement": {
+        "fallback_gate": "none",
+        "for_entitled": false
+      },
+      "campaign": null,
+      "bundled": null,
+      "follow_up": false,
+      "result": null,
+      "expect": {
+        "shown": "nothing",
+        "gate": null,
+        "close_button_shown": null,
+        "back_closes": null,
+        "follow_up": "none",
+        "back_to_original": false,
+        "feature_called": true,
+        "outcome": "skipped"
+      }
+    }
+  ]
+}

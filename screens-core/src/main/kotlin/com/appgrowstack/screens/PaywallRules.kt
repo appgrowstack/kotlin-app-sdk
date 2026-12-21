@@ -26,6 +26,7 @@ public data class PaywallValues(
 
     public companion object {
         public val MINIMAL: PaywallValues = PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)
+        public val CLOSABLE_MINIMAL: PaywallValues = PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.ALWAYS)
     }
 }
 
@@ -66,6 +67,7 @@ public data class PaywallGateInput(
     val bundled: PaywallValues?,
     val followUp: Boolean,
     val result: PaywallShownResult?,
+    val minimalClosable: Boolean = false,
 )
 
 public data class PaywallGateDecision(
@@ -88,7 +90,7 @@ public object PaywallRules {
         input.campaign != null -> PaywallShown.CAMPAIGN to input.campaign
         input.placement.fallbackGate == PaywallGate.NONE -> null
         input.bundled != null -> PaywallShown.BUNDLED to input.bundled
-        else -> PaywallShown.MINIMAL to PaywallValues.MINIMAL
+        else -> PaywallShown.MINIMAL to if (input.minimalClosable) PaywallValues.CLOSABLE_MINIMAL else PaywallValues.MINIMAL
     }
 
     public fun gate(input: PaywallGateInput): PaywallGateDecision {
@@ -104,9 +106,10 @@ public object PaywallRules {
             PaywallShownKind.ENTITLED_WHILE_SHOWN -> base.copy(featureCalled = true, outcome = PaywallOutcomeKind.ENTITLED)
             PaywallShownKind.SCREEN_FAILED -> {
                 if (gate == PaywallGate.NONE) return base.copy(featureCalled = true, outcome = PaywallOutcomeKind.CLOSED)
-                val minimal = base.copy(shown = PaywallShown.MINIMAL, closeButtonShown = false, backCloses = false)
+                val minimal = base.copy(shown = PaywallShown.MINIMAL, closeButtonShown = input.minimalClosable, backCloses = input.minimalClosable)
                 when (result.minimal) {
                     null -> minimal
+                    PaywallShownKind.CLOSED -> minimal.copy(outcome = PaywallOutcomeKind.CLOSED)
                     PaywallShownKind.ENTITLED_WHILE_SHOWN -> minimal.copy(featureCalled = true, outcome = PaywallOutcomeKind.ENTITLED)
                     PaywallShownKind.RESTORED -> minimal.copy(featureCalled = true, outcome = PaywallOutcomeKind.RESTORED)
                     else -> minimal.copy(featureCalled = true, outcome = PaywallOutcomeKind.PURCHASED)

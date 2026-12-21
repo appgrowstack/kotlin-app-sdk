@@ -34,36 +34,45 @@ class PaywallCasesTest {
     fun everyGateCase() {
         val files = files("gate")
         assertEquals(18, files.size)
-        for (file in files) {
-            val case = read(file)
-            val placement = case.getValue("placement").jsonObject
-            val input = PaywallGateInput(
-                entitled = case.getValue("entitled").jsonPrimitive.boolean,
-                placement = PaywallPlacement("p", PaywallGate.of(placement.text("fallback_gate"))!!, placement.getValue("for_entitled").jsonPrimitive.boolean),
-                campaign = values(case["campaign"]),
-                bundled = values(case["bundled"]),
-                followUp = case.getValue("follow_up").jsonPrimitive.boolean,
-                result = (case["result"] as? JsonObject)?.let { r ->
-                    PaywallShownResult(
-                        PaywallShownKind.entries.first { it.wire == r.text("kind") },
-                        r.text("follow_up")?.let { w -> PaywallFollowUpResult.entries.first { it.wire == w } },
-                        r.text("minimal")?.let { w -> PaywallShownKind.entries.first { it.wire == w } },
-                    )
-                },
-            )
-            val d = PaywallRules.gate(input)
-            val actual = buildJsonObject {
-                put("shown", d.shown.wire)
-                put("gate", d.gate?.wire)
-                put("close_button_shown", d.closeButtonShown)
-                put("back_closes", d.backCloses)
-                put("follow_up", d.followUp.wire)
-                put("back_to_original", d.backToOriginal)
-                put("feature_called", d.featureCalled)
-                put("outcome", d.outcome?.wire)
-            }
-            assertEquals(case.getValue("expect"), actual, file.name)
+        for (file in files) expectGate(file.name, read(file))
+    }
+
+    @Test
+    fun everyMinimalPaywallCaseSharedWithSwift() {
+        val cases = Json.parseToJsonElement(javaClass.getResource("/parity/minimal-paywall.json")!!.readText()).jsonObject.getValue("cases").jsonArray
+        assertEquals(8, cases.size)
+        for (case in cases.map { it.jsonObject }) expectGate(case.text("name")!!, case)
+    }
+
+    private fun expectGate(name: String, case: JsonObject) {
+        val placement = case.getValue("placement").jsonObject
+        val input = PaywallGateInput(
+            entitled = case.getValue("entitled").jsonPrimitive.boolean,
+            placement = PaywallPlacement("p", PaywallGate.of(placement.text("fallback_gate"))!!, placement.getValue("for_entitled").jsonPrimitive.boolean),
+            campaign = values(case["campaign"]),
+            bundled = values(case["bundled"]),
+            followUp = case.getValue("follow_up").jsonPrimitive.boolean,
+            result = (case["result"] as? JsonObject)?.let { r ->
+                PaywallShownResult(
+                    PaywallShownKind.entries.first { it.wire == r.text("kind") },
+                    r.text("follow_up")?.let { w -> PaywallFollowUpResult.entries.first { it.wire == w } },
+                    r.text("minimal")?.let { w -> PaywallShownKind.entries.first { it.wire == w } },
+                )
+            },
+            minimalClosable = case["minimal_closable"]?.jsonPrimitive?.boolean ?: false,
+        )
+        val d = PaywallRules.gate(input)
+        val actual = buildJsonObject {
+            put("shown", d.shown.wire)
+            put("gate", d.gate?.wire)
+            put("close_button_shown", d.closeButtonShown)
+            put("back_closes", d.backCloses)
+            put("follow_up", d.followUp.wire)
+            put("back_to_original", d.backToOriginal)
+            put("feature_called", d.featureCalled)
+            put("outcome", d.outcome?.wire)
         }
+        assertEquals(case.getValue("expect"), actual, name)
     }
 
     private fun values(element: JsonElement?): PaywallValues? {

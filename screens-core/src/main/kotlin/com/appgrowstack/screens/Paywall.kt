@@ -80,20 +80,26 @@ public class MinimalPaywall internal constructor(
     public val placement: String,
     public val products: List<ScreenProduct>,
     public val legal: PaywallLegal?,
+    public val closable: Boolean,
     private val purchases: ScreenPurchases,
     internal val done: CompletableDeferred<PaywallShownKind>,
 ) {
     private val busyFlow = MutableStateFlow(false)
 
+    @Volatile
+    private var purchasing = false
+
     public val busy: StateFlow<Boolean> = busyFlow.asStateFlow()
 
     public suspend fun purchase(packageId: String): String {
         busyFlow.value = true
+        purchasing = true
         try {
             val outcome = purchases.purchase(packageId, null)
             if (outcome is PurchaseOutcome.Purchased) done.complete(PaywallShownKind.PURCHASED)
             return outcome.wire
         } finally {
+            purchasing = false
             busyFlow.value = false
         }
     }
@@ -107,6 +113,10 @@ public class MinimalPaywall internal constructor(
         } finally {
             busyFlow.value = false
         }
+    }
+
+    public fun close() {
+        if (closable && !purchasing) done.complete(PaywallShownKind.CLOSED)
     }
 }
 
@@ -128,6 +138,9 @@ public class Paywall(
     private val callbacks: CoroutineContext = Dispatchers.Main,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
+    @Volatile
+    public var closableMinimalPlacements: Set<String> = emptySet()
+
     private val minimalFlow = MutableStateFlow<MinimalPaywall?>(null)
 
     public val minimal: StateFlow<MinimalPaywall?> = minimalFlow.asStateFlow()
@@ -159,7 +172,7 @@ public class Paywall(
     public suspend fun presentationResult(placement: String): PaywallPreview {
         val spec = placements(placement)
         val campaign = screens.peekDecision(placement)
-        val input = PaywallGateInput(entitlements.current.isPremium, spec, campaign?.let(::valuesOf), bundled?.decision(placement)?.let(::valuesOf), false, null)
+        val input = PaywallGateInput(entitlements.current.isPremium, spec, campaign?.let(::valuesOf), bundled?.decision(placement)?.let(::valuesOf), false, null, minimalClosable(placement))
         val decision = PaywallRules.gate(input)
         return PaywallPreview(decision.shown, campaign?.campaign, decision.gate, decision.closeButtonShown)
     }
@@ -178,6 +191,8 @@ public class Paywall(
         data object Entitled : Ended
     }
 
+    private fun minimalClosable(placement: String): Boolean = placement in closableMinimalPlacements
+
     private suspend fun entitledNow(): Boolean {
         val answer = entitlements.ready(EntitlementResolver.READY_TIMEOUT)
         if (answer != null) return answer.isPremium
@@ -190,7 +205,7 @@ public class Paywall(
         val entitled = entitledNow()
         val campaign = if (entitled && !spec.forEntitled) null else screens.decision(placement, signal)
         val bundledDecision = if (campaign == null && !entitled && spec.fallbackGate == PaywallGate.PURCHASE) bundled?.decision(placement) else null
-        val first = PaywallGateInput(entitled, spec, campaign?.let(::valuesOf), bundledDecision?.let(::valuesOf), false, null)
+        val first = PaywallGateInput(entitled, spec, campaign?.let(::valuesOf), bundledDecision?.let(::valuesOf), false, null, minimalClosable(placement))
         val chosen = PaywallRules.shown(first)
         val resolved = if (chosen == null) {
             val decision = PaywallRules.gate(first)
@@ -216,7 +231,7 @@ public class Paywall(
         val startedAt = clock.millis()
         val values = valuesOf(decision)
         val followUp = values.resolvedCloseButton == PaywallCloseButton.IF_FOLLOW_UP && followUpMatches(placement, decision)
-        val input = PaywallGateInput(false, placements(placement), values, null, followUp, null)
+        val input = PaywallGateInput(false, placements(placement), values, null, followUp, null, minimalClosable(placement))
         val result = shownResult(placement, decision, values, input)
         val gate = PaywallRules.gate(input.copy(result = result))
         val resolved = Resolved(outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED), gate.featureCalled, gate)
@@ -320,7 +335,7 @@ public class Paywall(
     private suspend fun minimalKind(placement: String, given: Watcher? = null): PaywallShownKind {
         val watcher = given ?: entitledWatcher()
         val done = CompletableDeferred<PaywallShownKind>()
-        val shown = MinimalPaywall(placement, screens.purchases.products(null), legal(), screens.purchases, done)
+        val shown = MinimalPaywall(placement, screens.purchases.products(null), legal(), minimalClosable(placement), screens.purchases, done)
         minimalFlow.value = shown
         try {
             return select {

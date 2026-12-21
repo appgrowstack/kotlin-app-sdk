@@ -85,8 +85,8 @@ private fun safeArea(): ScreenPage.Insets {
 }
 
 @Composable
-private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.size(48.dp).semantics { contentDescription = "Close" }) {
+internal fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier, label: String = "Close") {
+    IconButton(onClick = onClick, modifier = modifier.size(48.dp).semantics { contentDescription = label }) {
         Surface(shape = CircleShape, color = Color.Black.copy(alpha = 0.35f), modifier = Modifier.size(36.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Text("✕", color = Color.White)

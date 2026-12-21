@@ -1,6 +1,7 @@
 package com.appgrowstack.screens.android
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,20 +30,30 @@ import androidx.compose.ui.window.DialogProperties
 import com.appgrowstack.screens.MinimalPaywall
 import com.appgrowstack.screens.Paywall
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 public data class MinimalPaywallText(
     val restore: String = "Restore purchases",
     val terms: String = "Terms of Use",
     val privacy: String = "Privacy Policy",
-)
+    val close: String = "Close",
+) {
+    public companion object {
+        public val ENGLISH: MinimalPaywallText = MinimalPaywallText()
+        public val JAPANESE: MinimalPaywallText = MinimalPaywallText("購入を復元", "利用規約", "プライバシーポリシー", "閉じる")
+
+        public fun preferred(locale: Locale = Locale.getDefault()): MinimalPaywallText =
+            if (locale.language == "ja") JAPANESE else ENGLISH
+    }
+}
 
 @Composable
 public fun MinimalPaywallHost(paywall: Paywall, appName: String, text: MinimalPaywallText = MinimalPaywallText()) {
     val minimal by paywall.minimal.collectAsState()
     val shown = minimal ?: return
     Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        onDismissRequest = shown::close,
+        properties = DialogProperties(dismissOnBackPress = shown.closable, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         MinimalPaywallContent(shown, appName, text)
     }
@@ -51,31 +62,45 @@ public fun MinimalPaywallHost(paywall: Paywall, appName: String, text: MinimalPa
 @Composable
 private fun MinimalPaywallContent(minimal: MinimalPaywall, appName: String, text: MinimalPaywallText) {
     val busy by minimal.busy.collectAsState()
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize()) {
+            MinimalPaywallBody(minimal, busy, appName, text)
+            if (minimal.closable) {
+                CloseButton(
+                    onClick = minimal::close,
+                    label = text.close,
+                    modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(6.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MinimalPaywallBody(minimal: MinimalPaywall, busy: Boolean, appName: String, text: MinimalPaywallText) {
     val scope = rememberCoroutineScope()
     val links = LocalUriHandler.current
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(appName, style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.height(12.dp))
-            for (product in minimal.products) {
-                Button(
-                    onClick = { scope.launch { minimal.purchase(product.packageId) } },
-                    enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("${product.price} / ${product.period}")
-                }
+    Column(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(appName, style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(12.dp))
+        for (product in minimal.products) {
+            Button(
+                onClick = { scope.launch { minimal.purchase(product.packageId) } },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("${product.price} / ${product.period}")
             }
-            TextButton(onClick = { scope.launch { minimal.restore() } }, enabled = !busy) { Text(text.restore) }
-            minimal.legal?.let { legal ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    TextButton(onClick = { links.openUri(legal.terms) }) { Text(text.terms) }
-                    TextButton(onClick = { links.openUri(legal.privacy) }) { Text(text.privacy) }
-                }
+        }
+        TextButton(onClick = { scope.launch { minimal.restore() } }, enabled = !busy) { Text(text.restore) }
+        minimal.legal?.let { legal ->
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                TextButton(onClick = { links.openUri(legal.terms) }) { Text(text.terms) }
+                TextButton(onClick = { links.openUri(legal.privacy) }) { Text(text.privacy) }
             }
         }
     }

@@ -2,6 +2,27 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.28.0] - 2026-12-21
+
+### Added
+
+- The recording cannot keep an app from starting. `SessionCapture` (Swift and Kotlin) saves a mark when it starts and removes it 5 seconds later. When the app ends before that twice in a row in the same version of the app and of the SDK, the capture (sessions, screen recording, diagnostics) stays off until the app is updated, and says so in the system log. Apps do nothing for this. `SessionLaunchGuard` holds the mark. Swift: `SessionCapture.isHeldBack`, `SessionCapture.init(sessions:store:diagnostics:launchGuard:)`. Kotlin: `SessionCapture.install(launchGuard = …)` and `SessionCapture.launchGuard(context)`.
+- An app can make the minimal paywall closable on the placements it names: `Paywall.closableMinimalPlacements` (Swift and Kotlin, empty by default). On those placements the minimal paywall has a close button (and the back gesture on Android), closing it returns `closed` without running the feature, and `presentationResult` says the close button is shown. Everywhere else it still cannot be closed. `MinimalPaywallModel.closable` and `close()` (Kotlin: `MinimalPaywall.closable` and `close()`), `PaywallGateInput.minimalClosable`, `PaywallShownResult.minimalClosed` (Swift), `CampaignPaywall.closableMinimal` (Kotlin: `PaywallValues.CLOSABLE_MINIMAL`), and `MinimalPaywallText.close` in English and Japanese.
+- Kotlin: `MinimalPaywallText.ENGLISH`, `JAPANESE` and `preferred()`, which picks one by the device language.
+
+### Changed
+
+- iOS: MetricKit's call stack tree is never opened on the device. `SessionDiagnostic.stack` and `SessionDiagnosticDraft.stack` are the `Data` MetricKit gave, `SessionDiagnostic.jsonData()` puts those bytes into the body as they are, and `SessionRules.trimStack` measures the bytes and picks the attributed threads by reading the bytes in order, without recursion. The body the server gets has the same shape. `SessionDiagnostic.emptyStack` is a tree without threads.
+- iOS: a diagnostic's envelope (its type, signal, termination reason) is always sent. When the tree is missing, broken or too large even with the attributed threads only, `stack_trim` is `dropped`. Before, a tree of more than about 250 frames could not be read, and the whole report was lost.
+- iOS: `meta` of `SessionDiagnostic` and `SessionDiagnosticDraft` is `[String: SessionValue]`.
+- A saved diagnostic that ends the app is not read again. Its file is renamed before it is read and before it is sent. At the next launch a file that was being read is deleted unread, and one that was being sent is tried once more, then deleted. Files kept by older versions are read the same safe way and sent. Swift and Kotlin; the Kotlin crash file is handled the same way.
+- iOS: at the largest text sizes `MinimalPaywall` puts the price under the plan's name instead of cutting both off, stacks the legal links, and scrolls when it does not fit.
+- `SessionDiagnosticOutbox.pending()` is now `waitingIDs()` (Kotlin: `waitingIds()`), which does not read the files.
+
+### Removed
+
+- iOS: `SessionJSON` and the thread with an 8 MB stack that read and wrote it, and `Codable` on `SessionDiagnostic` (use `jsonData()` and `decoded(from:)`).
+
 ## [0.27.2] - 2026-12-21
 
 ### Fixed
