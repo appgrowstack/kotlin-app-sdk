@@ -2,6 +2,12 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.27.2] - 2026-12-21
+
+### Fixed
+
+- iOS: an app no longer crashes with `EXC_BAD_ACCESS` (`SIGBUS`) when MetricKit hands over a hang, CPU or crash report with a deep call stack. Encoding and decoding the call stack tree (`SessionJSON`) went through `JSONEncoder` and `JSONDecoder` one level per frame, and on a Swift concurrency thread (512 KB of stack) a stack of about 90 frames used it all up. `SessionJSON.byteCount`, `SessionDiagnostic.jsonData()`, reading MetricKit's call stack tree and reading the saved reports now run on a thread with an 8 MB stack. `SessionJSON.decoded(from:)` and `SessionDiagnostic.decoded(from:)` read a tree and a report the same way.
+
 ## [0.27.1] - 2026-12-20
 
 ### Fixed

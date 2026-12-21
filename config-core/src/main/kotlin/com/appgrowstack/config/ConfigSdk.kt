@@ -3,5 +3,5 @@ package com.appgrowstack.config
 public object ConfigSdk {
     public const val NAME: String = "kotlin-app-config"
 
-    public const val VERSION: String = "0.27.1"
+    public const val VERSION: String = "0.27.2"
 }
