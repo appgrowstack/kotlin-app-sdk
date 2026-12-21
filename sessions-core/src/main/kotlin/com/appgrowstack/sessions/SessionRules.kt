@@ -102,7 +102,7 @@ public object SessionRules {
         "paywall_purchase_failed", "paywall_step_shown", "paywall_gate_resolved", "purchase_restored",
         "entitlement_changed", "offer_window_started", "debug_menu_opened", "debug_override_changed", "debug_reset",
         "debug_scenario_applied", "sdk_start", "media_failed", "app_updated", "link_opened", "link_paste_offered",
-        "link_paste_tapped",
+        "link_paste_tapped", "action_result", "startup_stage",
     )
 
     public data class KeptProps(val props: Map<String, SessionValue>, val propsDropped: Boolean)

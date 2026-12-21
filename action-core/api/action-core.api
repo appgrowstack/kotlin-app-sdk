@@ -1,0 +1,187 @@
+public final class com/appgrowstack/action/ActionButtonState {
+	public fun <init> (Lcom/appgrowstack/action/ActionReadiness;ZLcom/appgrowstack/action/ActionResult;)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionReadiness;
+	public final fun component2 ()Z
+	public final fun component3 ()Lcom/appgrowstack/action/ActionResult;
+	public final fun copy (Lcom/appgrowstack/action/ActionReadiness;ZLcom/appgrowstack/action/ActionResult;)Lcom/appgrowstack/action/ActionButtonState;
+	public static synthetic fun copy$default (Lcom/appgrowstack/action/ActionButtonState;Lcom/appgrowstack/action/ActionReadiness;ZLcom/appgrowstack/action/ActionResult;ILjava/lang/Object;)Lcom/appgrowstack/action/ActionButtonState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocked ()Z
+	public final fun getLastResult ()Lcom/appgrowstack/action/ActionResult;
+	public final fun getReadiness ()Lcom/appgrowstack/action/ActionReadiness;
+	public final fun getRunning ()Z
+	public final fun getShownReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionCode {
+	public static final field INSTANCE Lcom/appgrowstack/action/ActionCode;
+	public static final field MAX_LENGTH I
+	public final fun isValid (Ljava/lang/String;)Z
+}
+
+public final class com/appgrowstack/action/ActionFailure : java/lang/Exception {
+	public fun <init> (Lcom/appgrowstack/action/ActionReason;)V
+	public final fun getReason ()Lcom/appgrowstack/action/ActionReason;
+}
+
+public final class com/appgrowstack/action/ActionId {
+	public static final field Companion Lcom/appgrowstack/action/ActionId$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionId$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/action/ActionId;
+}
+
+public final class com/appgrowstack/action/ActionOutcome : java/lang/Enum {
+	public static final field BLOCKED Lcom/appgrowstack/action/ActionOutcome;
+	public static final field DONE Lcom/appgrowstack/action/ActionOutcome;
+	public static final field FAILED Lcom/appgrowstack/action/ActionOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/action/ActionOutcome;
+	public static fun values ()[Lcom/appgrowstack/action/ActionOutcome;
+}
+
+public abstract interface class com/appgrowstack/action/ActionReadiness {
+	public abstract fun getReason ()Lcom/appgrowstack/action/ActionReason;
+}
+
+public final class com/appgrowstack/action/ActionReadiness$Blocked : com/appgrowstack/action/ActionReadiness {
+	public fun <init> (Lcom/appgrowstack/action/ActionReason;)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionReason;
+	public final fun copy (Lcom/appgrowstack/action/ActionReason;)Lcom/appgrowstack/action/ActionReadiness$Blocked;
+	public static synthetic fun copy$default (Lcom/appgrowstack/action/ActionReadiness$Blocked;Lcom/appgrowstack/action/ActionReason;ILjava/lang/Object;)Lcom/appgrowstack/action/ActionReadiness$Blocked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionReadiness$Ready : com/appgrowstack/action/ActionReadiness {
+	public static final field INSTANCE Lcom/appgrowstack/action/ActionReadiness$Ready;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionReason {
+	public static final field Companion Lcom/appgrowstack/action/ActionReason$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCommon ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionReason$Companion {
+	public final fun getBUSY ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getCANCELLED ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getCOMMON ()Ljava/util/List;
+	public final fun getLIMIT ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getNOT_ALLOWED ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getNOT_SIGNED_IN ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getNO_DATA ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getOFFLINE ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getSERVER ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getTIMEOUT ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getUNAVAILABLE ()Lcom/appgrowstack/action/ActionReason;
+	public final fun getUNKNOWN ()Lcom/appgrowstack/action/ActionReason;
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/action/ActionReason;
+}
+
+public final class com/appgrowstack/action/ActionRecord {
+	public static final field Companion Lcom/appgrowstack/action/ActionRecord$Companion;
+	public static final field EVENT_NAME Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionOutcome;Lcom/appgrowstack/action/ActionReason;J)V
+	public fun <init> (Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionResult;J)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionId;
+	public final fun component2 ()Lcom/appgrowstack/action/ActionOutcome;
+	public final fun component3 ()Lcom/appgrowstack/action/ActionReason;
+	public final fun component4 ()J
+	public final fun copy (Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionOutcome;Lcom/appgrowstack/action/ActionReason;J)Lcom/appgrowstack/action/ActionRecord;
+	public static synthetic fun copy$default (Lcom/appgrowstack/action/ActionRecord;Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionOutcome;Lcom/appgrowstack/action/ActionReason;JILjava/lang/Object;)Lcom/appgrowstack/action/ActionRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Lcom/appgrowstack/action/ActionId;
+	public final fun getMs ()J
+	public final fun getOutcome ()Lcom/appgrowstack/action/ActionOutcome;
+	public final fun getParams ()Ljava/util/Map;
+	public final fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionRecord$Companion {
+}
+
+public abstract interface class com/appgrowstack/action/ActionReporter {
+	public fun plus (Lcom/appgrowstack/action/ActionReporter;)Lcom/appgrowstack/action/ActionReporter;
+	public abstract fun report (Lcom/appgrowstack/action/ActionRecord;)V
+}
+
+public final class com/appgrowstack/action/ActionReporter$DefaultImpls {
+	public static fun plus (Lcom/appgrowstack/action/ActionReporter;Lcom/appgrowstack/action/ActionReporter;)Lcom/appgrowstack/action/ActionReporter;
+}
+
+public abstract interface class com/appgrowstack/action/ActionResult {
+	public abstract fun getOutcome ()Lcom/appgrowstack/action/ActionOutcome;
+	public abstract fun getReason ()Lcom/appgrowstack/action/ActionReason;
+}
+
+public final class com/appgrowstack/action/ActionResult$Blocked : com/appgrowstack/action/ActionResult {
+	public fun <init> (Lcom/appgrowstack/action/ActionReason;)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionReason;
+	public final fun copy (Lcom/appgrowstack/action/ActionReason;)Lcom/appgrowstack/action/ActionResult$Blocked;
+	public static synthetic fun copy$default (Lcom/appgrowstack/action/ActionResult$Blocked;Lcom/appgrowstack/action/ActionReason;ILjava/lang/Object;)Lcom/appgrowstack/action/ActionResult$Blocked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getOutcome ()Lcom/appgrowstack/action/ActionOutcome;
+	public fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionResult$Done : com/appgrowstack/action/ActionResult {
+	public static final field INSTANCE Lcom/appgrowstack/action/ActionResult$Done;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getOutcome ()Lcom/appgrowstack/action/ActionOutcome;
+	public fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/ActionResult$Failed : com/appgrowstack/action/ActionResult {
+	public fun <init> (Lcom/appgrowstack/action/ActionReason;)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionReason;
+	public final fun copy (Lcom/appgrowstack/action/ActionReason;)Lcom/appgrowstack/action/ActionResult$Failed;
+	public static synthetic fun copy$default (Lcom/appgrowstack/action/ActionResult$Failed;Lcom/appgrowstack/action/ActionReason;ILjava/lang/Object;)Lcom/appgrowstack/action/ActionResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getOutcome ()Lcom/appgrowstack/action/ActionOutcome;
+	public fun getReason ()Lcom/appgrowstack/action/ActionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/action/AppAction {
+	public static final field Companion Lcom/appgrowstack/action/AppAction$Companion;
+	public synthetic fun <init> (Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionReporter;Lkotlin/time/Duration;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/appgrowstack/action/ActionId;Lcom/appgrowstack/action/ActionReporter;Lkotlin/time/Duration;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun clearResult ()V
+	public final fun getId ()Lcom/appgrowstack/action/ActionId;
+	public final fun getLastResult ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getRunning ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getTimeLimit-FghU774 ()Lkotlin/time/Duration;
+	public final fun readiness ()Lcom/appgrowstack/action/ActionReadiness;
+	public final fun run (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/action/AppAction$Companion {
+	public final fun getDEFAULT_TIME_LIMIT-UwyO8pc ()J
+	public final fun reasonFor (Ljava/lang/Throwable;)Lcom/appgrowstack/action/ActionReason;
+}
+

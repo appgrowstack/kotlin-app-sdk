@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.28.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.29.0")
 }
 ```
 
@@ -50,6 +50,8 @@ dependencies {
 | Debug menu | `debug-core`, `debug-compose`, `debug-appgrowstack` | [docs/debug.md](docs/debug.md) |
 | Review | `review-core`, `review-android` | [docs/review.md](docs/review.md) |
 | Analytics | `analytics-core` | [docs/analytics.md](docs/analytics.md) |
+| Actions (one result per tap) | `action-core`, `action-compose` | [docs/actions.md](docs/actions.md) |
+| Startup stages | `launch-core` | [docs/launch.md](docs/launch.md) |
 | AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `media-appgrowstack`, `notices-appgrowstack`, `notifications-appgrowstack`, `purchases-appgrowstack`, `debug-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
 
 ## Requirements

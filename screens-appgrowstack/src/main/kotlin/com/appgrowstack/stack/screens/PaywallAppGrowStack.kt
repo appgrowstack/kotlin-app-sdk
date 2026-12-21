@@ -112,6 +112,11 @@ public fun CampaignSet.offerStep(offerId: String): ScreenDecision.Show? {
     return null
 }
 
+public fun CampaignSet.placementDecision(placement: String): ScreenDecision.Show? {
+    val campaign = campaigns.firstOrNull { it.status == "active" && it.screen?.placements?.contains(placement) == true } ?: return null
+    return screenDecision(campaign.id)
+}
+
 public fun CampaignSet.screenDecision(campaignId: String, step: String? = null): ScreenDecision.Show? {
     val campaign = campaigns.firstOrNull { it.id == campaignId } ?: return null
     val spec = campaign.screen ?: return null
@@ -217,6 +222,7 @@ public fun AppGrowStack.paywall(
         legal = { set()?.paywallLegal() },
         bundled = file,
         offerStep = { offerId -> engine.set?.offerStep(offerId) },
+        unconditional = { placement -> engine.set?.placementDecision(placement) },
         facts = { entitlements.current.facts() + facts() },
         record = record,
         clock = clock,

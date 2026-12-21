@@ -122,7 +122,7 @@ class PaywallTest {
         server.answer = ServerEntitlement(true, EntitlementSource.STORE, "premium", EntitlementState.ACTIVE, null, true, null)
         decider.decisions = mapOf("onboarding_end" to show("hard", paywall, PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)))
         val built = build()
-        assertEquals(PaywallOutcome.Entitled(EntitlementSource.STORE), built.paywall.present("onboarding_end"))
+        assertEquals(PaywallOutcome.Entitled(EntitlementSource.STORE), built.paywall.recommend("onboarding_end"))
         assertTrue(made.isEmpty())
         assertEquals(JsonPrimitive("entitled"), recorder.named("paywall_gate_resolved").single().params["outcome"])
     }
@@ -133,7 +133,19 @@ class PaywallTest {
         var called = false
         built.paywall.register("onboarding_end") { called = true }.join()
         assertTrue(called)
-        assertEquals(PaywallOutcome.Skipped, built.paywall.present("onboarding_end"))
+        assertEquals(PaywallOutcome.Skipped, built.paywall.recommend("onboarding_end"))
+    }
+
+    @Test
+    fun openingByTapShowsAClosablePaywallWhereRecommendingSkips() = runTest {
+        val built = build()
+        assertEquals(PaywallOutcome.Skipped, built.paywall.recommend("onboarding_end"))
+        val outcome = async { built.paywall.open("onboarding_end") }
+        val minimal = built.paywall.minimal.first { it != null }!!
+        assertTrue(minimal.closable)
+        minimal.close()
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertEquals(JsonPrimitive("closed"), recorder.named("paywall_gate_resolved").last().params["outcome"])
     }
 
     @Test
@@ -160,7 +172,7 @@ class PaywallTest {
             "after_decline" to show("offer-after", offer),
         )
         val built = build()
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         val original = built.screens.top("paywall")
         assertTrue(original.closable)
         assertEquals(listOf("after_decline"), decider.peeked)
@@ -181,7 +193,7 @@ class PaywallTest {
     fun aSoftPaywallClosedWithoutBuyingStillCallsTheFeature() = runTest {
         decider.decisions = mapOf("onboarding_end" to show("soft", paywall))
         val built = build()
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         built.screens.top("paywall").run.close(ScreenCloseHow.CLOSE_BUTTON)
         assertEquals(PaywallOutcome.Closed, outcome.await())
     }
@@ -190,7 +202,7 @@ class PaywallTest {
     fun theEntitlementArrivingWhileShownClosesThePaywall() = runTest {
         decider.decisions = mapOf("onboarding_end" to show("hard", paywall, PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)))
         val built = build()
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         built.screens.top("paywall")
         server.answer = ServerEntitlement(true, EntitlementSource.GRANT, null, EntitlementState.ACTIVE, null, null, null)
         built.entitlements.refresh(force = true)
@@ -203,7 +215,7 @@ class PaywallTest {
         failing = setOf("paywall")
         decider.decisions = mapOf("onboarding_end" to show("hard", paywall, PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)))
         val built = build()
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         val minimal = built.paywall.minimal.first { it != null }!!
         assertEquals(listOf("\$rc_annual"), minimal.products.map { it.packageId })
         assertEquals("https://example.com/terms", minimal.legal?.terms)
@@ -215,7 +227,7 @@ class PaywallTest {
     @Test
     fun noCampaignOnAHardPlacementShowsTheMinimalPaywall() = runTest {
         val built = build(PaywallPlacement("onboarding_end", PaywallGate.PURCHASE))
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         val minimal = built.paywall.minimal.first { it != null }!!
         assertEquals("restored", minimal.also { store.restoreOutcome = com.appgrowstack.purchases.RestoreOutcome.Restored(emptyList()) }.restore())
         assertEquals(PaywallOutcome.Restored, outcome.await())
@@ -243,7 +255,7 @@ class PaywallTest {
         decider.decisions = mapOf("onboarding_end" to show("hard", paywall, PaywallValues(PaywallGate.PURCHASE, PaywallCloseButton.NEVER)))
         val built = build()
         built.paywall.closableMinimalPlacements = setOf("onboarding_end")
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         built.paywall.minimal.first { it != null }!!.close()
         assertEquals(PaywallOutcome.Closed, outcome.await())
     }
@@ -252,7 +264,7 @@ class PaywallTest {
     fun theMinimalPaywallIgnoresCloseUnlessTheAppAllowsIt() = runTest {
         val built = build(PaywallPlacement("onboarding_end", PaywallGate.PURCHASE))
         assertEquals(false, built.paywall.presentationResult("onboarding_end").closeButtonShown)
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         val minimal = built.paywall.minimal.first { it != null }!!
         minimal.close()
         assertEquals(minimal, built.paywall.minimal.value)
@@ -273,7 +285,7 @@ class PaywallTest {
         decider.decisions = mapOf("onboarding_end" to show("flow", envelope, flow = flow))
         val offers = listOf(PaywallOffer("annual_first_year", "annual_offer", 15, storeOfferAndroid = "first-year"))
         val built = build(offers = offers)
-        val outcome = async { built.paywall.present("onboarding_end") }
+        val outcome = async { built.paywall.recommend("onboarding_end") }
         built.screens.top("envelope").send("""{"id":2,"method":"next","args":{"name":"open"}}""")
         val offerStep = built.screens.top("offer")
         assertEquals(OfferWindowState.OPEN, built.paywall.offerWindows.state("annual_first_year"))

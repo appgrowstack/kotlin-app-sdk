@@ -50,7 +50,7 @@ public class PaywallDebugging private constructor(
 
     override suspend fun presentPlacement(placement: String): Boolean {
         if (!paywall.presentationResult(placement).shows) return base.presentPlacement(placement)
-        scope.launch { paywall.present(placement) }
+        scope.launch { paywall.recommend(placement) }
         return true
     }
 

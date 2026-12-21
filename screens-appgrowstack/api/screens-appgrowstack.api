@@ -61,6 +61,7 @@ public final class com/appgrowstack/stack/screens/PaywallAppGrowStackKt {
 	public static final fun paywallLegal (Lcom/appgrowstack/campaign/CampaignSet;)Lcom/appgrowstack/screens/PaywallLegal;
 	public static final fun paywallOffers (Lcom/appgrowstack/campaign/CampaignSet;)Ljava/util/List;
 	public static final fun paywallPlacement (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;)Lcom/appgrowstack/screens/PaywallPlacement;
+	public static final fun placementDecision (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
 	public static final fun purchaseCatalog (Lcom/appgrowstack/campaign/CampaignSet;)Lcom/appgrowstack/purchases/PurchaseCatalog;
 	public static final fun screenDecision (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/screens/ScreenDecision$Show;
 	public static synthetic fun screenDecision$default (Lcom/appgrowstack/campaign/CampaignSet;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/screens/ScreenDecision$Show;

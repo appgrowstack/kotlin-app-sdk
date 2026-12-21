@@ -2,6 +2,21 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.29.0] - 2026-12-22
+
+### Added
+
+- Actions: every tap gives exactly one result. `AppAction` (Swift `ActionCore`, Kotlin `action-core`) has one `readiness` (`ready` or `blocked(reason)`) that decides both what the button shows and whether the tap runs, and `run()` returns `done`, `blocked(reason)` or `failed(reason)`. Each run reports one `ActionRecord` (`action`, `result`, `reason`, `ms`), a second tap while running returns `blocked(busy)`, and each action has a time limit (30 seconds by default) that ends in `failed(timeout)`. Thrown errors become reasons (`ActionFailure`, network errors as `offline`, others as `unknown`). Reasons are a fixed set (`offline`, `limit`, `not_allowed`, `no_data`, `server`, `timeout`, `busy`, `not_signed_in`, `unavailable`, `cancelled`, `unknown`) plus the app's own.
+- `ActionButton` (Swift `ActionSwiftUI`, Kotlin `action-compose`): runs an action, cannot be tapped twice while it runs, and always shows the reason when it is blocked or failed. The label is the app's; only the reason's font and color can change. `ActionTesting.ActionRecorder` (Swift) records results in tests.
+- Startup stages: `Startup` (Swift `AppLaunchCore`, Kotlin `launch-core`) runs the launch as named stages, each with a time limit. A stage past its limit is left running and the launch moves on, and stages in `together` start at once. Each stage reports a `StartupStageRecord` (`stage`, `ms`, `result`: `ok`, `timeout`, `failed`).
+- Common catalog 16: `action_result` and `startup_stage`. Swift `SetupAppGrowStack` sends them with `ActionReporter.analytics(_:)` and `Startup(_:analytics:)`.
+- The analytics catalog can list the app's actions under `actions` (`id`, `description`, `reasons`). The generator writes `ActionID` constants, `ActionID.catalog` and the app's own `ActionReason`s for Swift, and `actions` into the JSON and TypeScript catalogs. Catalogs without `actions` generate the same output as before.
+- `Paywall.open(_:)` (Swift and Kotlin) for a paywall the person tapped to open. It never ends silently: when the campaign's conditions pick nothing it shows the placement's campaign without its conditions, then the minimal paywall with a close button. It returns `PaywallOpenOutcome`, which has no `skipped`. Kotlin: `CampaignSet.placementDecision(_:)`.
+
+### Changed
+
+- Breaking: `Paywall.present(_:)` is now `Paywall.recommend(_:)` (Swift and Kotlin), for a paywall the app offers on its own. It still follows the campaign's conditions and can return `skipped`. Use `open(_:)` behind buttons.
+
 ## [0.28.1] - 2026-12-22
 
 ### Fixed

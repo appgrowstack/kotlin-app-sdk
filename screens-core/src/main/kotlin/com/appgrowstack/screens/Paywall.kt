@@ -52,6 +52,28 @@ public sealed interface PaywallOutcome {
     }
 }
 
+public sealed interface PaywallOpenOutcome {
+    public data class Entitled(val source: EntitlementSource) : PaywallOpenOutcome
+
+    public data class Purchased(val productId: String?) : PaywallOpenOutcome
+
+    public data object Restored : PaywallOpenOutcome
+
+    public data object Closed : PaywallOpenOutcome
+
+    public data object Unavailable : PaywallOpenOutcome
+
+    public companion object {
+        public fun of(outcome: PaywallOutcome): PaywallOpenOutcome = when (outcome) {
+            is PaywallOutcome.Entitled -> Entitled(outcome.source)
+            is PaywallOutcome.Purchased -> Purchased(outcome.productId)
+            PaywallOutcome.Restored -> Restored
+            PaywallOutcome.Closed -> Closed
+            PaywallOutcome.Skipped -> Unavailable
+        }
+    }
+}
+
 public data class PaywallPreview(
     val shown: PaywallShown,
     val campaign: String?,
@@ -132,6 +154,7 @@ public class Paywall(
     private val legal: () -> PaywallLegal? = { null },
     private val bundled: PaywallBundled? = null,
     private val offerStep: suspend (offerId: String) -> ScreenDecision.Show? = { null },
+    private val unconditional: suspend (placement: String) -> ScreenDecision.Show? = { null },
     private val facts: suspend () -> Map<String, JsonPrimitive> = { emptyMap() },
     private val record: (ScreenEvent) -> Unit = {},
     private val clock: Clock = screens.clock,
@@ -163,11 +186,30 @@ public class Paywall(
         if (resolved.featureCalled) withContext(callbacks) { feature() }
     }
 
-    public suspend fun present(
+    public suspend fun recommend(
         placement: String,
         signal: Map<String, JsonPrimitive> = emptyMap(),
         tappedAt: TimeMark? = null,
     ): PaywallOutcome = resolve(placement, signal, tappedAt).outcome
+
+    public suspend fun open(
+        placement: String,
+        signal: Map<String, JsonPrimitive> = emptyMap(),
+        tappedAt: TimeMark? = null,
+    ): PaywallOpenOutcome {
+        val chosen = resolve(placement, signal, tappedAt).outcome
+        if (chosen != PaywallOutcome.Skipped) return PaywallOpenOutcome.of(chosen)
+        val decision = unconditional(placement) ?: bundled?.decision(placement)
+        if (decision != null) return PaywallOpenOutcome.of(presentUnconditionally(placement, decision))
+        val startedAt = clock.millis()
+        val kind = minimalKind(placement, closable = true)
+        val input = PaywallGateInput(false, placements(placement).copy(fallbackGate = PaywallGate.PURCHASE), null, null, false, null, true)
+        val result = PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = kind)
+        val gate = PaywallRules.gate(input.copy(result = result))
+        val outcome = outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED)
+        resolved(placement, null, Resolved(outcome, gate.featureCalled, gate), startedAt)
+        return PaywallOpenOutcome.of(outcome)
+    }
 
     public suspend fun presentationResult(placement: String): PaywallPreview {
         val spec = placements(placement)
@@ -332,10 +374,10 @@ public class Paywall(
         return Watcher(entitled, job)
     }
 
-    private suspend fun minimalKind(placement: String, given: Watcher? = null): PaywallShownKind {
+    private suspend fun minimalKind(placement: String, given: Watcher? = null, closable: Boolean = minimalClosable(placement)): PaywallShownKind {
         val watcher = given ?: entitledWatcher()
         val done = CompletableDeferred<PaywallShownKind>()
-        val shown = MinimalPaywall(placement, screens.purchases.products(null), legal(), minimalClosable(placement), screens.purchases, done)
+        val shown = MinimalPaywall(placement, screens.purchases.products(null), legal(), closable, screens.purchases, done)
         minimalFlow.value = shown
         try {
             return select {

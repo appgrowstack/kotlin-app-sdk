@@ -47,8 +47,11 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **Paywall by placement name.** `Paywall(screens, entitlements, offerWindows, …)` or
   `stack.paywall(screens, engine, entitlements)` opens a paywall from a placement name.
   `paywall.register("onboarding_end") { openApp() }` runs the feature when the campaign allows it, and
-  `paywall.present("onboarding_end")` returns `PaywallOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`,
-  `Skipped`). A person who already has the entitlement goes on without a paywall. `presentationResult`
+  `paywall.recommend("onboarding_end")` (a paywall the app offers on its own) follows the campaign's conditions and
+  returns `PaywallOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Skipped`). `paywall.open("settings")`
+  (a paywall the person tapped to open) never ends silently: when the conditions pick nothing it shows the
+  placement's campaign without its conditions, then the minimal paywall with a close button, and returns
+  `PaywallOpenOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Unavailable`), which has no `Skipped`. A person who already has the entitlement goes on without a paywall. `presentationResult`
   says what would show (`PaywallPreview`) without showing it, and `reportClosed` passes how your own paywall
   was closed
 - **Hard paywalls.** A campaign's `paywall.gate: "purchase"` runs the feature only after a purchase, a restore

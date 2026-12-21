@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.28.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.29.0")
 }
 ```
 
@@ -50,6 +50,8 @@ dependencies {
 | デバッグのメニュー | `debug-core`・`debug-compose`・`debug-appgrowstack` | [docs/debug.ja.md](docs/debug.ja.md) |
 | 評価 | `review-core`・`review-android` | [docs/review.ja.md](docs/review.ja.md) |
 | 計測 | `analytics-core` | [docs/analytics.ja.md](docs/analytics.ja.md) |
+| 操作（タップごとに結果を1つ） | `action-core`・`action-compose` | [docs/actions.ja.md](docs/actions.ja.md) |
+| 起動の段階 | `launch-core` | [docs/launch.ja.md](docs/launch.ja.md) |
 | AppGrowStackのコネクタ | `appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`media-appgrowstack`・`notices-appgrowstack`・`notifications-appgrowstack`・`purchases-appgrowstack`・`debug-appgrowstack`・`screens-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |
 
 ## 動く環境
