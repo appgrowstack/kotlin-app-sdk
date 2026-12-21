@@ -2,6 +2,13 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.28.1] - 2026-12-22
+
+### Fixed
+
+- iOS: closing a full screen no longer restarts the app's own screens. Remote full screens and the minimal paywall now stay over the app's window (`.overFullScreen`) instead of taking the app's view out of it (`.fullScreen`). Before, a SwiftUI app got `onDisappear` and `onAppear` and its `.task` ran again every time such a screen closed, also when the screen was not ready in time and only flashed. An app that starts its session in the root `.task` rebuilt its views, so a paywall it set in `@State` right after `.skipped` never showed and new people were stuck at the end of onboarding. Remote full screens now behave like SwiftUI's `fullScreenCover`.
+- iOS: `CampaignRuntime.register` and `RemoteScreenHost.present` always come back when the screen cannot be shown. Preparing a screen that was not tapped waits up to 3 seconds, a screen still being prepared is waited for up to 1.5 seconds more, and a dismissal UIKit never reports back counts as done after 1.5 seconds.
+
 ## [0.28.0] - 2026-12-21
 
 ### Added
