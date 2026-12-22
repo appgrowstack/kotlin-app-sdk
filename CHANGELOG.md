@@ -2,6 +2,12 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [0.29.1] - 2026-12-22
+
+### Fixed
+
+- iOS: a card in a `RemoteScreenSlot` whose view goes away while it is loading no longer counts as `screen_failed(bundle_missing)`, and it loads again as soon as the view is back. Before, the canceled load was recorded as a failure and could block the next one, so the card stayed hidden until the view appeared once more.
+
 ## [0.29.0] - 2026-12-22
 
 ### Added

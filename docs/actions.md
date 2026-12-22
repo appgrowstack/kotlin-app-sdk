@@ -13,8 +13,8 @@ Every tap gives exactly one result: done, blocked with a reason, or failed with 
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.29.0")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.29.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.29.1")
 }
 ```
 
