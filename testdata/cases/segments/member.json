@@ -1,0 +1,13 @@
+{
+  "description": "所属しているグループの条件は当たる",
+  "condition": {
+    "segment": "power_free"
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {},
+  "expect": {
+    "match": true
+  }
+}

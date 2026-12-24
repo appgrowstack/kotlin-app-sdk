@@ -1,5 +1,6 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.rules.text
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -18,11 +19,11 @@ public data class ConfigColor(val light: Long, val dark: Long) {
         public fun parse(json: JsonElement): ConfigColor? {
             if (json is JsonObject) {
                 if (json.keys != setOf("light", "dark")) return null
-                val light = parseHex(json["light"].string() ?: return null) ?: return null
-                val dark = parseHex(json["dark"].string() ?: return null) ?: return null
+                val light = parseHex(json["light"].text ?: return null) ?: return null
+                val dark = parseHex(json["dark"].text ?: return null) ?: return null
                 return ConfigColor(light, dark)
             }
-            return parseHex(json.string() ?: return null)?.let(::ConfigColor)
+            return parseHex(json.text ?: return null)?.let(::ConfigColor)
         }
 
         public fun parseHex(text: String): Long? {

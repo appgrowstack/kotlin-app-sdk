@@ -400,12 +400,19 @@ class CampaignEngineTest {
         assertEquals(1, h.recorder.named("campaigns_stale").size)
     }
 
+    private fun screenChoice(campaign: String, placement: String): CampaignScreenChoice {
+        val spec = RemoteScreenSpec("a", "a".repeat(64), RemoteScreenKind.PAYWALL, "A".repeat(43) + "=")
+        val read = CampaignSetLoader.load(ScreenSet(listOf(spec), emptyList()).json, CampaignRegistry(emptyMap(), emptyMap(), emptyMap(), emptySet()))
+        return CampaignScreenChoice(campaign, (read as CampaignSetLoader.Result.Loaded).set.screens.getValue("a"), 7, placement)
+    }
+
     @Test
     fun aClosedRemoteScreenIsRecordedTheWayItWasClosed() = runTest {
         val h = Harness()
         h.load(caseSet("show-after-paywall"))
-        h.engine.screenClosed("trial-2days-after-feature", 7, "locked_feature", CampaignDismissal.SWIPE_DOWN)
-        h.engine.screenClosed("trial-2days-after-feature", 7, "locked_feature", null)
+        val choice = screenChoice("trial-2days-after-feature", "locked_feature")
+        h.engine.screenFinished(choice, RemoteScreenCloseHow.SWIPE)
+        h.engine.screenFinished(choice, RemoteScreenCloseHow.PURCHASED)
         val dismissed = h.recorder.named("campaign_dismissed").single()
         assertEquals(CampaignValue.of("swipe_down"), dismissed.params["via"])
         assertEquals(CampaignValue.of("locked_feature"), dismissed.params["trigger"])
@@ -581,7 +588,7 @@ class CampaignEngineTest {
     @Test
     fun aPresentationRecordsItsStepsAndLeavesOutWhatWasNotMeasured() = runTest {
         val h = Harness()
-        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+        h.engine.screenPresented(screenChoice("paywall-a", "locked"), CampaignScreenPresented(
             "a", CampaignScreenPresented.Render.FALLBACK, CampaignScreenPresented.Miss.KEY_MISMATCH, registerMs = 30, decideMs = 45,
         ))
         assertEquals(
@@ -597,11 +604,11 @@ class CampaignEngineTest {
     @Test
     fun aFallbackSaysWhyAndOnlyAFallbackDoes() = runTest {
         val h = Harness()
-        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+        h.engine.screenPresented(screenChoice("paywall-a", "locked"), CampaignScreenPresented(
             "a", CampaignScreenPresented.Render.FALLBACK, CampaignScreenPresented.Miss.NOT_PREPARED, registerMs = 30, decideMs = 45,
             presentMs = 60, fallbackReason = CampaignScreenPresented.FallbackReason.NOT_READY,
         ))
-        h.engine.screenPresented("paywall-a", 7, "locked", CampaignScreenPresented(
+        h.engine.screenPresented(screenChoice("paywall-a", "locked"), CampaignScreenPresented(
             "a", CampaignScreenPresented.Render.OPENED, CampaignScreenPresented.Miss.NONE, registerMs = 30, decideMs = 45,
             fallbackReason = CampaignScreenPresented.FallbackReason.FAILED,
         ))

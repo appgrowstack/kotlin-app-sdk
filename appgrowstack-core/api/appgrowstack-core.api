@@ -1,7 +1,7 @@
 public final class com/appgrowstack/stack/AppGrowStack {
 	public static final field Companion Lcom/appgrowstack/stack/AppGrowStack$Companion;
-	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/stack/AppGrowStackServer;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackApp;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;Lcom/appgrowstack/stack/AppGrowStackHttp;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/stack/AppGrowStackServer;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackApp;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;Lcom/appgrowstack/stack/AppGrowStackHttp;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/stack/AppGrowStackServer;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackApp;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/stack/AppGrowStackHttp;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lcom/appgrowstack/stack/AppGrowStackServer;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackApp;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/stack/AppGrowStackHttp;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun adopt (Lcom/appgrowstack/stack/AppGrowStackIdentity;)V
 	public final fun clientHeader (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun forgetFirstSeen ()V
@@ -14,11 +14,14 @@ public final class com/appgrowstack/stack/AppGrowStack {
 	public final fun getDeviceHash ()Ljava/lang/String;
 	public final fun getFirstSeenAt ()Ljava/time/Instant;
 	public final fun getInstallId ()Ljava/lang/String;
+	public final fun getMe ()Lcom/appgrowstack/stack/AppGrowStackMe;
+	public final fun getMisconfiguration ()Lcom/appgrowstack/stack/AppGrowStackMisconfiguration;
 	public final fun getPublicKey ()Ljava/lang/String;
 	public final fun getSegments ()Lcom/appgrowstack/stack/AppGrowStackSegments;
 	public final fun getServer ()Lcom/appgrowstack/stack/AppGrowStackServer;
-	public final fun getSetVerifier ()Lkotlin/jvm/functions/Function1;
+	public final fun getSigningKeys ()Ljava/util/List;
 	public final fun getStartMs ()J
+	public final fun getStorefront ()Lkotlin/jvm/functions/Function1;
 	public final fun isInternalDevice ()Lkotlin/jvm/functions/Function0;
 	public final fun person ()Ljava/lang/String;
 	public final fun request (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;[BLjava/lang/String;)Lcom/appgrowstack/stack/AppGrowStackRequest;
@@ -207,6 +210,78 @@ public final class com/appgrowstack/stack/AppGrowStackIdentity$Companion {
 	public final fun validPersonId (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class com/appgrowstack/stack/AppGrowStackMe {
+	public static final field Companion Lcom/appgrowstack/stack/AppGrowStackMe$Companion;
+	public static final field PATH Ljava/lang/String;
+	public final fun forget (Ljava/util/Set;)V
+	public static synthetic fun forget$default (Lcom/appgrowstack/stack/AppGrowStackMe;Ljava/util/Set;ILjava/lang/Object;)V
+	public final fun getSaved ()Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public final fun getUpdates ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun put (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun refresh (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun refresh$default (Lcom/appgrowstack/stack/AppGrowStackMe;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMe$Companion {
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMePart : java/lang/Enum {
+	public static final field ENTITLEMENT Lcom/appgrowstack/stack/AppGrowStackMePart;
+	public static final field OFFER_WINDOWS Lcom/appgrowstack/stack/AppGrowStackMePart;
+	public static final field PRICE Lcom/appgrowstack/stack/AppGrowStackMePart;
+	public static final field SEGMENTS Lcom/appgrowstack/stack/AppGrowStackMePart;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/stack/AppGrowStackMePart;
+	public static fun values ()[Lcom/appgrowstack/stack/AppGrowStackMePart;
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMeSaved {
+	public static final field Companion Lcom/appgrowstack/stack/AppGrowStackMeSaved$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/AppGrowStackMeSaved;Ljava/util/Map;ILjava/lang/Object;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun get (Lcom/appgrowstack/stack/AppGrowStackMePart;)Lcom/appgrowstack/stack/AppGrowStackMeValue;
+	public final fun getParts ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun isFresh (Ljava/time/Instant;)Z
+	public final fun settled (Ljava/util/Map;Ljava/time/Instant;Ljava/util/Set;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public static synthetic fun settled$default (Lcom/appgrowstack/stack/AppGrowStackMeSaved;Ljava/util/Map;Ljava/time/Instant;Ljava/util/Set;ILjava/lang/Object;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMeSaved$Companion {
+	public final fun getFRESH_FOR ()Ljava/time/Duration;
+	public final fun of (Lkotlinx/serialization/json/JsonObject;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+	public final fun parse (Ljava/lang/String;)Lcom/appgrowstack/stack/AppGrowStackMeSaved;
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMeValue {
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;Ljava/time/Instant;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;Ljava/time/Instant;)Lcom/appgrowstack/stack/AppGrowStackMeValue;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/AppGrowStackMeValue;Lkotlinx/serialization/json/JsonElement;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/stack/AppGrowStackMeValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReadAt ()Ljava/time/Instant;
+	public final fun getValue ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/AppGrowStackMisconfiguration : java/lang/Enum {
+	public static final field SIGNING_KEYS_MISSING Lcom/appgrowstack/stack/AppGrowStackMisconfiguration;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/stack/AppGrowStackMisconfiguration;
+	public static fun values ()[Lcom/appgrowstack/stack/AppGrowStackMisconfiguration;
+}
+
 public final class com/appgrowstack/stack/AppGrowStackOwnerClaim {
 	public static final field HEADER Ljava/lang/String;
 	public static final field INSTANCE Lcom/appgrowstack/stack/AppGrowStackOwnerClaim;
@@ -301,35 +376,14 @@ public final class com/appgrowstack/stack/AppGrowStackSdk {
 public final class com/appgrowstack/stack/AppGrowStackSegments {
 	public static final field Companion Lcom/appgrowstack/stack/AppGrowStackSegments$Companion;
 	public static final field EXPERIMENT_EXPOSED Ljava/lang/String;
-	public static final field PATH Ljava/lang/String;
 	public static final field PRICE_KEY Ljava/lang/String;
-	public final fun getMembership ()Lcom/appgrowstack/stack/AppGrowStackSegments$Membership;
 	public final fun ids ()Ljava/util/Set;
+	public final fun priceExperiment ()Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;
 	public final fun priceExposure (I)Lcom/appgrowstack/stack/AppGrowStackEvent;
 	public final fun priceTier ()Ljava/lang/String;
-	public final fun refreshIfStale (Ljava/time/Duration;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun refreshIfStale$default (Lcom/appgrowstack/stack/AppGrowStackSegments;Ljava/time/Duration;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/stack/AppGrowStackSegments$Companion {
-}
-
-public final class com/appgrowstack/stack/AppGrowStackSegments$Membership {
-	public fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;)V
-	public synthetic fun <init> (Ljava/util/Set;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/util/Set;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Ljava/time/Instant;
-	public final fun component4 ()Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;
-	public final fun copy (Ljava/util/Set;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;)Lcom/appgrowstack/stack/AppGrowStackSegments$Membership;
-	public static synthetic fun copy$default (Lcom/appgrowstack/stack/AppGrowStackSegments$Membership;Ljava/util/Set;Ljava/lang/String;Ljava/time/Instant;Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;ILjava/lang/Object;)Lcom/appgrowstack/stack/AppGrowStackSegments$Membership;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getComputedAt ()Ljava/time/Instant;
-	public final fun getPriceExperiment ()Lcom/appgrowstack/stack/AppGrowStackSegments$PriceExperiment;
-	public final fun getPriceTier ()Ljava/lang/String;
-	public final fun getSegments ()Ljava/util/Set;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/stack/AppGrowStackSegments$PriceExperiment {
@@ -380,43 +434,24 @@ public final class com/appgrowstack/stack/AppGrowStackServer$Staging : com/appgr
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/appgrowstack/stack/AppGrowStackSignature {
-	public static final field Companion Lcom/appgrowstack/stack/AppGrowStackSignature$Companion;
-	public fun <init> (Ljava/util/List;)V
-	public final fun verify (Ljava/lang/String;)Z
-}
-
-public final class com/appgrowstack/stack/AppGrowStackSignature$Companion {
-	public final fun canonical (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
-}
-
 public abstract interface class com/appgrowstack/stack/AppGrowStackStorage {
 	public fun getDeviceId ()Ljava/lang/String;
 	public abstract fun getFirstSeenAt ()Ljava/time/Instant;
+	public fun getMe ()Ljava/lang/String;
 	public fun getPersonId ()Ljava/lang/String;
-	public fun getSegments ()Ljava/lang/String;
-	public fun getSegmentsFetchedAt ()Ljava/time/Instant;
 	public fun setDeviceId (Ljava/lang/String;)V
 	public abstract fun setFirstSeenAt (Ljava/time/Instant;)V
+	public fun setMe (Ljava/lang/String;)V
 	public fun setPersonId (Ljava/lang/String;)V
-	public fun setSegments (Ljava/lang/String;)V
-	public fun setSegmentsFetchedAt (Ljava/time/Instant;)V
 }
 
 public final class com/appgrowstack/stack/AppGrowStackStorage$DefaultImpls {
 	public static fun getDeviceId (Lcom/appgrowstack/stack/AppGrowStackStorage;)Ljava/lang/String;
+	public static fun getMe (Lcom/appgrowstack/stack/AppGrowStackStorage;)Ljava/lang/String;
 	public static fun getPersonId (Lcom/appgrowstack/stack/AppGrowStackStorage;)Ljava/lang/String;
-	public static fun getSegments (Lcom/appgrowstack/stack/AppGrowStackStorage;)Ljava/lang/String;
-	public static fun getSegmentsFetchedAt (Lcom/appgrowstack/stack/AppGrowStackStorage;)Ljava/time/Instant;
 	public static fun setDeviceId (Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;)V
+	public static fun setMe (Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;)V
 	public static fun setPersonId (Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;)V
-	public static fun setSegments (Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/lang/String;)V
-	public static fun setSegmentsFetchedAt (Lcom/appgrowstack/stack/AppGrowStackStorage;Ljava/time/Instant;)V
-}
-
-public final class com/appgrowstack/stack/Ed25519 {
-	public static final field INSTANCE Lcom/appgrowstack/stack/Ed25519;
-	public final fun verify ([B[B[B)Z
 }
 
 public final class com/appgrowstack/stack/FileAppGrowStackStorage : com/appgrowstack/stack/AppGrowStackStorage {
@@ -424,30 +459,26 @@ public final class com/appgrowstack/stack/FileAppGrowStackStorage : com/appgrows
 	public fun getDeviceId ()Ljava/lang/String;
 	public final fun getFile ()Ljava/io/File;
 	public fun getFirstSeenAt ()Ljava/time/Instant;
+	public fun getMe ()Ljava/lang/String;
 	public fun getPersonId ()Ljava/lang/String;
-	public fun getSegments ()Ljava/lang/String;
-	public fun getSegmentsFetchedAt ()Ljava/time/Instant;
 	public fun setDeviceId (Ljava/lang/String;)V
 	public fun setFirstSeenAt (Ljava/time/Instant;)V
+	public fun setMe (Ljava/lang/String;)V
 	public fun setPersonId (Ljava/lang/String;)V
-	public fun setSegments (Ljava/lang/String;)V
-	public fun setSegmentsFetchedAt (Ljava/time/Instant;)V
 }
 
 public final class com/appgrowstack/stack/MemoryAppGrowStackStorage : com/appgrowstack/stack/AppGrowStackStorage {
 	public fun <init> ()V
-	public fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getDeviceId ()Ljava/lang/String;
 	public fun getFirstSeenAt ()Ljava/time/Instant;
+	public fun getMe ()Ljava/lang/String;
 	public fun getPersonId ()Ljava/lang/String;
-	public fun getSegments ()Ljava/lang/String;
-	public fun getSegmentsFetchedAt ()Ljava/time/Instant;
 	public fun setDeviceId (Ljava/lang/String;)V
 	public fun setFirstSeenAt (Ljava/time/Instant;)V
+	public fun setMe (Ljava/lang/String;)V
 	public fun setPersonId (Ljava/lang/String;)V
-	public fun setSegments (Ljava/lang/String;)V
-	public fun setSegmentsFetchedAt (Ljava/time/Instant;)V
 }
 
 public final class com/appgrowstack/stack/UrlConnectionAppGrowStackHttp : com/appgrowstack/stack/AppGrowStackHttp {

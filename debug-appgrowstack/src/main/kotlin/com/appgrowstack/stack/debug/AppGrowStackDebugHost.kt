@@ -29,7 +29,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
-import java.time.Duration
 import java.time.ZoneId
 
 internal class AppGrowStackDebugHost(
@@ -95,8 +94,8 @@ internal class AppGrowStackDebugHost(
     override fun deviceNowMs(): Long = stack.clock.deviceNow().toEpochMilli()
 
     override suspend fun refresh() {
-        stack.segments.refreshIfStale(Duration.ZERO)
-        entitlements()?.refresh(force = true)
+        stack.me.refresh(force = true)
+        entitlements()?.refresh()
     }
 
     override fun apply(effective: DebugOverrides) {

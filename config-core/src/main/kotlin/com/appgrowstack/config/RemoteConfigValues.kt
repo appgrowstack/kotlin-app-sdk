@@ -1,6 +1,8 @@
 package com.appgrowstack.config
 
 import com.appgrowstack.experiment.Assignment
+import com.appgrowstack.rules.SetSignature
+import com.appgrowstack.rules.SigningKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -17,21 +19,27 @@ import java.time.Clock
 public sealed interface ConfigFetchResult {
     public data class Fetched(val text: String, val etag: String?) : ConfigFetchResult
 
+    public data class Bundled(val text: String, val etag: String?) : ConfigFetchResult
+
     public data object NotModified : ConfigFetchResult
 }
 
-public fun interface ConfigSetSource {
+public interface ConfigSetSource {
+    public val signingKeys: List<SigningKey>
+
     public suspend fun fetch(etag: String?): ConfigFetchResult
 }
 
 public class ConfigSetFetchFailure(public val status: Int) : Exception("config set fetch failed: HTTP $status")
 
 public class BundledConfigSetSource(private val read: () -> String) : ConfigSetSource {
+    override val signingKeys: List<SigningKey> get() = emptyList()
+
     private val text: String by lazy(read)
     public val etag: String by lazy { "\"bundled-%016x\"".format(fnv64(text.toByteArray(Charsets.UTF_8))) }
 
     override suspend fun fetch(etag: String?): ConfigFetchResult =
-        if (etag == this.etag) ConfigFetchResult.NotModified else ConfigFetchResult.Fetched(text, this.etag)
+        if (etag == this.etag) ConfigFetchResult.NotModified else ConfigFetchResult.Bundled(text, this.etag)
 }
 
 public interface ConfigStorage {
@@ -75,7 +83,6 @@ public class RemoteConfigValues(
     private val clock: Clock = Clock.systemUTC(),
     private val record: (ConfigEvent) -> Unit = {},
     private val segments: () -> Set<String> = { emptySet() },
-    private val verify: ((String) -> Boolean)? = null,
 ) {
     @Volatile
     private var session: ConfigSession? = null
@@ -89,7 +96,9 @@ public class RemoteConfigValues(
 
     public suspend fun start() {
         if (session != null) return
-        val stored = storage.load()?.first
+        val saved = storage.load()?.first
+        val stored = saved?.takeIf(::isSigned)
+        if (saved != null && stored == null) rejectSignature(saved)
         val bundledText = bundled?.invoke()
         val current = facts()
         session = ConfigSession(
@@ -105,7 +114,7 @@ public class RemoteConfigValues(
     }
 
     public suspend fun refresh(): Boolean {
-        val etag = storage.load()?.second
+        val etag = storage.load()?.takeIf { isSigned(it.first) }?.second
         val result = try {
             source.fetch(etag)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -116,17 +125,28 @@ public class RemoteConfigValues(
         return when (result) {
             ConfigFetchResult.NotModified -> false
             is ConfigFetchResult.Fetched -> {
-                if (!ConfigSession.isUsable(result.text)) return false
-                if (verify != null && !verify.invoke(result.text)) {
-                    record(ConfigEvent(ConfigSession.REJECTED, buildJsonObject {
-                        put("key", "_set"); put("reason", "bad_signature"); put("set_version", ConfigSession.versionOf(result.text))
-                    }))
+                if (!isSigned(result.text)) {
+                    rejectSignature(result.text)
                     return false
                 }
-                storage.save(result.text, result.etag)
-                true
+                save(result.text, result.etag)
             }
+            is ConfigFetchResult.Bundled -> isSigned(result.text) && save(result.text, result.etag)
         }
+    }
+
+    private fun isSigned(text: String): Boolean = SetSignature.verify(text, source.signingKeys)
+
+    private fun rejectSignature(text: String) = record(
+        ConfigEvent(ConfigSession.REJECTED, buildJsonObject {
+            put("key", "_set"); put("reason", "bad_signature"); put("set_version", ConfigSession.versionOf(text))
+        }),
+    )
+
+    private suspend fun save(text: String, etag: String?): Boolean {
+        if (!ConfigSession.isUsable(text)) return false
+        storage.save(text, etag)
+        return true
     }
 
     public val setVersion: Int get() = session?.setVersion ?: 0

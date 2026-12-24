@@ -31,7 +31,7 @@ class CampaignAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1", app = app, deviceId = "abc", http = http, storage = MemoryAppGrowStackStorage())
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Production, "a1", app = app, deviceId = "abc", http = http, storage = MemoryAppGrowStackStorage())
 
     private val bundledJson = """{"version":1,"campaigns":[]}"""
     private val bundled = BundledCampaignSetFetcher { bundledJson }
@@ -65,7 +65,7 @@ class CampaignAppGrowStackTest {
         val earlier = Instant.parse("2023-11-14T22:13:20Z")
         val zone = ZoneId.of("Asia/Tokyo")
         val stack = AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "a1",
+            "pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Production, "a1",
             firstSeenAt = earlier,
             app = app.copy(region = "JP"),
             clock = Clock.fixed(Instant.parse("2026-12-10T03:00:00Z"), zone),
@@ -89,7 +89,7 @@ class CampaignAppGrowStackTest {
     @Test
     fun theBundledSetIsUsedOnlyUntilTheFirstFetch() = runTest {
         val offline = stack { throw IOException("offline") }
-        assertEquals(CampaignFetchResult.Fetched(bundledJson, bundled.etag), offline.campaignSource(bundled).fetch(null))
+        assertEquals(CampaignFetchResult.Bundled(bundledJson, bundled.etag), offline.campaignSource(bundled).fetch(null))
         assertFailsWith<IOException> { offline.campaignSource(bundled).fetch("\"v4\"") }
         assertFailsWith<IOException> { offline.campaignSource().fetch(null) }
     }

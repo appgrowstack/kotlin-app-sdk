@@ -1,0 +1,13 @@
+{
+  "description": "所属していないグループの条件は外れる",
+  "condition": {
+    "segment": "power_free"
+  },
+  "segments": [
+    "interview_2026_12"
+  ],
+  "facts": {},
+  "expect": {
+    "match": false
+  }
+}

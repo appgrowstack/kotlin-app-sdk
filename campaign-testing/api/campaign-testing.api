@@ -1,0 +1,193 @@
+public final class com/appgrowstack/campaign/testing/CampaignEventRecorder {
+	public fun <init> ()V
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getRecord ()Lkotlin/jvm/functions/Function1;
+	public final fun named (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeCampaignClock : com/appgrowstack/campaign/CampaignClock {
+	public fun <init> (J)V
+	public final fun advance (J)V
+	public fun now ()J
+	public fun sleep (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeCampaignParams : com/appgrowstack/campaign/CampaignParams {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun expose (Ljava/lang/String;)V
+	public final fun getExposed ()Ljava/util/List;
+	public final fun getRead ()Ljava/util/List;
+	public fun read (Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignParamType;)Lcom/appgrowstack/campaign/CampaignValue;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeCampaignScreens : com/appgrowstack/campaign/CampaignScreenPresenting {
+	public fun <init> ()V
+	public fun <init> (Ljava/time/Clock;)V
+	public synthetic fun <init> (Ljava/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun dropStale (Ljava/util/Set;)V
+	public fun getClock ()Ljava/time/Clock;
+	public final fun getCloses ()Ljava/util/Map;
+	public final fun getHeld ()Ljava/util/List;
+	public final fun getHolding ()Lkotlin/jvm/functions/Function1;
+	public fun getInlineResolver ()Lkotlin/jvm/functions/Function3;
+	public final fun getKept ()Ljava/util/Set;
+	public fun getLastPaywallClose ()Lcom/appgrowstack/campaign/CampaignPaywallClose;
+	public fun getOnFinished ()Lkotlin/jvm/functions/Function3;
+	public fun getOnShown ()Lkotlin/jvm/functions/Function2;
+	public final fun getPaywallCloses ()Ljava/util/Map;
+	public final fun getPrefetched ()Ljava/util/Set;
+	public final fun getPresented ()Ljava/util/List;
+	public final fun getSteps ()Ljava/util/List;
+	public fun getVisibleResolver ()Lkotlin/jvm/functions/Function4;
+	public fun hold (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun isPresenting ()Z
+	public fun prefetch (Ljava/util/Collection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun present (Lcom/appgrowstack/campaign/RemoteScreenRequest;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setCloses (Ljava/util/Map;)V
+	public final fun setHolding (Lkotlin/jvm/functions/Function1;)V
+	public fun setInlineResolver (Lkotlin/jvm/functions/Function3;)V
+	public fun setOnFinished (Lkotlin/jvm/functions/Function3;)V
+	public fun setOnShown (Lkotlin/jvm/functions/Function2;)V
+	public final fun setPaywallCloses (Ljava/util/Map;)V
+	public fun setPresenting (Z)V
+	public fun setVisibleResolver (Lkotlin/jvm/functions/Function4;)V
+}
+
+public final class com/appgrowstack/campaign/testing/FakeCampaignSetFetcher : com/appgrowstack/campaign/CampaignSetFetching {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun enqueueBundled (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun enqueueBundled$default (Lcom/appgrowstack/campaign/testing/FakeCampaignSetFetcher;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun enqueueFailure ()V
+	public final fun enqueueNotModified ()V
+	public final fun enqueueSet (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun enqueueSet$default (Lcom/appgrowstack/campaign/testing/FakeCampaignSetFetcher;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getEtags ()Ljava/util/List;
+	public fun getSigningKeys ()Ljava/util/List;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeImagePrefetcher : com/appgrowstack/campaign/CampaignImagePrefetching {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun prefetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenBundleFetcher : com/appgrowstack/campaign/RemoteScreenBundleFetching {
+	public fun <init> (Ljava/util/Map;)V
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getBundles ()Ljava/util/Map;
+	public final fun getFetched ()Ljava/util/List;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenPurchasing : com/appgrowstack/purchases/StorePurchasing {
+	public static final field Companion Lcom/appgrowstack/campaign/testing/FakeRemoteScreenPurchasing$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;)V
+	public synthetic fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAskedOfferings ()Ljava/util/List;
+	public final fun getBought ()Ljava/util/List;
+	public final fun getBoughtFrom ()Ljava/util/List;
+	public final fun getGate ()Lkotlinx/coroutines/CompletableDeferred;
+	public final fun getProducts ()Ljava/util/Map;
+	public final fun getPurchaseOutcome ()Lcom/appgrowstack/purchases/PurchaseOutcome;
+	public final fun getPurchases ()Lcom/appgrowstack/campaign/RemoteScreenPurchases;
+	public final fun getRestoreOutcome ()Lcom/appgrowstack/purchases/RestoreOutcome;
+	public final fun getStoreEntitlement ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setGate (Lkotlinx/coroutines/CompletableDeferred;)V
+	public final fun setProducts (Ljava/util/Map;)V
+	public final fun setPurchaseOutcome (Lcom/appgrowstack/purchases/PurchaseOutcome;)V
+	public final fun setRestoreOutcome (Lcom/appgrowstack/purchases/RestoreOutcome;)V
+	public final fun setStoreEntitlement (Lcom/appgrowstack/purchases/StoreEntitlement;)V
+	public fun storeEntitlement (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transactionUpdates ()Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenPurchasing$Companion {
+	public final fun packageOf (Lcom/appgrowstack/campaign/RemoteScreenProduct;)Lcom/appgrowstack/purchases/PurchasePackage;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface : com/appgrowstack/campaign/RemoteScreenSurface {
+	public fun <init> (Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior;ZLkotlin/jvm/functions/Function1;J)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior;ZLkotlin/jvm/functions/Function1;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun deliver (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun destroy ()V
+	public final fun getAnswersReset ()Z
+	public final fun getBehavior ()Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior;
+	public final fun getContext ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getDelivered ()Ljava/util/List;
+	public final fun getDestroyed ()Z
+	public final fun getHaptics ()Ljava/util/List;
+	public final fun getOpened ()Ljava/util/List;
+	public final fun getPaused ()I
+	public final fun getPushes ()Ljava/util/List;
+	public final fun getReplies ()Ljava/util/List;
+	public final fun getResumed ()I
+	public final fun getRun ()Lcom/appgrowstack/campaign/RemoteScreenRun;
+	public fun getWarm ()Z
+	public fun haptic (Ljava/lang/String;)V
+	public fun isGone ()Z
+	public fun openUrl (Ljava/lang/String;)V
+	public fun pause ()V
+	public final fun processEnded ()V
+	public fun resume ()V
+	public final fun setAnswersReset (Z)V
+	public fun start (Lcom/appgrowstack/campaign/RemoteScreenRun;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior {
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Broken : com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior {
+	public static final field INSTANCE Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Broken;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Ready : com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Double;)V
+	public synthetic fun <init> (Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Double;
+	public final fun copy (Ljava/lang/Double;)Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Ready;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Ready;Ljava/lang/Double;ILjava/lang/Object;)Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Ready;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$ReadyFrom : com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior {
+	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenOrigin;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/RemoteScreenOrigin;
+	public final fun copy (Lcom/appgrowstack/campaign/RemoteScreenOrigin;)Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$ReadyFrom;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$ReadyFrom;Lcom/appgrowstack/campaign/RemoteScreenOrigin;ILjava/lang/Object;)Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$ReadyFrom;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOrigin ()Lcom/appgrowstack/campaign/RemoteScreenOrigin;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Silent : com/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior {
+	public static final field INSTANCE Lcom/appgrowstack/campaign/testing/FakeRemoteScreenSurface$Behavior$Silent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/testing/RecordingRemoteScreenSink {
+	public fun <init> ()V
+	public final fun getEvents ()Ljava/util/List;
+	public final fun getRecord ()Lkotlin/jvm/functions/Function1;
+	public final fun named (Ljava/lang/String;)Ljava/util/List;
+}
+

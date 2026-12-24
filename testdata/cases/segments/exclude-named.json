@@ -1,0 +1,22 @@
+{
+  "description": "名指しのグループを外して規則のグループだけに出す",
+  "condition": {
+    "all": [
+      {
+        "segment": "power_free"
+      },
+      {
+        "segment": "interview_2026_12",
+        "not": true
+      }
+    ]
+  },
+  "segments": [
+    "power_free",
+    "interview_2026_12"
+  ],
+  "facts": {},
+  "expect": {
+    "match": false
+  }
+}

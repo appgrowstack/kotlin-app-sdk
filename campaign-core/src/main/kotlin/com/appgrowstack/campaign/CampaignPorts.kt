@@ -1,5 +1,6 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.rules.SigningKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -73,21 +74,26 @@ public class InMemoryCampaignStorage(
 public sealed interface CampaignFetchResult {
     public data object NotModified : CampaignFetchResult
     public data class Fetched(val body: String, val etag: String?) : CampaignFetchResult
+    public data class Bundled(val body: String, val etag: String?) : CampaignFetchResult
 }
 
-public fun interface CampaignSetFetcher {
+public interface CampaignSetFetching {
+    public val signingKeys: List<SigningKey>
+
     public suspend fun fetch(etag: String?): CampaignFetchResult
 }
 
 public class CampaignSetFetchFailure(public val status: Int) : Exception("campaign set: HTTP $status")
 
-public class BundledCampaignSetFetcher(private val load: () -> String) : CampaignSetFetcher {
+public class BundledCampaignSetFetcher(private val load: () -> String) : CampaignSetFetching {
+    override val signingKeys: List<SigningKey> get() = emptyList()
+
     private val text: String by lazy(load)
 
     public val etag: String get() = "\"bundled-%016x\"".format(fnv64(text.toByteArray(Charsets.UTF_8)))
 
     override suspend fun fetch(etag: String?): CampaignFetchResult =
-        if (etag == this.etag) CampaignFetchResult.NotModified else CampaignFetchResult.Fetched(text, this.etag)
+        if (etag == this.etag) CampaignFetchResult.NotModified else CampaignFetchResult.Bundled(text, this.etag)
 }
 
 public interface CampaignClock {
@@ -100,11 +106,11 @@ public object SystemCampaignClock : CampaignClock {
     override suspend fun sleep(millis: Long): Unit = delay(millis)
 }
 
-public fun interface CampaignImagePrefetcher {
+public fun interface CampaignImagePrefetching {
     public suspend fun prefetch(url: String): Boolean
 
     public companion object {
-        public val Http: CampaignImagePrefetcher = CampaignImagePrefetcher { url ->
+        public val Http: CampaignImagePrefetching = CampaignImagePrefetching { url ->
             withContext(Dispatchers.IO) {
                 runCatching {
                     val connection = URI(url).toURL().openConnection() as HttpURLConnection

@@ -19,7 +19,7 @@ class PreviewLinkTest {
     private val cases = directory.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
 
     private fun stack(reason: AppEnvironment.Reason) = AppGrowStack(
-        "pk_KUdMabcdefghijklmnopqrst", installId = "a1",
+        "pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "a1",
         app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(reason), lang = "ja"), deviceId = "abc",
     storage = MemoryAppGrowStackStorage(), )
 

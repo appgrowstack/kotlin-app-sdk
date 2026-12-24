@@ -20,7 +20,7 @@ class AppGrowStackTest {
         storage: AppGrowStackStorage = MemoryAppGrowStackStorage(),
         http: AppGrowStackHttp = AppGrowStackHttp { AppGrowStackResponse(200, ByteArray(0)) },
         now: Long = 1_800_000_000,
-    ) = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", environment, "A1B2C3D4-0000-4000-8000-00000000000F", firstSeenAt, app, clock(now), storage = storage, deviceId = "abc", http = http)
+    ) = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), environment, "A1B2C3D4-0000-4000-8000-00000000000F", firstSeenAt, app, clock(now), storage = storage, deviceId = "abc", http = http)
 
     @Test
     fun oneAnswerTableForEveryConnector() {
@@ -88,10 +88,10 @@ class AppGrowStackTest {
     @Test
     fun withoutADeviceIdARandomOneIsKeptInStorage() {
         val storage = MemoryAppGrowStackStorage()
-        val first = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1", app = app, storage = storage, deviceId = " ")
+        val first = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "a1", app = app, storage = storage, deviceId = " ")
         val id = assertNotNull(storage.deviceId)
         assertEquals(AppGrowStack.deviceHash("pk_KUdMabcdefghijklmnopqrst", id), first.deviceHash)
-        assertEquals(first.deviceHash, AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1", app = app, storage = storage).deviceHash)
+        assertEquals(first.deviceHash, AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "a1", app = app, storage = storage).deviceHash)
     }
 
     @Test

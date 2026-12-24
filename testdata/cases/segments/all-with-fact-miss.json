@@ -1,0 +1,23 @@
+{
+  "description": "all の中で端末の値が外れれば外れる",
+  "condition": {
+    "all": [
+      {
+        "fact": "platform",
+        "eq": "ios"
+      },
+      {
+        "segment": "power_free"
+      }
+    ]
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {
+    "platform": "android"
+  },
+  "expect": {
+    "match": false
+  }
+}

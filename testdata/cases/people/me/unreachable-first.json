@@ -1,0 +1,20 @@
+{
+  "description": "一度も読めていない時にサーバーに届かなければ、どの項目も null のまま（権利なしとして残さない）",
+  "now": 1800000000000,
+  "saved": {
+    "segments": null,
+    "price": null,
+    "entitlement": null,
+    "offer_windows": null
+  },
+  "answer": null,
+  "expect": {
+    "reads_server": true,
+    "saved": {
+      "segments": null,
+      "price": null,
+      "entitlement": null,
+      "offer_windows": null
+    }
+  }
+}

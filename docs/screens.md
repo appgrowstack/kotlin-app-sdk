@@ -6,24 +6,29 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 
 ## Features
 
-- **Placements.** `screens.register("locked_feature", facts, source = "limit") { result -> }` gives `purchased`, `closed`
-  or `skipped` (nothing to show: show your own screen). `source` is what opened the paywall (the catalog's
-  `PaywallSource`) and goes into every `paywall_*` record; without it the placement is used. The result and `onAction` come on the main
-  thread (`RemoteScreens(callbacks = …)` changes it), so they can update the UI. Cards and banners go in your layout with
-  `RemoteScreenSlot(placement = "home_top")`, which takes no room until the bundle is ready
-- **Decline signal.** When a paywall closes without a purchase, `RemoteScreens` records `paywall_declined` (`placement`,
-  `campaign`, `screen`, `plan_selected`, `seconds`, `via`) and opens `after_decline` with those props as the signal;
+- **Placements.** `runtime.register("locked_feature", source = "limit", tappedAt = tappedAt)` is a suspend function that shows
+  the screen and gives `PURCHASED`, `CLOSED` or `SKIPPED` (nothing to show: show your own screen) once it is over. `source` is
+  what opened the paywall (the catalog's `PaywallSource`) and goes into every `paywall_*` record; without it the placement is
+  used. `onAction` runs on the main thread (`RemoteScreenHost(callbacks = …)` changes it). Cards and banners go in your layout
+  with `RemoteScreenSlot(host, webViews, "home_top")`, which takes no room until the bundle is ready; its height stays within
+  `heightRange` (64 to 160 dp by default)
+- **Facts.** `runtime.facts.provide("habit_name") { … }` reads a value each time a campaign is decided or a screen is opened.
+  `runtime.facts.provideCached("friends") { … }` keeps the value of a slow (suspend) read until `refresh()` or
+  `runtime.facts.invalidate("friends")`, which also pushes the new values to the screens held for visible buttons. A page gets
+  only the facts its bundle lists
+- **Price tier.** `CampaignPricing` names the person's tier. A tier the set does not have, no tier, an assignment by the install
+  id, or a storefront in the EU or the UK sells the default tier. `exposed` is called only when the person's own tier was shown
+- **Decline signal.** When a paywall closes without a purchase, the campaign engine records `paywall_declined` (`placement`,
+  `campaign`, `screen`, `plan_selected`, `seconds`, `via`) and the runtime opens `after_decline` with those props as the signal;
   a cancelled purchase sheet records `paywall_purchase_abandoned` (`product`) and opens `after_abandon`, a failed purchase
-  `paywall_purchase_failed` and `after_fail`. The `onResult` of the first placement gets `purchased` when the follow-up
-  sold. Your own paywall reports its close with `screens.paywallClosed(ScreenPaywallClose(…), facts, source) { result -> }`.
-  A follow-up placement never opens another one. The follow-up placements are registered for you (kind `paywall`, fact
-  `paywall_declines`); `CampaignEngine.paywallDeclines` counts the declines on the device. A page can send
-  `track("plan_selected")` so the signal carries `plan_selected`
-- **Screens after an event.** `RemoteScreens` registers `on_event` (kinds `modal`, `sheet`, `banner`, `fullscreen`,
-  `paywall`) for you, and `remoteScreens(engine, …)` opens it when a campaign picks a screen for an event. It has no
+  `paywall_purchase_failed` and `after_fail`. The first `register` gives `PURCHASED` when the follow-up sold. Your own paywall
+  reports its close with `runtime.paywallClosed(CampaignPaywallClose(…), source)`. A follow-up placement never opens another
+  one. `CampaignEngine.paywallDeclines` counts the declines on the device, and a screen that lists the fact `paywall_declines`
+  gets that number. A page can send `track("plan_selected")` so the signal carries `plan_selected`
+- **Screens after an event.** `CampaignRuntime` shows the screen a campaign picks for an event (`on_event`). It has no
   built-in screen: a missing bundle records `screen_failed(bundle_missing)` and shows nothing. A `banner` with
   `presentation: "overlay"` is a strip over the top of the app (a non-focusable `Popup`), so the screen under it keeps
-  taking touches. It slides in, closes itself after `dismiss.after_seconds` (3 to 10, default 6; `ScreenBundleRef.dismissAfterSeconds`)
+  taking touches. It slides in, closes itself after `dismiss.after_seconds` (3 to 10, default 6; `RemoteScreenSpec.dismissAfterSeconds`)
   and its taps run the bridge's `action`. An inline banner is not shown on `on_event`, and an overlay banner only there
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
@@ -38,14 +43,14 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   the products, the placement and the screen) are in `window.agsScreenContext` before its script runs; new
   values come as `{push: "update", context}` and a reused page gets `{push: "reset"}` after it is closed. `purchase` sells only packages of the assigned
   Offering, `openURL` opens only your listed hosts over https, `action` runs only your listed actions
-  with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused). In a step of a campaign `flow` (`ScreenSession(flowStep = ScreenFlowStep(next, offerBanner))`), `next(name)` moves to the step written for `name` (`ScreenEffect.Next`) and `openOffer()` opens the offer again from the original paywall's banner (`ScreenEffect.OpenOffer`); other names, the results the SDK decides (`close`, `purchased`, `restored`, `failed`, `expired`) and single-screen campaigns get `unknown_step`
+  with arguments of their types, and `track` sends `screen_action` (`screen`, `action` and up to five short string props side by side; a prop named `screen` or `action` is refused). In a step of a campaign `flow` (`RemoteScreenFlowStep(next, offerBanner)`), `next(name)` moves to the step written for `name` (`RemoteScreenHostEffect.Next`) and `openOffer()` opens the offer again from the original paywall's banner (`RemoteScreenHostEffect.OpenOffer`); other names, the results the SDK decides (`close`, `purchased`, `restored`, `failed`, `expired`) and single-screen campaigns get `unknown_step`
 - **Offering by campaign.** A campaign's `paywall.offering` sells that Offering instead of the person's
-  price tier. The screen buys through `ScreenPurchases(purchasing, entitlements)`, which reads the Offering
-  from your `StorePurchasing` and makes the screen values with `ScreenProduct.of(PurchasePackage)`
+  price tier. The screen buys through `RemoteScreenPurchases(purchasing, entitlements)`, which reads the Offering
+  from your `StorePurchasing` and makes the screen values with `RemoteScreenProduct.of(PurchasePackage)`
 - **Intro offers.** `intro_offer` carries the store's intro price, and `has_intro_offer` is true only when
   the person can still use it (`PurchasePackage.introEligible`)
-- **Paywall by placement name.** `Paywall(screens, entitlements, offerWindows, …)` or
-  `stack.paywall(screens, engine, entitlements)` opens a paywall from a placement name.
+- **Paywall by placement name.** `Paywall(runtime, host, purchases, entitlements, …)` or
+  `stack.paywall(runtime, host, entitlements, record)` opens a paywall from a placement name.
   `paywall.register("onboarding_end") { openApp() }` runs the feature when the campaign allows it, and
   `paywall.recommend("onboarding_end")` (a paywall the app offers on its own) follows the campaign's conditions and
   returns `PaywallOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Skipped`). `paywall.open("settings")`
@@ -66,18 +71,18 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   `ScreenFlowRules` and follow the shared table `paywall/flow`
 - **Offer windows.** An offer step opens a timed window (`OfferWindows`). The window starts on the device and
   is kept locally, so it works offline, then is sent to the server and read back; a purchase that matches
-  the offer in the window marks it used. The screen's `context` gets `offer` (`ScreenOffer`: `id`, `state`,
+  the offer in the window marks it used. The screen's `context` gets `offer` (`RemoteScreenOffer`: `id`, `state`,
   `ends_at`), and `closable` is `false` when the native close button is hidden. The step sells the offer's store offer (`PurchaseOption.PlayOffer`). When the window ends the flow moves on
   `expired`. The rules are `OfferWindowRules` and follow the shared table `paywall/offer-window`
 - **A paywall without the network.** When the set cannot be fetched, `stack.paywall(…, bundled = …)` reads the
-  bundled `appgrowstack-campaigns.json` (the signed set and its bundles). When nothing can be read, a placement
+  bundled `appgrowstack-campaigns.json` (the signed set and the HTML of its bundles by sha256). When nothing can be read, a placement
   with `fallback_gate: "purchase"` shows a minimal paywall (`Paywall.minimal`; `MinimalPaywallHost` in
-  `screens-android`): the app name, the products, restore and the legal links. It cannot be closed by default.
+  `campaign-android`): the app name, the products, restore and the legal links. It cannot be closed by default.
   An app that people can use without buying names the placements where it can be closed in
-  `Paywall.closableMinimalPlacements`: the close button and the back gesture then close it, `present` returns
+  `Paywall.closableMinimalPlacements`: the close button and the back gesture then close it, `recommend` returns
   `Closed`, and the feature does not run
-- **Plan prices.** `ScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
-  renew, `period = ScreenProduct.PASS` with `passLength` (`pass_length`). `ScreenProduct.pricePerDay(micros,
+- **Plan prices.** `RemoteScreenProduct` carries `pricePerDay` (`price_per_day`) and, for a pass that does not
+  renew, `period = RemoteScreenProduct.PASS` with `passLength` (`pass_length`). `RemoteScreenProduct.pricePerDay(micros,
   currencyCode, days)` formats the store price per day. Pass the price as a number too, `priceAmountMicros`
   (`price_amount_micros`) with `currencyCode` (`currency_code`, ISO 4217), so a screen can show what 12 months of
   the monthly plan would cost next to the yearly plan. With RevenueCat these are `storeProduct.price.amountMicros`
@@ -85,15 +90,15 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **One purchase at a time.** A second `purchase` while one is running gets the same answer and
   records nothing, so a double tap buys once and sends one `paywall_purchase_result`. Messages are
   handled one at a time
-- **A pure host step.** `ScreenSession.step(input)` turns a message, a tick or a native close into
+- **A pure host step.** `RemoteScreenHostMachine.step(input)` turns a message, a tick or a native close into
   the reply, the effects, the events and the phase, so the whole bridge is tested without a WebView
 - **Fast.** One WebView is warmed after launch; the screen loads off screen and appears only after
   `ready`; prices load while the page loads. `screen_shown` reports `prepare_ms`, `webview_ms`, `page_ms`,
   `bridge_ms` and `ready_ms` (each since `register`) and `warm`
-- **Held per screen.** `screens.visible("home_trial", facts, source)`, or
-  `RemoteScreenVisible(screens, "home_trial")` where the button that opens it is shown, peeks the campaign
+- **Held per screen.** `runtime.visible("home_trial", source)` until `runtime.hidden("home_trial")`, or
+  `RemoteScreenVisible(host, "home_trial")` where the button that opens it is shown, peeks the campaign
   (nothing recorded or counted) and loads the screen off screen with its CSS animations paused.
-  `RemoteScreenHost` must be in the composition, since it makes the WebView. The WebView is kept per screen
+  `RemoteScreenHostView` must be in the composition, since it makes the WebView. The WebView is kept per screen
   content, language and Offering, up to three, and stays after it is shown: closing it pauses the page and
   sends `reset`, so the next tap shows it again without loading. Another placement with the same screen uses
   the same page. New facts or prices are pushed with `update` instead of loading again. The visible ones and
@@ -104,14 +109,13 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   keeps running
 - **No wait after the tap.** A tap opens the sheet at once. A page that is not `ready` within 300 ms after the
   sheet starts is closed and your own paywall is shown instead (`skipped`); the page stays held for the next tap
-- **Timed from the tap.** `register(…, tappedAt = TimeSource.Monotonic.markNow(), factsMs = …)` takes the mark made
-  when the person tapped and the milliseconds the app spent reading the facts. Each `register` that a campaign
-  answers sends one `campaign_presented` through `ScreenDecider.presented`: the screen, `render` (`prepared`,
-  `opened` or `fallback`), `miss` (why no held screen was used: `none`, `key_mismatch`, `evicted`,
-  `stale_set`, `failed` or `not_prepared`), for a fallback `fallback_reason` (`not_ready`, `failed` or
-  `no_presenter`) and the milliseconds from the tap to `register`, the decision, the
-  screen being ready, the sheet starting and the sheet being up. `RemoteScreenHost` calls `sheetStarted`,
-  `awaitReady` and `sheetUp`; a host of your own calls them too
+- **Timed from the tap.** `register(…, tappedAt = TimeSource.Monotonic.markNow())` takes the mark made when the person tapped.
+  Without it the screen is prepared first, for up to 3 seconds, and then shown. Each `register` that a campaign answers sends
+  one `campaign_presented`: the screen, `render` (`prepared`, `opened` or `fallback`), `miss` (why no held screen was used:
+  `none`, `key_mismatch`, `evicted`, `stale_set`, `failed` or `not_prepared`), for a fallback `fallback_reason` (`not_ready`,
+  `failed` or `no_presenter`) and the milliseconds from the tap to `register`, the decision, the screen being ready, the sheet
+  starting and the sheet being up, with the time spent reading facts. `RemoteScreenHostView` calls `sheetStarted`, `awaitReady`
+  and `sheetUp`; a view of your own calls them too
 - **Native chrome.** Paywalls and full screens get a native close button over the page, at the top of
   the side the screen's `close` names (`start`: top left in left-to-right languages, top right in
   right-to-left ones; `end`: the other side; without `close`: top right); sheets use
@@ -122,45 +126,51 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **Measured, not sent.** `screen_shown`, `screen_action`, `screen_closed`, `screen_failed`, and for
   paywalls `paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result` (with `sheet_s`) and `paywall_closed`
   go to your `record`, with the same fields as the Swift SDK. `paywall_shown.nth` comes from
-  `RemoteScreens(paywallCount = …)`; pass the install's count to keep it across launches. The SDK sends nothing itself
-- **Pure rules.** `screens-core` is Kotlin/JVM, so the bridge and fallback rules run in headless tests
+  `RemoteScreenHost(paywallCount = …)`; pass the install's count to keep it across launches. The SDK sends nothing itself
+- **Pure rules.** `campaign-core` is Kotlin/JVM, so the bridge and fallback rules run in headless tests
 
 ## Quick Start
 
 ```kotlin
-val webViews = ScreenWebViews(applicationContext).also { it.warm() }
-val screens = RemoteScreens(
-    decider = myDecider,               // which screen a placement shows
-    placements = listOf(ScreenPlacement("locked_feature", setOf(ScreenKind.PAYWALL), facts = setOf("habit_name"))),
-    bundles = ScreenBundleStore(filesDir),
-    purchases = ScreenPurchases(purchasing, entitlements),
+val webViews = RemoteScreenWebViews(applicationContext).also { it.warm() }
+val host = RemoteScreenHost(
+    bundles = RemoteScreenBundles(filesDir),
+    purchases = RemoteScreenPurchases(purchasing, entitlements),
     record = { event -> analytics.log(event.name, event.params) },
     lang = { "ja" },
-    actions = mapOf("start_trial" to ScreenAction()),
+    actions = mapOf("start_trial" to RemoteScreenAppAction()),
     urlHosts = setOf("example.com"),
+    bundleFetcher = myBundles,         // where bundles are downloaded from
 )
+val runtime = CampaignRuntime(campaigns, host)
+runtime.facts.provide("habit_name") { CampaignValue.of(habit.name) }
 
 setContent {
     AppTheme {
         Home()
-        RemoteScreenHost(screens, webViews)
+        RemoteScreenHostView(host, webViews)
     }
 }
 
-screens.register("locked_feature", mapOf("habit_name" to JsonPrimitive(habit.name)), source = "limit") { result ->
-    if (result == ScreenResult.SKIPPED) showOwnPaywall()
+scope.launch { runtime.refresh() }
+
+val tappedAt = TimeSource.Monotonic.markNow()
+scope.launch {
+    if (runtime.register("locked_feature", source = "limit", tappedAt = tappedAt) == CampaignPlacementResult.SKIPPED) showOwnPaywall()
 }
 ```
 
 A paywall by placement name, with the AppGrowStack connector.
 
 ```kotlin
-val paywall = stack.paywall(screens, engine, entitlements, bundled = { assets.open(BundledPaywallFile.RESOURCE).reader().readText() })
+val host = stack.remoteScreenHost(purchasing, filesDir, record, entitlements)
+val runtime = stack.campaignRuntime(campaigns, host, record)
+val paywall = stack.paywall(runtime, host, entitlements, record, bundled = { assets.open(BUNDLED_CAMPAIGNS_FILE).reader().readText() })
 
 setContent {
     AppTheme {
         Home()
-        RemoteScreenHost(screens, webViews)
+        RemoteScreenHostView(host, webViews)
         MinimalPaywallHost(paywall, appName = "My App", text = MinimalPaywallText.preferred())
     }
 }
@@ -173,8 +183,8 @@ paywall.register("onboarding_end") { openHome() }
 Held while the button is on screen.
 
 ```kotlin
-TrialPanel(onClick = { screens.register("home_trial", source = "home") })
-RemoteScreenVisible(screens, "home_trial", source = "home")
+TrialPanel(onClick = { open("home_trial") })
+RemoteScreenVisible(host, "home_trial", source = "home")
 ```
 
 ## API
@@ -183,13 +193,16 @@ Main types.
 
 | Type | What it is |
 |---|---|
-| `RemoteScreens` | Decides, fetches and opens remote screens for placements |
-| `ScreenWebView`, `ScreenWebViews` (`screens-android`) | The Android web view host |
-| `ScreenSession`, `ScreenHostRules` | The bridge and the host rules, without a web view |
-| `ScreenBundleSource`, `ScreenBundleStore` | Bundles fetched by sha256 and kept on the device |
-| `ScreenPurchases` | Buys and restores through your `StorePurchasing` and makes the screen values |
-| `Paywall`, `PaywallRules`, `PaywallOutcome`, `PaywallPreview`, `MinimalPaywall` | A paywall by placement name, its gate rules and its answers |
+| `CampaignRuntime` | Decides, holds and shows the screen of a placement, and gives how it ended |
+| `CampaignFacts`, `CampaignPricing` | The values campaigns and screens read, and the person's price tier |
+| `CampaignScreenPresenting`, `RemoteScreenHost` | What shows a screen for the runtime, and the one that shows bundles |
+| `RemoteScreenRequest` | One screen to show: the bundle, the placement, the campaign, the Offering and the facts |
+| `RemoteScreenHostView`, `RemoteScreenSlot`, `RemoteScreenVisible`, `RemoteScreenWebViews` (`campaign-android`) | The Compose views and the web views |
+| `RemoteScreenHostMachine`, `RemoteScreenHostRules` | The bridge and the host rules, without a web view |
+| `RemoteScreenBundleFetching`, `RemoteScreenBundles` | Bundles fetched by sha256 and kept on the device |
+| `RemoteScreenPurchases` | Buys and restores through your `StorePurchasing` and makes the screen values |
+| `Paywall`, `PaywallRules`, `PaywallOutcome`, `PaywallPreview`, `MinimalPaywallModel` | A paywall by placement name, its gate rules and its answers |
 | `ScreenFlow`, `ScreenFlowRules` | The steps of a campaign `flow` |
 | `OfferWindows`, `OfferWindowRules`, `OfferWindowServer` | Timed offer windows, kept on the device and sent to the server |
-| `ScreenEvent`, `ScreenResult` | The measurements handed to your analytics, and how a screen ended |
-| `screens-testing` | `FakeScreenBundleSource`, `FakeScreenDecider`, `FakeScreenPurchasing` and `ScreenEventRecorder` |
+| `RemoteScreenEvent`, `CampaignPlacementResult` | The measurements handed to your analytics, and how a placement ended |
+| `campaign-testing` | `FakeCampaignScreens`, `FakeRemoteScreenBundleFetcher`, `FakeRemoteScreenPurchasing`, `FakeRemoteScreenSurface` and `RecordingRemoteScreenSink` |

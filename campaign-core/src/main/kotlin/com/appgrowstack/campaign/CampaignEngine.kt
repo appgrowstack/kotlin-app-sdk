@@ -1,6 +1,9 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.rules.SetSignature
+import com.appgrowstack.rules.SigningKey
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -25,15 +29,14 @@ public class CampaignEngine(
     assets: Set<String> = emptySet(),
     private val storage: CampaignStorage,
     private val record: (CampaignEvent) -> Unit,
-    private val fetcher: CampaignSetFetcher,
+    private val fetcher: CampaignSetFetching,
     private val texts: (String) -> String? = { null },
     public var isBusy: () -> Boolean = { false },
     private val link: (String) -> Unit = {},
     private val clock: CampaignClock = SystemCampaignClock,
-    images: CampaignImagePrefetcher = CampaignImagePrefetcher.Http,
+    images: CampaignImagePrefetching = CampaignImagePrefetching.Http,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val segments: () -> Set<String> = { emptySet() },
-    private val verify: ((String) -> Boolean)? = null,
     private val params: CampaignParams = CampaignParams.None,
     private val deviceFacts: () -> Map<String, CampaignValue> = { emptyMap() },
 ) {
@@ -48,6 +51,8 @@ public class CampaignEngine(
         assets = assets,
     )
 
+    public val signingKeys: List<SigningKey> get() = fetcher.signingKeys
+
     private val presentingFlow = MutableStateFlow<CampaignPresentation?>(null)
 
     public val presenting: StateFlow<CampaignPresentation?> = presentingFlow.asStateFlow()
@@ -60,11 +65,18 @@ public class CampaignEngine(
     private var sessionShown = 0
     private val launchedAt = clock.now()
     private val imageCache = CampaignImageCache(images)
-    private val pending = java.util.concurrent.CopyOnWriteArrayList<ObservedEvent>()
+    private val pending = java.util.concurrent.ConcurrentLinkedQueue<Heard>()
+    private val fetchMutex = Mutex()
+    private val launchFetch = CompletableDeferred<Unit>()
+
+    @Volatile
+    private var fetchStarted = false
     private var waiting: Waiting? = null
     private val launchEvents = java.util.concurrent.CopyOnWriteArrayList<ObservedEvent>()
-    private var eventScreen: CampaignPlacementDecision.Show? = null
     private var visiting = false
+
+    @Volatile
+    private var showingScreen = false
 
     @Volatile
     private var currentScreen: String? = null
@@ -74,9 +86,11 @@ public class CampaignEngine(
     private var backgroundedAt: Long? = null
 
     @Volatile
-    public var screenOpener: ((placement: String, signal: Map<String, CampaignValue>) -> Unit)? = null
+    public var presentScreen: (suspend (CampaignScreenChoice) -> Unit)? = null
 
     private var lastLoad: LoadReport? = null
+
+    private class Heard(val event: ObservedEvent, val earlier: List<ObservedEvent>? = null)
 
     private class Waiting(val campaign: Campaign, val trigger: String)
 
@@ -84,36 +98,48 @@ public class CampaignEngine(
 
     public suspend fun refresh() {
         prepare()
-        val fetched = mutex.withLock {
-            val current = state ?: return
-            val result = try {
-                fetcher.fetch(if (set == null) null else current.etag)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+        fetchStarted = true
+        val fetched = try {
+            fetchMutex.withLock { fetchOnce() }
+        } finally {
+            launchFetch.complete(Unit)
+        }
+        fetched?.let { imageCache.prefetch(it) }
+        deliverPending()
+    }
+
+    private suspend fun fetchOnce(): CampaignSet? {
+        val etag = mutex.withLock { if (set == null) null else state?.etag }
+        val result = try {
+            fetcher.fetch(etag)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        return mutex.withLock {
+            val current = state ?: return@withLock null
+            if (result == null) {
                 reportLoad(if (set == null) CampaignsLoadResult.NONE else CampaignsLoadResult.CACHED, current)
                 return@withLock null
             }
             var next = current
             var loaded: CampaignSet? = null
             var load = if (set == null) CampaignsLoadResult.NONE else CampaignsLoadResult.CACHED
-            when (result) {
-                CampaignFetchResult.NotModified -> if (set != null) {
+            val received = received(result)
+            when (val read = received?.read) {
+                null -> if (set != null) {
                     next = next.copy(fetchedAt = clock.now())
                     load = CampaignsLoadResult.NOT_MODIFIED
                 }
-                is CampaignFetchResult.Fetched -> if (verify != null && !verify.invoke(result.body)) {
-                    next = report(CampaignEvent.rejected("_set", CampaignSetLoader.versionOf(result.body), CampaignRejectReason.BAD_SIGNATURE), next)
-                } else when (val read = CampaignSetLoader.load(result.body, registry)) {
-                    is CampaignSetLoader.Result.Unusable -> next = report(CampaignEvent.rejected("_set", read.version, read.reason), next)
-                    is CampaignSetLoader.Result.Loaded -> {
-                        load = CampaignsLoadResult.FETCHED
-                        read.rejections.forEach { next = report(CampaignEvent.rejected(it.campaign, read.set.version, it.reason), next) }
-                        set = read.set
-                        loaded = read.set
-                        next = next.copy(etag = result.etag, fetchedAt = clock.now(), staleReportedVersion = null)
-                        storage.saveSet(result.body)
-                    }
+                is CampaignSetLoader.Result.Unusable -> next = report(CampaignEvent.rejected("_set", read.version, read.reason), next)
+                is CampaignSetLoader.Result.Loaded -> {
+                    load = CampaignsLoadResult.FETCHED
+                    read.rejections.forEach { next = report(CampaignEvent.rejected(it.campaign, read.set.version, it.reason), next) }
+                    set = read.set
+                    loaded = read.set
+                    next = next.copy(etag = received.etag.takeIf { received.isSigned }, fetchedAt = clock.now(), staleReportedVersion = null)
+                    if (received.isSigned) storage.saveSet(received.body)
                 }
             }
             state = next
@@ -121,13 +147,44 @@ public class CampaignEngine(
             reportLoad(load, next)
             loaded
         }
-        fetched?.let { imageCache.prefetch(it) }
-        deliverPending()
+    }
+
+    private fun hasUsableSet(): Boolean {
+        val set = set ?: return false
+        val fetchedAt = state?.fetchedAt ?: return false
+        return clock.now() - fetchedAt <= set.policy.cacheHours * 3_600_000
+    }
+
+    private suspend fun awaitUsableSet() {
+        if (hasUsableSet() || !fetchStarted) return
+        withTimeoutOrNull(FETCH_WAIT_MS) { launchFetch.await() }
+    }
+
+    private class ReceivedSet(val body: String, val etag: String?, val isSigned: Boolean, val read: CampaignSetLoader.Result)
+
+    private fun received(result: CampaignFetchResult): ReceivedSet? = when (result) {
+        CampaignFetchResult.NotModified -> null
+        is CampaignFetchResult.Fetched -> {
+            val isSigned = SetSignature.verify(result.body, signingKeys)
+            ReceivedSet(
+                result.body, result.etag, isSigned,
+                if (isSigned) CampaignSetLoader.load(result.body, registry)
+                else CampaignSetLoader.Result.Unusable(CampaignSetLoader.versionOf(result.body), CampaignRejectReason.BAD_SIGNATURE),
+            )
+        }
+        is CampaignFetchResult.Bundled ->
+            ReceivedSet(result.body, result.etag, SetSignature.verify(result.body, signingKeys), CampaignSetLoader.load(result.body, registry))
     }
 
     private suspend fun deliverPending() {
-        if (set == null || state?.fetchedAt == null) return
-        while (pending.isNotEmpty()) handle(pending.removeAt(0))
+        if (set == null || state?.fetchedAt == null) {
+            pending.removeAll { it.event.name !in KEPT_UNTIL_A_SET }
+            return
+        }
+        while (true) {
+            val heard = pending.poll() ?: return
+            if (heard.earlier == null) handle(heard.event) else decide(heard.event, heard.earlier)
+        }
     }
 
     private fun reportLoad(result: CampaignsLoadResult, state: CampaignStoredState) {
@@ -144,15 +201,15 @@ public class CampaignEngine(
         mutex.withLock {
             if (state != null) return
             val stored = storage.loadState()
-            storage.loadSet()?.let { text ->
+            storage.loadSet()?.takeIf { SetSignature.verify(it, signingKeys) }?.let { text ->
                 (CampaignSetLoader.load(text, registry) as? CampaignSetLoader.Result.Loaded)?.let { set = it.set }
             }
             val start = CampaignLaunch.start(stored, context, clock.now())
             start.updatedFrom?.let { from ->
                 record(CampaignEvent.appUpdated(from, context.appVersion))
-                pending += ObservedEvent("app_updated", mapOf(
+                pending += Heard(ObservedEvent(APP_UPDATED, mapOf(
                     "from_version" to CampaignValue.of(from), "to_version" to CampaignValue.of(context.appVersion),
-                ))
+                )))
             }
             state = start.state
             storage.saveState(start.state)
@@ -172,15 +229,25 @@ public class CampaignEngine(
     private suspend fun handle(event: ObservedEvent) {
         if (event.name.startsWith(CampaignCounts.UNCOUNTED_PREFIX)) return
         if (event.name == SCREEN_VIEWED) (event.props["screen"] as? CampaignValue.StringValue)?.let { currentScreen = it.value }
-        val decides = !event.name.startsWith("survey_")
         val earlier = launchEvents.toList()
-        if (decides && set?.let { CampaignRules.remembersInLaunch(it, event) } != false) launchEvents.add(event)
+        if (event.decides && set?.let { CampaignRules.remembersInLaunch(it, event) } != false) launchEvents.add(event)
         prepare()
+        if (!hasUsableSet() && !launchFetch.isCompleted) {
+            pending += Heard(event, earlier)
+            if (launchFetch.isCompleted) deliverPending()
+            return
+        }
+        decide(event, earlier)
+    }
+
+    private val ObservedEvent.decides: Boolean get() = !name.startsWith("survey_")
+
+    private suspend fun decide(event: ObservedEvent, earlier: List<ObservedEvent>) {
         val selection = mutex.withLock {
             val current = state ?: return
             val set = set ?: return
             val fetchedAt = current.fetchedAt ?: return
-            if (!decides) {
+            if (!event.decides) {
                 val counted = current.copy(history = counted(current, set, event, emptyList()))
                 state = counted
                 storage.saveState(counted)
@@ -247,7 +314,7 @@ public class CampaignEngine(
 
     private sealed interface Handoff {
         class System(val presentation: CampaignPresentation) : Handoff
-        class Screen(val opener: (String, Map<String, CampaignValue>) -> Unit, val signal: Map<String, CampaignValue>) : Handoff
+        class Screen(val present: suspend (CampaignScreenChoice) -> Unit, val choice: CampaignScreenChoice) : Handoff
     }
 
     private suspend fun waitAndShow(selection: CampaignSelection, event: ObservedEvent) {
@@ -267,7 +334,7 @@ public class CampaignEngine(
         }
         if (!delay(selection, mine, version)) return
         val deadline = clock.now() + selection.trigger.waitSeconds * 1000L
-        while (isBusy() || presentingFlow.value != null) {
+        while (isBusy() || presentingFlow.value != null || showingScreen) {
             if (clock.now() >= deadline) {
                 mutex.withLock {
                     if (waiting === mine) {
@@ -306,10 +373,9 @@ public class CampaignEngine(
             }
             val setVersion = onHand!!.version
             if (shown.campaign.type == CampaignType.SCREEN) {
-                val opener = screenOpener ?: return
+                val present = presentScreen ?: return
                 val bundle = shown.screen?.let { onHand.screens[it] } ?: return
-                eventScreen = CampaignRules.screenShow(shown.campaign, bundle, input(onHand, current, now, event, launchEvents.toList()), shown.params)
-                return@withLock Handoff.Screen(opener, event.props)
+                return@withLock Handoff.Screen(present, CampaignRules.eventChoice(shown, bundle, onHand, params))
             }
             val presentation = CampaignPresentation(
                 id = UUID.randomUUID().toString(), campaign = shown.campaign.id, setVersion = setVersion,
@@ -340,7 +406,16 @@ public class CampaignEngine(
         } ?: return
         when (handoff) {
             is Handoff.System -> complete(handoff.presentation)
-            is Handoff.Screen -> handoff.opener(CampaignSetLoader.ON_EVENT, handoff.signal)
+            is Handoff.Screen -> {
+                showingScreen = true
+                scope.launch {
+                    try {
+                        handoff.present(handoff.choice)
+                    } finally {
+                        showingScreen = false
+                    }
+                }
+            }
         }
     }
 
@@ -412,52 +487,45 @@ public class CampaignEngine(
             ObservedEvent(SESSION_STARTED, props)
         }
         record(CampaignEvent(event.name, event.props))
-        if (set == null || state?.fetchedAt == null) pending += event else handle(event)
+        if (set == null || state?.fetchedAt == null) pending += Heard(event) else handle(event)
     }
 
     @Volatile
     public var preview: CampaignPreview = CampaignPreview.None
 
-    public suspend fun peek(placement: String): CampaignPlacementDecision = peek(placement, emptyMap())
+    public val campaignParams: CampaignParams get() = params
 
-    public suspend fun peek(placement: String, signal: Map<String, CampaignValue>): CampaignPlacementDecision {
-        if (placement == CampaignSetLoader.ON_EVENT) return CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN)
+    public suspend fun peekScreen(
+        placement: String,
+        facts: Map<String, CampaignValue> = emptyMap(),
+        signal: Map<String, CampaignValue> = emptyMap(),
+    ): CampaignScreenDecision {
+        if (placement == CampaignSetLoader.ON_EVENT) return CampaignScreenDecision.None
         prepare()
+        awaitUsableSet()
         return mutex.withLock {
-            val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            rule(placement, set, current, signal).decision
+            val current = state ?: return@withLock CampaignScreenDecision.None
+            val set = set ?: return@withLock CampaignScreenDecision.None
+            rule(placement, set, current, facts, signal).decision
         }
     }
 
-    private suspend fun rule(placement: String, set: CampaignSet, current: CampaignStoredState, signal: Map<String, CampaignValue> = emptyMap()) =
-        CampaignRules.decidePlacement(
-            input(set, afterDecline(placement, current), current.fetchedAt ?: clock.now(), ObservedEvent("placement", mapOf("placement" to CampaignValue.of(placement)) + signal), emptyList()),
-            placement,
-        ) { name -> facts[name]?.let { fact -> catching { fact.read() }.getOrNull() } }
-
-    public suspend fun place(placement: String): CampaignPlacementDecision = place(placement, emptyMap())
-
-    private fun afterDecline(placement: String, state: CampaignStoredState): CampaignStoredState =
-        if (placement in CampaignRules.SDK_PLACEMENTS && placement != CampaignSetLoader.ON_EVENT) {
-            state.copy(history = state.history.copy(lastPopupAt = state.history.popupBeforeLast))
-        } else {
-            state
-        }
-
-    public suspend fun place(placement: String, signal: Map<String, CampaignValue>): CampaignPlacementDecision {
-        if (placement == CampaignSetLoader.ON_EVENT) {
-            return mutex.withLock { eventScreen.also { eventScreen = null } } ?: CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN)
-        }
+    public suspend fun decideScreen(
+        placement: String,
+        facts: Map<String, CampaignValue> = emptyMap(),
+        signal: Map<String, CampaignValue> = emptyMap(),
+    ): CampaignScreenDecision {
+        if (placement == CampaignSetLoader.ON_EVENT) return CampaignScreenDecision.None
         prepare()
+        awaitUsableSet()
         return mutex.withLock {
-            val current = state ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            val set = set ?: return@withLock CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_SET)
-            val result = rule(placement, set, current, signal)
+            val current = state ?: return@withLock CampaignScreenDecision.None
+            val set = set ?: return@withLock CampaignScreenDecision.None
+            val ruling = rule(placement, set, current, facts, signal)
             var next = current
-            result.records.forEach { next = report(it, next) }
+            ruling.records.forEach { next = report(it, next) }
             val now = clock.now()
-            for (eligible in result.eligible) {
+            for (eligible in ruling.eligible) {
                 if (!context.internalDevice && eligible.campaign !in next.sides) {
                     next = next.copy(sides = next.sides + (eligible.campaign to eligible.side))
                 }
@@ -467,41 +535,78 @@ public class CampaignEngine(
             }
             state = next
             storage.saveState(next)
-            result.decision
+            ruling.decision
         }
     }
 
-    public suspend fun screenShown(campaign: String, placement: String, popup: Boolean, exposed: List<String> = emptyList()) {
-        exposed.forEach(params::expose)
+    private suspend fun rule(
+        placement: String,
+        set: CampaignSet,
+        current: CampaignStoredState,
+        given: Map<String, CampaignValue>,
+        signal: Map<String, CampaignValue>,
+    ): CampaignScreenRuling {
+        val fetchedAt = current.fetchedAt ?: return CampaignScreenRuling(CampaignScreenDecision.None, emptyMap(), emptyList(), emptyList())
+        val event = ObservedEvent(placement, given + signal)
+        return CampaignRules.decideScreen(
+            input(set, afterDecline(placement, current), fetchedAt, event, launchEvents.toList()), placement,
+        ) { name -> given[name] ?: facts[name]?.let { fact -> catching { fact.read() }.getOrNull() } }
+    }
+
+    private fun afterDecline(placement: String, state: CampaignStoredState): CampaignStoredState =
+        if (placement in CampaignDeclineSignal.FOLLOW_UP_PLACEMENTS) {
+            state.copy(history = state.history.copy(lastPopupAt = state.history.popupBeforeLast))
+        } else {
+            state
+        }
+
+    public suspend fun forcedScreen(placement: String, campaign: String? = null): CampaignScreenChoice? {
+        prepare()
+        awaitUsableSet()
+        val set = set ?: return null
+        return CampaignRules.firstScreenChoice(set, placement, params) { it.status == "active" && (campaign == null || it.id == campaign) }
+    }
+
+    public suspend fun screenShown(choice: CampaignScreenChoice) {
+        choice.params.forEach(params::expose)
         val now = clock.now()
-        val opened = placement in CampaignRules.SDK_PLACEMENTS
         update { history ->
-            var next = history.counting(campaign, now, context.appVersion)
-            if (popup) next = next.popupAt(now)
-            if (opened) {
+            var next = history.counting(choice.campaign, now, context.appVersion)
+            if (choice.screen.isPopup) next = next.popupAt(now)
+            if (choice.placement in CampaignRules.SDK_PLACEMENTS) {
                 sessionShown += 1
                 next = next.copy(shownAt = next.shownAt.filter { now - it < 2 * 86_400_000L } + now)
             }
             next
         }
+        record(CampaignEvent.shown(choice.campaign, choice.setVersion, choice.trigger, choice.placement))
     }
 
-    public fun screenPresented(campaign: String, setVersion: Int, placement: String, presented: CampaignScreenPresented) {
-        record(CampaignEvent.presented(campaign, setVersion, placement, presented))
+    public fun screenPresented(choice: CampaignScreenChoice, presented: CampaignScreenPresented) {
+        record(CampaignEvent.presented(choice, presented))
     }
 
-    public suspend fun screenClosed(campaign: String, purchased: Boolean) {
+    public suspend fun screenFinished(choice: CampaignScreenChoice, closedBy: RemoteScreenCloseHow) {
         val now = clock.now()
-        update { history -> history.updating(campaign) { if (purchased) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
-    }
-
-    public suspend fun screenClosed(campaign: String, setVersion: Int, placement: String, dismissal: CampaignDismissal?) {
-        val now = clock.now()
+        val dismissal = closedBy.dismissal
         record(
-            if (dismissal == null) CampaignEvent.actionCompleted(campaign, setVersion, placement, "purchase", CampaignActionResult.COMPLETED)
-            else CampaignEvent.dismissed(campaign, setVersion, placement, dismissal),
+            if (dismissal == null) CampaignEvent.actionCompleted(choice.campaign, choice.setVersion, choice.trigger, "purchase", CampaignActionResult.COMPLETED)
+            else CampaignEvent.dismissed(choice.campaign, choice.setVersion, choice.trigger, dismissal),
         )
-        update { history -> history.updating(campaign) { if (dismissal == null) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
+        update { history -> history.updating(choice.campaign) { if (dismissal == null) it.copy(actionCompletedAt = now) else it.copy(dismissedAt = now) } }
+    }
+
+    public suspend fun paywallClosed(close: CampaignPaywallClose): CampaignDeclineSignal? {
+        val signal = close.signal ?: return null
+        prepare()
+        record(signal.event)
+        mutex.withLock {
+            val current = state ?: return@withLock
+            val next = current.copy(paywallDeclines = current.paywallDeclines + 1)
+            state = next
+            storage.saveState(next)
+        }
+        return signal
     }
 
     public suspend fun tap(presentation: CampaignPresentation) {
@@ -552,13 +657,6 @@ public class CampaignEngine(
     }
 
     public val paywallDeclines: Int get() = state?.paywallDeclines ?: 0
-
-    public suspend fun paywallDeclined(): Unit = mutex.withLock {
-        val current = state ?: return@withLock
-        val next = current.copy(paywallDeclines = current.paywallDeclines + 1)
-        state = next
-        storage.saveState(next)
-    }
 
     private suspend fun update(change: (CampaignHistory) -> CampaignHistory) = mutex.withLock {
         val current = state ?: return@withLock
@@ -652,6 +750,9 @@ public enum class CampaignStatePart { COUNTS, SIDES, SET, FIRST_LAUNCH }
 
 private const val SCREEN_VIEWED = "screen_viewed"
 private const val SESSION_STARTED = "session_started"
+private const val APP_UPDATED = "app_updated"
+private val KEPT_UNTIL_A_SET = setOf(SESSION_STARTED, APP_UPDATED)
+private const val FETCH_WAIT_MS = 1000L
 private const val VISIT_GAP_MS = 30 * 60_000L
 
 private inline fun <T> catching(block: () -> T): Result<T> = try {

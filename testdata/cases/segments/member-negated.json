@@ -1,0 +1,14 @@
+{
+  "description": "not: true は所属している時に外れる",
+  "condition": {
+    "segment": "power_free",
+    "not": true
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {},
+  "expect": {
+    "match": false
+  }
+}

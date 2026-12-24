@@ -1,10 +1,12 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.config.testing.FakeConfigSetSource
 import com.appgrowstack.experiment.Assignment
 import com.appgrowstack.experiment.AssignmentSource
 import com.appgrowstack.experiment.Experiment
 import com.appgrowstack.experiment.ExperimentAssignment
 import com.appgrowstack.experiment.ExperimentSpec
+import com.appgrowstack.rules.SigningKey
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
@@ -91,14 +93,44 @@ class ConfigSegmentsTest {
         assertEquals(listOf("a", "b")[expected.index], session(emptySet()).read("paywall_headline", ConfigFlagType.STRING, JsonPrimitive("app")).variant)
     }
 
+    private val keys = listOf(SigningKey("k1", ByteArray(32) { 7 }))
+
+    @Test
+    fun aStoredSetThatFailsTheSignatureIsNotUsedAndIsFetchedAgain() = runTest {
+        val events = mutableListOf<ConfigEvent>()
+        val source = FakeConfigSetSource(ConfigFetchResult.NotModified, signingKeys = keys)
+        val config = RemoteConfigValues(
+            source = source, storage = InMemoryConfigStorage(set to "\"v4\""),
+            assignment = { Assignment("x", AssignmentSource.ANDROID_ID) }, facts = { emptyMap() }, record = { events += it },
+        )
+        config.start()
+        assertEquals(0, config.setVersion)
+        assertEquals(JsonPrimitive("bad_signature"), events.single().params["reason"])
+        config.refresh()
+        assertEquals(listOf<String?>(null), source.asked)
+    }
+
+    @Test
+    fun aBundledSetWithoutASignatureIsNotStoredAndNotRejected() = runTest {
+        val storage = InMemoryConfigStorage()
+        val events = mutableListOf<ConfigEvent>()
+        val config = RemoteConfigValues(
+            source = FakeConfigSetSource(ConfigFetchResult.Bundled(set, "\"b\""), signingKeys = keys), storage = storage,
+            assignment = { Assignment("x", AssignmentSource.ANDROID_ID) }, facts = { emptyMap() }, record = { events += it },
+        )
+        assertFalse(config.refresh())
+        assertEquals(null, storage.load())
+        assertEquals(emptyList(), events)
+    }
+
     @Test
     fun aSetThatFailsTheSignatureIsNotStored() = runTest {
         val storage = InMemoryConfigStorage()
         val events = mutableListOf<ConfigEvent>()
         val config = RemoteConfigValues(
-            source = ConfigSetSource { ConfigFetchResult.Fetched(set, "\"v4\"") }, storage = storage,
+            source = FakeConfigSetSource(ConfigFetchResult.Fetched(set, "\"v4\""), signingKeys = keys), storage = storage,
             assignment = { Assignment("x", AssignmentSource.ANDROID_ID) }, facts = { emptyMap() },
-            record = { events += it }, verify = { false },
+            record = { events += it },
         )
         assertFalse(config.refresh())
         assertEquals(null, storage.load())

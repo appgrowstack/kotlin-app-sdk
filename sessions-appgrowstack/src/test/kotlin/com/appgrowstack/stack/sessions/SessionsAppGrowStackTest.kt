@@ -39,7 +39,7 @@ class SessionsAppGrowStackTest {
     private val app = AppGrowStackApp(version = "3.4.0", build = "340", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "a1b2c3d4-0000-4000-8000-00000000000f", app = app, http = http, storage = MemoryAppGrowStackStorage())
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Staging, "a1b2c3d4-0000-4000-8000-00000000000f", app = app, http = http, storage = MemoryAppGrowStackStorage())
 
     private fun answering(status: Int, body: String = ""): Pair<MutableList<AppGrowStackRequest>, AppGrowStack> {
         val sent = mutableListOf<AppGrowStackRequest>()

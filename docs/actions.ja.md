@@ -10,11 +10,12 @@
 |---|---|
 | `action-core` | `AppAction`・`ActionId`・`ActionReason`・`ActionReadiness`・`ActionResult`・`ActionFailure`・`ActionRecord`・`ActionReporter`・`ActionButtonState` |
 | `action-compose` | `ActionButton`（Android） |
+| `setup-appgrowstack` | `analytics.actionReporter()`・`ActionResultEvent`。結果を`AnalyticsClient`に送る |
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.29.1")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.30.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.30.0")
 }
 ```
 
@@ -41,14 +42,7 @@ actions:
 ## 操作を作る
 
 ```kotlin
-val reporter = ActionReporter { record ->
-    analytics.track(AnalyticsRecord(ActionRecord.EVENT_NAME, record.params.mapValues { (_, value) ->
-        when (value) {
-            is Long -> AnalyticsValue.Count(value)
-            else -> AnalyticsValue.Text(value.toString())
-        }
-    }))
-}
+val reporter = analytics.actionReporter()
 
 val notEnoughPractice = ActionReason.of("not_enough_practice")
 

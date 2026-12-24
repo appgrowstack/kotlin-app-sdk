@@ -30,7 +30,7 @@ class LinksAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = app, http = http, storage = MemoryAppGrowStackStorage())
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = app, http = http, storage = MemoryAppGrowStackStorage())
 
     private val request = AttributionRequest(
         installId = "ignored", appVersion = "2.1.0", firstOpenAt = 1_800_000_000_000,
@@ -85,7 +85,7 @@ class LinksAppGrowStackTest {
         val sent = mutableListOf<AppGrowStackRequest>()
         val answers = ArrayDeque(listOf(503 to "", 200 to """{"matched_by":"organic","source":"organic"}"""))
         val stack = AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
+            "pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Production, "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
             firstSeenAt = Instant.ofEpochMilli(1_700_000_000_000), app = app,
             http = { sent += it; val (status, body) = answers.removeFirst(); AppGrowStackResponse(status, body.toByteArray()) },
         storage = MemoryAppGrowStackStorage(), )
@@ -106,12 +106,12 @@ class LinksAppGrowStackTest {
     @Test
     fun theReporterIsMadeOnlyOutsideTheSandbox() {
         val testing = app.copy(environment = AppEnvironment(AppEnvironment.Reason.PLAY_TEST))
-        val sandbox = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = testing, storage = MemoryAppGrowStackStorage())
+        val sandbox = AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99", app = testing, storage = MemoryAppGrowStackStorage())
         kotlin.test.assertNull(sandbox.attributionReporter(InMemoryAttributionStorage()))
 
         val storage = InMemoryAttributionStorage()
         val store = AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", installId = "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
+            "pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "3F2A9C1E-0B7D-4E55-9A10-7C3D2B1A0F99",
             firstSeenAt = Instant.ofEpochMilli(1_700_000_000_000), app = app, storage = MemoryAppGrowStackStorage(),
         )
         assertEquals(true, store.attributionReporter(storage)?.isFirstLaunch)

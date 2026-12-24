@@ -2,7 +2,10 @@ public final class com/appgrowstack/purchases/testing/FakeEntitlementServer : co
 	public fun <init> ()V
 	public fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;Z)V
 	public synthetic fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun forget ()V
 	public final fun getAnswer ()Lcom/appgrowstack/purchases/ServerEntitlement;
+	public fun getChanges ()Lkotlinx/coroutines/flow/Flow;
+	public fun getLatest ()Lcom/appgrowstack/purchases/EntitlementCache;
 	public final fun getReachable ()Z
 	public final fun getReads ()I
 	public final fun getSent ()Ljava/util/List;

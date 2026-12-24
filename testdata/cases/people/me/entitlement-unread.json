@@ -1,0 +1,108 @@
+{
+  "description": "権利だけが読めなければ、権利は前の値と前の時刻を残し、ほかは書き換える",
+  "now": 1800000000000,
+  "saved": {
+    "segments": {
+      "value": {
+        "ids": [
+          "power_free"
+        ],
+        "computed_at": 1799964000000
+      },
+      "read_at": 1799999040000
+    },
+    "price": {
+      "value": {
+        "tier": "t6000",
+        "experiment": null
+      },
+      "read_at": 1799999040000
+    },
+    "entitlement": {
+      "value": {
+        "active": true,
+        "source": "store",
+        "product_id": "app_premium_annual",
+        "state": "active",
+        "expires_at": 1825920000000,
+        "will_renew": true,
+        "grant": null
+      },
+      "read_at": 1799999040000
+    },
+    "offer_windows": {
+      "value": [],
+      "read_at": 1799999040000
+    }
+  },
+  "answer": {
+    "unread": [
+      "entitlement"
+    ],
+    "segments": {
+      "ids": [
+        "paid"
+      ],
+      "computed_at": 1799999700000
+    },
+    "price": {
+      "tier": "t7800",
+      "experiment": null
+    },
+    "entitlement": null,
+    "offer_windows": [
+      {
+        "offer_id": "annual_first_year",
+        "started_at": 1799999700000,
+        "ends_at": 1800000600000,
+        "state": "open",
+        "used_at": null
+      }
+    ]
+  },
+  "expect": {
+    "reads_server": true,
+    "saved": {
+      "segments": {
+        "value": {
+          "ids": [
+            "paid"
+          ],
+          "computed_at": 1799999700000
+        },
+        "read_at": 1800000000000
+      },
+      "price": {
+        "value": {
+          "tier": "t7800",
+          "experiment": null
+        },
+        "read_at": 1800000000000
+      },
+      "entitlement": {
+        "value": {
+          "active": true,
+          "source": "store",
+          "product_id": "app_premium_annual",
+          "state": "active",
+          "expires_at": 1825920000000,
+          "will_renew": true,
+          "grant": null
+        },
+        "read_at": 1799999040000
+      },
+      "offer_windows": {
+        "value": [
+          {
+            "offer_id": "annual_first_year",
+            "started_at": 1799999700000,
+            "ends_at": 1800000600000,
+            "state": "open",
+            "used_at": null
+          }
+        ],
+        "read_at": 1800000000000
+      }
+    }
+  }
+}

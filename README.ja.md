@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.30.0")
 }
 ```
 
@@ -35,10 +35,10 @@ dependencies {
 
 | 機能 | モジュール | 説明 |
 |---|---|---|
-| キャンペーン | `campaign-core` | [docs/campaign.ja.md](docs/campaign.ja.md) |
+| キャンペーン | `campaign-core`・`campaign-testing` | [docs/campaign.ja.md](docs/campaign.ja.md) |
 | リモートの設定と実験 | `config-core`・`config-compose`・`experiment-core`・`config-testing` | [docs/config.ja.md](docs/config.ja.md) |
 | ビルドの環境 | `environment-core`・`environment-android` | [docs/environment.ja.md](docs/environment.ja.md) |
-| リモートの画面とペイウォール | `screens-core`・`screens-android`・`screens-testing` | [docs/screens.ja.md](docs/screens.ja.md) |
+| リモートの画面とペイウォール | `campaign-core`・`campaign-android`・`campaign-testing` | [docs/screens.ja.md](docs/screens.ja.md) |
 | 行動の記録 | `sessions-core`・`sessions-compose` | [docs/sessions.ja.md](docs/sessions.ja.md) |
 | サインイン | `auth-core`・`auth-android` | [docs/auth.ja.md](docs/auth.ja.md) |
 | 問い合わせ | `support-core` | [docs/support.ja.md](docs/support.ja.md) |
@@ -52,7 +52,8 @@ dependencies {
 | 計測 | `analytics-core` | [docs/analytics.ja.md](docs/analytics.ja.md) |
 | 操作（タップごとに結果を1つ） | `action-core`・`action-compose` | [docs/actions.ja.md](docs/actions.ja.md) |
 | 起動の段階 | `launch-core` | [docs/launch.ja.md](docs/launch.ja.md) |
-| AppGrowStackのコネクタ | `appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`media-appgrowstack`・`notices-appgrowstack`・`notifications-appgrowstack`・`purchases-appgrowstack`・`debug-appgrowstack`・`screens-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |
+| 組の条件・バージョン・署名 | `rules-core`（`campaign-core`と`config-core`が取り込む） | [docs/campaign.ja.md](docs/campaign.ja.md) |
+| AppGrowStackのコネクタ | `setup-android-appgrowstack`・`setup-appgrowstack`・`appgrowstack-core`・`campaign-appgrowstack`・`config-appgrowstack`・`links-appgrowstack`・`media-appgrowstack`・`notices-appgrowstack`・`notifications-appgrowstack`・`purchases-appgrowstack`・`debug-appgrowstack`・`sessions-appgrowstack`・`support-appgrowstack` | [docs/appgrowstack.ja.md](docs/appgrowstack.ja.md) |
 
 ## 動く環境
 

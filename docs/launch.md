@@ -8,7 +8,7 @@ Run the app's launch as named stages with a time limit each, so one call that do
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.30.0")
 }
 ```
 
@@ -32,3 +32,5 @@ val startup = Startup(
 
 startup.run()
 ```
+
+With `setup-appgrowstack`, `analytics.startup(steps, scope)` makes the same `Startup` and sends each stage as `startup_stage`.

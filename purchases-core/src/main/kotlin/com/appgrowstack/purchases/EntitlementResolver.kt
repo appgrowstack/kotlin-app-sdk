@@ -3,9 +3,11 @@ package com.appgrowstack.purchases
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -18,6 +20,12 @@ import kotlin.time.Duration.Companion.milliseconds
 public interface EntitlementServer {
     public suspend fun read(): ServerEntitlement?
     public suspend fun send(transactions: List<StoreTransaction>): ServerEntitlement?
+
+    public val latest: EntitlementCache? get() = null
+
+    public val changes: Flow<Unit> get() = emptyFlow()
+
+    public fun forget() {}
 }
 
 public interface PurchaseSimulating {
@@ -56,6 +64,9 @@ public class EntitlementResolver(
     public fun start(scope: CoroutineScope): Job = scope.launch {
         launch {
             purchasing.transactionUpdates().collect { transaction -> record(listOf(transaction)) }
+        }
+        launch {
+            server.changes.collect { adoptChange() }
         }
         sync()
         refresh()
@@ -105,6 +116,12 @@ public class EntitlementResolver(
         store.cache = null
         store.unsent = emptyList()
         store.sentKey = null
+        server.forget()
+    }
+
+    private suspend fun adoptChange(): Unit = turn.withLock {
+        val latest = server.latest
+        if (latest != null && latest != store.cache) resolve(force = false, flush = false, readsServer = false)
     }
 
     private suspend fun sync() {
@@ -128,14 +145,15 @@ public class EntitlementResolver(
             return false
         }
         store.unsent = emptyList()
-        store.cache = EntitlementCache(answer, now())
+        store.cache = server.latest ?: EntitlementCache(answer, now())
         return true
     }
 
-    private suspend fun resolve(force: Boolean, flush: Boolean = true): Entitlement {
+    private suspend fun resolve(force: Boolean, flush: Boolean = true, readsServer: Boolean = true): Entitlement {
         if (flush && store.unsent.isNotEmpty()) send(emptyList())
         val storeOnly = guarded { purchasing.storeEntitlement() }
         storeAnswer = storeOnly
+        server.latest?.let { if (it != store.cache) store.cache = it }
         val products = catalog()
         val resolution = EntitlementRules.resolve(
             now = now(),
@@ -144,8 +162,8 @@ public class EntitlementResolver(
             store = storeOnly,
             plan = products::plan,
             force = force,
-        ) { guarded { server.read() } }
-        resolution.writesCache?.let { store.cache = it }
+        ) { if (readsServer) guarded { server.read() } else null }
+        resolution.writesCache?.let { store.cache = server.latest ?: it }
         publish(resolution.answer)
         return resolution.answer
     }

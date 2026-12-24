@@ -1,0 +1,369 @@
+{
+ "project": "gamification-app",
+ "person": "user-6",
+ "screens": {
+  "paywall_a": {
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "kind": "paywall",
+   "fallback": "skip",
+   "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "facts": [],
+   "min_host": {
+    "ios": "0.1.0",
+    "android": "0.1.0"
+   },
+   "bytes": 100
+  }
+ },
+ "cases": [
+  {
+   "name": "the first screen is recorded with the parameters of the catalog",
+   "campaigns": [
+    {
+     "id": "paywall",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "paywall",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": "paywall"
+     }
+    },
+    {
+     "shown": true
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "paywall"
+    },
+    {
+     "name": "campaign_shown",
+     "campaign": "paywall",
+     "params": {
+      "campaign": "paywall",
+      "set_version": 1,
+      "trigger": "locked_feature",
+      "placement": "locked_feature"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a set older than cache_hours shows no screen",
+   "campaigns": [
+    {
+     "id": "paywall",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "paywall",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "advance_hours": 73
+    },
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": null
+     }
+    }
+   ],
+   "records": []
+  },
+  {
+   "name": "the campaign with the lower priority is recorded as skipped",
+   "campaigns": [
+    {
+     "id": "low",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "low",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "priority": 10
+    },
+    {
+     "id": "high",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "high",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "priority": 20
+    }
+   ],
+   "steps": [
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": "high"
+     }
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "low"
+    },
+    {
+     "name": "campaign_eligible",
+     "campaign": "high"
+    },
+    {
+     "name": "campaign_skipped",
+     "campaign": "low",
+     "reason": "lower_priority"
+    }
+   ]
+  },
+  {
+   "name": "a person held out of the first campaign gets the next one",
+   "campaigns": [
+    {
+     "id": "first",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "first",
+     "holdout": [
+      0,
+      500
+     ],
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "priority": 20
+    },
+    {
+     "id": "next",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "next",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "priority": 10
+    }
+   ],
+   "steps": [
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": "next"
+     }
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "first"
+    },
+    {
+     "name": "campaign_eligible",
+     "campaign": "next"
+    }
+   ]
+  },
+  {
+   "name": "an event named in not_after_in_launch keeps the screen away for the launch",
+   "campaigns": [
+    {
+     "id": "paywall",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "paywall",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "limits": {
+      "max_shown": 20,
+      "min_hours_between": 0,
+      "after_dismiss_days": 0,
+      "after_action_days": null,
+      "not_after_in_launch": [
+       {
+        "event": "purchase_failed",
+        "where": null
+       }
+      ]
+     }
+    }
+   ],
+   "steps": [
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": "paywall"
+     }
+    },
+    {
+     "event": "purchase_failed"
+    },
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": null
+     }
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "paywall"
+    }
+   ]
+  },
+  {
+   "name": "the audience can count the events the person had",
+   "campaigns": [
+    {
+     "id": "paywall",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "locked_feature"
+     ],
+     "screen": "paywall_a",
+     "layer": "paywall",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "audience": {
+      "all": [
+       {
+        "event_count": {
+         "event": "habit_achieved"
+        },
+        "gte": 2
+       }
+      ]
+     }
+    }
+   ],
+   "steps": [
+    {
+     "event": "habit_achieved"
+    },
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": null
+     }
+    },
+    {
+     "event": "habit_achieved"
+    },
+    {
+     "decide": "locked_feature",
+     "expect": {
+      "show": "paywall"
+     }
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "paywall"
+    }
+   ]
+  },
+  {
+   "name": "signal_where matches only the signal the app passes",
+   "campaigns": [
+    {
+     "id": "offer",
+     "type": "screen",
+     "status": "active",
+     "placements": [
+      "after_decline"
+     ],
+     "screen": "paywall_a",
+     "layer": "offer",
+     "holdout": null,
+     "review": {
+      "review_by": "2026-12-26"
+     },
+     "signal_where": {
+      "prop": "placement",
+      "ne": "onboarding_end"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "decide": "after_decline",
+     "signal": {
+      "placement": "onboarding_end"
+     },
+     "expect": {
+      "show": null
+     }
+    },
+    {
+     "decide": "after_decline",
+     "signal": {
+      "placement": "locked_feature"
+     },
+     "expect": {
+      "show": "offer"
+     }
+    }
+   ],
+   "records": [
+    {
+     "name": "campaign_eligible",
+     "campaign": "offer"
+    }
+   ]
+  }
+ ]
+}

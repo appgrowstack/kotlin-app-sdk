@@ -1,0 +1,368 @@
+public final class com/appgrowstack/rules/AppVersion : java/lang/Comparable {
+	public static final field Companion Lcom/appgrowstack/rules/AppVersion$Companion;
+	public fun <init> (III)V
+	public synthetic fun <init> (IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun compareTo (Lcom/appgrowstack/rules/AppVersion;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lcom/appgrowstack/rules/AppVersion;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/AppVersion;IIIILjava/lang/Object;)Lcom/appgrowstack/rules/AppVersion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMajor ()I
+	public final fun getMinor ()I
+	public final fun getPatch ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/AppVersion$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/appgrowstack/rules/AppVersion;
+	public final fun parseAppVersion (Ljava/lang/String;)Lcom/appgrowstack/rules/AppVersion;
+}
+
+public final class com/appgrowstack/rules/AppVersionRange {
+	public static final field Companion Lcom/appgrowstack/rules/AppVersionRange$Companion;
+	public fun <init> (Lcom/appgrowstack/rules/AppVersion;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/rules/AppVersion;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/rules/AppVersion;
+	public final fun component2 ()Ljava/util/List;
+	public final fun contains (Lcom/appgrowstack/rules/AppVersion;)Z
+	public final fun copy (Lcom/appgrowstack/rules/AppVersion;Ljava/util/List;)Lcom/appgrowstack/rules/AppVersionRange;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/AppVersionRange;Lcom/appgrowstack/rules/AppVersion;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/rules/AppVersionRange;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExclude ()Ljava/util/List;
+	public final fun getMin ()Lcom/appgrowstack/rules/AppVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/AppVersionRange$Companion {
+	public final fun parse (Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/rules/AppVersionRange;
+	public final fun platforms (Lkotlinx/serialization/json/JsonElement;)Ljava/util/Map;
+}
+
+public final class com/appgrowstack/rules/Ed25519 {
+	public static final field INSTANCE Lcom/appgrowstack/rules/Ed25519;
+	public final fun verify ([B[B[B)Z
+}
+
+public final class com/appgrowstack/rules/JsonScalarsKt {
+	public static final fun getFlag (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Boolean;
+	public static final fun getNumber (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Double;
+	public static final fun getText (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
+	public static final fun getWhole (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/Long;
+}
+
+public abstract interface class com/appgrowstack/rules/RuleCondition {
+	public static final field Companion Lcom/appgrowstack/rules/RuleCondition$Companion;
+	public static final field MAX_COUNT_DAYS I
+	public static final field MAX_DEPTH I
+	public fun getCounts ()Ljava/util/List;
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public static synthetic fun holds$default (Lcom/appgrowstack/rules/RuleCondition;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;ILjava/lang/Object;)Z
+}
+
+public final class com/appgrowstack/rules/RuleCondition$All : com/appgrowstack/rules/RuleCondition {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/appgrowstack/rules/RuleCondition$All;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$All;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$All;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun getCounts ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$AnyOf : com/appgrowstack/rules/RuleCondition {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/appgrowstack/rules/RuleCondition$AnyOf;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$AnyOf;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$AnyOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun getCounts ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Companion {
+	public static final field MAX_COUNT_DAYS I
+	public static final field MAX_DEPTH I
+	public final fun parse (Lkotlinx/serialization/json/JsonElement;Lcom/appgrowstack/rules/RuleGrammar;)Lcom/appgrowstack/rules/RuleCondition;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Count : com/appgrowstack/rules/RuleCondition {
+	public fun <init> (Lcom/appgrowstack/rules/RuleCount;)V
+	public final fun component1 ()Lcom/appgrowstack/rules/RuleCount;
+	public final fun copy (Lcom/appgrowstack/rules/RuleCount;)Lcom/appgrowstack/rules/RuleCondition$Count;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$Count;Lcom/appgrowstack/rules/RuleCount;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$Count;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()Lcom/appgrowstack/rules/RuleCount;
+	public fun getCounts ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$DefaultImpls {
+	public static fun getCounts (Lcom/appgrowstack/rules/RuleCondition;)Ljava/util/List;
+	public static fun holds (Lcom/appgrowstack/rules/RuleCondition;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public static synthetic fun holds$default (Lcom/appgrowstack/rules/RuleCondition;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;ILjava/lang/Object;)Z
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Leaf : com/appgrowstack/rules/RuleCondition {
+	public fun <init> (Lcom/appgrowstack/rules/RuleCondition$Subject;Lcom/appgrowstack/rules/RuleOperator;)V
+	public final fun component1 ()Lcom/appgrowstack/rules/RuleCondition$Subject;
+	public final fun component2 ()Lcom/appgrowstack/rules/RuleOperator;
+	public final fun copy (Lcom/appgrowstack/rules/RuleCondition$Subject;Lcom/appgrowstack/rules/RuleOperator;)Lcom/appgrowstack/rules/RuleCondition$Leaf;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$Leaf;Lcom/appgrowstack/rules/RuleCondition$Subject;Lcom/appgrowstack/rules/RuleOperator;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$Leaf;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCounts ()Ljava/util/List;
+	public final fun getOperator ()Lcom/appgrowstack/rules/RuleOperator;
+	public final fun getSubject ()Lcom/appgrowstack/rules/RuleCondition$Subject;
+	public fun hashCode ()I
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Segment : com/appgrowstack/rules/RuleCondition {
+	public fun <init> (Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lcom/appgrowstack/rules/RuleCondition$Segment;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$Segment;Ljava/lang/String;ZILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$Segment;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCounts ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getNot ()Z
+	public fun hashCode ()I
+	public fun holds (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/Set;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/rules/RuleCondition$Subject {
+	public abstract fun getName ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Subject$Fact : com/appgrowstack/rules/RuleCondition$Subject {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/rules/RuleCondition$Subject$Fact;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$Subject$Fact;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$Subject$Fact;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCondition$Subject$Prop : com/appgrowstack/rules/RuleCondition$Subject {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/rules/RuleCondition$Subject$Prop;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCondition$Subject$Prop;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCondition$Subject$Prop;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCount {
+	public static final field Companion Lcom/appgrowstack/rules/RuleCount$Companion;
+	public fun <init> (Lcom/appgrowstack/rules/RuleCount$Measure;Lcom/appgrowstack/rules/RuleCountKey;Lcom/appgrowstack/rules/RuleCondition;Ljava/lang/Integer;Lcom/appgrowstack/rules/RuleOperator;)V
+	public final fun component1 ()Lcom/appgrowstack/rules/RuleCount$Measure;
+	public final fun component2 ()Lcom/appgrowstack/rules/RuleCountKey;
+	public final fun component3 ()Lcom/appgrowstack/rules/RuleCondition;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Lcom/appgrowstack/rules/RuleOperator;
+	public final fun copy (Lcom/appgrowstack/rules/RuleCount$Measure;Lcom/appgrowstack/rules/RuleCountKey;Lcom/appgrowstack/rules/RuleCondition;Ljava/lang/Integer;Lcom/appgrowstack/rules/RuleOperator;)Lcom/appgrowstack/rules/RuleCount;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCount;Lcom/appgrowstack/rules/RuleCount$Measure;Lcom/appgrowstack/rules/RuleCountKey;Lcom/appgrowstack/rules/RuleCondition;Ljava/lang/Integer;Lcom/appgrowstack/rules/RuleOperator;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCount;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCondition ()Lcom/appgrowstack/rules/RuleCondition;
+	public final fun getKey ()Lcom/appgrowstack/rules/RuleCountKey;
+	public final fun getMeasure ()Lcom/appgrowstack/rules/RuleCount$Measure;
+	public final fun getOperator ()Lcom/appgrowstack/rules/RuleOperator;
+	public final fun getWithinDays ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleCount$Companion {
+}
+
+public final class com/appgrowstack/rules/RuleCount$Measure : java/lang/Enum {
+	public static final field DAYS_SINCE_EVENT Lcom/appgrowstack/rules/RuleCount$Measure;
+	public static final field EVENT_COUNT Lcom/appgrowstack/rules/RuleCount$Measure;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/rules/RuleCount$Measure;
+	public static fun values ()[Lcom/appgrowstack/rules/RuleCount$Measure;
+}
+
+public final class com/appgrowstack/rules/RuleCountKey {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lcom/appgrowstack/rules/RuleCountKey;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleCountKey;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleCountKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Ljava/lang/String;
+	public final fun getWhereJson ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleGrammar {
+	public static final field Companion Lcom/appgrowstack/rules/RuleGrammar$Companion;
+	public final fun getAllowsCounts ()Z
+	public final fun getKnowsFact ()Lkotlin/jvm/functions/Function1;
+	public final fun getSubject ()Lcom/appgrowstack/rules/RuleGrammar$Subject;
+}
+
+public final class com/appgrowstack/rules/RuleGrammar$Companion {
+	public final fun facts (ZLkotlin/jvm/functions/Function1;)Lcom/appgrowstack/rules/RuleGrammar;
+	public static synthetic fun facts$default (Lcom/appgrowstack/rules/RuleGrammar$Companion;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleGrammar;
+	public final fun getPROPS ()Lcom/appgrowstack/rules/RuleGrammar;
+}
+
+public final class com/appgrowstack/rules/RuleGrammar$Subject : java/lang/Enum {
+	public static final field FACT Lcom/appgrowstack/rules/RuleGrammar$Subject;
+	public static final field PROP Lcom/appgrowstack/rules/RuleGrammar$Subject;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getKey ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/rules/RuleGrammar$Subject;
+	public static fun values ()[Lcom/appgrowstack/rules/RuleGrammar$Subject;
+}
+
+public abstract interface class com/appgrowstack/rules/RuleOperator {
+	public static final field Companion Lcom/appgrowstack/rules/RuleOperator$Companion;
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Companion {
+}
+
+public final class com/appgrowstack/rules/RuleOperator$DefaultImpls {
+	public static fun matches (Lcom/appgrowstack/rules/RuleOperator;Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Eq : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (Lkotlinx/serialization/json/JsonPrimitive;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonPrimitive;
+	public final fun copy (Lkotlinx/serialization/json/JsonPrimitive;)Lcom/appgrowstack/rules/RuleOperator$Eq;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$Eq;Lkotlinx/serialization/json/JsonPrimitive;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$Eq;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperand ()Lkotlinx/serialization/json/JsonPrimitive;
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Exists : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (Z)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/appgrowstack/rules/RuleOperator$Exists;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$Exists;ZILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$Exists;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getWanted ()Z
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Gte : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lcom/appgrowstack/rules/RuleOperator$Gte;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$Gte;DILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$Gte;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBound ()D
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Lte : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lcom/appgrowstack/rules/RuleOperator$Lte;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$Lte;DILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$Lte;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBound ()D
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$Ne : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (Lkotlinx/serialization/json/JsonPrimitive;)V
+	public final fun component1 ()Lkotlinx/serialization/json/JsonPrimitive;
+	public final fun copy (Lkotlinx/serialization/json/JsonPrimitive;)Lcom/appgrowstack/rules/RuleOperator$Ne;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$Ne;Lkotlinx/serialization/json/JsonPrimitive;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$Ne;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperand ()Lkotlinx/serialization/json/JsonPrimitive;
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$NoneOf : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/appgrowstack/rules/RuleOperator$NoneOf;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$NoneOf;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$NoneOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperands ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleOperator$OneOf : com/appgrowstack/rules/RuleOperator {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/appgrowstack/rules/RuleOperator$OneOf;
+	public static synthetic fun copy$default (Lcom/appgrowstack/rules/RuleOperator$OneOf;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/rules/RuleOperator$OneOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperands ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun matches (Lkotlinx/serialization/json/JsonPrimitive;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/RuleRejection : java/lang/Exception {
+	public fun <init> (Lcom/appgrowstack/rules/RuleRejection$Reason;)V
+	public final fun getReason ()Lcom/appgrowstack/rules/RuleRejection$Reason;
+}
+
+public final class com/appgrowstack/rules/RuleRejection$Reason : java/lang/Enum {
+	public static final field INVALID Lcom/appgrowstack/rules/RuleRejection$Reason;
+	public static final field UNKNOWN_FACT Lcom/appgrowstack/rules/RuleRejection$Reason;
+	public static final field UNKNOWN_OPERATOR Lcom/appgrowstack/rules/RuleRejection$Reason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/rules/RuleRejection$Reason;
+	public static fun values ()[Lcom/appgrowstack/rules/RuleRejection$Reason;
+}
+
+public final class com/appgrowstack/rules/SetSignature {
+	public static final field INSTANCE Lcom/appgrowstack/rules/SetSignature;
+	public static final field MAX_KEYS I
+	public final fun canonical (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
+	public final fun verify (Ljava/lang/String;Ljava/util/List;)Z
+}
+
+public final class com/appgrowstack/rules/SigningKey {
+	public static final field Companion Lcom/appgrowstack/rules/SigningKey$Companion;
+	public fun <init> (Ljava/lang/String;[B)V
+	public final fun getId ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/rules/SigningKey$Companion {
+	public final fun of (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/rules/SigningKey;
+}
+

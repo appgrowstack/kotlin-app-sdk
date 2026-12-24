@@ -6,8 +6,10 @@ public final class com/appgrowstack/config/testing/ConfigEventRecorder {
 }
 
 public final class com/appgrowstack/config/testing/FakeConfigSetSource : com/appgrowstack/config/ConfigSetSource {
-	public fun <init> ([Lcom/appgrowstack/config/ConfigFetchResult;)V
+	public fun <init> ([Lcom/appgrowstack/config/ConfigFetchResult;Ljava/util/List;)V
+	public synthetic fun <init> ([Lcom/appgrowstack/config/ConfigFetchResult;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getAsked ()Ljava/util/List;
+	public fun getSigningKeys ()Ljava/util/List;
 }
 

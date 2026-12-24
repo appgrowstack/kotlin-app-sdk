@@ -5,7 +5,7 @@ import java.time.Instant
 
 public object PurchasesSdk {
     public const val NAME: String = "kotlin-app-purchases"
-    public const val VERSION: String = "0.29.1"
+    public const val VERSION: String = "0.30.0"
 }
 
 @JvmInline

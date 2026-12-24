@@ -17,7 +17,7 @@ class OwnerClaimTest {
     private val app = AppGrowStackApp(version = "3.3.0", build = "120", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     private fun stack(http: AppGrowStackHttp) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1b2c3d4-0000-4000-8000-00000000000f", app = app,
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "a1b2c3d4-0000-4000-8000-00000000000f", app = app,
             clock = Clock.fixed(Instant.ofEpochSecond(1_800_000_000), ZoneOffset.UTC), deviceId = "abc", http = http, storage = MemoryAppGrowStackStorage())
 
     @Test
@@ -37,7 +37,7 @@ class OwnerClaimTest {
         val s = stack { sent += it; AppGrowStackResponse(200, "{}".toByteArray()) }
         assertTrue(s.claimOwner("https://gohobishukan.com/app/owner-claim/$token"))
         assertEquals(1, sent.size)
-        assertTrue(sent.single().url.endsWith("/v1/people/me/segments"))
+        assertTrue(sent.single().url.endsWith("/v1/people/me"))
         assertEquals(token, sent.single().headers["AppGrowStack-Owner-Claim"])
         assertEquals(s.deviceHash, sent.single().headers["AppGrowStack-Device"])
     }

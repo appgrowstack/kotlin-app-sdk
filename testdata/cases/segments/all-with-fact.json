@@ -1,0 +1,23 @@
+{
+  "description": "all の中で端末の値と並べられる",
+  "condition": {
+    "all": [
+      {
+        "fact": "platform",
+        "eq": "ios"
+      },
+      {
+        "segment": "power_free"
+      }
+    ]
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {
+    "platform": "ios"
+  },
+  "expect": {
+    "match": true
+  }
+}

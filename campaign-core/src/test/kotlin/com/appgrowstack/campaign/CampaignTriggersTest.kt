@@ -1,5 +1,10 @@
 package com.appgrowstack.campaign
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import com.appgrowstack.campaign.testing.CampaignEventRecorder
 import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import kotlinx.coroutines.test.runTest
@@ -10,7 +15,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -39,7 +43,7 @@ class CampaignTriggersTest {
         val clock = HookedClock(start)
         val recorder = CampaignEventRecorder()
         val fetcher = FakeCampaignSetFetcher()
-        val opened: MutableList<Pair<String, Map<String, CampaignValue>>> = CopyOnWriteArrayList()
+        val opened: MutableList<CampaignScreenChoice> = CopyOnWriteArrayList()
         val engine = engine()
 
         fun engine() = CampaignEngine(
@@ -50,7 +54,7 @@ class CampaignTriggersTest {
             record = recorder.record,
             fetcher = fetcher,
             clock = clock,
-        ).also { engine -> engine.screenOpener = { placement, signal -> opened += placement to signal } }
+        ).also { engine -> engine.presentScreen = { opened += it } }
 
         suspend fun load(body: String) {
             fetcher.enqueueSet(body, "\"v9\"")
@@ -66,17 +70,35 @@ class CampaignTriggersTest {
         h.load(caseSet("delay-shown"))
         h.engine.receive(achieved)
 
-        assertEquals(listOf("on_event" to achieved.props), h.opened)
+        awaitUntil { h.opened.isNotEmpty() }
         assertEquals(start + 2_000, h.clock.now())
-        val show = assertIs<CampaignPlacementDecision.Show>(h.engine.place("on_event"))
+        awaitUntil { h.opened.isNotEmpty() }
+        val show = h.opened.single()
         assertEquals("streak-after-achieved" to "streak_modal_v1", show.campaign to show.screen.id)
-        assertIs<CampaignPlacementDecision.Skip>(h.engine.place("on_event"))
+        assertEquals(CampaignScreenDecision.None, h.engine.decideScreen("on_event"))
         assertEquals(0, h.engine.history.record("streak-after-achieved").shownCount)
 
-        h.engine.screenShown(show.campaign, "on_event", popup = true)
+        h.engine.screenShown(show)
         assertEquals(1, h.engine.history.record("streak-after-achieved").shownCount)
         assertEquals(h.clock.now(), h.engine.history.lastPopupAt)
         assertEquals(listOf(h.clock.now()), h.engine.history.shownAt)
+    }
+
+    @Test
+    fun anEventScreenWaitsWhileAnotherEventScreenIsOpen() = runTest {
+        val h = Harness()
+        val closed = CompletableDeferred<Unit>()
+        h.engine.presentScreen = {
+            h.opened += it
+            closed.await()
+        }
+        h.load(caseSet("delay-shown"))
+        h.engine.receive(achieved)
+        awaitUntil { h.opened.isNotEmpty() }
+        h.engine.receive(achieved)
+        assertEquals(1, h.opened.size)
+        assertEquals(1, h.skipped(CampaignSkipReason.BUSY).size)
+        closed.complete(Unit)
     }
 
     @Test
@@ -91,7 +113,7 @@ class CampaignTriggersTest {
 
         assertTrue(h.opened.isEmpty())
         assertEquals(1, h.skipped(CampaignSkipReason.MOVED_ON).size)
-        assertIs<CampaignPlacementDecision.Skip>(h.engine.place("on_event"))
+        assertEquals(CampaignScreenDecision.None, h.engine.decideScreen("on_event"))
     }
 
     @Test
@@ -148,8 +170,8 @@ class CampaignTriggersTest {
         assertTrue(h.opened.isEmpty())
         h.load(caseSet("launch-session-started-show"))
 
-        assertEquals(listOf("on_event"), h.opened.map { it.first })
-        assertEquals(CampaignValue.of(5), h.opened.single().second["session_number"])
+        awaitUntil { h.opened.isNotEmpty() }
+        assertEquals(listOf("on_event"), h.opened.map { it.placement })
     }
 
     @Test
@@ -182,8 +204,9 @@ class CampaignTriggersTest {
         val h = Harness()
         h.load(caseSet("delay-shown"))
         h.engine.receive(achieved)
-        val show = assertIs<CampaignPlacementDecision.Show>(h.engine.place("on_event"))
-        h.engine.screenShown(show.campaign, "on_event", popup = true)
+        awaitUntil { h.opened.isNotEmpty() }
+        val show = h.opened.single()
+        h.engine.screenShown(show)
         h.clock.advance(73 * 3_600_000L)
         h.engine.receive(achieved)
 
@@ -226,5 +249,11 @@ class CampaignTriggersTest {
         assertEquals(mapOf("2026-09-15" to 2L), counts.entry("habit_achieved", "null")!!.days)
         assertEquals(start, counts.entry("habit_achieved", "null")!!.listedAt)
         assertNull(counts.entry("habit_achieved", "null")!!.lastAt)
+    }
+}
+
+internal suspend fun awaitUntil(condition: () -> Boolean) {
+    withContext(Dispatchers.Default) {
+        withTimeout(5_000) { while (!condition()) delay(5) }
     }
 }

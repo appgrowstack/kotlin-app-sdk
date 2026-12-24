@@ -18,16 +18,14 @@ class FileAppGrowStackStorageTest {
         val first = FileAppGrowStackStorage(directory)
         first.firstSeenAt = Instant.ofEpochMilli(1_800_000_000_123)
         first.deviceId = "device"
-        first.segments = """{"segments":["a"]}"""
+        first.me = """{"price":{}}"""
         first.personId = "uid:abc"
-        first.segmentsFetchedAt = Instant.ofEpochMilli(1_800_000_100_000)
 
         val second = FileAppGrowStackStorage(directory)
         assertEquals(Instant.ofEpochMilli(1_800_000_000_123), second.firstSeenAt)
         assertEquals("device", second.deviceId)
-        assertEquals("""{"segments":["a"]}""", second.segments)
+        assertEquals("""{"price":{}}""", second.me)
         assertEquals("uid:abc", second.personId)
-        assertEquals(Instant.ofEpochMilli(1_800_000_100_000), second.segmentsFetchedAt)
     }
 
     @Test
@@ -50,8 +48,8 @@ class FileAppGrowStackStorageTest {
     @Test
     fun theStackKeepsItsDeviceAndFirstSeenAcrossLaunches() {
         val app = AppGrowStackApp(version = "1.0.0", build = "1", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
-        val first = AppGrowStack("pk_x", installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
-        val second = AppGrowStack("pk_x", installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
+        val first = AppGrowStack("pk_x", emptyList(), installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
+        val second = AppGrowStack("pk_x", emptyList(), installId = "A1", app = app, storage = FileAppGrowStackStorage(directory))
         assertEquals(first.deviceHash, second.deviceHash)
         assertEquals(first.firstSeenAt, second.firstSeenAt)
     }

@@ -18,7 +18,7 @@ Androidのアプリの値を、新しいビルドを出さずに変える。型�
 - **読むことは露出ではない。** 読む関数は何も送らない。`expose(key)`は、そのキーの値が実験から来たとき、`experiment_exposed`（`experiment`・`variant`・`layer`・`key`・`set_version`・`propensity`・`policy_version`・`assignment_source`・`surface`）を起動ごと実験ごとに1回送る。値で変わる物を見せた時に呼ぶ。`ParamText`と`paramColor`は自分で呼ぶ
 - **製品全体のholdout。** 組の`global_holdout`が`true`のとき、人のidで数えたレイヤー`global`の位置が`[0, 50)`の人は最初の案の値になり（sourceは`GLOBAL_HOLDOUT`）、露出を送らない
 - **群れ。** 規則と実験に`{ "segment": "power_free", "not": true }`を書け、`segments`で渡した群れのidと比べる
-- **署名した組。** `verify`を渡すと取った組を検証する。合わない組は保存せず`config_rejected`（`bad_signature`）を送る
+- **署名した組。** 取った組も保存した組も、`ConfigSetSource`の`signingKeys`で検証する。合わない組は使わず`config_rejected`（`bad_signature`）を送る
 - **起動中は変わらない。** 組は起動の最初に読む。後で取れた組は次の起動から使う
 - **Compose。** `config-compose`に`ParamText(param, default)`・`paramText(key, default)`・`paramColor(key, default)`がある。`LocalRemoteConfigValues`から読み、入っていなければアプリの既定の値を使い、表示した時に露出を送る
 - **本体はAndroidに頼らない。** `config-core`と`experiment-core`はKotlin/JVM

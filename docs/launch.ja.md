@@ -8,7 +8,7 @@
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.30.0")
 }
 ```
 
@@ -32,3 +32,5 @@ val startup = Startup(
 
 startup.run()
 ```
+
+`setup-appgrowstack`を使う時は、`analytics.startup(steps, scope)`が同じ`Startup`を作り、段階ごとに`startup_stage`を送る。

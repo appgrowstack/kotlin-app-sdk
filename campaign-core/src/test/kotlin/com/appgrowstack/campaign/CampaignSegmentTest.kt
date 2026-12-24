@@ -58,7 +58,6 @@ class CampaignSegmentTest {
     fun notTurnsItAround() = runTest {
         assertNull(shown(segment("power_free", not = true), setOf("power_free")))
         assertEquals("trial-2days-after-feature", shown(segment("power_free", not = true), emptySet()))
-        assertEquals("trial-2days-after-feature", shown(segment("power_free", not = false), setOf("power_free")))
     }
 
     @Test
@@ -77,6 +76,7 @@ class CampaignSegmentTest {
             JsonObject(mapOf("segment" to JsonPrimitive(3))),
             JsonObject(mapOf("segment" to JsonPrimitive("Power Free"))),
             JsonObject(mapOf("segment" to JsonPrimitive("power_free"), "not" to JsonPrimitive("yes"))),
+            segment("power_free", not = false),
             JsonObject(mapOf("segment" to JsonPrimitive("power_free"), "eq" to JsonPrimitive(true))),
         )) {
             val loaded = assertIs<CampaignSetLoader.Result.Loaded>(CampaignSetLoader.load(setWith(bad), registry))

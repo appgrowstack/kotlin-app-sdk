@@ -47,20 +47,22 @@ import kotlin.test.assertTrue
 class DebugAppGrowStackTest {
     private val now = Instant.ofEpochMilli(1_800_000_000_000)
     private val requests = mutableListOf<String>()
-    private var segments = """{"segments":[]}"""
+    private var segments = "[]"
+
+    private fun me() = """{"unread":[],"segments":{"ids":$segments,"computed_at":1},"price":{"tier":null,"experiment":null},"entitlement":{"active":false,"source":null,"product_id":null,"state":"none","expires_at":null,"will_renew":null,"grant":null},"offer_windows":[]}"""
 
     private val http = AppGrowStackHttp { request ->
         val path = URI(request.url).path
         requests += "${request.method} $path"
         when (path) {
-            "/v1/people/me/segments" -> AppGrowStackResponse(200, segments.toByteArray())
-            "/v1/entitlements/me" -> AppGrowStackResponse(200, """{"active":false,"source":null,"product_id":null,"state":"none","expires_at":null,"will_renew":null,"grant":null}""".toByteArray())
+            "/v1/people/me" -> AppGrowStackResponse(200, me().toByteArray())
             else -> AppGrowStackResponse(404, ByteArray(0))
         }
     }
 
     private fun stack(reason: AppEnvironment.Reason) = AppGrowStack(
         publicKey = "pk_test",
+        signingKeys = emptyList(),
         server = AppGrowStackServer.Staging,
         installId = "8c1f0000-0000-4000-8000-000000000000",
         app = AppGrowStackApp("1.2.0", "45", AppEnvironment(reason), "ja", "JP"),
@@ -78,10 +80,10 @@ class DebugAppGrowStackTest {
         val stack = stack(AppEnvironment.Reason.PLAY_TEST)
         val debug = stack.debugMenu(MemoryDebugStorage(), scope = backgroundScope, exit = {})
         assertTrue(debug.items.none { it.group == DebugGroup.OVERRIDE })
-        segments = """{"segments":["internal_tester","paid"]}"""
+        segments = """["internal_tester","paid"]"""
         assertTrue(debug.open(DebugOpening.TAP))
         assertTrue(debug.items.any { it.group == DebugGroup.OVERRIDE })
-        assertTrue("GET /v1/people/me/segments" in requests)
+        assertTrue("GET /v1/people/me" in requests)
     }
 
     @Test

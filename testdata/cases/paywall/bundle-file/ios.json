@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "project": "gamification-app",
+  "platform": "ios",
+  "sdk": "0.26.0",
+  "set": {
+    "schema_version": 1,
+    "project": "gamification-app",
+    "version": 12,
+    "published_at": 1796432400000,
+    "campaigns": [],
+    "screen_campaigns": [
+      {
+        "schema_version": 1,
+        "id": "onboarding-end-hard",
+        "type": "screen",
+        "status": "active",
+        "title": "オンボーディングの最後のペイウォール",
+        "purpose": "閉じられない画面で購入の割合が上がるか",
+        "priority": 10,
+        "platforms": [
+          "ios",
+          "android"
+        ],
+        "starts_at": null,
+        "ends_at": null,
+        "placements": [
+          "onboarding_end"
+        ],
+        "limits": {
+          "max_shown": 20,
+          "min_hours_between": 0,
+          "after_dismiss_days": 0,
+          "after_action_days": null
+        },
+        "layer": "onboarding-end-hard",
+        "holdout": null,
+        "screen": "paywall_end",
+        "paywall": {
+          "gate": "purchase",
+          "close_button": "if_follow_up",
+          "offering": "default"
+        },
+        "review": {
+          "review_by": "2027-01-16",
+          "comparison": "before_after",
+          "stop_if": {
+            "shown_gte": 200,
+            "taps_lte": 0
+          },
+          "before_after": {
+            "days": 14,
+            "event": "paywall_purchase_result",
+            "where": null
+          }
+        },
+        "audience": null,
+        "app_version": {}
+      }
+    ],
+    "screens": {
+      "paywall_end": {
+        "kind": "paywall",
+        "min_host": {
+          "ios": "0.1.0",
+          "android": "0.1.0"
+        },
+        "fallback": "skip",
+        "facts": [],
+        "sha256": "25e5aa0348f25f57ac713ef9be7223f3a65144269061225acba0ce9e38ef857f",
+        "bytes": 153,
+        "script_sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      }
+    },
+    "placements": {
+      "onboarding_end": {
+        "fallback_gate": "purchase"
+      }
+    },
+    "policy": {},
+    "targets": {},
+    "releases": {},
+    "key_id": "test-only",
+    "signature": "teotJIanu+eFxjdT1X3v/ab3jcvEQQiRHW0npwfkZUR3Tio1zxspipSXhEzD9JAlQZ/wxT32RdaSrJVr8KGdCg=="
+  },
+  "bundles": {
+    "25e5aa0348f25f57ac713ef9be7223f3a65144269061225acba0ce9e38ef857f": "<!doctype html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\"></head><body><h1 class=\"title\">ごほうび「習慣」😀</h1><p>\\ &  </p></body></html>\n"
+  }
+}

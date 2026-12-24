@@ -18,7 +18,7 @@ class NoticesAppGrowStackTest {
     private val app = AppGrowStackApp(version = "3.4.0", build = "140", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja")
 
     private fun stack(answer: (AppGrowStackRequest) -> AppGrowStackResponse) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = { answer(it) }, storage = MemoryAppGrowStackStorage())
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), installId = "A1B2C3D4-0000-4000-8000-00000000000F", app = app, http = { answer(it) }, storage = MemoryAppGrowStackStorage())
 
     @Test
     fun feedAsksWithTheDeviceValues() = runTest {

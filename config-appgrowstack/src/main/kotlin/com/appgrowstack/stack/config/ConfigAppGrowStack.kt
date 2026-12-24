@@ -1,6 +1,8 @@
 package com.appgrowstack.stack.config
 
+import com.appgrowstack.config.ConfigEvent
 import com.appgrowstack.config.ConfigFetchResult
+import com.appgrowstack.config.ConfigStorage
 import com.appgrowstack.config.ConfigPreview
 import com.appgrowstack.config.ConfigSdk
 import com.appgrowstack.config.ConfigSetFetchFailure
@@ -8,6 +10,7 @@ import com.appgrowstack.config.ConfigSetSource
 import com.appgrowstack.config.RemoteConfigValues
 import com.appgrowstack.experiment.Assignment
 import com.appgrowstack.experiment.AssignmentSource
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.onPreview
@@ -21,6 +24,8 @@ public class AppGrowStackConfigSetSource(
     private val stack: AppGrowStack,
     private val fallback: ConfigSetSource? = null,
 ) : ConfigSetSource {
+    override val signingKeys: List<SigningKey> get() = stack.signingKeys
+
     override suspend fun fetch(etag: String?): ConfigFetchResult = try {
         fromServer(etag)
     } catch (e: CancellationException) {
@@ -45,6 +50,24 @@ public class AppGrowStackConfigSetSource(
 
 public fun AppGrowStack.configSource(fallback: ConfigSetSource? = null): AppGrowStackConfigSetSource =
     AppGrowStackConfigSetSource(this, fallback)
+
+public suspend fun AppGrowStack.startConfig(
+    storage: ConfigStorage,
+    record: (ConfigEvent) -> Unit,
+    bundled: (() -> String)? = null,
+    source: ConfigSetSource = configSource(),
+    facts: () -> Map<String, JsonPrimitive> = { emptyMap() },
+): RemoteConfigValues = RemoteConfigValues(
+    source = source,
+    storage = storage,
+    bundled = bundled,
+    assignment = { configAssignment() },
+    facts = { configFacts() + facts() },
+    isInternalDevice = isInternalDevice,
+    clock = clock,
+    record = record,
+    segments = { segments.ids() },
+).also { it.start() }
 
 public fun AppGrowStack.configFacts(): Map<String, JsonPrimitive> = buildMap {
     put("platform", JsonPrimitive(app.platform))

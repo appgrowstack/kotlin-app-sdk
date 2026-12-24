@@ -69,7 +69,7 @@ class CampaignPlacementTest {
         assertEquals("full", read.set.screens.getValue("paywall_current_v1").presentation)
         assertEquals("end", read.set.screens.getValue("paywall_dark_gold_v1").close)
         assertEquals(null, read.set.screens.getValue("paywall_current_v1").close)
-        assertEquals(mapOf("onboarding_end" to CampaignSetPlacement("purchase"), "locked_feature" to CampaignSetPlacement("none")), read.set.placements)
+        assertEquals(mapOf("onboarding_end" to CampaignSetPlacement(PaywallGate.PURCHASE), "locked_feature" to CampaignSetPlacement(PaywallGate.NONE)), read.set.placements)
         assertEquals(CampaignLegal("https://example.com/terms", "https://example.com/privacy"), read.set.legal)
         assertEquals(listOf(CampaignTimedOffer("annual_first_year", "default", 15, storeOfferAndroid = "first-year")), read.set.offers)
         assertEquals(setOf("offerings", "entitlement"), read.set.catalog?.keys)
@@ -91,16 +91,16 @@ class CampaignPlacementTest {
         val read = loaded(set(hardFlow))
         assertEquals(emptyList(), read.rejections)
         val spec = read.set.campaigns.single().screen!!
-        assertEquals(CampaignPaywall("purchase", "if_follow_up", "default"), spec.paywall)
+        assertEquals(CampaignPaywall(PaywallGate.PURCHASE, PaywallCloseButton.IF_FOLLOW_UP, "default"), spec.paywall)
         assertEquals("envelope", spec.flow!!.start)
         assertEquals(CampaignScreenRef.Id("paywall_current_v1"), spec.screen)
         assertEquals(mapOf("open" to "offer", "close" to "end"), spec.flow!!.steps.getValue("envelope").next)
         val engine = engine(set(hardFlow)).also { it.refresh() }
-        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("onboarding_end"))
+        val show = assertIs<CampaignScreenDecision.Show>(engine.decideScreen("onboarding_end")).choice
         assertEquals("paywall_current_v1", show.screen.id)
-        assertEquals("purchase", show.paywall?.gate)
-        assertEquals(setOf("envelope", "offer"), show.flowScreens.keys)
-        assertEquals(b, show.flowScreens.getValue("offer").sha256)
+        assertEquals(PaywallGate.PURCHASE, show.paywall?.gate)
+        val steps = show.flow!!.steps.mapValues { CampaignRules.screen(it.value.screen, engine.set!!, CampaignParams.None)?.screen?.sha256 }
+        assertEquals(mapOf<String, String?>("envelope" to a, "offer" to b), steps)
     }
 
     @Test
@@ -130,7 +130,7 @@ class CampaignPlacementTest {
         val recorder = CampaignEventRecorder()
         val engine = engine(set(lockedFeature), recorder = recorder)
         engine.refresh()
-        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature"))
+        val show = assertIs<CampaignScreenDecision.Show>(engine.decideScreen("locked_feature")).choice
         assertEquals(b, show.screen.sha256)
         assertEquals("paywall_current_v1", show.screen.fallback)
         assertEquals(emptyList(), show.params)
@@ -146,27 +146,27 @@ class CampaignPlacementTest {
         val engine = engine(set(lockedFeature), recorder = recorder)
         engine.refresh()
         val before = recorder.events.map { it.name }
-        val peeked = assertIs<CampaignPlacementDecision.Show>(engine.peek("locked_feature"))
-        assertEquals(peeked, engine.peek("locked_feature"))
+        val peeked = assertIs<CampaignScreenDecision.Show>(engine.peekScreen("locked_feature"))
+        assertEquals(peeked, engine.peekScreen("locked_feature"))
         assertEquals(before, recorder.events.map { it.name })
-        assertEquals(peeked, engine.place("locked_feature"))
+        assertEquals(peeked, engine.decideScreen("locked_feature"))
         assertEquals(1, recorder.events.count { it.name == "campaign_eligible" })
     }
 
     @Test
     fun aPeekAtAHoldoutCountsNothing() = runTest {
         val all = lockedFeature.replace("\"holdout\":null", "\"holdout\":[0,500]")
-        val heldOut = CampaignPlacementDecision.Skip(CampaignPlacementDecision.HELD_OUT, "paywall-locked-feature")
+        val heldOut = CampaignScreenDecision.Holdout("paywall-locked-feature")
         val person = (0 until 40).map { "user-$it" }.first { person ->
-            engine(set(all), person = person).let { it.refresh(); it.peek("locked_feature") == heldOut }
+            engine(set(all), person = person).let { it.refresh(); it.peekScreen("locked_feature") == heldOut }
         }
         val recorder = CampaignEventRecorder()
         val engine = engine(set(all), person = person, recorder = recorder)
         engine.refresh()
         val before = recorder.events.map { it.name }
-        assertEquals(heldOut, engine.peek("locked_feature"))
+        assertEquals(heldOut, engine.peekScreen("locked_feature"))
         assertEquals(before, recorder.events.map { it.name })
-        assertEquals(heldOut, engine.place("locked_feature"))
+        assertEquals(heldOut, engine.decideScreen("locked_feature"))
         assertEquals(1, recorder.events.count { it.name == "campaign_eligible" })
     }
 
@@ -175,11 +175,11 @@ class CampaignPlacementTest {
         val params = FakeCampaignParams(mapOf("paywall.screen" to CampaignValue.of("paywall_current_v1")))
         val engine = engine(set(fromParam), params = params)
         engine.refresh()
-        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature"))
+        val show = assertIs<CampaignScreenDecision.Show>(engine.decideScreen("locked_feature")).choice
         assertEquals(a, show.screen.sha256)
         assertEquals(listOf("paywall.screen"), show.params)
         assertTrue(params.exposed.isEmpty())
-        engine.screenShown(show.campaign, "locked_feature", popup = true, exposed = show.params)
+        engine.screenShown(show)
         assertEquals(listOf("paywall.screen"), params.exposed)
     }
 
@@ -188,10 +188,10 @@ class CampaignPlacementTest {
         val afterDecline = lockedFeature.replace("\"placements\":[\"locked_feature\"]", "\"placements\":[\"after_decline\"]")
         val engine = engine(set(afterDecline))
         engine.refresh()
-        engine.screenShown("paywall-own", "locked_feature", popup = true)
-        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("after_decline"))
-        engine.screenShown(show.campaign, "after_decline", popup = true)
-        assertEquals(CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN), engine.place("after_decline"))
+        engine.screenShown(CampaignScreenChoice("paywall-own", engine.set!!.screens.getValue("paywall_current_v1"), 9, "locked_feature"))
+        val show = assertIs<CampaignScreenDecision.Show>(engine.decideScreen("after_decline")).choice
+        engine.screenShown(show)
+        assertEquals(CampaignScreenDecision.None, engine.decideScreen("after_decline"))
     }
 
     @Test
@@ -200,7 +200,7 @@ class CampaignPlacementTest {
             val recorder = CampaignEventRecorder()
             val engine = engine(set(fromParam), params = params, recorder = recorder)
             engine.refresh()
-            assertEquals(CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN), engine.place("locked_feature"))
+            assertEquals(CampaignScreenDecision.None, engine.decideScreen("locked_feature"))
             assertTrue(recorder.events.none { it.name == "campaign_eligible" })
         }
     }
@@ -211,13 +211,13 @@ class CampaignPlacementTest {
         val all = lockedFeature.replace("\"holdout\":null", "\"holdout\":[0,500]")
         val engine = engine(set(all), segments = setOf("paid"), recorder = recorder)
         engine.refresh()
-        assertIs<CampaignPlacementDecision.Skip>(engine.place("locked_feature"))
+        assertEquals(CampaignScreenDecision.None, engine.decideScreen("locked_feature"))
         engine.preview = CampaignPreview.parse("paywall-locked-feature")
         val before = recorder.events.count { it.name == "campaign_eligible" }
-        val show = assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature"))
+        val show = assertIs<CampaignScreenDecision.Show>(engine.decideScreen("locked_feature")).choice
         assertEquals(b, show.screen.sha256)
         assertEquals(before, recorder.events.count { it.name == "campaign_eligible" })
-        assertIs<CampaignPlacementDecision.Skip>(engine.place("trial_end"))
+        assertEquals(CampaignScreenDecision.None, engine.decideScreen("trial_end"))
     }
 
     @Test
@@ -225,9 +225,9 @@ class CampaignPlacementTest {
         val engine = engine(set(lockedFeature))
         engine.refresh()
         engine.preview = CampaignPreview.parse("paywall-locked-feature=paywall_current_v1")
-        assertEquals(a, assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature")).screen.sha256)
+        assertEquals(a, assertIs<CampaignScreenDecision.Show>(engine.decideScreen("locked_feature")).choice.screen.sha256)
         engine.preview = CampaignPreview.parse("paywall-locked-feature=missing_v1")
-        assertEquals(b, assertIs<CampaignPlacementDecision.Show>(engine.place("locked_feature")).screen.sha256)
+        assertEquals(b, assertIs<CampaignScreenDecision.Show>(engine.decideScreen("locked_feature")).choice.screen.sha256)
     }
 
     @Test
@@ -244,10 +244,10 @@ class CampaignPlacementTest {
     fun aSegmentOrAnotherPlacementSkips() = runTest {
         val paid = engine(set(lockedFeature), segments = setOf("paid"))
         paid.refresh()
-        assertEquals(CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN), paid.place("locked_feature"))
+        assertEquals(CampaignScreenDecision.None, paid.decideScreen("locked_feature"))
         val other = engine(set(lockedFeature))
         other.refresh()
-        assertEquals(CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN), other.place("trial_end"))
+        assertEquals(CampaignScreenDecision.None, other.decideScreen("trial_end"))
     }
 
     @Test
@@ -256,10 +256,10 @@ class CampaignPlacementTest {
         val decisions = (0 until 40).map { i ->
             val e = engine(set(all), person = "user-$i")
             e.refresh()
-            e.place("locked_feature")
+            e.decideScreen("locked_feature")
         }
-        assertTrue(decisions.any { it == CampaignPlacementDecision.Skip(CampaignPlacementDecision.HELD_OUT, "paywall-locked-feature") })
-        assertTrue(decisions.any { it is CampaignPlacementDecision.Show })
+        assertTrue(decisions.any { it == CampaignScreenDecision.Holdout("paywall-locked-feature") })
+        assertTrue(decisions.any { it is CampaignScreenDecision.Show })
     }
 
     @Test
@@ -275,20 +275,5 @@ class CampaignPlacementTest {
     fun aScreenCampaignInCampaignsIsRejected() {
         val text = set("").replace("\"campaigns\":[]", "\"campaigns\":[$lockedFeature]")
         assertEquals(listOf(CampaignRejectReason.INVALID), loaded(text).rejections.map { it.reason })
-    }
-
-    @Test
-    fun aSetThatFailsTheSignatureIsNotUsed() = runTest {
-        val recorder = CampaignEventRecorder()
-        val e = CampaignEngine(
-            context = CampaignContext(appVersion = "3.3.0", build = "330", channel = "play", lang = "ja", region = "JP"),
-            person = { "user-6" }, placements = emptyList(), storage = InMemoryCampaignStorage(), record = recorder.record,
-            fetcher = FakeCampaignSetFetcher().apply { enqueueSet(set(lockedFeature)) }, clock = FakeCampaignClock(0), verify = { false },
-        )
-        e.refresh()
-        assertEquals(null, e.set)
-        val rejected = recorder.events.single { it.name == "campaign_rejected" }
-        assertEquals(CampaignValue.of("bad_signature"), rejected.params["reason"])
-        assertEquals(CampaignValue.of(9), rejected.params["set_version"])
     }
 }

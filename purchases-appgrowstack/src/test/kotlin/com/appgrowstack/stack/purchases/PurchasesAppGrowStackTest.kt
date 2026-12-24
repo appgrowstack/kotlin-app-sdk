@@ -19,6 +19,7 @@ import com.appgrowstack.stack.AppGrowStackRequest
 import com.appgrowstack.stack.AppGrowStackResponse
 import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -29,6 +30,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -41,11 +43,16 @@ class PurchasesAppGrowStackTest {
         mapOf(OfferingID.DEFAULT to listOf(PurchaseCatalogPackage("\$rc_annual", PurchasePlan.ANNUAL, android = PurchaseAndroidProduct("premium", "annual")))),
     )
 
+    private val none = """{"active":false,"source":null,"product_id":null,"state":"none","expires_at":null,"will_renew":null,"grant":null}"""
+
+    private fun me(entitlement: String, group: String = "power_free") =
+        """{"unread":[],"segments":{"ids":["$group"],"computed_at":1},"price":{"tier":null,"experiment":null},"entitlement":$entitlement,"offer_windows":[]}"""
+
     private fun answering(vararg answers: Pair<Int, String>): Pair<MutableList<AppGrowStackRequest>, AppGrowStack> {
         val sent = mutableListOf<AppGrowStackRequest>()
         val queue = ArrayDeque(answers.toList())
         return sent to AppGrowStack(
-            "pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Staging, "A1B2C3D4-0000-4000-8000-00000000000F",
+            "pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Staging, "A1B2C3D4-0000-4000-8000-00000000000F",
             app = app, clock = clock, storage = MemoryAppGrowStackStorage(),
             http = { request ->
                 sent += request
@@ -57,12 +64,12 @@ class PurchasesAppGrowStackTest {
 
     @Test
     fun readsTheEntitlementOfThisInstall() = runTest {
-        val (sent, stack) = answering(200 to premium)
+        val (sent, stack) = answering(200 to me(premium))
         val answer = AppGrowStackEntitlementServer(stack).read()!!
         assertEquals(EntitlementSource.GRANT, answer.source)
         assertEquals("tester", answer.grant!!.reason)
         assertEquals("GET", sent.single().method)
-        assertTrue(sent.single().url.endsWith("/v1/entitlements/me"))
+        assertTrue(sent.single().url.endsWith("/v1/people/me"))
         assertEquals("a1b2c3d4-0000-4000-8000-00000000000f", sent.single().headers["AppGrowStack-Install"])
     }
 
@@ -94,7 +101,7 @@ class PurchasesAppGrowStackTest {
 
     @Test
     fun stackBuildsThePurchasingWithItsInstallAndClock() = runTest {
-        val (_, stack) = answering(200 to premium)
+        val (_, stack) = answering(200 to me(premium))
         val fake = FakePurchasing()
         var context: com.appgrowstack.purchases.PurchasingContext? = null
         val purchases = stack.purchases(Purchasing { context = it; fake }, MemoryEntitlementStore(), { catalog })
@@ -105,5 +112,55 @@ class PurchasesAppGrowStackTest {
         assertTrue(answer.isPremium)
         assertEquals(clock.instant(), answer.checkedAt)
         assertEquals(fake, stack.purchases(Purchasing.fake(fake), MemoryEntitlementStore(), { catalog }).purchasing)
+    }
+
+    @Test
+    fun aReadMadeByAnotherCallerReachesTheResolverWithoutASecondRequest() = runTest {
+        val (sent, stack) = answering(200 to me(premium))
+        val resolver = stack.purchases(Purchasing.fake(FakePurchasing()), MemoryEntitlementStore(), { catalog }).entitlements
+        stack.me.refresh()
+        assertEquals(EntitlementSource.GRANT, resolver.refresh().source)
+        assertEquals(clock.instant(), resolver.cachedAt)
+        assertEquals(1, sent.size)
+    }
+
+    @Test
+    fun aStartedResolverPublishesAReadMadeByAnotherCaller() = runTest {
+        val (_, stack) = answering(200 to me(none), 200 to me(premium))
+        val resolver = stack.purchases(Purchasing.fake(FakePurchasing()), MemoryEntitlementStore(), { catalog }).entitlements
+        resolver.start(backgroundScope)
+        resolver.updates.first { it.checkedAt != null }
+        stack.me.refresh(force = true)
+        assertEquals(EntitlementSource.GRANT, resolver.updates.first { it.isPremium }.source)
+    }
+
+    @Test
+    fun anUnreadEntitlementKeepsThePreviousOne() = runTest {
+        val (_, stack) = answering(200 to me(premium), 200 to me("null", group = "paid"))
+        val resolver = stack.purchases(Purchasing.fake(FakePurchasing()), MemoryEntitlementStore(), { catalog }).entitlements
+        resolver.refresh()
+        assertEquals(EntitlementSource.GRANT, resolver.refresh(force = true).source)
+        assertEquals(setOf("paid"), stack.segments.ids())
+    }
+
+    @Test
+    fun thePurchaseAnswerIsTheEntitlementAtOnce() = runTest {
+        val (sent, stack) = answering(200 to me(none), 200 to premium)
+        val resolver = stack.purchases(Purchasing.fake(FakePurchasing()), MemoryEntitlementStore(), { catalog }).entitlements
+        assertFalse(resolver.refresh().isPremium)
+        assertTrue(resolver.record(listOf(FakePurchasing.transaction("premium", originalId = "token1"))).isPremium)
+        assertTrue(AppGrowStackEntitlementServer(stack).latest!!.entitlement.active)
+        assertTrue(resolver.refresh().isPremium)
+        assertEquals(listOf("GET", "POST"), sent.map { it.method })
+    }
+
+    @Test
+    fun aForgottenEntitlementIsNotRestoredFromTheSavedAnswer() = runTest {
+        val (_, stack) = answering(200 to me(premium))
+        val resolver = stack.purchases(Purchasing.fake(FakePurchasing()), MemoryEntitlementStore(), { catalog }).entitlements
+        resolver.refresh()
+        resolver.forget()
+        assertFalse(resolver.refresh().isPremium)
+        assertEquals(setOf("power_free"), stack.segments.ids())
     }
 }

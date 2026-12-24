@@ -1,5 +1,9 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.rules.AppVersion
+import com.appgrowstack.rules.RuleCondition
+import com.appgrowstack.rules.RuleOperator
+import kotlinx.serialization.json.JsonPrimitive
 import com.appgrowstack.experiment.Experiment
 import com.appgrowstack.experiment.ExperimentSide
 import kotlinx.serialization.json.JsonElement
@@ -163,14 +167,7 @@ public object CampaignRules {
         }
     }
 
-    public data class PlacementResult(
-        val decision: CampaignPlacementDecision,
-        val outcomes: Map<String, CampaignOutcome>,
-        val records: List<CampaignEvent>,
-        val eligible: List<CampaignDecision.Eligible>,
-    )
-
-    public suspend fun decidePlacement(input: CampaignDecisionInput, placement: String, facts: suspend (String) -> CampaignValue?): PlacementResult {
+    public suspend fun decideScreen(input: CampaignDecisionInput, placement: String, facts: suspend (String) -> CampaignValue?): CampaignScreenRuling {
         val set = input.set
         val version = set.version
         val outcomes = linkedMapOf<String, CampaignOutcome>()
@@ -178,21 +175,21 @@ public object CampaignRules {
         val eligible = mutableListOf<CampaignDecision.Eligible>()
         previewed(input, placement)?.let { (campaign, choice) ->
             outcomes[campaign.id] = CampaignOutcome.Show
-            return PlacementResult(show(campaign, choice, version, 1.0, input), outcomes, records, eligible)
+            return CampaignScreenRuling(CampaignScreenDecision.Show(choice(campaign, choice, placement, input.set, input.params)), outcomes, records, eligible)
         }
+        if (input.now - input.fetchedAt > set.policy.cacheHours * 3_600_000) return CampaignScreenRuling(CampaignScreenDecision.None, outcomes, records, eligible)
         val reader = FactReader(input, facts)
         val inGlobalHoldout = inGlobalHoldout(input)
-        val candidates = mutableListOf<Pair<Campaign, ScreenChoice>>()
+        val counts = CampaignCountReader(input.history.counts, input.event, input.now, input.context.timeZone)
+        val candidates = mutableListOf<Pair<Campaign, ChosenScreen>>()
         var heldOut: String? = null
-        var globalHeld = false
         for (campaign in set.campaigns) {
             val spec = campaign.screen ?: continue
             if (placement !in spec.placements) continue
             inactive(campaign, input)?.let { outcomes[campaign.id] = it; continue }
-            screenLimit(campaign, input)?.let { outcomes[campaign.id] = it; continue }
-            if (placement in SDK_PLACEMENTS) sdkLimit(input)?.let { outcomes[campaign.id] = it; continue }
+            limit(campaign, input)?.takeIf { placement in SDK_PLACEMENTS || it.what !in PRODUCT_LIMITS }?.let { outcomes[campaign.id] = it; continue }
             campaign.audience?.let { audience ->
-                val evaluator = Evaluator(emptyMap(), reader)
+                val evaluator = Evaluator(emptyMap(), reader, counts)
                 var result = evaluator.evaluate(audience, Phase.DEVICE)
                 if (result == Match.DEFERRED) result = evaluator.evaluate(audience, Phase.FULL)
                 if (evaluator.mismatch) records.add(CampaignEvent.rejected(campaign.id, version, CampaignRejectReason.TYPE_MISMATCH))
@@ -202,13 +199,13 @@ public object CampaignRules {
                 }
             }
             spec.signalWhere?.let { signalWhere ->
-                if (Evaluator(input.event.props, null).evaluateNow(signalWhere) != Match.YES) {
+                if (!matchesProps(signalWhere, input.event.props)) {
                     outcomes[campaign.id] = CampaignOutcome.Audience
                     continue
                 }
             }
-            if (inGlobalHoldout) { outcomes[campaign.id] = CampaignOutcome.GlobalHoldout; globalHeld = true; continue }
-            val choice = screenOf(spec.screen, set, input.params)
+            if (inGlobalHoldout) { outcomes[campaign.id] = CampaignOutcome.GlobalHoldout; continue }
+            val choice = screen(spec.screen, set, input.params)
             if (choice == null) {
                 outcomes[campaign.id] = CampaignOutcome.Skipped(CampaignSkipReason.UNKNOWN_SCREEN)
                 continue
@@ -226,12 +223,8 @@ public object CampaignRules {
         val sorted = candidates.sortedWith { a, b -> compareRank(a.first, b.first) }
         val winner = sorted.firstOrNull()
         if (winner == null) {
-            val skip = when {
-                heldOut != null -> CampaignPlacementDecision.Skip(CampaignPlacementDecision.HELD_OUT, heldOut)
-                globalHeld -> CampaignPlacementDecision.Skip(CampaignPlacementDecision.GLOBAL_HOLDOUT)
-                else -> CampaignPlacementDecision.Skip(CampaignPlacementDecision.NO_CAMPAIGN)
-            }
-            return PlacementResult(skip, outcomes, records, eligible)
+            val none = heldOut?.let(CampaignScreenDecision::Holdout) ?: CampaignScreenDecision.None
+            return CampaignScreenRuling(none, outcomes, records, eligible)
         }
         for ((loser, _) in sorted.drop(1)) {
             outcomes[loser.id] = CampaignOutcome.Skipped(CampaignSkipReason.LOWER_PRIORITY)
@@ -239,46 +232,51 @@ public object CampaignRules {
         }
         val (campaign, choice) = winner
         outcomes[campaign.id] = CampaignOutcome.Show
-        return PlacementResult(show(campaign, choice, version, propensity(campaign, CampaignSide.TREATMENT, input), input), outcomes, records, eligible)
+        return CampaignScreenRuling(CampaignScreenDecision.Show(choice(campaign, choice, placement, input.set, input.params)), outcomes, records, eligible)
     }
 
-    private class ScreenChoice(val screen: CampaignScreenBundle, val params: List<String>)
+    public data class ChosenScreen(val screen: CampaignScreen, val params: List<String>)
 
-    private fun show(campaign: Campaign, choice: ScreenChoice, version: Int, propensity: Double, input: CampaignDecisionInput): CampaignPlacementDecision.Show {
+    private fun choice(campaign: Campaign, chosen: ChosenScreen, placement: String, set: CampaignSet, params: CampaignParams, trigger: String = placement): CampaignScreenChoice {
         val spec = campaign.screen
-        val flow = spec?.flow
-        val steps = flow?.steps.orEmpty().mapNotNull { (id, step) -> screenOf(step.screen, input.set, input.params)?.let { id to it } }
-        val params = (choice.params + steps.flatMap { it.second.params }).distinct()
-        return CampaignPlacementDecision.Show(
-            campaign.id, choice.screen, version, propensity, input.set.screens, params,
-            paywall = spec?.paywall, flow = flow, flowScreens = steps.associate { (id, step) -> id to step.screen },
+        return CampaignScreenChoice(
+            campaign.id, chosen.screen, set.version, placement, chosen.params, trigger, spec?.paywall, spec?.flow,
         )
     }
 
-    public fun screenShow(campaign: Campaign, screen: CampaignScreenBundle, input: CampaignDecisionInput, params: List<String>): CampaignPlacementDecision.Show =
-        show(campaign, ScreenChoice(screen, params), input.set.version, propensity(campaign, CampaignSide.TREATMENT, input), input)
+    internal fun screenChoice(campaign: Campaign, placement: String, set: CampaignSet, params: CampaignParams): CampaignScreenChoice? =
+        campaign.screen?.let { screen(it.screen, set, params) }?.let { choice(campaign, it, placement, set, params) }
 
-    private fun previewed(input: CampaignDecisionInput, placement: String): Pair<Campaign, ScreenChoice>? {
+    internal fun firstScreenChoice(set: CampaignSet, placement: String, params: CampaignParams, matches: (Campaign) -> Boolean): CampaignScreenChoice? =
+        set.campaigns
+            .filter { it.screen?.placements?.contains(placement) == true && matches(it) }
+            .sortedWith(::compareRank)
+            .firstNotNullOfOrNull { screenChoice(it, placement, set, params) }
+
+    internal fun eventChoice(selection: CampaignSelection, screen: CampaignScreen, set: CampaignSet, params: CampaignParams): CampaignScreenChoice =
+        choice(selection.campaign, ChosenScreen(screen, selection.params), CampaignSetLoader.ON_EVENT, set, params, selection.trigger.id)
+
+    private fun previewed(input: CampaignDecisionInput, placement: String): Pair<Campaign, ChosenScreen>? {
         val set = input.set
         for (entry in input.preview.entries) {
             val campaign = set.campaigns.firstOrNull { it.id == entry.campaign } ?: continue
             val spec = campaign.screen ?: continue
             if (placement !in spec.placements) continue
             val choice = if (entry.screen != null) {
-                set.screens[entry.screen]?.let { ScreenChoice(it, emptyList()) }
+                set.screens[entry.screen]?.let { ChosenScreen(it, emptyList()) }
             } else {
-                screenOf(spec.screen, set, input.params)
+                screen(spec.screen, set, input.params)
             }
             if (choice != null) return campaign to choice
         }
         return null
     }
 
-    private fun screenOf(ref: CampaignScreenRef, set: CampaignSet, params: CampaignParams): ScreenChoice? = when (ref) {
-        is CampaignScreenRef.Id -> set.screens[ref.id]?.let { ScreenChoice(it, emptyList()) }
+    public fun screen(ref: CampaignScreenRef, set: CampaignSet, params: CampaignParams): ChosenScreen? = when (ref) {
+        is CampaignScreenRef.Id -> set.screens[ref.id]?.let { ChosenScreen(it, emptyList()) }
         is CampaignScreenRef.Param -> (params.read(ref.key, CampaignParamType.STRING) as? CampaignValue.StringValue)
             ?.let { set.screens[it.value] }
-            ?.let { ScreenChoice(it, listOf(ref.key)) }
+            ?.let { ChosenScreen(it, listOf(ref.key)) }
     }
 
     private fun inGlobalHoldout(input: CampaignDecisionInput): Boolean =
@@ -296,23 +294,6 @@ public object CampaignRules {
         },
     )
 
-    private fun screenLimit(campaign: Campaign, input: CampaignDecisionInput): CampaignOutcome? {
-        val record = input.history.record(campaign.id)
-        val limits = campaign.limits
-        val now = input.now
-        if (record.shownCount >= limits.maxShown) return CampaignOutcome.Limited("max_shown")
-        limits.maxPerAppVersion?.let { max ->
-            if ((record.shownByAppVersion[input.context.appVersion] ?: 0) >= max) return CampaignOutcome.Limited("max_per_app_version")
-        }
-        record.lastShownAt?.let { if (limits.minHoursBetween > 0 && now - it < limits.minHoursBetween * 3_600_000) return CampaignOutcome.Limited("min_hours_between") }
-        record.dismissedAt?.let { if (limits.afterDismissDays > 0 && now - it < limits.afterDismissDays * 86_400_000) return CampaignOutcome.Limited("after_dismiss") }
-        record.actionCompletedAt?.let { completed ->
-            val days = limits.afterActionDays ?: return CampaignOutcome.Limited("after_action")
-            if (now - completed < days * 86_400_000) return CampaignOutcome.Limited("after_action")
-        }
-        return null
-    }
-
     public fun busy(selection: CampaignSelection, setVersion: Int): CampaignRecheck.NotShown = skipped(selection, setVersion, CampaignSkipReason.BUSY)
 
     public fun movedOn(selection: CampaignSelection, setVersion: Int): CampaignRecheck.NotShown = skipped(selection, setVersion, CampaignSkipReason.MOVED_ON)
@@ -321,6 +302,8 @@ public object CampaignRules {
         CampaignOutcome.Skipped(reason),
         listOf(CampaignEvent.skipped(selection.campaign.id, setVersion, selection.trigger.id, reason)),
     )
+
+    private val PRODUCT_LIMITS = setOf("max_per_session", "max_per_day", "min_minutes_between")
 
     public val SDK_PLACEMENTS: Set<String> = setOf("after_decline", "after_abandon", "after_fail", "after_survey", CampaignSetLoader.ON_EVENT)
 
@@ -342,7 +325,7 @@ public object CampaignRules {
 
     private class TriggerMatch(val trigger: CampaignTrigger?, val mismatch: Boolean, val unready: CampaignTrigger?)
 
-    private fun matchTrigger(campaign: Campaign, input: CampaignDecisionInput, counts: CampaignCountReader): TriggerMatch {
+    private suspend fun matchTrigger(campaign: Campaign, input: CampaignDecisionInput, counts: CampaignCountReader): TriggerMatch {
         val event = input.event
         var mismatch = false
         var unready: CampaignTrigger? = null
@@ -351,7 +334,7 @@ public object CampaignRules {
             val condition = trigger.condition
             if (condition != null) {
                 val evaluator = Evaluator(event.props, null)
-                val match = evaluator.evaluateNow(condition)
+                val match = evaluator.evaluate(condition, Phase.DEVICE)
                 mismatch = mismatch || evaluator.mismatch
                 if (match != Match.YES) continue
             }
@@ -369,20 +352,20 @@ public object CampaignRules {
         return TriggerMatch(null, mismatch, unready)
     }
 
-    internal fun matchesProps(condition: CampaignCondition, props: Map<String, CampaignValue>): Boolean =
-        Evaluator(props, null).evaluateNow(condition) == Match.YES
+    internal fun matchesProps(condition: RuleCondition, props: Map<String, CampaignValue>): Boolean =
+        condition.holds(props = { props[it]?.toJson() })
 
     private const val APP_UPDATED = "app_updated"
 
     private fun updatedAcross(campaign: Campaign, input: CampaignDecisionInput): Boolean {
         val range = campaign.appVersion[input.context.platform] ?: return false
         val text = (input.event.props["from_version"] as? CampaignValue.StringValue)?.value ?: return false
-        val from = CampaignVersion.parse(text) ?: return false
+        val from = AppVersion.parse(text) ?: return false
         return from < range.min
     }
 
     public fun versionAgeDays(set: CampaignSet, platform: String, appVersion: String, now: Long): Int? {
-        val version = CampaignVersion.parse(appVersion) ?: return null
+        val version = AppVersion.parse(appVersion) ?: return null
         val release = set.releases[platform]?.firstOrNull { it.version == version } ?: return null
         if (release.halted) return null
         return maxOf(0L, Math.floorDiv(now - release.releasedAt, 86_400_000L)).toInt()
@@ -394,7 +377,7 @@ public object CampaignRules {
         if (context.platform !in campaign.platforms) return CampaignOutcome.Inactive("platform")
         if (campaign.screen?.anyAppVersion != true) {
             val range = campaign.appVersion[context.platform]
-            val version = CampaignVersion.parse(context.appVersion)
+            val version = AppVersion.parse(context.appVersion)
             if (range == null || version == null || version !in range) return CampaignOutcome.Inactive("app_version")
         }
         if (context.channel !in campaign.channels) return CampaignOutcome.Inactive("channel")
@@ -403,7 +386,7 @@ public object CampaignRules {
         return null
     }
 
-    private fun limit(campaign: Campaign, input: CampaignDecisionInput): CampaignOutcome? {
+    private fun limit(campaign: Campaign, input: CampaignDecisionInput): CampaignOutcome.Limited? {
         val record = input.history.record(campaign.id)
         val limits = campaign.limits
         val now = input.now
@@ -423,21 +406,8 @@ public object CampaignRules {
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val shownToday = input.history.shownAt.count { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() == today }
         if (shownToday >= input.set.policy.maxPerDay) return CampaignOutcome.Limited("max_per_day")
-        return minMinutes(input)
-    }
-
-    private fun minMinutes(input: CampaignDecisionInput): CampaignOutcome? {
         val last = input.history.lastPopupAt ?: return null
-        return if (input.now - last < input.set.policy.minMinutesBetween * 60_000L) CampaignOutcome.Limited("min_minutes_between") else null
-    }
-
-    private fun sdkLimit(input: CampaignDecisionInput): CampaignOutcome? {
-        if (input.sessionShown >= input.set.policy.maxPerSession) return CampaignOutcome.Limited("max_per_session")
-        val zone = input.context.timeZone
-        val today = Instant.ofEpochMilli(input.now).atZone(zone).toLocalDate()
-        val shownToday = input.history.shownAt.count { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() == today }
-        if (shownToday >= input.set.policy.maxPerDay) return CampaignOutcome.Limited("max_per_day")
-        return minMinutes(input)
+        return if (now - last < input.set.policy.minMinutesBetween * 60_000L) CampaignOutcome.Limited("min_minutes_between") else null
     }
 
     private sealed interface Resolved {
@@ -450,7 +420,7 @@ public object CampaignRules {
 
     private fun resolve(campaign: Campaign, input: CampaignDecisionInput): Resolved {
         campaign.screen?.let { spec ->
-            val choice = screenOf(spec.screen, input.set, input.params) ?: return Resolved.Skip(CampaignSkipReason.SCREEN_MISSING)
+            val choice = screen(spec.screen, input.set, input.params) ?: return Resolved.Skip(CampaignSkipReason.SCREEN_MISSING)
             return Resolved.Values(emptyMap(), choice.params, choice.screen.id)
         }
         val placement = input.registry.placements[campaign.placement] ?: return Resolved.Skip(CampaignSkipReason.MISSING_LOCALE)
@@ -536,7 +506,7 @@ public object CampaignRules {
         set.campaigns.any { matches(it.limits.notAfterInLaunch, event) }
 
     internal fun matches(forms: List<CampaignLaunchEvent>, event: ObservedEvent): Boolean = forms.any { form ->
-        form.event == event.name && (form.condition == null || Evaluator(event.props, null).evaluateNow(form.condition) == Match.YES)
+        form.event == event.name && (form.condition == null || matchesProps(form.condition, event.props))
     }
 
     private class Evaluator(
@@ -548,28 +518,9 @@ public object CampaignRules {
         var serverUnavailable = false
         var countNotReady = false
 
-        fun evaluateNow(condition: CampaignCondition): Match = when (condition) {
-            is CampaignCondition.All -> {
-                var result = Match.YES
-                for (child in condition.children) if (evaluateNow(child) == Match.NO) { result = Match.NO; break }
-                result
-            }
-            is CampaignCondition.AnyOf -> {
-                var result = Match.NO
-                for (child in condition.children) if (evaluateNow(child) == Match.YES) { result = Match.YES; break }
-                result
-            }
-            is CampaignCondition.Leaf -> when (condition.subject) {
-                is CampaignCondition.Subject.Prop -> compare(props[condition.subject.name], condition.operator)
-                is CampaignCondition.Subject.Fact -> Match.NO
-            }
-            is CampaignCondition.Segment -> Match.NO
-            is CampaignCondition.Count -> Match.NO
-        }
-
-        suspend fun evaluate(condition: CampaignCondition, phase: Phase): Match {
+        suspend fun evaluate(condition: RuleCondition, phase: Phase): Match {
             when (condition) {
-                is CampaignCondition.All -> {
+                is RuleCondition.All -> {
                     var deferred = false
                     for (child in condition.children) {
                         when (evaluate(child, phase)) {
@@ -580,7 +531,7 @@ public object CampaignRules {
                     }
                     return if (deferred) Match.DEFERRED else Match.YES
                 }
-                is CampaignCondition.AnyOf -> {
+                is RuleCondition.AnyOf -> {
                     var deferred = false
                     for (child in condition.children) {
                         when (evaluate(child, phase)) {
@@ -591,9 +542,9 @@ public object CampaignRules {
                     }
                     return if (deferred) Match.DEFERRED else Match.NO
                 }
-                is CampaignCondition.Leaf -> {
+                is RuleCondition.Leaf -> {
                     val subject = condition.subject
-                    if (subject is CampaignCondition.Subject.Prop) return compare(props[subject.name], condition.operator)
+                    if (subject is RuleCondition.Subject.Prop) return compare(props[subject.name], condition.operator)
                     val reader = reader ?: return Match.NO
                     val isServer = reader.isServer(subject.name)
                     if (isServer && phase == Phase.DEVICE) return Match.DEFERRED
@@ -602,23 +553,23 @@ public object CampaignRules {
                     if (isServer && value == null && match == Match.NO) serverUnavailable = true
                     return match
                 }
-                is CampaignCondition.Segment -> {
+                is RuleCondition.Segment -> {
                     val member = reader?.inSegment(condition.id) ?: return Match.NO
                     return if (member != condition.not) Match.YES else Match.NO
                 }
-                is CampaignCondition.Count -> {
-                    val reading = counts?.condition(condition) ?: CampaignCountReading.NOT_READY
+                is RuleCondition.Count -> {
+                    val reading = counts?.condition(condition.count) ?: CampaignCountReading.NOT_READY
                     if (!reading.ready) {
                         countNotReady = true
                         return Match.NO
                     }
-                    return if (condition.operator.matches(reading.value?.let(CampaignValue::of)) == true) Match.YES else Match.NO
+                    return if (condition.count.operator.matches(reading.value?.let(::JsonPrimitive)) == true) Match.YES else Match.NO
                 }
             }
         }
 
-        private fun compare(value: CampaignValue?, operator: CampaignCondition.Operator): Match {
-            val result = operator.matches(value)
+        private fun compare(value: CampaignValue?, operator: RuleOperator): Match {
+            val result = operator.matches(value?.toJson())
             if (result == null) {
                 mismatch = true
                 return Match.NO

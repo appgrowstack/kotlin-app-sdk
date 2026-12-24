@@ -1,7 +1,5 @@
 package com.appgrowstack.stack
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.net.URI
 
 public object AppGrowStackOwnerClaim {
@@ -20,10 +18,5 @@ public object AppGrowStackOwnerClaim {
 
 public suspend fun AppGrowStack.claimOwner(url: String): Boolean {
     val token = AppGrowStackOwnerClaim.token(url) ?: return false
-    return withContext(Dispatchers.IO) {
-        runCatching {
-            val base = request("GET", AppGrowStackSegments.PATH, AppGrowStackSdk.NAME, AppGrowStackSdk.VERSION)
-            send(AppGrowStackRequest(base.method, base.url, base.headers + (AppGrowStackOwnerClaim.HEADER to token), null))
-        }.getOrNull()?.let { AppGrowStackAnswer.of(it.status) == AppGrowStackAnswer.Accepted } ?: false
-    }
+    return me.claimOwner(token)
 }

@@ -1,9 +1,12 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.rules.RuleCondition
+import com.appgrowstack.rules.text
+import com.appgrowstack.rules.flag
+import com.appgrowstack.rules.number
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -96,9 +99,9 @@ public class ConfigSession(
             rejected(SET, "parse_error", 0)
             return asSet(storedText?.let(::parseOrNull))
         }
-        val schemaVersion = json["schema_version"].number()
+        val schemaVersion = json["schema_version"].number
         if (schemaVersion != SCHEMA_VERSION.toDouble()) {
-            val v = json["version"].number()
+            val v = json["version"].number
             rejected(SET, "schema_too_new", if (v != null && v == Math.floor(v)) v.toInt() else 0)
             return asSet(storedText?.let(::parseOrNull))
         }
@@ -145,7 +148,7 @@ public class ConfigSession(
 
     private fun finish(type: ConfigFlagType, read: ConfigRead, fallback: JsonElement): ConfigRead {
         if (type != ConfigFlagType.TEXT) return read
-        val picked = ConfigRules.pickLang(read.value as JsonObject, facts("lang").string())
+        val picked = ConfigRules.pickLang(read.value as JsonObject, facts("lang").text)
             ?: return ConfigRead(read.key, fallback, ConfigValueSource.FALLBACK_LANG)
         return read.copy(value = JsonPrimitive(picked))
     }
@@ -176,7 +179,7 @@ public class ConfigSession(
             }
             return finish(type, ConfigRead(key, v, ConfigValueSource.EXPERIMENT, name, ConfigExposure(e.id, name, e.layer, 1.0)), fallback)
         }
-        val matches = { c: ConfigCondition? -> c == null || ConfigRules.matches(c, facts, segments) }
+        val matches = { c: RuleCondition? -> c == null || c.holds(facts = facts, segments = segments) }
         for (rule in f.rules) {
             if (ConfigRules.versionFits(rule.appVersion, facts) && matches(rule.condition)) {
                 return finish(type, ConfigRead(key, rule.value, ConfigValueSource.RULE), fallback)
@@ -227,12 +230,12 @@ public class ConfigSession(
 
         internal fun asSet(element: JsonElement?): LoadedSet? {
             if (element !is JsonObject) return null
-            if (element["schema_version"].number() != SCHEMA_VERSION.toDouble()) return null
+            if (element["schema_version"].number != SCHEMA_VERSION.toDouble()) return null
             val project = (element["project"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
-            val version = element["version"].number() ?: return null
+            val version = element["version"].number ?: return null
             val flags = element["flags"] as? JsonObject ?: return null
             val experiments = element["experiments"]?.let { it as? JsonArray ?: return null } ?: JsonArray(emptyList())
-            return LoadedSet(project, version.toInt(), flags, experiments, globalHoldout = element["global_holdout"].bool() == true)
+            return LoadedSet(project, version.toInt(), flags, experiments, globalHoldout = element["global_holdout"].flag == true)
         }
 
         public fun versionOf(text: String): Int = asSet(parseOrNull(text))?.version ?: 0
@@ -240,21 +243,6 @@ public class ConfigSession(
         public fun isUsable(text: String): Boolean = asSet(parseOrNull(text)) != null
     }
 }
-
-internal fun JsonElement?.number(): Double? {
-    val p = this as? JsonPrimitive ?: return null
-    if (p.isString || p is JsonNull) return null
-    if (p.content == "true" || p.content == "false") return null
-    return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }
-}
-
-internal fun JsonElement?.bool(): Boolean? {
-    val p = this as? JsonPrimitive ?: return null
-    if (p.isString || p is JsonNull) return null
-    return when (p.content) { "true" -> true; "false" -> false; else -> null }
-}
-
-internal fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
 internal fun parseTime(text: String): Instant? = try {
     OffsetDateTime.parse(text).toInstant()

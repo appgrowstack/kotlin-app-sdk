@@ -1,0 +1,11 @@
+{
+  "description": "所属が空（まだ取れていない）ならグループの条件は外れる",
+  "condition": {
+    "segment": "power_free"
+  },
+  "segments": [],
+  "facts": {},
+  "expect": {
+    "match": false
+  }
+}

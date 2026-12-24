@@ -1,6 +1,6 @@
 package com.appgrowstack.campaign
 
-internal class CampaignImageCache(private val images: CampaignImagePrefetcher) {
+internal class CampaignImageCache(private val images: CampaignImagePrefetching) {
     private val ready = mutableSetOf<String>()
 
     fun snapshot(): Set<String> = ready.toSet()

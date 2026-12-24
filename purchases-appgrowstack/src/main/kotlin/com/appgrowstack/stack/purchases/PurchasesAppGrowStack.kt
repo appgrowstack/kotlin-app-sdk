@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.purchases
 
+import com.appgrowstack.purchases.EntitlementCache
 import com.appgrowstack.purchases.EntitlementChange
 import com.appgrowstack.purchases.EntitlementOverriding
 import com.appgrowstack.purchases.EntitlementResolver
@@ -15,18 +16,35 @@ import com.appgrowstack.purchases.ServerEntitlement
 import com.appgrowstack.purchases.StorePurchasing
 import com.appgrowstack.purchases.StoreTransaction
 import com.appgrowstack.stack.AppGrowStack
+import com.appgrowstack.stack.AppGrowStackMePart
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlin.coroutines.cancellation.CancellationException
 
 public class AppGrowStackEntitlementServer(private val stack: AppGrowStack) : EntitlementServer {
     override suspend fun read(): ServerEntitlement? =
-        call(stack.request("GET", "/v1/entitlements/me", PurchasesSdk.NAME, PurchasesSdk.VERSION))
+        if (AppGrowStackMePart.ENTITLEMENT in stack.me.refresh(force = true)) latest?.entitlement else null
+
+    override val latest: EntitlementCache?
+        get() = stack.me.saved[AppGrowStackMePart.ENTITLEMENT]?.let { saved ->
+            ServerEntitlement.parse(saved.value.toString())?.let { EntitlementCache(it, saved.readAt) }
+        }
+
+    override val changes: Flow<Unit>
+        get() = stack.me.updates.map { it[AppGrowStackMePart.ENTITLEMENT] }.distinctUntilChanged().drop(1).map { }
+
+    override fun forget(): Unit = stack.me.forget(setOf(AppGrowStackMePart.ENTITLEMENT))
 
     override suspend fun send(transactions: List<StoreTransaction>): ServerEntitlement? {
         var last: ServerEntitlement? = null
@@ -59,12 +77,16 @@ public class AppGrowStackEntitlementServer(private val stack: AppGrowStack) : En
     private suspend fun call(request: AppGrowStackRequest): ServerEntitlement? = withContext(Dispatchers.IO) {
         try {
             val response = stack.send(request)
-            if (response.status !in 200..299) null else ServerEntitlement.parse(response.body.toString(Charsets.UTF_8))
+            if (response.status !in 200..299) null else kept(response.body.toString(Charsets.UTF_8))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun kept(text: String): ServerEntitlement? = ServerEntitlement.parse(text)?.also {
+        stack.me.put(entitlement = Json.parseToJsonElement(text).jsonObject)
     }
 
     public companion object {

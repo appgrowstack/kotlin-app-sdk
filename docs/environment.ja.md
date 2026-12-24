@@ -19,6 +19,7 @@ import com.appgrowstack.environment.android.current
 val environment = AppEnvironment.current(context, playTest = BuildConfig.PLAY_TEST)
 val stack = AppGrowStack(
     publicKey = "pk_…",
+    signingKeys = signingKeys,
     server = AppGrowStackServer.Production,
     installId = installId,
     deviceId = deviceId,
@@ -52,4 +53,4 @@ override fun onNewIntent(intent: Intent) {
 }
 ```
 
-`handlePreview(url)` は、`production` のビルドとほかのリンクでは何も変えずに `false` を返します。キャンペーンは `remoteScreens(engine, …)` が、案は `stack.usePreview(config)`（`config-appgrowstack`）が `RemoteConfigValues` に入れます。セットに無いキャンペーン・画面・案は出しません。コネクタを使わないときは `CampaignEngine.preview` と `RemoteConfigValues.preview`（`ConfigPreview`）を自分で入れます。試しに出したときは `campaign_eligible` を記録しません。入れた案も `experiment_exposed` を送りますが、`sandbox` のビルドなので数に入りません。
+`handlePreview(url)` は、`production` のビルドとほかのリンクでは何も変えずに `false` を返します。キャンペーンは `stack.campaignRuntime(…)` が、案は `stack.usePreview(config)`（`config-appgrowstack`）が `RemoteConfigValues` に入れます。セットに無いキャンペーン・画面・案は出しません。コネクタを使わないときは `CampaignEngine.preview` と `RemoteConfigValues.preview`（`ConfigPreview`）を自分で入れます。試しに出したときは `campaign_eligible` を記録しません。入れた案も `experiment_exposed` を送りますが、`sandbox` のビルドなので数に入りません。

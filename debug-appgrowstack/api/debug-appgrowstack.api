@@ -40,13 +40,13 @@ public final class com/appgrowstack/stack/debug/DebugAppGrowStackKt {
 }
 
 public final class com/appgrowstack/stack/debug/OfferWindowsDebugging : com/appgrowstack/debug/DebugOffers {
-	public fun <init> (Lcom/appgrowstack/screens/OfferWindows;)V
+	public fun <init> (Lcom/appgrowstack/campaign/OfferWindows;)V
 	public fun clear (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun offers ()Ljava/util/List;
 }
 
 public final class com/appgrowstack/stack/debug/PaywallDebugging : com/appgrowstack/debug/DebugCampaigns {
-	public fun <init> (Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/screens/Paywall;Lcom/appgrowstack/environment/AppEnvironment$Value;Lkotlinx/coroutines/CoroutineScope;)V
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/campaign/Paywall;Lcom/appgrowstack/environment/AppEnvironment$Value;Lkotlinx/coroutines/CoroutineScope;)V
 	public fun campaigns ()Ljava/util/List;
 	public fun experiments ()Ljava/util/Map;
 	public fun explain (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

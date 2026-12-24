@@ -4,7 +4,8 @@ import com.appgrowstack.campaign.CampaignContext
 import com.appgrowstack.campaign.CampaignFetchResult
 import com.appgrowstack.campaign.CampaignSdk
 import com.appgrowstack.campaign.CampaignSetFetchFailure
-import com.appgrowstack.campaign.CampaignSetFetcher
+import com.appgrowstack.campaign.CampaignSetFetching
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +14,10 @@ import kotlin.coroutines.cancellation.CancellationException
 
 public class AppGrowStackCampaignSetFetcher(
     private val stack: AppGrowStack,
-    private val fallback: CampaignSetFetcher? = null,
-) : CampaignSetFetcher {
+    private val fallback: CampaignSetFetching? = null,
+) : CampaignSetFetching {
+    override val signingKeys: List<SigningKey> get() = stack.signingKeys
+
     override suspend fun fetch(etag: String?): CampaignFetchResult =
         try {
             fromServer(etag)
@@ -38,7 +41,7 @@ public class AppGrowStackCampaignSetFetcher(
     }
 }
 
-public fun AppGrowStack.campaignSource(fallback: CampaignSetFetcher? = null): AppGrowStackCampaignSetFetcher =
+public fun AppGrowStack.campaignSource(fallback: CampaignSetFetching? = null): AppGrowStackCampaignSetFetcher =
     AppGrowStackCampaignSetFetcher(this, fallback)
 
 public val AppGrowStack.campaignContext: CampaignContext

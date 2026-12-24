@@ -5,6 +5,7 @@ import com.appgrowstack.media.MediaCatalogFetch
 import com.appgrowstack.media.MediaHash
 import com.appgrowstack.media.MediaLibrary
 import com.appgrowstack.media.MediaPrivateUrlError
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.stack.AppGrowStackRequest
@@ -26,8 +27,8 @@ class MediaAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.4.0", build = "240", environment = AppEnvironment(AppEnvironment.Reason.SIMULATOR), lang = "ja")
     private val catalog = """{"schema_version":1,"project":"demo","version":2,"stage":"sandbox","base_url":"https://media.appgrowstack.com/demo/","media":{}}"""
 
-    private fun stack(signingKeys: List<String> = emptyList(), answer: (AppGrowStackRequest) -> AppGrowStackResponse) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", installId = "a1", app = app, http = { answer(it) }, storage = MemoryAppGrowStackStorage(), signingKeys = signingKeys)
+    private fun stack(signingKeys: List<SigningKey> = emptyList(), answer: (AppGrowStackRequest) -> AppGrowStackResponse) =
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", signingKeys, installId = "a1", app = app, http = { answer(it) }, storage = MemoryAppGrowStackStorage())
 
     @Test
     fun fetchesTheCatalogWithTheETagTheEnvironmentAndTheCountry() = runTest {
@@ -49,8 +50,7 @@ class MediaAppGrowStackTest {
 
     @Test
     fun aCatalogWithoutAValidSignatureIsRefused() = runTest {
-        val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 7 })
-        val source = stack(listOf(key)) { AppGrowStackResponse(200, catalog.toByteArray()) }.mediaSource()
+        val source = stack(listOf(SigningKey("k1", ByteArray(32) { 7 }))) { AppGrowStackResponse(200, catalog.toByteArray()) }.mediaSource()
         assertFailsWith<MediaCatalogSignatureFailure> { source.fetch(null) }
     }
 

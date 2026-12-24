@@ -25,17 +25,13 @@ public class FileAppGrowStackStorage(directory: File) : AppGrowStackStorage {
         get() = get(DEVICE_ID)
         set(value) = put(DEVICE_ID, value)
 
-    override var segments: String?
-        get() = get(SEGMENTS)
-        set(value) = put(SEGMENTS, value)
+    override var me: String?
+        get() = get(ME)
+        set(value) = put(ME, value)
 
     override var personId: String?
         get() = get(PERSON_ID)
         set(value) = put(PERSON_ID, value)
-
-    override var segmentsFetchedAt: Instant?
-        get() = get(SEGMENTS_FETCHED_AT)?.let(::instant)
-        set(value) = put(SEGMENTS_FETCHED_AT, value?.toString())
 
     private fun get(key: String): String? = synchronized(lock) { values[key] }
 
@@ -48,9 +44,8 @@ public class FileAppGrowStackStorage(directory: File) : AppGrowStackStorage {
     private companion object {
         const val FIRST_SEEN_AT = "first_seen_at"
         const val DEVICE_ID = "device_id"
-        const val SEGMENTS = "segments"
+        const val ME = "me"
         const val PERSON_ID = "person_id"
-        const val SEGMENTS_FETCHED_AT = "segments_fetched_at"
 
         fun instant(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()
 

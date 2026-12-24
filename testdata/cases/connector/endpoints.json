@@ -1,0 +1,316 @@
+{
+  "description": "SDK が呼ぶ API のパス・方法・必須のヘッダー。packages/contract の apiEndpoints から作る（bun run gen）。SDK のコネクタのテストが、送った要求をこの表と比べる",
+  "endpoints": [
+    {
+      "name": "getCampaignSet",
+      "method": "GET",
+      "path": "/v1/campaigns/sets/:key",
+      "headers": []
+    },
+    {
+      "name": "getConfigSet",
+      "method": "GET",
+      "path": "/v1/config/sets/:key",
+      "headers": []
+    },
+    {
+      "name": "getScreenBundle",
+      "method": "GET",
+      "path": "/v1/screens/bundles/:key/:digest",
+      "headers": []
+    },
+    {
+      "name": "recordAttribution",
+      "method": "POST",
+      "path": "/v1/links/attributions",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "createTicket",
+      "method": "POST",
+      "path": "/v1/support/tickets",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "listTickets",
+      "method": "GET",
+      "path": "/v1/support/tickets",
+      "headers": [
+        "Authorization",
+        "X-Support-Token"
+      ]
+    },
+    {
+      "name": "postTicketMessage",
+      "method": "POST",
+      "path": "/v1/support/tickets/:ticket_id/messages",
+      "headers": [
+        "Authorization",
+        "X-Support-Token"
+      ]
+    },
+    {
+      "name": "uploadAttachment",
+      "method": "POST",
+      "path": "/v1/support/tickets/:ticket_id/attachments",
+      "headers": [
+        "Authorization",
+        "X-Support-Token"
+      ]
+    },
+    {
+      "name": "createFeedback",
+      "method": "POST",
+      "path": "/v1/support/feedback",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "listArticles",
+      "method": "GET",
+      "path": "/v1/support/articles",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "notifyOpened",
+      "method": "POST",
+      "path": "/v1/notify/opened",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/v1/people/me",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "getMySegments",
+      "method": "GET",
+      "path": "/v1/people/me/segments",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "createOfferSignature",
+      "method": "POST",
+      "path": "/v1/pricing/offer-signatures",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "postEntitlementTransactions",
+      "method": "POST",
+      "path": "/v1/entitlements/transactions",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "getMyEntitlement",
+      "method": "GET",
+      "path": "/v1/entitlements/me",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "recordGooglePurchases",
+      "method": "POST",
+      "path": "/v1/entitlements/google/purchases",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "startOfferWindow",
+      "method": "PUT",
+      "path": "/v1/pricing/offer-windows/:offer",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "listOfferWindows",
+      "method": "GET",
+      "path": "/v1/pricing/offer-windows",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "useOfferWindow",
+      "method": "POST",
+      "path": "/v1/pricing/offer-windows/:offer/use",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "clearOfferWindows",
+      "method": "DELETE",
+      "path": "/v1/pricing/offer-windows",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "postSessionBatch",
+      "method": "POST",
+      "path": "/v1/sessions/batches",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "putSessionSegment",
+      "method": "PUT",
+      "path": "/v1/sessions/:session_id/segments/:seq",
+      "headers": [
+        "Authorization",
+        "X-Session-Install",
+        "X-Session-Upload"
+      ]
+    },
+    {
+      "name": "postSessionDiagnostic",
+      "method": "POST",
+      "path": "/v1/sessions/diagnostics",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "postEvents",
+      "method": "POST",
+      "path": "/v1/people/events",
+      "headers": [
+        "Authorization"
+      ]
+    },
+    {
+      "name": "sessionLive",
+      "method": "GET",
+      "path": "/v1/sessions/live",
+      "headers": [
+        "Authorization",
+        "X-Session-Install",
+        "Sec-WebSocket-Protocol"
+      ]
+    },
+    {
+      "name": "getNoticeFeed",
+      "method": "GET",
+      "path": "/v1/notices",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "readNotices",
+      "method": "POST",
+      "path": "/v1/notices/read",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
+      "name": "getNoticeImage",
+      "method": "GET",
+      "path": "/v1/notices/images/:key/:digest",
+      "headers": []
+    },
+    {
+      "name": "createAiCall",
+      "method": "POST",
+      "path": "/v1/ai/calls",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-User"
+      ]
+    },
+    {
+      "name": "createAiFeedback",
+      "method": "POST",
+      "path": "/v1/ai/calls/:call/feedback",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-User"
+      ]
+    },
+    {
+      "name": "getMediaCatalog",
+      "method": "GET",
+      "path": "/v1/media/catalogs/:key",
+      "headers": []
+    },
+    {
+      "name": "createMediaPrivateUrls",
+      "method": "POST",
+      "path": "/v1/media/private-urls",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-User"
+      ]
+    },
+    {
+      "name": "getMediaPrivateFile",
+      "method": "GET",
+      "path": "/v1/media/private/:key/:digest",
+      "headers": []
+    },
+    {
+      "name": "pairPreviewDevice",
+      "method": "POST",
+      "path": "/v1/preview/devices",
+      "headers": [
+        "AppGrowStack-Device",
+        "AppGrowStack-Environment"
+      ]
+    },
+    {
+      "name": "getPreviewCatalog",
+      "method": "GET",
+      "path": "/v1/preview/catalog",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Device",
+        "AppGrowStack-Environment"
+      ]
+    },
+    {
+      "name": "getPreviewPattern",
+      "method": "GET",
+      "path": "/v1/preview/patterns/:digest",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Device",
+        "AppGrowStack-Environment"
+      ]
+    }
+  ]
+}

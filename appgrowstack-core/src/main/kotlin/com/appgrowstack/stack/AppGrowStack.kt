@@ -1,5 +1,7 @@
 package com.appgrowstack.stack
 
+import com.appgrowstack.rules.SetSignature
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.environment.AppEnvironment
 
 import kotlinx.serialization.json.boolean
@@ -14,6 +16,7 @@ import java.time.Instant
 
 public class AppGrowStack(
     public val publicKey: String,
+    signingKeys: List<SigningKey>,
     public val server: AppGrowStackServer = AppGrowStackServer.Production,
     installId: String,
     firstSeenAt: Instant? = null,
@@ -22,8 +25,8 @@ public class AppGrowStack(
     public val isInternalDevice: () -> Boolean = { false },
     private val storage: AppGrowStackStorage,
     deviceId: String? = null,
+    public val storefront: suspend () -> String? = { null },
     private val http: AppGrowStackHttp = UrlConnectionAppGrowStackHttp(),
-    signingKeys: List<String> = emptyList(),
 ) {
     private val startedNanos = System.nanoTime()
 
@@ -45,12 +48,19 @@ public class AppGrowStack(
 
     public val assignmentSource: String = if (androidId != null) "android_id" else "install_id"
 
-    public val segments: AppGrowStackSegments = AppGrowStackSegments(this, storage)
+    public val segments: AppGrowStackSegments = AppGrowStackSegments(this)
 
-    public val setVerifier: ((String) -> Boolean)? =
-        if (signingKeys.isEmpty()) null else AppGrowStackSignature(signingKeys).let { signature -> { text: String -> signature.verify(text) } }
+    public val me: AppGrowStackMe = AppGrowStackMe(this, storage)
+
+    public val signingKeys: List<SigningKey> = signingKeys.take(SetSignature.MAX_KEYS)
+
+    public val misconfiguration: AppGrowStackMisconfiguration? =
+        AppGrowStackMisconfiguration.SIGNING_KEYS_MISSING.takeIf { server == AppGrowStackServer.Production && signingKeys.isEmpty() }
 
     init {
+        check(misconfiguration == null || app.environment.reason != AppEnvironment.Reason.DEBUGGABLE) {
+            "AppGrowStack: signingKeys is empty on the production server, so a changed set would not be noticed"
+        }
         val stored = storage.firstSeenAt
         val earliest = listOfNotNull(stored, firstSeenAt).minOrNull() ?: clock.instant()
         if (stored != earliest) storage.firstSeenAt = earliest
@@ -77,8 +87,7 @@ public class AppGrowStack(
     public fun forgetLocalState() {
         storage.firstSeenAt = null
         storage.personId = null
-        storage.segments = null
-        storage.segmentsFetchedAt = null
+        me.forget()
         adopted = null
     }
 
@@ -118,6 +127,10 @@ public class AppGrowStack(
     }
 }
 
+public enum class AppGrowStackMisconfiguration(public val wire: String) {
+    SIGNING_KEYS_MISSING("signing_keys_missing"),
+}
+
 public sealed interface AppGrowStackServer {
     public val baseUrl: String
 
@@ -150,15 +163,11 @@ public interface AppGrowStackStorage {
         get() = null
         set(@Suppress("UNUSED_PARAMETER") value) {}
 
-    public var segments: String?
+    public var me: String?
         get() = null
         set(@Suppress("UNUSED_PARAMETER") value) {}
 
     public var personId: String?
-        get() = null
-        set(@Suppress("UNUSED_PARAMETER") value) {}
-
-    public var segmentsFetchedAt: Instant?
         get() = null
         set(@Suppress("UNUSED_PARAMETER") value) {}
 }
@@ -166,8 +175,7 @@ public interface AppGrowStackStorage {
 public class MemoryAppGrowStackStorage(
     override var firstSeenAt: Instant? = null,
     override var deviceId: String? = null,
-    override var segments: String? = null,
-    override var segmentsFetchedAt: Instant? = null,
+    override var me: String? = null,
     override var personId: String? = null,
 ) : AppGrowStackStorage
 

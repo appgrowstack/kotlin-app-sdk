@@ -1,7 +1,6 @@
 package com.appgrowstack.campaign
 
 import kotlinx.coroutines.test.runTest
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -16,8 +15,8 @@ class CampaignSdkTest {
         val etag = bundled.etag
         assertEquals(BundledCampaignSetFetcher { json }.etag, etag)
         assertNotEquals(BundledCampaignSetFetcher { "{}" }.etag, etag)
-        assertEquals(CampaignFetchResult.Fetched(json, etag), bundled.fetch(null))
-        assertEquals(CampaignFetchResult.Fetched(json, etag), bundled.fetch("\"v3\""))
+        assertEquals(CampaignFetchResult.Bundled(json, etag), bundled.fetch(null))
+        assertEquals(CampaignFetchResult.Bundled(json, etag), bundled.fetch("\"v3\""))
         assertEquals(CampaignFetchResult.NotModified, bundled.fetch(etag))
         assertEquals(1, reads)
     }

@@ -7,13 +7,10 @@ import com.appgrowstack.debug.DebugCampaigns
 import com.appgrowstack.debug.DebugOfferRow
 import com.appgrowstack.debug.DebugOffers
 import com.appgrowstack.environment.AppEnvironment
-import com.appgrowstack.screens.OfferWindows
-import com.appgrowstack.screens.Paywall
-import com.appgrowstack.screens.PaywallPreview
-import com.appgrowstack.screens.PaywallTrace
-import com.appgrowstack.stack.screens.DEBUG_CAMPAIGN
-import com.appgrowstack.stack.screens.screenDecision
-import com.appgrowstack.stack.screens.screenDecisionFor
+import com.appgrowstack.campaign.OfferWindows
+import com.appgrowstack.campaign.Paywall
+import com.appgrowstack.campaign.PaywallPreview
+import com.appgrowstack.campaign.PaywallTrace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -35,7 +32,7 @@ public class PaywallDebugging private constructor(
         return base.campaigns().map { row ->
             val spec = specs[row.id]?.screen
             row.copy(
-                paywall = spec?.paywall?.gate ?: row.paywall,
+                paywall = spec?.paywall?.gate?.wire ?: row.paywall,
                 lastOutcome = last[row.id]?.outcome?.wire ?: row.lastOutcome,
             )
         }
@@ -57,15 +54,15 @@ public class PaywallDebugging private constructor(
     override suspend fun presentCampaign(campaign: String, step: String?): Boolean {
         val found = engine.set?.campaigns?.firstOrNull { it.id == campaign } ?: return false
         if (found.type != CampaignType.SCREEN) return base.presentCampaign(campaign, step)
-        val decision = engine.set?.screenDecision(campaign, step) ?: return false
+        if (step != null && found.screen?.flow?.steps?.containsKey(step) != true) return false
         val placement = found.screen?.placements?.firstOrNull() ?: return false
-        scope.launch { paywall.presentUnconditionally(placement, decision) }
+        scope.launch { paywall.presentUnconditionally(placement, campaign, step) }
         return true
     }
 
     override suspend fun presentScreen(screen: String, placement: String?): Boolean {
-        val decision = engine.set?.screenDecisionFor(screen) ?: return false
-        scope.launch { paywall.presentUnconditionally(placement ?: DEBUG_CAMPAIGN, decision) }
+        if (engine.set?.screens?.containsKey(screen) != true) return false
+        scope.launch { paywall.present(screen, placement ?: Paywall.DEBUG_CAMPAIGN) }
         return true
     }
 

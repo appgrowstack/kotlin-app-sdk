@@ -1,0 +1,20 @@
+{
+  "description": "any で2つのグループのどちらか",
+  "condition": {
+    "any": [
+      {
+        "segment": "interview_2026_12"
+      },
+      {
+        "segment": "power_free"
+      }
+    ]
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {},
+  "expect": {
+    "match": true
+  }
+}

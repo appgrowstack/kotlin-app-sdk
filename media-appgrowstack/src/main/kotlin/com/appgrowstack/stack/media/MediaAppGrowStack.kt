@@ -15,6 +15,7 @@ import com.appgrowstack.media.MediaPrivateGrant
 import com.appgrowstack.media.MediaPrivateUrlError
 import com.appgrowstack.media.MediaPrivateUrlSource
 import com.appgrowstack.media.MediaSdk
+import com.appgrowstack.rules.SetSignature
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ public class AppGrowStackMediaCatalogSource(private val stack: AppGrowStack) : M
         when (response.status) {
             200 -> {
                 val text = response.body.toString(Charsets.UTF_8)
-                if (stack.setVerifier?.invoke(text) == false) throw MediaCatalogSignatureFailure()
+                if (!SetSignature.verify(text, stack.signingKeys)) throw MediaCatalogSignatureFailure()
                 MediaCatalogFetch.Fetched(text, response.header("ETag"), country)
             }
             304 -> MediaCatalogFetch.NotModified(country)

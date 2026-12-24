@@ -2,6 +2,7 @@ public final class com/appgrowstack/config/BundledConfigSetSource : com/appgrows
 	public fun <init> (Lkotlin/jvm/functions/Function0;)V
 	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getEtag ()Ljava/lang/String;
+	public fun getSigningKeys ()Ljava/util/List;
 }
 
 public final class com/appgrowstack/config/ConfigColor {
@@ -67,6 +68,19 @@ public final class com/appgrowstack/config/ConfigExposureSurface : java/lang/Enu
 }
 
 public abstract interface class com/appgrowstack/config/ConfigFetchResult {
+}
+
+public final class com/appgrowstack/config/ConfigFetchResult$Bundled : com/appgrowstack/config/ConfigFetchResult {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/config/ConfigFetchResult$Bundled;
+	public static synthetic fun copy$default (Lcom/appgrowstack/config/ConfigFetchResult$Bundled;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/config/ConfigFetchResult$Bundled;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEtag ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/config/ConfigFetchResult$Fetched : com/appgrowstack/config/ConfigFetchResult {
@@ -189,6 +203,7 @@ public final class com/appgrowstack/config/ConfigSetFetchFailure : java/lang/Exc
 
 public abstract interface class com/appgrowstack/config/ConfigSetSource {
 	public abstract fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getSigningKeys ()Ljava/util/List;
 }
 
 public abstract interface class com/appgrowstack/config/ConfigStorage {
@@ -225,8 +240,8 @@ public final class com/appgrowstack/config/InMemoryConfigStorage : com/appgrowst
 }
 
 public final class com/appgrowstack/config/RemoteConfigValues {
-	public fun <init> (Lcom/appgrowstack/config/ConfigSetSource;Lcom/appgrowstack/config/ConfigStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Lcom/appgrowstack/config/ConfigSetSource;Lcom/appgrowstack/config/ConfigStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/config/ConfigSetSource;Lcom/appgrowstack/config/ConfigStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/config/ConfigSetSource;Lcom/appgrowstack/config/ConfigStorage;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun bool (Ljava/lang/String;Z)Z
 	public final fun color (Ljava/lang/String;Lcom/appgrowstack/config/ConfigColor;)Lcom/appgrowstack/config/ConfigColor;
 	public final fun double (Ljava/lang/String;D)D

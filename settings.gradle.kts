@@ -21,6 +21,7 @@ include(
     ":analytics-core",
     ":auth-core",
     ":campaign-core",
+    ":campaign-testing",
     ":config-core",
     ":config-testing",
     ":debug-core",
@@ -34,8 +35,7 @@ include(
     ":purchases-core",
     ":purchases-testing",
     ":review-core",
-    ":screens-core",
-    ":screens-testing",
+    ":rules-core",
     ":sessions-core",
     ":support-core",
     ":appgrowstack-core",
@@ -47,8 +47,8 @@ include(
     ":notices-appgrowstack",
     ":notifications-appgrowstack",
     ":purchases-appgrowstack",
-    ":screens-appgrowstack",
     ":sessions-appgrowstack",
+    ":setup-appgrowstack",
     ":support-appgrowstack",
 )
 
@@ -58,5 +58,5 @@ if (file("flow-cli").isDirectory) {
 
 val sdkDirWritten = file("local.properties").let { it.exists() && it.readLines().any { line -> line.startsWith("sdk.dir=") } }
 if (sdkDirWritten || providers.gradleProperty("sdk.withAndroid").orNull == "true") {
-    include(":action-compose", ":auth-android", ":config-compose", ":debug-compose", ":environment-android", ":links-android", ":media-compose", ":notices-compose", ":notifications-android", ":notifications-firebase", ":purchases-play", ":purchases-revenuecat", ":review-android", ":screens-android", ":sessions-compose")
+    include(":action-compose", ":auth-android", ":campaign-android", ":config-compose", ":debug-compose", ":environment-android", ":links-android", ":media-compose", ":notices-compose", ":notifications-android", ":notifications-firebase", ":purchases-play", ":purchases-revenuecat", ":review-android", ":sessions-compose", ":setup-android-appgrowstack")
 }

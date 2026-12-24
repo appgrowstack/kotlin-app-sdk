@@ -1,5 +1,6 @@
 package com.appgrowstack.config
 
+import com.appgrowstack.config.testing.FakeConfigSetSource
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -37,13 +38,14 @@ class RemoteConfigValuesTest {
     fun theBundledSetIsUsedFirstAndAFetchedSetFromTheNextLaunch() = runTest {
         val storage = InMemoryConfigStorage()
         val events = mutableListOf<ConfigEvent>()
-        val source = ConfigSetSource { etag -> if (etag == "\"v2\"") ConfigFetchResult.NotModified else ConfigFetchResult.Fetched(set(2, "new"), "\"v2\"") }
+        val source = FakeConfigSetSource(ConfigFetchResult.Fetched(set(2, "new"), "\"v2\""), ConfigFetchResult.NotModified)
         val launch1 = RemoteConfigValues(source, storage, bundled = { set(1, "bundled") }, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock, record = { events += it })
         launch1.start()
         assertEquals("bundled", launch1.string("paywall_headline", "app"))
         assertTrue(launch1.refresh())
         assertEquals("bundled", launch1.string("paywall_headline", "app"))
         assertFalse(launch1.refresh())
+        assertEquals(listOf(null, "\"v2\""), source.asked)
 
         val launch2 = RemoteConfigValues(source, storage, bundled = { set(1, "bundled") }, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts }, clock = clock)
         launch2.start()
@@ -58,7 +60,7 @@ class RemoteConfigValuesTest {
     @Test
     fun aBrokenFetchedSetIsNotStored() = runTest {
         val storage = InMemoryConfigStorage(set(1, "kept") to "\"v1\"")
-        val config = RemoteConfigValues(ConfigSetSource { ConfigFetchResult.Fetched("{not json", "\"v9\"") }, storage, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts })
+        val config = RemoteConfigValues(FakeConfigSetSource(ConfigFetchResult.Fetched("{not json", "\"v9\"")), storage, assignment = { Assignment("p", AssignmentSource.ANDROID_ID) }, facts = { facts })
         assertFalse(config.refresh())
         assertEquals("\"v1\"", storage.load()!!.second)
     }
@@ -66,7 +68,7 @@ class RemoteConfigValuesTest {
     @Test
     fun theBundledSourceGivesItsTextOnce() = runTest {
         val bundled = BundledConfigSetSource { set(1, "x") }
-        val first = bundled.fetch(null) as ConfigFetchResult.Fetched
+        val first = bundled.fetch(null) as ConfigFetchResult.Bundled
         assertEquals(bundled.etag, first.etag)
         assertEquals(ConfigFetchResult.NotModified, bundled.fetch(bundled.etag))
     }

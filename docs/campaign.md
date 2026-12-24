@@ -13,7 +13,7 @@ on the same holdout side.
 ## Features
 
 - **Your screens only.** A campaign can show only placements your app registered. No visual design
-  in the SDK: a `screen` campaign only names a bundle, which `screens-android` shows
+  in the SDK: a `screen` campaign only names a bundle, which `campaign-android` shows
 - **A pure decision with reasons.** `CampaignRules.decide` reads no clock, storage or network and
   returns the campaign to show, or each campaign's reason not to: stale set, unusable, inactive,
   no trigger, limits, device conditions, server conditions, holdout, priority, text and images.
@@ -43,11 +43,11 @@ on the same holdout side.
   own, and `campaign_eligible` carries only the side
 - **Placements for remote screens.** A campaign of type `screen` answers the placements it lists with
   one `screen`: a screen id of the set's `screens`, or `{ "param": "paywall.screen" }` to take the id
-  from the config. `engine.place(placement)` gives the screen to show, or why not
+  from the config. `CampaignRuntime` ([Screens](screens.md)) decides
+  it with `engine.decideScreen(placement)` and shows it
 - **Screens after an event.** A `screen` campaign whose `placements` is `["on_event"]` has `triggers` and is decided
   with the `review_ask` and `survey` campaigns when its event arrives (only the highest priority one shows). After
-  `delay_seconds` (0 to 30) the engine calls `screenOpener("on_event", the event's props)`; `remoteScreens(engine, …)`
-  (`screens-appgrowstack`) sets it, and `engine.place("on_event")` then gives that screen once. When `screen_viewed`
+  `delay_seconds` (0 to 30) the engine hands the screen to `presentScreen`, which `CampaignRuntime` sets. When `screen_viewed`
   names another `screen`, or the app goes to the background, during the delay, nothing shows and `campaign_skipped`
   (`moved_on`) is recorded. A screen id from a parameter that the set has no screen for gives `screen_missing`
 - **Counted on the device.** A trigger's `count` (`eq`, `gte` or `lte`, with `within_days` 1 to 90) and the audience's
@@ -63,15 +63,18 @@ on the same holdout side.
   after a decline (`after_decline`, `after_abandon`, `after_fail`, `after_survey`, `on_event`). A full screen, sheet,
   modal or paywall the person opened still starts the gap, except for the declined paywall itself
 - **Segments.** An audience may test `{ "segment": "<id>", "not": true }` against the ids you pass in
-  `segments`. `verify` drops a fetched set whose signature does not match (`bad_signature`)
-- **Fails closed.** Offline, the set on hand is used for `cache_hours`, then nothing is shown. An
-  unreadable set keeps the previous one. An unknown placement, action, fact, operator, target or a
-  wrong type skips that campaign and is reported once as `campaign_rejected`
+  `segments`. A set whose signature does not match the fetcher's `signingKeys` is
+  dropped (`bad_signature`), fetched or stored
+- **Fails closed.** The set on hand decides at once while the next one is fetched, and offline it is
+  used for `cache_hours`. Without a usable set, a placement waits up to one second for the first
+  fetch of the launch and then shows nothing; an event waits for that fetch to end. An unreadable
+  set keeps the previous one. An unknown placement, action, fact, operator, target or a wrong type
+  skips that campaign and is reported once as `campaign_rejected`
 - **Works on its own.** `BundledCampaignSetFetcher` reads the set shipped in the app. Any
-  `CampaignSetFetcher` can fetch it from elsewhere instead
+  `CampaignSetFetching` can fetch it from elsewhere instead
 - **No Android dependency in the core.** `campaign-core` is Kotlin/JVM (coroutines and
   kotlinx.serialization), so headless tests run it on the JVM. Test doubles are in
-  `com.appgrowstack.campaign.testing`
+  `campaign-testing`
 
 ## Quick Start
 
@@ -151,8 +154,8 @@ Main types.
 | `CampaignEngine` | Fetches the set, hears events, decides, and hands the app a `CampaignPresentation` |
 | `CampaignPlacement` | A place in your app that can show a campaign. Your screen gets a `CampaignOffer` |
 | `CampaignAction` | An action a campaign's `on_tap` can name; registered with the engine |
-| `CampaignSetFetcher` | Where sets come from: `BundledCampaignSetFetcher` or a connector |
-| `CampaignStorage`, `CampaignClock`, `CampaignImagePrefetcher` | Ports for storage (`FileCampaignStorage`), time and images |
+| `CampaignSetFetching` | Where sets come from: `BundledCampaignSetFetcher` or a connector |
+| `CampaignStorage`, `CampaignClock`, `CampaignImagePrefetching` | Ports for storage (`FileCampaignStorage`), time and images |
 | `ObservedEvent`, `CampaignEvent` | The events the engine hears, and the measurements it hands to your analytics |
 | `CampaignManifest` | Your `campaigns/manifest.json`, checked against what the app registered |
 | Test doubles | `FakeCampaignSetFetcher`, `FakeCampaignClock`, `InMemoryCampaignStorage`, `CampaignEventRecorder` and `FakeImagePrefetcher` |

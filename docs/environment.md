@@ -19,6 +19,7 @@ import com.appgrowstack.environment.android.current
 val environment = AppEnvironment.current(context, playTest = BuildConfig.PLAY_TEST)
 val stack = AppGrowStack(
     publicKey = "pk_…",
+    signingKeys = signingKeys,
     server = AppGrowStackServer.Production,
     installId = installId,
     deviceId = deviceId,
@@ -52,4 +53,4 @@ override fun onNewIntent(intent: Intent) {
 }
 ```
 
-`handlePreview(url)` returns `false` and changes nothing on a `production` build or for another link. `remoteScreens(engine, …)` applies the campaigns, and `stack.usePreview(config)` (`config-appgrowstack`) applies the variants to a `RemoteConfigValues`. Campaigns, screens and variants that are not in the set are not shown. Without the connectors, set `CampaignEngine.preview` and `RemoteConfigValues.preview` (`ConfigPreview`) yourself. A preview records no `campaign_eligible`. The forced variant still sends `experiment_exposed`, which a `sandbox` build keeps out of the numbers.
+`handlePreview(url)` returns `false` and changes nothing on a `production` build or for another link. `stack.campaignRuntime(…)` applies the campaigns, and `stack.usePreview(config)` (`config-appgrowstack`) applies the variants to a `RemoteConfigValues`. Campaigns, screens and variants that are not in the set are not shown. Without the connectors, set `CampaignEngine.preview` and `RemoteConfigValues.preview` (`ConfigPreview`) yourself. A preview records no `campaign_eligible`. The forced variant still sends `experiment_exposed`, which a `sandbox` build keeps out of the numbers.

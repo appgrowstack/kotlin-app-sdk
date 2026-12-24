@@ -10,11 +10,12 @@ Every tap gives exactly one result: done, blocked with a reason, or failed with 
 |---|---|
 | `action-core` | `AppAction`, `ActionId`, `ActionReason`, `ActionReadiness`, `ActionResult`, `ActionFailure`, `ActionRecord`, `ActionReporter`, `ActionButtonState` |
 | `action-compose` | `ActionButton` (Android) |
+| `setup-appgrowstack` | `analytics.actionReporter()`, `ActionResultEvent`: sends each result to an `AnalyticsClient` |
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.29.1")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.30.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.30.0")
 }
 ```
 
@@ -41,14 +42,7 @@ actions:
 ## Building an action
 
 ```kotlin
-val reporter = ActionReporter { record ->
-    analytics.track(AnalyticsRecord(ActionRecord.EVENT_NAME, record.params.mapValues { (_, value) ->
-        when (value) {
-            is Long -> AnalyticsValue.Count(value)
-            else -> AnalyticsValue.Text(value.toString())
-        }
-    }))
-}
+val reporter = analytics.actionReporter()
 
 val notEnoughPractice = ActionReason.of("not_enough_practice")
 

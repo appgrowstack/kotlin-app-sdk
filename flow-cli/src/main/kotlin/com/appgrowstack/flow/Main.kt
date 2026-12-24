@@ -35,10 +35,10 @@ import com.appgrowstack.purchases.StoreEntitlement
 import com.appgrowstack.purchases.StoreTransaction
 import com.appgrowstack.purchases.testing.FakePurchasing
 import com.appgrowstack.stack.purchases.AppGrowStackPurchases
-import com.appgrowstack.screens.MemoryOfferWindowStorage
-import com.appgrowstack.screens.OfferWindows
-import com.appgrowstack.screens.PaywallOffer
-import com.appgrowstack.stack.screens.AppGrowStackOfferWindowServer
+import com.appgrowstack.campaign.MemoryOfferWindowStorage
+import com.appgrowstack.campaign.OfferWindows
+import com.appgrowstack.campaign.CampaignTimedOffer
+import com.appgrowstack.stack.campaign.AppGrowStackOfferWindowServer
 import com.appgrowstack.sessions.AppSessions
 import com.appgrowstack.sessions.SessionDeviceInfo
 import com.appgrowstack.sessions.SessionPlatform
@@ -171,6 +171,7 @@ class Env {
 
     fun stack(firstSeenMs: Long?, reason: AppEnvironment.Reason = AppEnvironment.Reason.SIMULATOR): AppGrowStack = AppGrowStack(
         publicKey = "pk_flow",
+        signingKeys = emptyList(),
         server = AppGrowStackServer.Staging,
         installId = "flow-install",
         firstSeenAt = firstSeenMs?.let { Instant.ofEpochMilli(it) },
@@ -545,7 +546,7 @@ class PurchasesStore(private val env: Env) : Store {
 class PaywallStore(private val env: Env) : Store {
     private val saved = MemoryOfferWindowStorage()
     private var windows: OfferWindows? = null
-    private var offers: List<PaywallOffer> = emptyList()
+    private var offers: List<CampaignTimedOffer> = emptyList()
     private var catalog = PurchaseCatalog.EMPTY
     override val name = "paywall"
     override val operations = listOf("launch", "open", "sync", "purchased")
@@ -593,9 +594,9 @@ class PaywallStore(private val env: Env) : Store {
         }
     }
 
-    private fun offer(o: JsonObject): PaywallOffer {
+    private fun offer(o: JsonObject): CampaignTimedOffer {
         val store = o["store_offer"] as? JsonObject
-        return PaywallOffer(
+        return CampaignTimedOffer(
             id = o["id"].string ?: throw FlowError("bad_args", "id"),
             offering = o["offering"].string ?: throw FlowError("bad_args", "offering"),
             windowMinutes = o["window_minutes"].long?.toInt() ?: throw FlowError("bad_args", "window_minutes"),

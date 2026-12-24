@@ -2,6 +2,88 @@
 
 All notable changes to the SDK are listed here. Swift and Kotlin share one version.
 
+## [Unreleased]
+
+## [0.30.0] - 2026-12-24
+
+### Added
+
+- iOS: `RulesCore`, one module for what config and campaigns decide the same way: `JSONValue`, `SetSignature` and `SigningKey`, `RuleCondition`, `AppVersion` and `AppVersionRange`.
+- Common catalog 17: `sdk_misconfigured` (`sdk`, `reason`), and the reasons `unknown_screen` and `bad_signature` of `campaign_rejected`. On iOS `stack.remoteScreenHost` records `sdk_misconfigured(reason: signing_keys_missing)` once per launch when the production server is used without signing keys.
+- Kotlin: `rules-core`, one module for what config and campaigns decide the same way, with the names of the Swift `RulesCore`: `RuleCondition`, `RuleCount`, `AppVersion`, `AppVersionRange`, `SetSignature` and `SigningKey`.
+- Kotlin: `setup-appgrowstack` and `setup-android-appgrowstack`, the counterpart of the Swift `SetupAppGrowStack`. `appGrowStackSetup(application, publicKey, signingKeys, installId, …)` makes the stack, the session record, the recording and the attribution reporter in one call. `AppGrowStackSetup` has the `record` functions for campaigns, remote screens and config, the event tap, `links(…)`, `start()` and `refresh()`. `analytics.actionReporter()` and `analytics.startup(steps, scope)` send `action_result` and `startup_stage`. `context.bundledCampaigns()` reads `assets/appgrowstack-campaigns.json`.
+- Kotlin: `stack.startConfig(storage, record, bundled)`, as in Swift. `stack.misconfiguration`, and `stack.remoteScreenHost` records `sdk_misconfigured` (`reason`: `signing_keys_missing`) once per launch when the production server is used without signing keys.
+- Common catalog 18: `config_rejected` (`key`, `reason`, `set_version`), so the session record and the analytics receivers keep its parameters.
+- `stack.me` reads the person's segments, price tier, entitlement and offer windows in one request (`GET /v1/people/me`). `me.refresh()` reads when any of them is over 15 minutes old, `me.refresh(force: true)` always. Calls at the same time share one request. `me.saved` has each value with the time it was read. A value the server could not read keeps the previous one.
+- `EntitlementServer` has `latest`, `changes` and `forget()`, and `OfferWindowServer` has `latest` and `forget()`. All have defaults, so a server of your own needs no change.
+
+### Changed
+
+- Breaking, iOS: the signing keys are given once, to `AppGrowStack(publicKey:signingKeys:…)` or `AppGrowStackSetup(publicKey:signingKeys:…)`, and the campaigns, the paywalls, the config and the media catalog all check with them. `signingKeys` has no default. On the production server an empty list stops a debug build. To move: add `signingKeys: [SigningKey(id: "…", base64: "…")!]` and remove `publicKeys:` from `CampaignEngine`, `Paywall`, `RemoteConfigValues`, `stack.paywall`, `stack.startConfig`, `stack.mediaSource` and `stack.startMedia`.
+- Breaking, iOS: `CampaignSetFetching` and `ConfigSetSource` have `signingKeys`. A source that wraps the connector's returns the wrapped source's keys; one that reads its own sets returns `[]`. They also have a new result, `.bundled(data, etag:)`, for a set shipped in the app: it is used without a signature, is saved only when its signature matches, and never records `bad_signature`.
+- Breaking, iOS: types that existed twice are one, in `RulesCore`. Add `import RulesCore` and rename: `ConfigJSON`, `ScreenJSON`, `PreviewJSON` and `DebugJSON` to `JSONValue`; `ScreenObject` to `[String: JSONValue]`; `CampaignSigningKey` and `ConfigSigningKey` to `SigningKey`; `CampaignSignature` and `ConfigSignature` to `SetSignature`; `CampaignVersion` to `AppVersion`; `DebugJSON.text` to `JSONValue.prettyText`.
+- Breaking, iOS: `stack.configContext`, `stack.startConfig` and `stack.exposePriceTier` moved from `AppGrowStackCore` to `ConfigAppGrowStack`. Add `import ConfigAppGrowStack`. `AppGrowStackCore` no longer depends on `ConfigCore`.
+- iOS: a condition with `"not": false` on a segment is refused by campaigns too, as the server does. Only `"not": true` is read.
+- Breaking, Kotlin: remote screens and paywalls are part of the campaign modules, with the same names as the Swift SDK. `screens-core` is now `campaign-core`, `screens-android` is `campaign-android`, `screens-appgrowstack` is `campaign-appgrowstack` and `screens-testing` is `campaign-testing` (which also holds the campaign test doubles). The old modules are gone. To move:
+  - Dependencies: replace the module names above. Imports: `com.appgrowstack.screens` is `com.appgrowstack.campaign`, `com.appgrowstack.screens.android` is `com.appgrowstack.campaign.android`, `com.appgrowstack.stack.screens` is `com.appgrowstack.stack.campaign`.
+  - Types: `ScreenBundleRef` is `RemoteScreenSpec`, `ScreenBundleStore` is `RemoteScreenBundles`, `ScreenBundleSource` is `RemoteScreenBundleFetching`, `ScreenPurchases`, `ScreenProduct`, `ScreenKind`, `ScreenEvent`, `ScreenResult`, `ScreenOffer` and `ScreenWebViews` start with `RemoteScreen`, `ScreenAction` is `RemoteScreenAppAction`, `ScreenPaywallClose` is `CampaignPaywallClose`, `MinimalPaywall` is `MinimalPaywallModel`, `CampaignSetFetcher` is `CampaignSetFetching`. The Compose view `RemoteScreenHost(screens, webViews)` is `RemoteScreenHostView(host, webViews)`.
+  - Setup: `stack.remoteScreens(engine, placements, store, …)` is `val host = stack.remoteScreenHost(purchasing, directory, record, …)` and `val runtime = stack.campaignRuntime(campaigns, host, record, …)`. `ScreenPlacement` and `ScreenDecider` are gone: the campaigns name the placements. `screens.prefetch(…)` and `campaigns.refresh()` are one `runtime.refresh()`.
+  - Showing: `screens.register(placement, facts, source, tappedAt, factsMs) { result -> }` is the suspend function `runtime.register(placement, source, tappedAt = …)`, which returns `CampaignPlacementResult`. `screens.paywallClosed(…)` is `runtime.paywallClosed(close, source)`, and `screens.visible(…)` is `runtime.visible(placement, source)` and `runtime.hidden(placement)`.
+  - Facts: give the values once with `runtime.facts.provide("name") { … }` (or `provideCached` for a slow read, read again by `invalidate`). A page gets only the facts its bundle lists.
+  - Paywalls: `stack.paywall(screens, engine, entitlements)` is `stack.paywall(runtime, host, entitlements, record)`.
+  - Engine: `engine.place`, `engine.peek` and `screenOpener` are `engine.decideScreen`, `engine.peekScreen` and `presentScreen`.
+- Kotlin: a person assigned by the install id, or with a storefront in the EU or the UK, is sold the default price tier, as in Swift. `price_tier` is the default tier's id when the person has none, and the price exposure is sent only when the person's own tier was shown.
+- Kotlin: `paywall_declined`, `paywall_purchase_abandoned` and `paywall_purchase_failed` are recorded by the campaign engine's `record` instead of the screens' one.
+- Kotlin: requests for screen bundles and offer windows name the client `kotlin-app-campaign`, as Swift uses `swift-app-campaign` for them.
+- Breaking, Kotlin: the signing keys are given once, to `AppGrowStack(publicKey, signingKeys, …)`, and campaigns, paywalls, config and the media catalog all check with them. `signingKeys` is now a `List<SigningKey>` without a default, and a set is checked with the key its `key_id` names. On the production server an empty list stops a debuggable build. A stored set is checked too. To move: pass `signingKeys = listOf(SigningKey.of("<key id>", "<base64>")!!)`, and remove `stack.setVerifier` and `verify = …` from `CampaignEngine`, `Paywall` and `RemoteConfigValues`.
+- Breaking, Kotlin: `CampaignSetFetching` and `ConfigSetSource` have `signingKeys`, so they can no longer be written as a lambda. A source that wraps the connector's returns the wrapped source's keys; one that reads its own sets returns `emptyList()`. They also have a new result, `Bundled(text, etag)`, for a set shipped in the app: it is used without a signature, is saved only when its signature matches, and never records `bad_signature`.
+- Breaking, Kotlin: types that existed twice are one, in `com.appgrowstack.rules`. `CampaignCondition` is `RuleCondition`, `CampaignVersion` is `AppVersion`, `ResolvedVersionRange` is `AppVersionRange`.
+- Kotlin: a condition with `"not": false` on a segment is refused by campaigns too, as the server does. Only `"not": true` is read.
+- The set on hand decides at once while the next one is fetched. Before, iOS waited for the launch's fetch and Kotlin for any fetch under way. Without a usable set, a placement waits up to one second for the first fetch of the launch and then shows nothing, and an event waits for that fetch to end. Kotlin used to forget those events. The first decision of a launch can come from the previous set, so a campaign stopped since then can still be shown until the fetch ends.
+- The parameters of a flow's step are exposed when that step is shown. Before, iOS never exposed those of the later steps, and Kotlin exposed those of every step with the first one.
+- `campaign_presented` of a paywall counts from the tap, or from the call without `tappedAt`. Before, Kotlin always sent `register_ms: 0`, iOS sent the time of the showing as `register_ms` and `decide_ms`, and without `tappedAt` every time was 0.
+- iOS: `campaign_shown` of a screen no longer has `screen`, which the catalog does not list. `campaign_presented` has it.
+- Kotlin: `paywall_gate_resolved.ms` counts from the call, `paywall_gate_resolved.campaign` also names a bundled campaign, and `offer_window_started.ends_at` is a number (epoch milliseconds), as in Swift.
+- Kotlin: `engine.forcedScreen(placement, campaign)` finds active campaigns only, as in Swift.
+- Breaking: the segments, the price tier, the entitlement and the offer windows come from the one answer of `stack.me`, so they agree with each other. The segments and the price tier are read again after 15 minutes (it was an hour). `GET /v1/people/me/segments`, `GET /v1/entitlements/me` and `GET /v1/pricing/offer-windows` are no longer called.
+  - iOS: `stack.refreshSegments(force:assignment:storefront:)` is `stack.me.refresh(force:)`. `AppGrowStackSegmentStore`, `UserDefaultsAppGrowStackSegmentStore`, `MemoryAppGrowStackSegmentStore` and `AppGrowStackSegmentMembership` are `AppGrowStackMeStore`, `UserDefaultsAppGrowStackMeStore`, `MemoryAppGrowStackMeStore` and `AppGrowStackMeSaved`, and `segmentStore:` is `meStore:`. `AppGrowStack.segmentsMaxAge` is `AppGrowStackMeSaved.freshFor`.
+  - Kotlin: `stack.segments.refreshIfStale(maxAge, storefront)` is `stack.me.refresh(force)`. `stack.segments.membership` is `stack.me.saved`, with `ids()`, `priceTier()` and `priceExperiment()` on `stack.segments`. `AppGrowStackStorage.segments` and `segmentsFetchedAt` are `AppGrowStackStorage.me`: a storage of your own has to keep it.
+  - The segments and the price tier saved by an earlier version are not carried over. They are empty until the first read after the update.
+- Breaking: the assignment and the storefront are given once, to the stack, so that every read sends them and the price tier is never decided without them.
+  - iOS: `AppGrowStack(…)` takes `assignment:`, which has no default. Pass `assignment: { await .resolve(installID: installID) }` with `import ConfigAppGrowStack`. `AppGrowStackSetup(installID:…)` does this itself. `storefront:` is the App Store's country by default (`AppGrowStackStorefront.current()`, which was `AppGrowStack.storefrontCountry()`). Remove `assignment:` and `storefront:` from `stack.campaignRuntime(…)`. `stack.campaignPricing(assignment:storefront:)` is the property `stack.campaignPricing`, and `CampaignPricing.assignmentSource` is an async closure.
+  - Kotlin: pass `storefront` to `AppGrowStack(…)` or `appGrowStackSetup(…)`, not to `stack.campaignRuntime(…)` or `stack.campaignPricing(…)`.
+- `stack.claimOwner(…)` reads the same answer, so the owner's mark is in `stack.segments` as soon as it returns.
+- `FakePaywallPresenter` (iOS) reports the times of a showing, and `openTakesMs` sets how long opening takes.
+- Leaving a flow without buying records `paywall_declined` (or `paywall_purchase_abandoned`, `paywall_purchase_failed`) once for each showing of a paywall in it, also when the flow ends on a screen after the paywall. The placement of the last of them (`after_decline` and so on) is then opened, as after a single paywall. Counts of these events, and showings of the offers that follow them, go up for flows that go on after a paywall.
+- Buying or restoring in an offer opened again from the banner records `campaign_action_completed` once for the offer's campaign. It was missing. `campaign_shown` and `campaign_dismissed` still count the first showing only.
+- iOS: a screen of a flow records `screen_closed`, and `paywall_closed` if it is a paywall, when the flow leaves it for the next screen or ends under it (`how: action`, `via: continue_free`), as in Kotlin. The same goes for a paywall that closes because the person bought in the offer above it or got the entitlement elsewhere. Before, these showings had no closing event, so the counts go up.
+- Breaking, for a presenter of your own: iOS `PaywallPresenting.paywallClose(_:)` is `endStep(_:)`, which closes the page of the step if it is still open and returns its close. Kotlin `PaywallPresenting.closeStep(handle)` suspends and returns the close.
+
+### Fixed
+
+- iOS: the screens in the bundled file `appgrowstack-campaigns.json` are read as the HTML text the server writes. Before, they were read as base64, so every bundled screen was dropped and only the minimal paywall could be shown offline on the first launch.
+- Kotlin: the screens in a bundled `appgrowstack-campaigns.json` are read as HTML, as the file holds them. Before, they were read as base64 and every one was dropped, so a paywall without the network was always the minimal one.
+- iOS: closing an offer that opened after a paywall left its screen on top of the app, with a close button that did nothing, when the paywall's gate was `none` or the app reported its own paywall with `paywall.reportClosed(_:)`. The offer closes, and its `campaign_dismissed` is recorded. Buying in the offer already closed it, and Kotlin did not have this.
+- iOS: a flow that opens the same screen again reuses the loaded page. It loaded it again, which could show a white screen for a moment.
+- iOS: two calls of `ConfigAssignment.resolve` at the same time answer the same id. One could time out and answer the install id while the other got the App Store's.
+- iOS: a paywall was counted twice when its first step was shown and once more for each later step. `campaign_shown` and the limits of a campaign now count one per showing, and the price tier is exposed once per paywall step shown.
+- iOS: `campaign_dismissed.via` of a paywall says how it was closed. It was always `close_button`.
+- iOS: `campaign_presented` of a flow's screen that replaces another has its real `ready_ms` and `present_ms`. They were always 0.
+- iOS: a paywall shown again without having been closed (back from a sheet above it, or from an offer opened from the banner) keeps its record, so its `paywall_closed` is no longer lost.
+- iOS: the screens of the debug menu no longer record `campaign_presented`.
+- iOS: when a person is held out of the campaign with the highest priority, the next one is shown, and a campaign that lost to another records `campaign_skipped` (`lower_priority`).
+- iOS: `AppGrowStackEventKinds` gives every event of the SDK the kind of the catalog.
+- Kotlin: `campaign_shown` is recorded for screens. It was missing.
+- Kotlin: a flow counts one showing and one dismissal. Before, each step counted.
+- Kotlin: buying or restoring in the follow-up of a paywall answers `Purchased` or `Restored`. It answered `Closed`, so a hard paywall did not call the feature after the purchase.
+- Kotlin: a placement's screen is not shown from a set older than `cache_hours`, `not_after_in_launch` holds it back, and its audience can use counts of events.
+- Kotlin: the `signal_where` of a placement sees only the facts and the signal. `placement` was always the placement being decided, so an offer after a declined paywall could not look at where the paywall was.
+- Kotlin: an event's screen waits while another event's screen is open.
+- Kotlin: `paywall.reportClosed` runs the follow-up as a paywall, with its flow and its offer window.
+- Kotlin: a store subscription that has expired no longer skips a paywall while the server has not answered.
+- iOS: a prepared paywall keeps the products it already has when reading them again fails or finds none. Before, the plans and prices were removed and the paywall was shown without them, and nothing was recorded.
+- Kotlin: the same when the store answers with an offering that has no packages.
+
 ## [0.29.1] - 2026-12-22
 
 ### Fixed

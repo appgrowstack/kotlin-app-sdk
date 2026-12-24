@@ -102,7 +102,7 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
         public fun shown(campaign: String, setVersion: Int, trigger: String, placement: String): CampaignEvent =
             CampaignEvent("campaign_shown", base(campaign, setVersion, trigger) + ("placement" to CampaignValue.of(placement)))
 
-        public fun presented(campaign: String, setVersion: Int, placement: String, presented: CampaignScreenPresented): CampaignEvent {
+        public fun presented(choice: CampaignScreenChoice, presented: CampaignScreenPresented): CampaignEvent {
             val optional = listOf(
                 "facts_ms" to presented.factsMs,
                 "ready_ms" to presented.readyMs,
@@ -111,8 +111,8 @@ public data class CampaignEvent(val name: String, val params: Map<String, Campai
             ).mapNotNull { (key, value) -> value?.let { key to CampaignValue.of(it) } }
             val reason = presented.fallbackReason?.takeIf { presented.render == CampaignScreenPresented.Render.FALLBACK }
                 ?.let { mapOf("fallback_reason" to CampaignValue.of(it.code)) }.orEmpty()
-            return CampaignEvent("campaign_presented", base(campaign, setVersion, placement) + mapOf(
-                "placement" to CampaignValue.of(placement),
+            return CampaignEvent("campaign_presented", base(choice.campaign, choice.setVersion, choice.trigger) + mapOf(
+                "placement" to CampaignValue.of(choice.placement),
                 "screen" to CampaignValue.of(presented.screen),
                 "render" to CampaignValue.of(presented.render.code),
                 "miss" to CampaignValue.of(presented.miss.code),

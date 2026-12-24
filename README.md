@@ -27,7 +27,7 @@ Then add the modules you use:
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.29.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.30.0")
 }
 ```
 
@@ -35,10 +35,10 @@ dependencies {
 
 | Feature | Modules | Guide |
 |---|---|---|
-| Campaigns | `campaign-core` | [docs/campaign.md](docs/campaign.md) |
+| Campaigns | `campaign-core`, `campaign-testing` | [docs/campaign.md](docs/campaign.md) |
 | Remote config and experiments | `config-core`, `config-compose`, `experiment-core`, `config-testing` | [docs/config.md](docs/config.md) |
 | Build environment | `environment-core`, `environment-android` | [docs/environment.md](docs/environment.md) |
-| Remote screens and paywalls | `screens-core`, `screens-android`, `screens-testing` | [docs/screens.md](docs/screens.md) |
+| Remote screens and paywalls | `campaign-core`, `campaign-android`, `campaign-testing` | [docs/screens.md](docs/screens.md) |
 | Session records | `sessions-core`, `sessions-compose` | [docs/sessions.md](docs/sessions.md) |
 | Sign-in | `auth-core`, `auth-android` | [docs/auth.md](docs/auth.md) |
 | Support | `support-core` | [docs/support.md](docs/support.md) |
@@ -52,7 +52,8 @@ dependencies {
 | Analytics | `analytics-core` | [docs/analytics.md](docs/analytics.md) |
 | Actions (one result per tap) | `action-core`, `action-compose` | [docs/actions.md](docs/actions.md) |
 | Startup stages | `launch-core` | [docs/launch.md](docs/launch.md) |
-| AppGrowStack connectors | `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `media-appgrowstack`, `notices-appgrowstack`, `notifications-appgrowstack`, `purchases-appgrowstack`, `debug-appgrowstack`, `screens-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
+| Conditions, versions and signatures of sets | `rules-core` (comes with `campaign-core` and `config-core`) | [docs/campaign.md](docs/campaign.md) |
+| AppGrowStack connectors | `setup-android-appgrowstack`, `setup-appgrowstack`, `appgrowstack-core`, `campaign-appgrowstack`, `config-appgrowstack`, `links-appgrowstack`, `media-appgrowstack`, `notices-appgrowstack`, `notifications-appgrowstack`, `purchases-appgrowstack`, `debug-appgrowstack`, `sessions-appgrowstack`, `support-appgrowstack` | [docs/appgrowstack.md](docs/appgrowstack.md) |
 
 ## Requirements
 

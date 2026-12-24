@@ -3,7 +3,11 @@ package com.appgrowstack.stack.config
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.environment.AppEnvironment
 
+import com.appgrowstack.config.ConfigEvent
 import com.appgrowstack.config.ConfigFetchResult
+import com.appgrowstack.config.ConfigFlagType
+import com.appgrowstack.config.InMemoryConfigStorage
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.config.ConfigSdk
 import com.appgrowstack.config.ConfigSetFetchFailure
 import com.appgrowstack.stack.AppGrowStack
@@ -20,6 +24,7 @@ import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -29,7 +34,7 @@ class ConfigAppGrowStackTest {
     private val app = AppGrowStackApp(version = "2.1.0", build = "21", environment = AppEnvironment(AppEnvironment.Reason.PLAY_STORE), lang = "ja", region = "JP")
 
     private fun stack(http: AppGrowStackHttp, clock: Clock = Clock.systemUTC(), firstSeenAt: Instant? = null) =
-        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", AppGrowStackServer.Production, "A1", firstSeenAt = firstSeenAt, app = app, clock = clock, http = http, storage = MemoryAppGrowStackStorage())
+        AppGrowStack("pk_KUdMabcdefghijklmnopqrst", emptyList(), AppGrowStackServer.Production, "A1", firstSeenAt = firstSeenAt, app = app, clock = clock, http = http, storage = MemoryAppGrowStackStorage())
 
     @Test
     fun fetchesTheSetWithTheETagAndTheClientHeader() = runTest {
@@ -71,10 +76,25 @@ class ConfigAppGrowStackTest {
 
     @Test
     fun theAssignmentComesFromTheStack() {
-        val withId = AppGrowStack("pk_x", installId = "AB", app = app, deviceId = "9774d56d682e549c", storage = MemoryAppGrowStackStorage()).configAssignment()
+        val withId = AppGrowStack("pk_x", emptyList(), installId = "AB", app = app, deviceId = "9774d56d682e549c", storage = MemoryAppGrowStackStorage()).configAssignment()
         assertEquals(com.appgrowstack.experiment.Assignment("9774d56d682e549c", com.appgrowstack.experiment.AssignmentSource.ANDROID_ID), withId)
-        val without = AppGrowStack("pk_x", installId = "AB", app = app, storage = MemoryAppGrowStackStorage()).configAssignment()
+        val without = AppGrowStack("pk_x", emptyList(), installId = "AB", app = app, storage = MemoryAppGrowStackStorage()).configAssignment()
         assertEquals(com.appgrowstack.experiment.AssignmentSource.INSTALL_ID, without.source)
         assertEquals("ab", without.id)
+    }
+
+    @Test
+    fun startConfigReadsWithTheStacksFactsSegmentsAndKeys() = runTest {
+        val set = """{"schema_version":1,"project":"p","version":4,"flags":{"tip":{"type":"string","default":"plain","rules":[
+            {"when":{"all":[{"segment":"power"},{"fact":"lang","eq":"ja"},{"fact":"plan","eq":"free"}]},"value":"power"}]}}}"""
+        val recorded = mutableListOf<ConfigEvent>()
+        val stack = AppGrowStack(
+            "pk_x", listOf(SigningKey("k1", ByteArray(32) { 7 })), installId = "A1", app = app, http = { AppGrowStackResponse(200, set.toByteArray()) },
+            storage = MemoryAppGrowStackStorage(me = """{"segments":{"value":{"ids":["power"],"computed_at":1},"read_at":1}}"""),
+        )
+        val config = stack.startConfig(InMemoryConfigStorage(), { recorded += it }, bundled = { set }, facts = { mapOf("plan" to JsonPrimitive("free")) })
+        assertEquals(JsonPrimitive("power"), config.read("tip", ConfigFlagType.STRING, JsonPrimitive("")).value)
+        assertFalse(config.refresh())
+        assertEquals(JsonPrimitive("bad_signature"), recorded.single().params["reason"])
     }
 }

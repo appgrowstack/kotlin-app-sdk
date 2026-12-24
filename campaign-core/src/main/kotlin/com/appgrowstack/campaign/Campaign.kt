@@ -1,5 +1,8 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.rules.AppVersion
+import com.appgrowstack.rules.AppVersionRange
+import com.appgrowstack.rules.RuleCondition
 import com.appgrowstack.experiment.ExperimentBuckets
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -83,7 +86,7 @@ public enum class CampaignType(public val code: String) {
 public data class CampaignTrigger(
     val id: String,
     val event: String,
-    val condition: CampaignCondition?,
+    val condition: RuleCondition?,
     val waitSeconds: Int,
     val count: CampaignTriggerCount? = null,
     val delaySeconds: Int = 0,
@@ -111,7 +114,7 @@ public data class CampaignLimits(
 
 public data class CampaignLaunchEvent(
     val event: String,
-    val condition: CampaignCondition?,
+    val condition: RuleCondition?,
 )
 
 public sealed interface CampaignTap {
@@ -126,12 +129,12 @@ public data class Campaign(
     val title: String,
     val priority: Int,
     val platforms: List<String>,
-    val appVersion: Map<String, ResolvedVersionRange>,
+    val appVersion: Map<String, AppVersionRange>,
     val channels: List<String>,
     val startsAt: Long?,
     val endsAt: Long?,
     val triggers: List<CampaignTrigger>,
-    val audience: CampaignCondition?,
+    val audience: RuleCondition?,
     val limits: CampaignLimits,
     val layer: String,
     val holdout: ExperimentBuckets?,
@@ -159,7 +162,7 @@ public data class CampaignSet(
     val targets: Map<String, CampaignTarget>,
     val campaigns: List<Campaign>,
     val releases: Map<String, List<CampaignRelease>> = emptyMap(),
-    val screens: Map<String, CampaignScreenBundle> = emptyMap(),
+    val screens: Map<String, CampaignScreen> = emptyMap(),
     val pricing: List<CampaignPriceTier> = emptyList(),
     val catalog: JsonObject? = null,
     val legal: CampaignLegal? = null,
@@ -167,7 +170,7 @@ public data class CampaignSet(
     val offers: List<CampaignTimedOffer> = emptyList(),
 )
 
-public data class CampaignRelease(val version: CampaignVersion, val releasedAt: Long, val halted: Boolean)
+public data class CampaignRelease(val version: AppVersion, val releasedAt: Long, val halted: Boolean)
 
 public data class CampaignContext(
     val appVersion: String,

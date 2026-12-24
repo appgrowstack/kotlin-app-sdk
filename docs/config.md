@@ -48,8 +48,8 @@ Android.
   `GLOBAL_HOLDOUT`) and sends no exposure
 - **Segments.** A rule or an experiment may test `{ "segment": "power_free", "not": true }` against
   the segment ids you pass in `segments`
-- **Signed sets.** Pass `verify` to check a fetched set; one that fails is not stored and
-  `config_rejected` (`bad_signature`) is sent
+- **Signed sets.** A set is checked with the source's `signingKeys`, when it is fetched and when
+  the stored one is read. One that fails is not used and `config_rejected` (`bad_signature`) is sent
 - **Stable while the app runs.** The set is read at launch; a set fetched later is used from the next
   launch
 - **Compose.** `config-compose` has `ParamText(param, default)`, `paramText(key, default)` and

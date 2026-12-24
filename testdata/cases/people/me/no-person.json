@@ -1,0 +1,66 @@
+{
+  "description": "人がまだいない install の答えは unread が空なので、空の値をそのまま残す",
+  "now": 1800000000000,
+  "saved": {
+    "segments": null,
+    "price": null,
+    "entitlement": null,
+    "offer_windows": null
+  },
+  "answer": {
+    "unread": [],
+    "segments": {
+      "ids": [],
+      "computed_at": null
+    },
+    "price": {
+      "tier": null,
+      "experiment": null
+    },
+    "entitlement": {
+      "active": false,
+      "source": null,
+      "product_id": null,
+      "state": "none",
+      "expires_at": null,
+      "will_renew": null,
+      "grant": null
+    },
+    "offer_windows": []
+  },
+  "expect": {
+    "reads_server": true,
+    "saved": {
+      "segments": {
+        "value": {
+          "ids": [],
+          "computed_at": null
+        },
+        "read_at": 1800000000000
+      },
+      "price": {
+        "value": {
+          "tier": null,
+          "experiment": null
+        },
+        "read_at": 1800000000000
+      },
+      "entitlement": {
+        "value": {
+          "active": false,
+          "source": null,
+          "product_id": null,
+          "state": "none",
+          "expires_at": null,
+          "will_renew": null,
+          "grant": null
+        },
+        "read_at": 1800000000000
+      },
+      "offer_windows": {
+        "value": [],
+        "read_at": 1800000000000
+      }
+    }
+  }
+}

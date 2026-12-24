@@ -36,17 +36,4 @@ class CampaignManifestTest {
         assertEquals(CampaignPlacementKind.SHEET, registry.placements.getValue(CampaignSurvey.NAME).kind)
         assertEquals(CampaignAction.submitAnswer().arguments, registry.actions.getValue(CampaignAction.SUBMIT_ANSWER))
     }
-
-    @Test
-    fun versions() {
-        assertEquals(CampaignVersion(3, 10, 0), CampaignVersion.parse("3.10"))
-        assertEquals(null, CampaignVersion.parseAppVersion("3"))
-        assertEquals(null, CampaignVersion.parseAppVersion("3.3.0.1"))
-        assertEquals(null, CampaignVersion.parseAppVersion("3.x"))
-        val range = ResolvedVersionRange(CampaignVersion(3, 3), listOf(CampaignVersion.parseAppVersion("4.0")!!))
-        assertTrue(CampaignVersion.parse("3.3")!! in range)
-        assertTrue(CampaignVersion.parse("4.0.0")!! !in range)
-        assertTrue(CampaignVersion.parse("4.0.1")!! in range)
-        assertTrue(CampaignVersion.parse("3.2.9")!! !in range)
-    }
 }

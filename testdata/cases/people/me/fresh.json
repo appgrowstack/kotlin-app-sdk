@@ -1,0 +1,76 @@
+{
+  "description": "4つとも15分ちょうどまでなら読まず、残した値のまま",
+  "now": 1800000000000,
+  "saved": {
+    "segments": {
+      "value": {
+        "ids": [
+          "power_free"
+        ],
+        "computed_at": 1799964000000
+      },
+      "read_at": 1799999100000
+    },
+    "price": {
+      "value": {
+        "tier": "t6000",
+        "experiment": null
+      },
+      "read_at": 1799999100000
+    },
+    "entitlement": {
+      "value": {
+        "active": true,
+        "source": "store",
+        "product_id": "app_premium_annual",
+        "state": "active",
+        "expires_at": 1825920000000,
+        "will_renew": true,
+        "grant": null
+      },
+      "read_at": 1799999100000
+    },
+    "offer_windows": {
+      "value": [],
+      "read_at": 1799999100000
+    }
+  },
+  "answer": null,
+  "expect": {
+    "reads_server": false,
+    "saved": {
+      "segments": {
+        "value": {
+          "ids": [
+            "power_free"
+          ],
+          "computed_at": 1799964000000
+        },
+        "read_at": 1799999100000
+      },
+      "price": {
+        "value": {
+          "tier": "t6000",
+          "experiment": null
+        },
+        "read_at": 1799999100000
+      },
+      "entitlement": {
+        "value": {
+          "active": true,
+          "source": "store",
+          "product_id": "app_premium_annual",
+          "state": "active",
+          "expires_at": 1825920000000,
+          "will_renew": true,
+          "grant": null
+        },
+        "read_at": 1799999100000
+      },
+      "offer_windows": {
+        "value": [],
+        "read_at": 1799999100000
+      }
+    }
+  }
+}

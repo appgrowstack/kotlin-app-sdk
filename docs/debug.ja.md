@@ -20,6 +20,7 @@
 val debugStorage = FileDebugStorage(filesDir)
 val stack = AppGrowStack(
     publicKey = BuildConfig.APPGROWSTACK_KEY,
+    signingKeys = signingKeys,
     server = debugServer(debugStorage, environment.reason),
     installId = installId,
     app = app,

@@ -172,8 +172,17 @@ public final class com/appgrowstack/purchases/EntitlementRules {
 }
 
 public abstract interface class com/appgrowstack/purchases/EntitlementServer {
+	public fun forget ()V
+	public fun getChanges ()Lkotlinx/coroutines/flow/Flow;
+	public fun getLatest ()Lcom/appgrowstack/purchases/EntitlementCache;
 	public abstract fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun send (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/EntitlementServer$DefaultImpls {
+	public static fun forget (Lcom/appgrowstack/purchases/EntitlementServer;)V
+	public static fun getChanges (Lcom/appgrowstack/purchases/EntitlementServer;)Lkotlinx/coroutines/flow/Flow;
+	public static fun getLatest (Lcom/appgrowstack/purchases/EntitlementServer;)Lcom/appgrowstack/purchases/EntitlementCache;
 }
 
 public final class com/appgrowstack/purchases/EntitlementSource : java/lang/Enum {

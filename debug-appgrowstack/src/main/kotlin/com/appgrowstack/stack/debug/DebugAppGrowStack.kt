@@ -32,8 +32,8 @@ import com.appgrowstack.purchases.PurchaseSimulating
 import com.appgrowstack.purchases.PurchaseStore
 import com.appgrowstack.purchases.RestoreOutcome
 import com.appgrowstack.purchases.StoreTransaction
-import com.appgrowstack.screens.OfferWindows
-import com.appgrowstack.screens.Paywall
+import com.appgrowstack.campaign.OfferWindows
+import com.appgrowstack.campaign.Paywall
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackServer
 import kotlinx.coroutines.CoroutineScope

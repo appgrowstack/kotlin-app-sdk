@@ -1,0 +1,14 @@
+{
+  "description": "組に無い・知らないグループの id も「入っていない」として読む（not なら当たる）",
+  "condition": {
+    "segment": "retired_2026_11",
+    "not": true
+  },
+  "segments": [
+    "power_free"
+  ],
+  "facts": {},
+  "expect": {
+    "match": true
+  }
+}

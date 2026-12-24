@@ -12,17 +12,16 @@ import com.appgrowstack.purchases.EntitlementResolver
 import com.appgrowstack.purchases.MemoryEntitlementStore
 import com.appgrowstack.purchases.testing.FakeEntitlementServer
 import com.appgrowstack.purchases.testing.FakePurchasing
-import com.appgrowstack.screens.ScreenBundleStore
-import com.appgrowstack.screens.ScreenKind
-import com.appgrowstack.screens.ScreenPlacement
+import com.appgrowstack.campaign.RemoteScreenBundles
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.stack.AppGrowStackHttp
 import com.appgrowstack.stack.AppGrowStackResponse
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
-import com.appgrowstack.stack.screens.offerWindows
-import com.appgrowstack.stack.screens.paywall
-import com.appgrowstack.stack.screens.remoteScreens
+import com.appgrowstack.stack.campaign.offerWindows
+import com.appgrowstack.stack.campaign.paywall
+import com.appgrowstack.stack.campaign.remoteScreenHost
+import com.appgrowstack.stack.campaign.campaignRuntime
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonPrimitive
 import java.net.URI
@@ -38,8 +37,8 @@ import kotlin.test.assertTrue
 class PaywallDebuggingTest {
     private val now = Instant.ofEpochMilli(1_800_000_000_000)
     private val requests = mutableListOf<String>()
-    private val envelope = ScreenBundleStore.sha256("<html>envelope</html>".toByteArray())
-    private val offer = ScreenBundleStore.sha256("<html>offer</html>".toByteArray())
+    private val envelope = RemoteScreenBundles.sha256("<html>envelope</html>".toByteArray())
+    private val offer = RemoteScreenBundles.sha256("<html>offer</html>".toByteArray())
     private val script = "A".repeat(43) + "="
 
     private val set = """
@@ -67,6 +66,7 @@ class PaywallDebuggingTest {
 
     private val stack = AppGrowStack(
         publicKey = "pk_test",
+        signingKeys = emptyList(),
         installId = "8c1f0000-0000-4000-8000-000000000000",
         app = AppGrowStackApp("1.2.0", "45", AppEnvironment(AppEnvironment.Reason.DEBUG_BUILD), "ja", "JP"),
         clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -100,16 +100,15 @@ class PaywallDebuggingTest {
         val engine = engine()
         val purchasing = FakePurchasing()
         val entitlements = EntitlementResolver(purchasing, FakeEntitlementServer(), MemoryEntitlementStore(), { now })
-        val screens = stack.remoteScreens(
-            engine, listOf(ScreenPlacement("onboarding_end", setOf(ScreenKind.PAYWALL))), purchasing,
-            Files.createTempDirectory("debug-paywall").toFile(), record = {},
-        )
-        val paywall = stack.paywall(screens, engine, entitlements)
+        val host = stack.remoteScreenHost(purchasing, Files.createTempDirectory("debug-paywall").toFile(), record = {})
+        val paywall = stack.paywall(stack.campaignRuntime(engine, host, record = {}), host, entitlements, record = {})
         paywall.offerWindows.open("annual_first_year")
         val debug = stack.debugMenu(MemoryDebugStorage(), campaignEngine = { engine }, paywall = { paywall }, scope = backgroundScope, exit = {})
         val campaigns = assertIs<PaywallDebugging>(debug.host.campaigns())
         assertEquals("purchase", campaigns.campaigns().single().paywall)
         assertEquals(listOf("envelope", "offer"), campaigns.steps("onboarding-end-hard"))
+        assertEquals(false, campaigns.presentCampaign("onboarding-end-hard", "missing"))
+        assertEquals(false, campaigns.presentScreen("missing", null))
         val why = campaigns.explain("onboarding_end").single()
         assertEquals(JsonPrimitive("campaign"), why["shown"])
         assertEquals(JsonPrimitive("purchase"), why["gate"])

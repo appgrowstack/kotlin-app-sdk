@@ -34,15 +34,28 @@ feature.
   `deviceId`, a random id is kept in `AppGrowStackStorage.deviceId` (it then changes on reinstall)
 - **One answer table.** `AppGrowStackAnswer` reads every status the same way in every connector:
   2xx is done, 401, 403, 408, 429 and 5xx are sent again later, and any other 4xx is dropped
-- **Signed sets.** `AppGrowStack(signingKeys = …)` takes up to two Ed25519 public keys; pass
-  `stack.setVerifier` as `verify` to the campaign engine and the config so a set whose `signature`
-  does not match is not used
-- **Segments and the price tier.** `stack.segments.refreshIfStale()` reads `GET /v1/people/me/segments`
-  at most once an hour; `ids()` goes to `segments = …` of the campaign engine and the config, and
-  `priceTier()` picks the Offering from the set's `pricing`. When the price tier comes from an
-  experiment (`price_experiment`), `priceExposure(setVersion)` gives `experiment_exposed` (surface
-  `price`, key `pricing.tier`) once per launch; `remoteScreens` sends it when a paywall with that price
-  is shown
+- **One setup for the usual wiring.** `appGrowStackSetup(application, …)` (`setup-android-appgrowstack`)
+  makes the stack, the session record, the recording and the attribution reporter, and gives the
+  `record` functions that send campaign, screen, config and link events to your analytics
+- **The signing keys are given once.** `signingKeys` takes the Ed25519 public keys that check the
+  signature of a set, two only while a key is being replaced. Campaigns, paywalls, config and the
+  media catalog all check with them, both when a set is fetched and when a stored one is read. It has
+  no default. On `Production` an empty list stops a debuggable build, and in other builds
+  `stack.remoteScreenHost` records `sdk_misconfigured` (`reason`: `signing_keys_missing`) once per
+  launch. Pass `emptyList()` only for `Staging` and `Local`
+- **The person's values, in one read.** `stack.me.refresh()` reads the segments, the price tier, the entitlement
+  and the offer windows together (`GET /v1/people/me`), when any of them was read more than 15 minutes ago or never.
+  Calls at the same time share one request. A value the server could not read keeps the previous one and its time,
+  and is read again at the next call. `stack.me.saved` has every value with the time it was read, kept in
+  `AppGrowStackStorage.me`. `stack.segments.ids()` goes to `segments = …` of the campaign engine and the config, and
+  `priceTier()` picks the Offering from the set's `pricing`. The entitlement and the offer windows go to
+  `stack.purchases(…)` and `stack.offerWindows(…)`. The answer to a purchase or to a started window applies at once,
+  and a read that began before it cannot undo it. When the price tier comes from an experiment,
+  `priceExposure(setVersion)` gives `experiment_exposed` (surface `price`, key `pricing.tier`) once per launch;
+  `stack.campaignPricing` sends it when a paywall with that price is shown
+- **Who the price is decided for.** Every read carries `AppGrowStack-Assignment` (the ANDROID_ID, else the install id)
+  and `AppGrowStack-Storefront` (alpha-2) from the `storefront` given to `AppGrowStack` or `appGrowStackSetup`. The read
+  waits for `storefront`. While it answers `null` the server gives the default tier
 - **Kotlin/JVM only.** No Android dependency, so headless tests run the connectors on the JVM
 
 ### Connectors
@@ -50,21 +63,57 @@ feature.
 | Module | Feature | What it adds |
 |---|---|---|
 | `appgrowstack-core` | none | `AppGrowStack`, `AppGrowStackApp`, `AppGrowStackServer`, `AppGrowStackStorage`, `FileAppGrowStackStorage` |
-| `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config |
+| `campaign-appgrowstack` | Campaigns | `stack.campaignSource(fallback)`: the set fetched from the server (ETag, 304), the bundled set until the first fetch succeeds. `stack.campaignContext`: the engine's context with the first-seen date. `config.campaignParams()`: the engine's `params`, so `{ "param": "<key>" }` in a campaign reads the config. `stack.remoteScreenHost(purchasing, directory, record, …)`: the host that shows remote screens, with bundles fetched by sha256 (`GET /v1/screens/bundles/<public key>/<sha256>`). `stack.campaignRuntime(campaigns, host, record, …)`: the runtime that shows a placement's screen, selling the Offering the set's `pricing` gives the person's price tier (`stack.campaignPricing`). `stack.paywall(runtime, host, entitlements, record, bundled = …)`: paywalls by placement name, with timed offers kept on the server (`stack.offerWindows`) |
 | `links-appgrowstack` | Links | `stack.attributionResolver()`: the install's source decided on the server (`POST /v1/links/attributions`). `stack.attributionReporter(storage, installReferrer)`: the `AttributionReporter` with the stack's install id, version and `firstSeenAt`, or `null` on sandbox builds |
 | `media-appgrowstack` | Media | `stack.startMedia(cacheDir, filesDir, avif, ...)`: the `MediaLibrary` that reads the catalog (`GET /v1/media/catalogs/:key` with the ETag, the environment and the `AppGrowStack-Country` answer header), downloads public files from the catalog's `base_url` and premium files with signed URLs (`POST /v1/media/private-urls` with the user token in `AppGrowStack-User`). Catalogs whose signature does not match the stack's `signingKeys` are dropped |
 | `notices-appgrowstack` | Notices | `stack.noticeSource()`: the notices for this install in its language, platform and app version (`GET /v1/notices`), and marking them as read (`POST /v1/notices/read`) |
 | `notifications-appgrowstack` | Notifications | `stack.notificationOpens(store)`: reports the `send_id` of an opened push (`POST /v1/notify/opened`) and keeps the ones the server asked to send later. `stack.notificationOpenReporter()` sends one |
 | `support-appgrowstack` | Support | `stack.supportTransport(uid, tokens)`: requests, screenshots, replies with the owner token and help articles on `/v1/support/*`, and `sendFeedback(text, campaign, choice, context, lang)` for what a person wrote in a survey or a feedback screen (`POST /v1/support/feedback`). `stack.supportContext(device)`: the context with the stack's recent activity |
 | `sessions-appgrowstack` | Session records | `stack.sessionSink()`: the `SessionSink` that sends the light record's batches (`POST /v1/sessions/batches`) and hands back the server's replay decision, kept properties, `upload_token` and live offer. `stack.sessionReplaySink()`: the `SessionReplaySink` that sends the recording's segments (`PUT /v1/sessions/<session_id>/segments/<seq>`). `sessionEventProps(sessions)`: `session_id` and `screen` to add to each analytics event's props, so the server joins events to sessions |
-| `config-appgrowstack` | Remote config | `stack.configSource()`: the config set fetched from the server (`GET /v1/config/sets/<public key>`, ETag, 304). `stack.configFacts()`: the device values for the rules. `stack.configAssignment()`: the id variants follow (ANDROID_ID, else the install id) and its source |
-| `screens-appgrowstack` | Campaigns, remote screens | `stack.remoteScreens(engine, placements, store, directory, record, actions, urlHosts, onAction, config)`: remote screens decided by `screen` campaigns, selling the Offering the set's `pricing` gives the person's price tier. Before `screen_shown` it sends the exposures of the screen's parameters and of the price tier. `screens.prefetch(engine, stack.screenBundleSource())`: the set's bundles by sha256 (`GET /v1/screens/bundles/<public key>/<sha256>`) |
+| `setup-appgrowstack` | Analytics, actions, startup, campaigns, links, session records | `AppGrowStackSetup`: `start()`, `refresh()`, `links(…)`, `connect(campaigns)`, and `campaignRecord`, `remoteScreenRecord` and `configRecord` for an `AnalyticsClient`. `setup.tap`: the `AnalyticsClient` that passes the app's events to the campaigns, the recent activity and the session record. `analytics.actionReporter()` and `analytics.startup(steps, scope)`: `action_result` and `startup_stage` events. `links.campaignFacts`: the link facts for the engine's `deviceFacts`. Runs on the JVM |
+| `setup-android-appgrowstack` | The same, on Android | `appGrowStackSetup(application, publicKey, signingKeys, installId, …)`: an `AppGrowStackSetup` made from the app's version, language, ANDROID_ID and files. `context.bundledCampaigns()`: reads `assets/appgrowstack-campaigns.json` for `stack.paywall(…, bundled = …)` |
+| `config-appgrowstack` | Remote config | `stack.startConfig(storage, record, bundled)`: the started `RemoteConfigValues` with the stack's facts, segments and keys. `stack.configSource()`: the config set fetched from the server (`GET /v1/config/sets/<public key>`, ETag, 304). `stack.configFacts()`: the device values for the rules. `stack.configAssignment()`: the id variants follow (ANDROID_ID, else the install id) and its source |
 
 ## Quick Start
+
+With the setup module:
+
+```kotlin
+import com.appgrowstack.rules.SigningKey
+import com.appgrowstack.sessions.compose.SessionReplayOptions
+import com.appgrowstack.stack.setup.android.appGrowStackSetup
+
+val setup = appGrowStackSetup(
+    application = this,
+    publicKey = BuildConfig.APPGROWSTACK_PUBLIC_KEY,
+    signingKeys = listOf(SigningKey.of("…", "…")!!),
+    installId = installId,                // the id your analytics uses for this install
+    uid = { auth.uid },
+    replayOptions = SessionReplayOptions(noCaptureScreens = setOf("support")),
+)
+val stack = checkNotNull(setup.stack)     // null when the public key is blank
+
+val analytics = MultiplexAnalytics(listOf(sink, setup.tap))
+val links = setup.links(routes, analytics, FileAppLinksStorage(filesDir))
+val campaigns = CampaignEngine(
+    context = stack.campaignContext,
+    person = stack::person,
+    placements = emptyList(),
+    storage = FileCampaignStorage(filesDir),
+    record = setup.campaignRecord(analytics),
+    fetcher = stack.campaignSource(),
+    deviceFacts = { links.campaignFacts },
+)
+setup.connect(campaigns)
+lifecycleScope.launch { setup.start() }   // on the main thread, once
+```
+
+Or make the stack yourself and add only the connectors you use:
 
 ```kotlin
 import android.provider.Settings
 import com.appgrowstack.campaign.BundledCampaignSetFetcher
+import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.environment.AppEnvironment
@@ -77,6 +126,7 @@ import com.appgrowstack.stack.sessions.sessionSink
 
 val stack = AppGrowStack(
     publicKey = "pk_…",
+    signingKeys = listOf(SigningKey.of("…", "…")!!),
     server = AppGrowStackServer.Production,
     installId = installId,                // the id your analytics uses for this install
     deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
@@ -108,9 +158,9 @@ Main types.
 
 | Type | What it is |
 |---|---|
-| `AppGrowStack` | The one value every connector module reads: public key, environment, install id, clock, device hash, `segments` and `setVerifier` |
+| `AppGrowStack` | The one value every connector module reads: public key, environment, install id, clock, device hash, `segments`, `signingKeys` and `misconfiguration` |
 | `AppGrowStackServer`, `AppGrowStackApp` | Which server to talk to, and the build the connectors describe |
 | `AppGrowStackStorage` | What is kept between launches. `FileAppGrowStackStorage` keeps it in a file; `MemoryAppGrowStackStorage` is for tests |
 | `AppGrowStackHttp` | Sends the connectors' requests (`UrlConnectionAppGrowStackHttp` by default); pass a fake in tests |
 | `AppGrowStackAnswer` | How every connector reads a response status |
-| Connector types | `AppGrowStackCampaignSetFetcher`, `AppGrowStackConfigSetSource`, `AppGrowStackAttributionResolver`, `AppGrowStackSessionSink`, `AppGrowStackReplaySink`, `AppGrowStackSupportTransport`, `AppGrowStackScreenBundleSource` and `AppGrowStackNotificationOpenReporter`, each made by the `stack.…` call in the table above |
+| Connector types | `AppGrowStackCampaignSetFetcher`, `AppGrowStackConfigSetSource`, `AppGrowStackAttributionResolver`, `AppGrowStackSessionSink`, `AppGrowStackReplaySink`, `AppGrowStackSupportTransport`, `AppGrowStackScreenBundleFetcher` and `AppGrowStackNotificationOpenReporter`, each made by the `stack.…` call in the table above |

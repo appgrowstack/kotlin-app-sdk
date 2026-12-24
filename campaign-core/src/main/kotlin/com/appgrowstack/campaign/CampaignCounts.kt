@@ -1,5 +1,7 @@
 package com.appgrowstack.campaign
 
+import com.appgrowstack.rules.RuleCondition
+import com.appgrowstack.rules.RuleCount
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -57,7 +59,9 @@ internal object CampaignJson {
     }
 }
 
-internal class CampaignCountKey(val event: String, val where: String, val condition: CampaignCondition?)
+internal class CampaignCountKey(val event: String, val where: String, val condition: RuleCondition?) {
+    constructor(count: RuleCount) : this(count.key.event, CampaignJson.canonical(count.key.whereJson), count.condition)
+}
 
 internal class CampaignCountReader(
     private val store: CampaignCounts?,
@@ -94,11 +98,11 @@ internal class CampaignCountReader(
         return if (wholeLife(entry)) CampaignCountReading(true, null) else CampaignCountReading.NOT_READY
     }
 
-    fun condition(count: CampaignCondition.Count): CampaignCountReading {
-        val key = CampaignCountKey(count.event, count.whereJson, count.where)
+    fun condition(count: RuleCount): CampaignCountReading {
+        val key = CampaignCountKey(count)
         return when (count.measure) {
-            CampaignCondition.CountMeasure.EVENT_COUNT -> count(key, count.withinDays)
-            CampaignCondition.CountMeasure.DAYS_SINCE_EVENT -> daysSince(key)
+            RuleCount.Measure.EVENT_COUNT -> count(key, count.withinDays)
+            RuleCount.Measure.DAYS_SINCE_EVENT -> daysSince(key)
         }
     }
 
@@ -114,17 +118,9 @@ internal object CampaignCounting {
     fun keysOf(set: CampaignSet): List<CampaignCountKey> {
         val out = linkedMapOf<String, CampaignCountKey>()
         fun add(key: CampaignCountKey) { out.putIfAbsent("${key.event}|${key.where}", key) }
-        fun visit(condition: CampaignCondition?) {
-            when (condition) {
-                is CampaignCondition.All -> condition.children.forEach(::visit)
-                is CampaignCondition.AnyOf -> condition.children.forEach(::visit)
-                is CampaignCondition.Count -> add(CampaignCountKey(condition.event, condition.whereJson, condition.where))
-                else -> Unit
-            }
-        }
         for (campaign in set.campaigns) {
             campaign.triggers.filter { it.count != null }.forEach { add(CampaignCountKey(it.event, it.whereJson, it.condition)) }
-            visit(campaign.audience)
+            campaign.audience?.counts?.forEach { add(CampaignCountKey(it)) }
         }
         return out.values.toList()
     }

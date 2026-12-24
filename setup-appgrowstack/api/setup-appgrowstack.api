@@ -1,0 +1,130 @@
+public final class com/appgrowstack/stack/setup/ActionAnalyticsKt {
+	public static final fun actionReporter (Lcom/appgrowstack/analytics/AnalyticsClient;)Lcom/appgrowstack/action/ActionReporter;
+	public static final fun startup (Lcom/appgrowstack/analytics/AnalyticsClient;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;)Lcom/appgrowstack/launch/Startup;
+}
+
+public final class com/appgrowstack/stack/setup/ActionResultEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/action/ActionRecord;)V
+	public final fun component1 ()Lcom/appgrowstack/action/ActionRecord;
+	public final fun copy (Lcom/appgrowstack/action/ActionRecord;)Lcom/appgrowstack/stack/setup/ActionResultEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/ActionResultEvent;Lcom/appgrowstack/action/ActionRecord;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/ActionResultEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public final fun getRecord ()Lcom/appgrowstack/action/ActionRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/setup/AppGrowStackEventKinds {
+	public static final field INSTANCE Lcom/appgrowstack/stack/setup/AppGrowStackEventKinds;
+	public final fun isMadeBySdk (Lcom/appgrowstack/analytics/AnalyticsEvent;)Z
+	public final fun isMadeBySdk (Ljava/lang/String;)Z
+}
+
+public final class com/appgrowstack/stack/setup/AppGrowStackEventTap : com/appgrowstack/analytics/AnalyticsClient {
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun connect (Lcom/appgrowstack/sessions/AppSessions;)V
+	public final fun connect (Lkotlin/jvm/functions/Function2;Lcom/appgrowstack/stack/AppGrowStackActivity;)V
+	public final fun getSessionProps ()Ljava/util/Map;
+	public fun track (Lcom/appgrowstack/analytics/AnalyticsEvent;)V
+}
+
+public final class com/appgrowstack/stack/setup/AppGrowStackEventsKt {
+	public static final fun getCampaignFacts (Lcom/appgrowstack/links/AppLinks;)Ljava/util/Map;
+	public static final fun recordShown (Lcom/appgrowstack/stack/AppGrowStackActivity;Lcom/appgrowstack/campaign/CampaignEvent;Ljava/time/Instant;)V
+	public static synthetic fun recordShown$default (Lcom/appgrowstack/stack/AppGrowStackActivity;Lcom/appgrowstack/campaign/CampaignEvent;Ljava/time/Instant;ILjava/lang/Object;)V
+}
+
+public final class com/appgrowstack/stack/setup/AppGrowStackSetup {
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/links/AttributionReporter;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/sessions/AppSessions;Lcom/appgrowstack/links/AttributionReporter;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun campaignRecord (Lcom/appgrowstack/analytics/AnalyticsClient;)Lkotlin/jvm/functions/Function1;
+	public final fun configRecord (Lcom/appgrowstack/analytics/AnalyticsClient;)Lkotlin/jvm/functions/Function1;
+	public final fun connect (Lcom/appgrowstack/campaign/CampaignEngine;)V
+	public final fun getAttribution ()Lcom/appgrowstack/links/AttributionReporter;
+	public final fun getSessions ()Lcom/appgrowstack/sessions/AppSessions;
+	public final fun getStack ()Lcom/appgrowstack/stack/AppGrowStack;
+	public final fun getStarted ()Z
+	public final fun getTap ()Lcom/appgrowstack/stack/setup/AppGrowStackEventTap;
+	public final fun links (Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/analytics/AnalyticsClient;Lcom/appgrowstack/links/AppLinksStorage;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/links/AppLinks;
+	public static synthetic fun links$default (Lcom/appgrowstack/stack/setup/AppGrowStackSetup;Lcom/appgrowstack/links/AppRoutes;Lcom/appgrowstack/analytics/AnalyticsClient;Lcom/appgrowstack/links/AppLinksStorage;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/links/AppLinks;
+	public final fun noteOpenedUrl (Ljava/lang/String;)V
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun remoteScreenRecord (Lcom/appgrowstack/analytics/AnalyticsClient;)Lkotlin/jvm/functions/Function1;
+	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/setup/CampaignAnalyticsEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/campaign/CampaignEvent;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/CampaignEvent;
+	public final fun copy (Lcom/appgrowstack/campaign/CampaignEvent;)Lcom/appgrowstack/stack/setup/CampaignAnalyticsEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/CampaignAnalyticsEvent;Lcom/appgrowstack/campaign/CampaignEvent;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/CampaignAnalyticsEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/appgrowstack/campaign/CampaignEvent;
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/setup/ConfigAnalyticsEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/config/ConfigEvent;)V
+	public final fun component1 ()Lcom/appgrowstack/config/ConfigEvent;
+	public final fun copy (Lcom/appgrowstack/config/ConfigEvent;)Lcom/appgrowstack/stack/setup/ConfigAnalyticsEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/ConfigAnalyticsEvent;Lcom/appgrowstack/config/ConfigEvent;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/ConfigAnalyticsEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/appgrowstack/config/ConfigEvent;
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/setup/LinkAnalyticsEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/links/LinkEvent;)V
+	public final fun component1 ()Lcom/appgrowstack/links/LinkEvent;
+	public final fun copy (Lcom/appgrowstack/links/LinkEvent;)Lcom/appgrowstack/stack/setup/LinkAnalyticsEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/LinkAnalyticsEvent;Lcom/appgrowstack/links/LinkEvent;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/LinkAnalyticsEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/appgrowstack/links/LinkEvent;
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/setup/RemoteScreenAnalyticsEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenEvent;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/RemoteScreenEvent;
+	public final fun copy (Lcom/appgrowstack/campaign/RemoteScreenEvent;)Lcom/appgrowstack/stack/setup/RemoteScreenAnalyticsEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/RemoteScreenAnalyticsEvent;Lcom/appgrowstack/campaign/RemoteScreenEvent;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/RemoteScreenAnalyticsEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/appgrowstack/campaign/RemoteScreenEvent;
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/stack/setup/StartupStageEvent : com/appgrowstack/analytics/AnalyticsEvent {
+	public fun <init> (Lcom/appgrowstack/launch/StartupStageRecord;)V
+	public final fun component1 ()Lcom/appgrowstack/launch/StartupStageRecord;
+	public final fun copy (Lcom/appgrowstack/launch/StartupStageRecord;)Lcom/appgrowstack/stack/setup/StartupStageEvent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/stack/setup/StartupStageEvent;Lcom/appgrowstack/launch/StartupStageRecord;ILjava/lang/Object;)Lcom/appgrowstack/stack/setup/StartupStageEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getName ()Ljava/lang/String;
+	public fun getOccurredAtMs ()Ljava/lang/Long;
+	public fun getParameters ()Ljava/util/Map;
+	public final fun getRecord ()Lcom/appgrowstack/launch/StartupStageRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
