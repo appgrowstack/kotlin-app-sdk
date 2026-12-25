@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-26
+
+### Fixed
+
+- Android: a card with an AI surface stays when its `RemoteScreenSlot` leaves the composition and comes back, for example when the person switches tabs. The answers and the way to undo stay too. The card was thrown away before, and the campaign's `min_hours_between` kept it from coming back.
+
 ## [0.36.0] - 2026-12-26
 
 ### Before you update

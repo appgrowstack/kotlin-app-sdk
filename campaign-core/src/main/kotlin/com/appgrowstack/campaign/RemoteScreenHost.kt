@@ -142,6 +142,7 @@ public class RemoteScreenHost(
     private val stackFlow = MutableStateFlow<List<RemoteScreenShowing>>(emptyList())
     private val stackLock = Any()
     private val held = RemoteScreenHeld<RemoteScreenRun>()
+    private val setAside = ConcurrentHashMap<String, InlineCard>()
     private val building = ConcurrentHashMap<RemoteScreenHeldKey, CompletableDeferred<RemoteScreenRun?>>()
 
     public val presenting: StateFlow<RemoteScreenShowing?> = presentingFlow.asStateFlow()
@@ -187,8 +188,13 @@ public class RemoteScreenHost(
         people.changed()
         aiSurfaces?.personChanged()
         held.dropLeft { !isForThisPerson(it) }.forEach(::destroy)
+        setAside.forEach { (placement, card) -> dropSetAsideOfOthers(placement, card) }
         stackFlow.value.filterNot { isForThisPerson(it.run) }.forEach(::leaveWithThePerson)
         scope.launch { people.refreshVisible() }
+    }
+
+    private fun dropSetAsideOfOthers(placement: String, card: InlineCard) {
+        if (!isForThisPerson(card.run) && setAside.remove(placement, card)) destroy(card.run)
     }
 
     private fun leaveWithThePerson(presentation: RemoteScreenShowing) {
@@ -521,7 +527,7 @@ public class RemoteScreenHost(
         }
     }
 
-    private class InlineCard(val run: RemoteScreenRun, val given: Map<String, CampaignValue>) {
+    private class InlineCard(val run: RemoteScreenRun, val given: Map<String, CampaignValue>, val lang: String) {
         val closed = CompletableDeferred<Unit>()
         val isClosed: Boolean get() = closed.isCompleted || run.isDone
 
@@ -544,19 +550,42 @@ public class RemoteScreenHost(
         private var last: RemoteScreenRequest? = null
         private var shown: InlineCard? = null
         private var made: InlineCard? = null
+        private var wasSetAside = false
 
         suspend fun run() {
             try {
                 while (true) {
-                    val card = firstCard() ?: return
+                    val card = cardSetAside() ?: firstCard() ?: return
                     present(card)
                     if (!stayUpToDate()) return
                     leave()
                 }
+            } catch (left: CancellationException) {
+                setAside()
+                throw left
             } finally {
                 made?.let(::destroy)
                 leave()
             }
+        }
+
+        private fun cardSetAside(): InlineCard? {
+            val card = host.setAside.remove(placement) ?: return null
+            if (!card.isClosed && host.isForThisPerson(card.run)) {
+                last = card.run.plan.request
+                if (!card.run.surface.isGone && card.lang == host.lang()) return card
+                wasSetAside = true
+            }
+            destroy(card)
+            return null
+        }
+
+        private fun setAside() {
+            val card = shown?.takeIf { it.run.plan.screen.surface != null && !it.isClosed && host.isForThisPerson(it.run) } ?: return
+            shown = null
+            show(null)
+            host.setAside.put(placement, card)?.let(::destroy)
+            host.dropSetAsideOfOthers(placement, card)
         }
 
         private suspend fun firstCard(): InlineCard? {
@@ -570,16 +599,18 @@ public class RemoteScreenHost(
         }
 
         private suspend fun make(given: Map<String, CampaignValue>) {
-            val request = host.inlineRequest(last, placement, given)?.let { it.copy(inlineHeight = heightOf(it.screen), replacesShown = shown != null) }
+            val request = host.inlineRequest(last, placement, given)?.let { it.copy(inlineHeight = heightOf(it.screen), replacesShown = shown != null || wasSetAside) }
             val plan = (request?.let { host.open(it) } as? RemoteScreenOpen.Ready)?.plan ?: return
             last = plan.request
-            made = host.load(plan) { surface(it) }?.let { InlineCard(it, given) }
+            val lang = host.lang()
+            made = host.load(plan) { surface(it) }?.let { InlineCard(it, given, lang) }
         }
 
         private fun present(card: InlineCard) {
             val before = shown
             shown = card
             made = null
+            wasSetAside = false
             card.run.onClose = { close(card) }
             card.run.onGone = { close(card) }
             show(card.run.takeIf(host::isForThisPerson))

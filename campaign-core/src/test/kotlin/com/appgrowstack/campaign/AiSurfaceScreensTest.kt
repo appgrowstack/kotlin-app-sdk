@@ -50,11 +50,13 @@ class AiSurfaceScreensTest {
     private fun request(streak: Int = 3, screen: RemoteScreenSpec = spec) =
         RemoteScreenRequest(screen, mapOf(screen.id to screen), "home", campaign = "c1", facts = mapOf("streak" to JsonPrimitive(streak)))
 
+    private var lang = "ja"
+
     private suspend fun TestScope.host(composes: Boolean = true, onApply: suspend (RemoteScreenApply) -> RemoteScreenApplyResult = { RemoteScreenApplyResult.DONE }): RemoteScreenHost {
         val bundles = RemoteScreenBundles(Files.createTempDirectory("ai").toFile())
         bundles.prefetch(listOf(sha), FakeRemoteScreenBundleFetcher(mapOf(sha to page)))
         return RemoteScreenHost(
-            bundles, FakeRemoteScreenPurchasing(products = mapOf(null to emptyList())).purchases, recorder.record, { "ja" },
+            bundles, FakeRemoteScreenPurchasing(products = mapOf(null to emptyList())).purchases, recorder.record, { lang },
             callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope,
             aiSurfaces = if (composes) AiSurfaces(source, scope = backgroundScope) else null,
             applies = mapOf("set_week_times" to RemoteScreenAppAction(mapOf("times" to RemoteScreenActionArg(RemoteScreenActionArg.Kind.INT, required = true)))),
@@ -412,7 +414,7 @@ class AiSurfaceScreensTest {
         assertEquals(3, counted)
         job.cancel()
         runCurrent()
-        assertTrue(made.last().destroyed)
+        assertFalse(made.last().destroyed)
     }
 
     private class ChangingFacts(first: Int) {
@@ -457,7 +459,7 @@ class AiSurfaceScreensTest {
         job.cancel()
         runCurrent()
         assertEquals(null, shown.value)
-        assertTrue(made.last().destroyed)
+        assertFalse(made.last().destroyed)
     }
 
     @Test
@@ -473,6 +475,116 @@ class AiSurfaceScreensTest {
         next(shown, first)
         assertEquals(1, counted)
         job.cancel()
+    }
+
+    @Test
+    fun aCardComesBackAsItWasWhenItsSlotReturns() = runTest {
+        val facts = ChangingFacts(3)
+        val host = hostWithChangingFacts()
+        var counted = 0
+        host.onShown = { counted += 1 }
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val away = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        first.answer()
+        away.cancel()
+        runCurrent()
+        assertEquals(null, shown.value)
+        assertFalse(made.single().destroyed)
+        host.inlineResolver = { _, _ -> null }
+        facts.streak.value = 4
+        val back = cardWith(facts, host, shown, mutableListOf())
+        assertSame(first, next(shown))
+        assertEquals(1, made.size)
+        assertEquals(1, counted)
+        first.close(RemoteScreenCloseHow.SWIPE)
+        runCurrent()
+        assertEquals(null, shown.value)
+        back.cancel()
+        runCurrent()
+        assertTrue(made.single().destroyed)
+    }
+
+    @Test
+    fun aCardThatComesBackIsMadeAgainWithTheNewFacts() = runTest {
+        val facts = ChangingFacts(3)
+        val host = hostWithChangingFacts()
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val away = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        away.cancel()
+        runCurrent()
+        facts.streak.value = 4
+        val seen = mutableListOf<RemoteScreenRun?>()
+        val back = cardWith(facts, host, shown, seen)
+        val second = next(shown, first)
+        assertEquals(listOf<RemoteScreenRun?>(first, second), seen)
+        assertEquals(JsonPrimitive(4), second.plan.request.facts["streak"])
+        assertEquals(listOf(true, false), made.map { it.destroyed })
+        back.cancel()
+    }
+
+    @Test
+    fun aCardSetAsideIsDestroyedWhenThePersonLeaves() = runTest {
+        val host = hostWithChangingFacts()
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val away = cardWith(ChangingFacts(3), host, shown, mutableListOf())
+        next(shown)
+        away.cancel()
+        runCurrent()
+        leave(host, "uid:u2")
+        runCurrent()
+        assertTrue(made.single().destroyed)
+    }
+
+    @Test
+    fun aCardStillBeingComposedComesBack() = runTest {
+        source.answer = { awaitCancellation() }
+        val host = hostWithChangingFacts()
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val facts = ChangingFacts(3)
+        val away = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        away.cancel()
+        runCurrent()
+        assertEquals(1, source.openCount)
+        val back = cardWith(facts, host, shown, mutableListOf())
+        assertSame(first, next(shown))
+        assertEquals(1, source.asked.size)
+        back.cancel()
+    }
+
+    @Test
+    fun aCardInAnotherLanguageIsMadeAgainWithoutBeingCountedAgain() = runTest {
+        val host = hostWithChangingFacts()
+        var counted = 0
+        host.onShown = { counted += 1 }
+        val facts = ChangingFacts(3)
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val away = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        away.cancel()
+        runCurrent()
+        host.inlineResolver = { _, _ -> null }
+        lang = "en"
+        val back = cardWith(facts, host, shown, mutableListOf())
+        next(shown, first)
+        assertEquals(listOf("ja", "en"), source.asked.map { it.lang })
+        assertEquals(listOf(true, false), made.map { it.destroyed })
+        assertEquals(1, counted)
+        back.cancel()
+    }
+
+    @Test
+    fun aClosedCardDoesNotComeBack() = runTest {
+        val host = hostWithChangingFacts()
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val away = cardWith(ChangingFacts(3), host, shown, mutableListOf())
+        next(shown).close(RemoteScreenCloseHow.SWIPE)
+        runCurrent()
+        away.cancel()
+        runCurrent()
+        assertTrue(made.single().destroyed)
     }
 
     private suspend fun RemoteScreenRun.send(id: Int, method: String, args: String): String? =
@@ -666,17 +778,18 @@ class AiSurfaceScreensTest {
         assertEquals(listOf(true, false), made.map { it.destroyed })
         job.cancel()
         runCurrent()
-        assertTrue(made.last().destroyed)
+        assertFalse(made.last().destroyed)
     }
 
     @Test
-    fun everyCardIsDestroyedWhenTheSlotLeavesWhileACardIsMadeAgain() = runTest {
+    fun onlyTheCardOnTheScreenIsKeptWhenTheSlotLeavesWhileACardIsMadeAgain() = runTest {
         val ready = CompletableDeferred<Unit>()
         val (job, _) = cardBeingMadeAgain(ready, ChangingFacts(3), mutableListOf(), hostWithChangingFacts())
         ready.complete(Unit)
         job.cancel()
         runCurrent()
-        assertTrue(made.all { it.destroyed })
+        assertFalse(made.first().destroyed)
+        assertTrue(made.drop(1).all { it.destroyed })
     }
 
     @Test

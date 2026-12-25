@@ -142,6 +142,10 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   for the new values, and a card that the person closed stays closed. A replacement
   is not counted: the card is shown once. When the person closes it, `campaign_dismissed` is recorded and the days of
   `after_dismiss_days` start
+- **When the slot goes away.** Switching tabs takes `RemoteScreenSlot` out of the composition. A card with a `surface`
+  is kept and shows again as it was when the slot comes back, with its answers. It is composed again when the language
+  changed. It is not counted again. It is thrown away when the person changes. Give the slot the same facts from its first
+  composition: other values compose the card again
 - **While the person answers.** A page can ask a question, and compose the next contents from the option the person
   tapped. From the first answer until 30 minutes after the last one, changed facts do not compose the card again
 - **Changing a setting.** Pass `applies` and `onApply` to the host to let a page change a setting when the person taps its
