@@ -1516,6 +1516,107 @@
         true,
         false
       ]
+    },
+    {
+      "name": "a-late-renewal-that-only-the-store-knows-stays-premium-at-each-launch",
+      "description": "サーバーが知らない購入の更新が遅れている間は、サーバーが「権利なし」と答えていても、開き直すたびに猶予を続ける",
+      "grace": 259200,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": null,
+              "state": "none",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "store": {
+              "product_id": "annual",
+              "expires_at": 100
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 50,
+          "set": {
+            "store": null
+          }
+        },
+        {
+          "at": 100,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 130,
+            "reads": 1
+          }
+        },
+        {
+          "at": 110,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 130,
+            "reads": 1
+          }
+        },
+        {
+          "at": 200,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 1100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 600,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 1500,
+            "reads": 1
+          }
+        },
+        {
+          "at": 890,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 1790,
+            "reads": 1
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
     }
   ]
 }

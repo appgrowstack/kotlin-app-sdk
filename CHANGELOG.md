@@ -4,6 +4,17 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-26
+
+### Added
+
+- Swift: `latestTransaction(productID:)` on `StorePurchasing`: the last transaction of a product, also when it was refunded. `StoreKitPurchasing` answers it. Your own `StorePurchasing` keeps working without it. If it wraps another `StorePurchasing`, pass `latestTransaction(productID:)` and `accountID()` to that one. Without this, a refund during `grace` is not seen.
+
+### Fixed
+
+- iOS: a refund during `grace` ends Premium at once, also without a connection, with `state` `revoked`. Premium stayed until the server answered or `grace` ended before. A purchase that only disappears from the store keeps `grace`, because a late renewal looks the same. So does a purchase of a product that the person had twice, for example an own one and one from the family. After a refund the SDK reads again 30 seconds later and then every 15 minutes while `grace` would last, so a renewal that arrives late is found. Google Play does not tell the device about a refund, so on Android it still ends with the answer of the server.
+- Swift: the debug menu passes the account of the store (`accountID()`) and the last transaction to the SDK. In a build with the debug menu, the SDK did not know the account before.
+
 ## [0.36.1] - 2026-12-26
 
 ### Fixed
