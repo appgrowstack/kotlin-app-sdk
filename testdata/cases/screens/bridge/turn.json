@@ -1,0 +1,499 @@
+{
+  "description": "続きは turn で頼み、届いた分を同じ番号で送る。頼んでいない番号は送らず、同じ番号は2回頼めない。続きが届いても最初の中身は変わらない",
+  "setup": {
+    "plan": {
+      "screen": "card_week_review",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "card",
+      "placement": "home_week_review",
+      "campaign": "home-week-review",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": {
+        "min": 120,
+        "max": 520
+      }
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ],
+      "applies": {
+        "set_week_times": {
+          "description": "週の回数",
+          "args": {
+            "habit": {
+              "type": "string",
+              "required": true
+            },
+            "times": {
+              "type": "int",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "products": [],
+    "screen_facts": [
+      "achieved_count"
+    ],
+    "facts": {
+      "achieved_count": 5
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    },
+    "surface": {
+      "state": "live",
+      "operations": []
+    },
+    "applied": "done"
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 100,
+        "message": "{\"id\": 1, \"method\": \"ready\", \"args\": {\"height\": 300}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": 300
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "card_week_review",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "home_week_review",
+              "campaign": "home-week-review",
+              "price_tier": null,
+              "ready_ms": 100,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 200,
+        "message": "{\"id\": 2, \"method\": \"turn\", \"args\": {\"n\": 1, \"step\": \"pace\", \"answers\": {\"want\": \"easier\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "turn",
+            "n": 1,
+            "step": "pace",
+            "answers": {
+              "want": "easier"
+            }
+          }
+        ],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 300,
+        "turn": 1,
+        "state": "live",
+        "operations": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "main",
+              "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+              "components": [
+                {
+                  "id": "root",
+                  "component": "Stack",
+                  "children": [
+                    "s0"
+                  ]
+                },
+                {
+                  "id": "s0",
+                  "component": "Headline",
+                  "text": "今週もよく続きました"
+                }
+              ],
+              "dataModel": {
+                "facts": {},
+                "private": {}
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "reply": null,
+        "push": {
+          "push": "surface",
+          "turn": 1,
+          "state": "live",
+          "operations": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "main",
+                "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Stack",
+                    "children": [
+                      "s0"
+                    ]
+                  },
+                  {
+                    "id": "s0",
+                    "component": "Headline",
+                    "text": "今週もよく続きました"
+                  }
+                ],
+                "dataModel": {
+                  "facts": {},
+                  "private": {}
+                }
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 310,
+        "turn": 2,
+        "state": "live",
+        "operations": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "main",
+              "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+              "components": [
+                {
+                  "id": "root",
+                  "component": "Stack",
+                  "children": [
+                    "s0"
+                  ]
+                },
+                {
+                  "id": "s0",
+                  "component": "Headline",
+                  "text": "今週もよく続きました"
+                }
+              ],
+              "dataModel": {
+                "facts": {},
+                "private": {}
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 320,
+        "message": "{\"id\": 3, \"method\": \"turn\", \"args\": {\"n\": 1, \"step\": \"pace\", \"answers\": {\"want\": \"easier\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 3,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 400,
+        "turn": 1,
+        "state": "done",
+        "operations": []
+      },
+      "expect": {
+        "reply": null,
+        "push": {
+          "push": "surface",
+          "turn": 1,
+          "state": "done",
+          "operations": []
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "update",
+        "at_ms": 500,
+        "facts": {
+          "achieved_count": 6
+        },
+        "products": []
+      },
+      "expect": {
+        "reply": null,
+        "push": {
+          "push": "update",
+          "context": {
+            "lang": "ja",
+            "region": "JP",
+            "facts": {
+              "achieved_count": 6
+            },
+            "surface": {
+              "state": "live",
+              "operations": [],
+              "turns": {
+                "1": {
+                  "state": "done",
+                  "operations": [
+                    {
+                      "version": "1.0",
+                      "createSurface": {
+                        "surfaceId": "main",
+                        "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+                        "components": [
+                          {
+                            "id": "root",
+                            "component": "Stack",
+                            "children": [
+                              "s0"
+                            ]
+                          },
+                          {
+                            "id": "s0",
+                            "component": "Headline",
+                            "text": "今週もよく続きました"
+                          }
+                        ],
+                        "dataModel": {
+                          "facts": {},
+                          "private": {}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "products": [],
+            "placement": "home_week_review",
+            "screen": "card_week_review"
+          }
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 600,
+        "message": "{\"id\": 4, \"method\": \"turn\", \"args\": {\"n\": 0, \"step\": \"pace\", \"answers\": {\"want\": \"easier\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 4,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 600,
+        "message": "{\"id\": 5, \"method\": \"turn\", \"args\": {\"n\": 2, \"step\": \"Pace!\", \"answers\": {\"want\": \"easier\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 5,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 600,
+        "message": "{\"id\": 6, \"method\": \"turn\", \"args\": {\"n\": 2, \"step\": \"pace\", \"answers\": {\"want\": true}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 6,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 600,
+        "message": "{\"id\": 7, \"method\": \"turn\", \"args\": {\"n\": 2, \"step\": \"pace\"}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 7,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 700,
+        "message": "{\"id\": 8, \"method\": \"report\", \"args\": {\"n\": 1}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 8,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "report",
+            "n": 1
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_action",
+            "props": {
+              "screen": "card_week_review",
+              "action": "report_surface"
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 701,
+        "message": "{\"id\": 9, \"method\": \"report\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 9,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "report"
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_action",
+            "props": {
+              "screen": "card_week_review",
+              "action": "report_surface"
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 702,
+        "message": "{\"id\": 10, \"method\": \"report\", \"args\": {\"n\": 5}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 10,
+          "ok": false,
+          "error": "bad_args"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

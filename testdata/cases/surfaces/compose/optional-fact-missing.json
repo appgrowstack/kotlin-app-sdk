@@ -165,30 +165,27 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"Stats\", \"ite",
-    "ms\": [{\"value\": \"do",
-    "ne_count\"}, {\"value",
-    "\": \"last_count\"}]},",
-    " {\"component\": \"Pro",
-    "gressRing\", \"value\"",
-    ": \"done_count\"}, {\"",
-    "component\": \"Primar",
-    "yAction\", \"action\":",
-    " \"open_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"Stats\", \"it",
+    "ems\": [{\"value\": \"do",
+    "ne_count\"}, {\"value\"",
+    ": \"last_count\"}]}, {",
+    "\"component\": \"Progre",
+    "ssRing\", \"value\": \"d",
+    "one_count\"}, {\"compo",
+    "nent\": \"PrimaryActio",
+    "n\", \"action\": \"open_",
+    "habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

@@ -166,30 +166,28 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週も記録しました\"}, ",
-    "{\"component\": \"Prog",
-    "ressRing\", \"value\":",
-    " \"done_count\"}, {\"c",
-    "omponent\": \"Insight",
-    "\", \"claim\": \"near_g",
-    "oal\", \"text\": \"今週は{",
-    "done_count}回できました\",",
-    " \"tone\": \"praise\"},",
-    " {\"component\": \"Pri",
-    "maryAction\", \"actio",
-    "n\": \"open_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"near_goal\", \"text",
+    "\": \"今週は{done_count}回",
+    "できました\", \"tone\": \"pra",
+    "ise\"}, {\"component\":",
+    " \"PrimaryAction\", \"a",
+    "ction\": \"open_habit\"",
+    "}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週も記録しました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

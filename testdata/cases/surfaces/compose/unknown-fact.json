@@ -166,43 +166,39 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"Insight\", \"c",
-    "laim\": \"near_goal\",",
-    " \"text\": \"{streak}続",
-    "きました\", \"tone\": \"pra",
-    "ise\"}, {\"component\"",
-    ": \"Insight\", \"claim",
-    "\": \"near_goal\", \"te",
-    "xt\": \"達成は{done_rate",
-    "}です\", \"tone\": \"prai",
-    "se\"}, {\"component\":",
-    " \"ProgressRing\", \"v",
-    "alue\": \"goal_count\"",
-    "}, {\"component\": \"W",
-    "eekDots\", \"days\": \"",
-    "done_count\"}, {\"com",
-    "ponent\": \"Stats\", \"",
-    "items\": [{\"value\": ",
-    "\"done_count\"}, {\"va",
-    "lue\": \"last_count\"}",
-    "]}, {\"component\": \"",
-    "PrimaryAction\", \"ac",
-    "tion\": \"open_habit\"",
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"near_goal\",",
+    " \"text\": \"{streak}続き",
+    "ました\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "near_goal\", \"text\": ",
+    "\"達成は{done_rate}です\", ",
+    "\"tone\": \"praise\"}, {",
+    "\"component\": \"Progre",
+    "ssRing\", \"value\": \"g",
+    "oal_count\"}, {\"compo",
+    "nent\": \"WeekDots\", \"",
+    "days\": \"done_count\"}",
+    ", {\"component\": \"Sta",
+    "ts\", \"items\": [{\"val",
+    "ue\": \"done_count\"}, ",
+    "{\"value\": \"goal_coun",
+    "t\"}]}, {\"component\":",
+    " \"PrimaryAction\", \"a",
+    "ction\": \"open_habit\"",
     "}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "Stats",
@@ -211,7 +207,7 @@
             "value": "done_count"
           },
           {
-            "value": "last_count"
+            "value": "goal_count"
           }
         ]
       },

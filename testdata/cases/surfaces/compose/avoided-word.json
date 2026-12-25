@@ -166,35 +166,31 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"ProgressRing",
-    "\", \"value\": \"done_c",
-    "ount\"}, {\"component",
-    "\": \"Insight\", \"clai",
-    "m\": \"near_goal\", \"t",
-    "ext\": \"AIからの提案です\", ",
-    "\"tone\": \"praise\"}, ",
-    "{\"component\": \"Insi",
-    "ght\", \"claim\": \"nea",
-    "r_goal\", \"text\": \"D",
-    "aily でいい調子\", \"tone\"",
-    ": \"praise\"}, {\"comp",
-    "onent\": \"PrimaryAct",
-    "ion\", \"action\": \"op",
-    "en_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"near_goal\", \"text",
+    "\": \"AIからの提案です\", \"ton",
+    "e\": \"praise\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"Daily でいい",
+    "調子\", \"tone\": \"praise",
+    "\"}, {\"component\": \"P",
+    "rimaryAction\", \"acti",
+    "on\": \"open_habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

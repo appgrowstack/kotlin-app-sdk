@@ -8,6 +8,8 @@ import com.appgrowstack.campaign.CampaignPricing
 import com.appgrowstack.campaign.CampaignRuntime
 import com.appgrowstack.campaign.CampaignSdk
 import com.appgrowstack.campaign.RemoteScreenAppAction
+import com.appgrowstack.campaign.RemoteScreenApply
+import com.appgrowstack.campaign.RemoteScreenApplyResult
 import com.appgrowstack.campaign.RemoteScreenBundleFetching
 import com.appgrowstack.campaign.RemoteScreenBundles
 import com.appgrowstack.campaign.RemoteScreenEvent
@@ -68,6 +70,8 @@ public fun AppGrowStack.remoteScreenHost(
     onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
     paywallCount: (() -> Int)? = null,
     aiSurfaces: AiSurfaces? = null,
+    applies: Map<String, RemoteScreenAppAction> = emptyMap(),
+    onApply: suspend (RemoteScreenApply) -> RemoteScreenApplyResult = { RemoteScreenApplyResult.FAILED },
 ): RemoteScreenHost {
     record(startEvent())
     misconfiguration?.let { record(misconfiguredEvent(it)) }
@@ -84,6 +88,8 @@ public fun AppGrowStack.remoteScreenHost(
         paywallCount = paywallCount,
         bundleFetcher = AppGrowStackScreenBundleFetcher(this),
         aiSurfaces = aiSurfaces,
+        applies = applies,
+        onApply = onApply,
     ).also { host -> onPersonChange(host::personChanged) }
 }
 

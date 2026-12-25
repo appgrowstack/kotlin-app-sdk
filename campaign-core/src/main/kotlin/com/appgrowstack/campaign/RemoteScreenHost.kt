@@ -114,6 +114,8 @@ public class RemoteScreenHost(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val bundleFetcher: RemoteScreenBundleFetching? = null,
     private val aiSurfaces: AiSurfaces? = null,
+    private val applies: Map<String, RemoteScreenAppAction> = emptyMap(),
+    public val onApply: suspend (RemoteScreenApply) -> RemoteScreenApplyResult = { RemoteScreenApplyResult.FAILED },
 ) : CampaignScreenPresenting, PaywallPresenting {
     @Volatile
     override var inlineResolver: suspend (String, Map<String, CampaignValue>) -> RemoteScreenRequest? = { _, _ -> null }
@@ -236,6 +238,9 @@ public class RemoteScreenHost(
             throw error
         }
     }
+
+    internal fun composeTurn(plan: RemoteScreenPlan, request: AiSurfaceRequest, person: RemoteScreenPerson?): AiSurfaceReading? =
+        if (isForThisPerson(plan.screen, person)) aiSurfaces?.open(plan.screen.sha256, request, person?.id) else null
 
     internal fun reportSurface(call: String) {
         aiSurfaces?.report(call)
@@ -606,7 +611,7 @@ public class RemoteScreenHost(
                 if (card.run.plan.screen.surface == null) awaitCancellation()
                 if (untilOutdated(card) == InlineEnd.PERSON_LEFT) return !card.isClosed
                 val hasNext = makeWhileShown(card)
-                if (card.isClosed || !host.isForThisPerson(card.run)) {
+                if (card.isClosed || card.run.isAnswering || !host.isForThisPerson(card.run)) {
                     made?.let(::destroy)
                     made = null
                     continue
@@ -618,7 +623,7 @@ public class RemoteScreenHost(
 
         private suspend fun untilOutdated(card: InlineCard): InlineEnd = merge(
             people.versions.filter { !host.isForThisPerson(card.run) }.map { InlineEnd.PERSON_LEFT },
-            latest.filterNotNull().filter { !card.isClosed && card.reads(it) }.map { InlineEnd.NEW_FACTS },
+            latest.filterNotNull().filter { !card.isClosed && !card.run.isAnswering && card.reads(it) }.map { InlineEnd.NEW_FACTS },
         ).first()
 
         private suspend fun makeWhileShown(card: InlineCard): Boolean = coroutineScope {
@@ -729,7 +734,7 @@ public class RemoteScreenHost(
     public fun closeCorner(plan: RemoteScreenPlan): RemoteScreenClose.Corner = RemoteScreenClose.corner(plan.screen.close, lang())
 
     public fun session(plan: RemoteScreenPlan, surface: AiSurfaceContent? = null): RemoteScreenHostMachine =
-        RemoteScreenHostMachine(plan, lang(), region(), actions, urlHosts, purchases, paywallNth, clock, surface)
+        RemoteScreenHostMachine(plan, lang(), region(), actions, urlHosts, purchases, paywallNth, clock, surface, applies, ::ask)
 
     public suspend fun step(session: RemoteScreenHostMachine, input: RemoteScreenHostInput): RemoteScreenHostStep {
         val step = session.step(input)
@@ -825,6 +830,9 @@ public class RemoteScreenHost(
         run.onNext = {}
         run.onOpenOffer = {}
     }
+
+    private suspend fun ask(apply: RemoteScreenApply): RemoteScreenApplyResult =
+        scope.async(callbacks) { runCatching { onApply(apply) }.getOrDefault(RemoteScreenApplyResult.FAILED) }.await()
 
     internal fun act(name: String, args: JsonObject) {
         scope.launch(callbacks) { runCatching { onAction(name, args) } }

@@ -166,23 +166,21 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"あと少しで",
-    "す\", \"sub\": \"あと少しです。",
-    "\"}, {\"component\": \"",
-    "ProgressRing\", \"val",
-    "ue\": \"done_count\"},",
-    " {\"component\": \"Ins",
-    "ight\", \"claim\": \"ne",
-    "ar_goal\", \"text\": \"",
-    "{habit_name}と{habit",
-    "_name}です\", \"tone\": ",
-    "\"praise\"}, {\"compon",
-    "ent\": \"PrimaryActio",
-    "n\", \"action\": \"open",
-    "_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"あと少しです\"},",
+    " {\"component\": \"Prog",
+    "ressRing\", \"value\": ",
+    "\"done_count\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}と{habit_name}です\",",
+    " \"tone\": \"praise\"}, ",
+    "{\"component\": \"Prima",
+    "ryAction\", \"action\":",
+    " \"open_habit\"}]}"
   ],
   "expect": {
     "sections": [

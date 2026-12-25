@@ -4,6 +4,21 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-25
+
+### Added
+
+- A screen with a `surface` can go on after an answer. The page sends the option that the person tapped (`turn`), the SDK asks the server for the next contents, and hands them to the page with the number of the turn. The page shows its own fixed contents when nothing arrives.
+- The page can change a setting of the app (`apply`), such as how many days a week a habit is planned for. Declare what may be changed when you create the host: `applies: [RemoteScreenAppApply(…)]` in Swift, `applies` and `onApply` in Kotlin. Your code answers `done`, `refused` or `failed`, and the page shows that answer. The SDK calls your code once per tap, even when the page asks again, and lets it finish when the card is closed. Each answer is recorded as `screen_action` with `action: "apply"`.
+- `report` can name a turn, so the person reports the contents they are looking at.
+
+### Changed
+
+- `RemoteScreenSlot` moves smoothly to a new height when the contents of the card change, instead of jumping. It does not animate when the person has turned motion off.
+- A card that the person is answering is not composed again when facts change. It stays for 30 minutes after the last answer. It still goes away when the person changes or closes it.
+- Kotlin: a message from the page is handled to the end even when the page is destroyed meanwhile, so its result is always recorded.
+- Swift: `RemoteScreenHostEffect.report`, `RemoteScreenHostInput.surface` and `RemoteScreenHostPush.surface` carry an optional turn. Kotlin: `RemoteScreenHostEffect.Report` is a class instead of an object, and `RemoteScreenHostMachine`, `RemoteScreenHost`, `AiSurfaceContent` and `AiSurfaceRequest` have new optional parameters. Only code that uses these types itself needs a change.
+
 ## [0.33.0] - 2026-12-25
 
 ### Fixed

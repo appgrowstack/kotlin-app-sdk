@@ -1,0 +1,593 @@
+{
+  "description": "全部の数の文字と見込みを先に作って渡す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "WeekDots": 1,
+      "Ask": 1
+    },
+    "min": 2,
+    "max": 3,
+    "first": "Headline",
+    "last": "Ask",
+    "facts": {
+      "today": {
+        "type": "date",
+        "means": "今日"
+      },
+      "week_done": {
+        "type": "int",
+        "means": "先週できた回数",
+        "format": {
+          "ja": "{n}回"
+        },
+        "label": {
+          "ja": "先週できた回数"
+        }
+      },
+      "week_goal": {
+        "type": "int",
+        "means": "今の週の回数",
+        "format": {
+          "ja": "{n}回"
+        },
+        "label": {
+          "ja": "今の回数"
+        }
+      },
+      "remaining": {
+        "type": "int",
+        "means": "ごほうびまでの残り",
+        "format": {
+          "ja": "{n}回"
+        },
+        "label": {
+          "ja": "残り"
+        },
+        "role": "left",
+        "optional": true
+      },
+      "week_days": {
+        "type": "days",
+        "means": "先週した日",
+        "label": {
+          "ja": "先週できた日"
+        }
+      },
+      "has_reminder": {
+        "type": "bool",
+        "means": "通知があるか"
+      },
+      "reminder_now": {
+        "type": "string",
+        "means": "今の通知の時刻"
+      },
+      "habit_id": {
+        "type": "string",
+        "means": "習慣のid",
+        "private": true
+      }
+    },
+    "inputs": {
+      "want": {
+        "kind": "pick",
+        "means": "今週変えたいこと",
+        "options": {
+          "remember": {
+            "means": "忘れないようにしたい",
+            "label": {
+              "ja": "忘れないようにしたい"
+            },
+            "when": {
+              "fact": "has_reminder",
+              "eq": false
+            },
+            "go": "remind"
+          },
+          "easier": {
+            "means": "もう少し楽にしたい",
+            "label": {
+              "ja": "もう少し楽にしたい"
+            },
+            "when": {
+              "fact": "week_goal",
+              "gte": 2
+            },
+            "go": "pace"
+          },
+          "sooner": {
+            "means": "ごほうびを早くもらいたい",
+            "label": {
+              "ja": "ごほうびを早くもらいたい"
+            },
+            "when": {
+              "fact": "week_goal",
+              "lte": 6
+            },
+            "go": "pace"
+          },
+          "keep": {
+            "means": "このままでいい",
+            "label": {
+              "ja": "このままでいい"
+            }
+          }
+        }
+      },
+      "week_times": {
+        "kind": "amount",
+        "means": "1週間の回数",
+        "label": {
+          "ja": "1週間に"
+        },
+        "format": {
+          "ja": "{n}回"
+        },
+        "min": 1,
+        "max": 7,
+        "step": 1,
+        "now": "week_goal",
+        "shows": "reward_date",
+        "starts": [
+          {
+            "fact": "week_done",
+            "when": {
+              "fact": "want",
+              "eq": "easier"
+            }
+          },
+          {
+            "fact": "one_fewer",
+            "when": {
+              "fact": "want",
+              "eq": "easier"
+            }
+          },
+          {
+            "fact": "one_more",
+            "when": {
+              "fact": "want",
+              "eq": "sooner"
+            }
+          }
+        ]
+      },
+      "remind_at": {
+        "kind": "time",
+        "means": "知らせる時刻",
+        "label": {
+          "ja": "通知"
+        },
+        "choices": [
+          "07:30",
+          "12:30",
+          "21:00"
+        ]
+      }
+    },
+    "derived": {
+      "one_fewer": {
+        "type": "int",
+        "means": "今より1少ない回数",
+        "op": "subtract",
+        "of": [
+          "week_goal",
+          1
+        ]
+      },
+      "one_more": {
+        "type": "int",
+        "means": "今より1多い回数",
+        "op": "add",
+        "of": [
+          "week_goal",
+          1
+        ]
+      },
+      "remaining_days": {
+        "type": "int",
+        "means": "残りの回数の7倍",
+        "op": "times",
+        "of": [
+          "remaining",
+          7
+        ]
+      },
+      "reward_days": {
+        "type": "int",
+        "means": "ごほうびまでの日数",
+        "op": "divide_up",
+        "of": [
+          "remaining_days",
+          "week_times"
+        ]
+      },
+      "reward_date": {
+        "type": "date",
+        "means": "ごほうびに届く見込み",
+        "label": {
+          "ja": "ごほうびに届く見込み"
+        },
+        "op": "date_plus",
+        "of": [
+          "today",
+          "reward_days"
+        ]
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "先週の回数",
+        "facts": [
+          "week_done"
+        ],
+        "say": {
+          "ja": "先週は{week_done}できました"
+        }
+      },
+      "ask_change": {
+        "means": "変えたいことを聞く",
+        "facts": [],
+        "fixed": true,
+        "say": {
+          "ja": "今週変えたいことはありますか？"
+        }
+      },
+      "pick_times": {
+        "means": "回数を聞く",
+        "facts": [],
+        "fixed": true,
+        "say": {
+          "ja": "週に何回にしますか？"
+        }
+      },
+      "pick_time": {
+        "means": "時刻を聞く",
+        "facts": [],
+        "fixed": true,
+        "say": {
+          "ja": "何時に知らせますか？"
+        }
+      }
+    },
+    "actions": {
+      "open_home": {
+        "means": "ホームを開く",
+        "name": "open_home",
+        "label": {
+          "ja": "今日の習慣を見る"
+        }
+      }
+    },
+    "applies": {
+      "set_times": {
+        "means": "週の回数を変える",
+        "name": "set_week_times",
+        "fill": {
+          "habit": "habit_id"
+        },
+        "answers": {
+          "times": "week_times"
+        },
+        "before": {
+          "times": "week_goal"
+        },
+        "label": {
+          "ja": "週{week_times}に変える"
+        },
+        "done": {
+          "ja": "週{week_times}に変えました"
+        },
+        "undo": {
+          "ja": "週{week_goal}に戻す"
+        },
+        "note": {
+          "ja": "今は週{week_goal}。今週の分から変えられます"
+        }
+      },
+      "set_reminder": {
+        "means": "通知を付ける",
+        "name": "set_reminder",
+        "fill": {
+          "habit": "habit_id"
+        },
+        "answers": {
+          "at": "remind_at"
+        },
+        "before": {
+          "at": "reminder_now"
+        },
+        "label": {
+          "ja": "{remind_at}に知らせる"
+        },
+        "done": {
+          "ja": "{remind_at}に知らせます"
+        },
+        "undo": {
+          "ja": "通知をやめる"
+        }
+      }
+    },
+    "steps": {
+      "pace": {
+        "brief": {
+          "ja": "回数の中身を組む"
+        },
+        "components": {
+          "Headline": 1,
+          "Amount": 1,
+          "Apply": 1
+        },
+        "min": 3,
+        "max": 3,
+        "first": "Headline",
+        "last": "Apply",
+        "claims": [
+          "pick_times"
+        ],
+        "applies": [
+          "set_times"
+        ],
+        "inputs": [
+          "week_times"
+        ]
+      },
+      "remind": {
+        "brief": {
+          "ja": "時刻の中身を組む"
+        },
+        "components": {
+          "Headline": 1,
+          "TimePick": 1,
+          "Apply": 1
+        },
+        "min": 3,
+        "max": 3,
+        "first": "Headline",
+        "last": "Apply",
+        "claims": [
+          "pick_time"
+        ],
+        "applies": [
+          "set_reminder"
+        ],
+        "inputs": [
+          "remind_at"
+        ]
+      }
+    },
+    "avoid": []
+  },
+  "input": {
+    "lang": "ja",
+    "facts": {
+      "today": "2026-12-28",
+      "week_done": 3,
+      "week_goal": 5,
+      "remaining": 12,
+      "week_days": "1010100",
+      "has_reminder": false,
+      "reminder_now": "none"
+    },
+    "private": [
+      "habit_id"
+    ],
+    "turn": {
+      "step": "pace",
+      "answers": {
+        "want": "easier"
+      },
+      "thread": "aic_AAAAAAAAAAAAAAAAAAAA",
+      "after": "aic_AAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "chunks": [
+    "{\"sections\":[{\"component\":\"Headline\",\"claim\":\"pick_times\",\"text\":\"何回？\"},{\"component\":\"Amount\",\"input\":\"week_times\",\"start\":\"one_fewer\"},{\"component\":\"Apply\",\"apply\":\"set_times\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "週に何回にしますか？"
+      },
+      {
+        "component": "Amount",
+        "input": "week_times",
+        "start": "one_fewer"
+      },
+      {
+        "component": "Apply",
+        "apply": "set_times"
+      }
+    ],
+    "operations": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "main",
+          "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0"
+              ]
+            },
+            {
+              "id": "s0",
+              "component": "Headline",
+              "text": "週に何回にしますか？"
+            }
+          ],
+          "dataModel": {
+            "facts": {
+              "today": {
+                "value": "2026-12-28",
+                "text": "12月28日"
+              },
+              "week_done": {
+                "value": 3,
+                "text": "3回"
+              },
+              "week_goal": {
+                "value": 5,
+                "text": "5回"
+              },
+              "remaining": {
+                "value": 12,
+                "text": "12回"
+              },
+              "week_days": {
+                "value": "1010100"
+              },
+              "reminder_now": {
+                "value": "none",
+                "text": "none"
+              },
+              "want": {
+                "value": "easier",
+                "text": "easier"
+              }
+            },
+            "private": {}
+          }
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1"
+              ]
+            },
+            {
+              "id": "s1",
+              "component": "Amount",
+              "input": "week_times",
+              "label": "1週間に",
+              "shows_label": "ごほうびに届く見込み",
+              "value": {
+                "@path": "/inputs/week_times/value"
+              },
+              "start": 4,
+              "now": {
+                "value": 5,
+                "text": "5回",
+                "shows": "1月14日"
+              },
+              "choices": [
+                {
+                  "value": 1,
+                  "text": "1回",
+                  "shows": "3月22日"
+                },
+                {
+                  "value": 2,
+                  "text": "2回",
+                  "shows": "2月8日"
+                },
+                {
+                  "value": 3,
+                  "text": "3回",
+                  "shows": "1月25日"
+                },
+                {
+                  "value": 4,
+                  "text": "4回",
+                  "shows": "1月18日"
+                },
+                {
+                  "value": 5,
+                  "text": "5回",
+                  "shows": "1月14日"
+                },
+                {
+                  "value": 6,
+                  "text": "6回",
+                  "shows": "1月11日"
+                },
+                {
+                  "value": 7,
+                  "text": "7回",
+                  "shows": "1月9日"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2"
+              ]
+            },
+            {
+              "id": "s2",
+              "component": "Apply",
+              "label": {
+                "@call": "formatString",
+                "args": {
+                  "value": "週${/inputs/week_times/text}に変える"
+                }
+              },
+              "done": {
+                "@call": "formatString",
+                "args": {
+                  "value": "週${/inputs/week_times/text}に変えました"
+                }
+              },
+              "undo": {
+                "@call": "formatString",
+                "args": {
+                  "value": "週${/facts/week_goal/text}に戻す"
+                }
+              },
+              "note": {
+                "@call": "formatString",
+                "args": {
+                  "value": "今は週${/facts/week_goal/text}。今週の分から変えられます"
+                }
+              },
+              "before": {
+                "times": {
+                  "@path": "/facts/week_goal/value"
+                }
+              },
+              "action": {
+                "event": {
+                  "name": "set_week_times",
+                  "context": {
+                    "habit": {
+                      "@path": "/private/habit_id"
+                    },
+                    "times": {
+                      "@path": "/inputs/week_times/value"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "dropped": [],
+    "complete": true
+  }
+}

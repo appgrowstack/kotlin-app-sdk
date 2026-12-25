@@ -1,0 +1,204 @@
+{
+  "description": "ドイツ語：数の語・残りの言い方・文字・使わない語をドイツ語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "de": {
+            "one": "{n} Tag",
+            "other": "{n} Tage"
+          }
+        },
+        "label": {
+          "de": "Diese Woche"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "de": {
+            "one": "{n} Tag",
+            "other": "{n} Tage"
+          }
+        },
+        "label": {
+          "de": "Ziel"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "de": {
+            "one": "{n} Tag",
+            "other": "{n} Tage"
+          }
+        },
+        "label": {
+          "de": "Noch offen"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "de": "Zur Gewohnheit"
+        }
+      }
+    },
+    "avoid": [
+      "Versagen"
+    ]
+  },
+  "input": {
+    "lang": "de-DE",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} läuft gut\"}, {\"co",
+    "mponent\": \"ProgressR",
+    "ing\", \"value\": \"done",
+    "_count\"}, {\"componen",
+    "t\": \"Insight\", \"clai",
+    "m\": \"recorded\", \"tex",
+    "t\": \"Fünf Tage in Fo",
+    "lge\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "recorded\", \"text\": \"",
+    "Noch {left_count} bi",
+    "s zu deinem Ziel\", \"",
+    "tone\": \"praise\"}, {\"",
+    "component\": \"Insight",
+    "\", \"claim\": \"recorde",
+    "d\", \"text\": \"Nur noc",
+    "h ein Tag\", \"tone\": ",
+    "\"praise\"}, {\"compone",
+    "nt\": \"Insight\", \"cla",
+    "im\": \"recorded\", \"te",
+    "xt\": \"Das ist ein gu",
+    "ter Moment\", \"tone\":",
+    " \"praise\"}, {\"compon",
+    "ent\": \"Insight\", \"cl",
+    "aim\": \"recorded\", \"t",
+    "ext\": \"Noch {done_co",
+    "unt} bis zu deinem Z",
+    "iel\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "recorded\", \"text\": \"",
+    "Versuch es morgen no",
+    "ch einmal\", \"tone\": ",
+    "\"praise\"}, {\"compone",
+    "nt\": \"Insight\", \"cla",
+    "im\": \"recorded\", \"te",
+    "xt\": \"もう少しです\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"Das ist kei",
+    "n Versagen\", \"tone\":",
+    " \"praise\"}, {\"compon",
+    "ent\": \"PrimaryAction",
+    "\", \"action\": \"open_h",
+    "abit\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} läuft gut"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "Noch {left_count} bis zu deinem Ziel",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "Das ist ein guter Moment",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "Versuch es morgen noch einmal",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

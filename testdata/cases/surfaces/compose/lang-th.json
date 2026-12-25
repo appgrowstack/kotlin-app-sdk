@@ -1,0 +1,195 @@
+{
+  "description": "タイ語：数の語・残りの言い方・文字・使わない語をタイ語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "th": "{n} ครั้ง"
+        },
+        "label": {
+          "th": "สัปดาห์นี้"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "th": "{n} ครั้ง"
+        },
+        "label": {
+          "th": "เป้าหมาย"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "th": "{n} ครั้ง"
+        },
+        "label": {
+          "th": "ที่เหลือ"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "th": "ดูนิสัยนี้"
+        }
+      }
+    },
+    "avoid": [
+      "ล้มเหลว"
+    ]
+  },
+  "input": {
+    "lang": "th-TH",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} ใกล้ถึงเป้าหมายแล",
+    "้ว\"}, {\"component\": ",
+    "\"ProgressRing\", \"val",
+    "ue\": \"done_count\"}, ",
+    "{\"component\": \"Insig",
+    "ht\", \"claim\": \"recor",
+    "ded\", \"text\": \"ทำได้",
+    "สามครั้งแล้ว\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"เหลืออีก {l",
+    "eft_count} ก็ถึงเป้า",
+    "หมาย\", \"tone\": \"prai",
+    "se\"}, {\"component\": ",
+    "\"Insight\", \"claim\": ",
+    "\"recorded\", \"text\": ",
+    "\"เหลืออีกวันเดียว\", ",
+    "\"tone\": \"praise\"}, {",
+    "\"component\": \"Insigh",
+    "t\", \"claim\": \"record",
+    "ed\", \"text\": \"คุณสาม",
+    "ารถทำได้แน่นอน\", \"to",
+    "ne\": \"praise\"}, {\"co",
+    "mponent\": \"Insight\",",
+    " \"claim\": \"recorded\"",
+    ", \"text\": \"เหลืออีก ",
+    "{done_count} ก็ถึงเป",
+    "้าหมาย\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"recorded\", \"text\"",
+    ": \"ทำได้ {done_count",
+    "} ครั้งแล้ว\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"recorded\", \"",
+    "text\": \"Keep going\",",
+    " \"tone\": \"praise\"}, ",
+    "{\"component\": \"Insig",
+    "ht\", \"claim\": \"recor",
+    "ded\", \"text\": \"ไม่ต้",
+    "องกลัวล้มเหลวนะ\", \"t",
+    "one\": \"praise\"}, {\"c",
+    "omponent\": \"PrimaryA",
+    "ction\", \"action\": \"o",
+    "pen_habit\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} ใกล้ถึงเป้าหมายแล้ว"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "เหลืออีก {left_count} ก็ถึงเป้าหมาย",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "คุณสามารถทำได้แน่นอน",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "ทำได้ {done_count}แล้ว",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

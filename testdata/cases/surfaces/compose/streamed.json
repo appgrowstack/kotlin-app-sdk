@@ -166,28 +166,25 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"ProgressRing",
-    "\", \"value\": \"done_c",
-    "ount\"}, {\"component",
-    "\": \"WeekDots\", \"day",
-    "s\": \"week_days\"}, {",
-    "\"component\": \"Prima",
-    "ryAction\", \"action\"",
-    ": \"open_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"WeekDots\", \"days\"",
+    ": \"week_days\"}, {\"co",
+    "mponent\": \"PrimaryAc",
+    "tion\", \"action\": \"op",
+    "en_habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",
@@ -223,12 +220,6 @@
                 "@call": "formatString",
                 "args": {
                   "value": "${/private/habit_name}、あと少しです"
-                }
-              },
-              "sub": {
-                "@call": "formatString",
-                "args": {
-                  "value": "今週は${/facts/done_count/text}できました"
                 }
               }
             }

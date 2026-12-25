@@ -1,0 +1,192 @@
+{
+  "description": "韓国語：数の語・残りの言い方・文字・使わない語を韓国語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ko": "{n}회"
+        },
+        "label": {
+          "ko": "이번 주"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ko": "{n}회"
+        },
+        "label": {
+          "ko": "목표"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "ko": "{n}회"
+        },
+        "label": {
+          "ko": "남은 횟수"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ko": "습관 보기"
+        }
+      }
+    },
+    "avoid": [
+      "실패"
+    ]
+  },
+  "input": {
+    "lang": "ko-KR",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e}, 목표에 가까워요\"}, {\"co",
+    "mponent\": \"ProgressR",
+    "ing\", \"value\": \"done",
+    "_count\"}, {\"componen",
+    "t\": \"Insight\", \"clai",
+    "m\": \"recorded\", \"tex",
+    "t\": \"세 번 해냈어요\", \"ton",
+    "e\": \"praise\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"앞으로 {left_",
+    "count} 남았어요\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"recorded\", \"",
+    "text\": \"하루만 더 하면 목표예",
+    "요\", \"tone\": \"praise\"",
+    "}, {\"component\": \"In",
+    "sight\", \"claim\": \"re",
+    "corded\", \"text\": \"작심",
+    "삼일은 이제 안녕이에요\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"앞으로 {done_c",
+    "ount} 남았어요\", \"tone\":",
+    " \"praise\"}, {\"compon",
+    "ent\": \"Insight\", \"cl",
+    "aim\": \"recorded\", \"t",
+    "ext\": \"이번 주에 {done_c",
+    "ount}회를 채웠어요\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"Keep going\"",
+    ", \"tone\": \"praise\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"reco",
+    "rded\", \"text\": \"실패를 ",
+    "두려워 마세요\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"PrimaryAction\", ",
+    "\"action\": \"open_habi",
+    "t\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name}, 목표에 가까워요"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "앞으로 {left_count} 남았어요",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "작심삼일은 이제 안녕이에요",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "이번 주에 {done_count}를 채웠어요",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

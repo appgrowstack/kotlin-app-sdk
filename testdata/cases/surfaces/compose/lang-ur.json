@@ -1,0 +1,194 @@
+{
+  "description": "ウルドゥー語：数の語・残りの言い方・文字・使わない語をウルドゥー語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ur": "{n} بار"
+        },
+        "label": {
+          "ur": "اس ہفتے"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ur": "{n} بار"
+        },
+        "label": {
+          "ur": "ہدف"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "ur": "{n} بار"
+        },
+        "label": {
+          "ur": "باقی"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ur": "عادت دیکھیں"
+        }
+      }
+    },
+    "avoid": [
+      "ناکام"
+    ]
+  },
+  "input": {
+    "lang": "ur-PK",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} ہدف کے قریب ہے\"},",
+    " {\"component\": \"Prog",
+    "ressRing\", \"value\": ",
+    "\"done_count\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"آپ نے تین ",
+    "بار کیا\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"ہدف تک {left_cou",
+    "nt} باقی ہے\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"recorded\", \"",
+    "text\": \"بس ایک دن او",
+    "ر\", \"tone\": \"praise\"",
+    "}, {\"component\": \"In",
+    "sight\", \"claim\": \"re",
+    "corded\", \"text\": \"ای",
+    "ک بار پھر کوشش کریں\"",
+    ", \"tone\": \"praise\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"reco",
+    "rded\", \"text\": \"ہدف ",
+    "تک {done_count} باقی",
+    " ہے\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "recorded\", \"text\": \"",
+    "اسی طرح جاری رکھیں\",",
+    " \"tone\": \"praise\"}, ",
+    "{\"component\": \"Insig",
+    "ht\", \"claim\": \"recor",
+    "ded\", \"text\": \"Keep ",
+    "going\", \"tone\": \"pra",
+    "ise\"}, {\"component\":",
+    " \"Insight\", \"claim\":",
+    " \"recorded\", \"text\":",
+    " \"ناکام ہونا بھی ٹھی",
+    "ک ہے\", \"tone\": \"prai",
+    "se\"}, {\"component\": ",
+    "\"PrimaryAction\", \"ac",
+    "tion\": \"open_habit\"}",
+    "]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} ہدف کے قریب ہے"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "ہدف تک {left_count} باقی ہے",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "ایک بار پھر کوشش کریں",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "اسی طرح جاری رکھیں",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

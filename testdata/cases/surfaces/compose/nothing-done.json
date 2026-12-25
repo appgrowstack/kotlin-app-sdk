@@ -1,0 +1,216 @@
+{
+  "description": "0の値と、1日もしていない週は、目で見るコンポーネントに出さない",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "WeekDots": 1,
+      "Stats": 1,
+      "Insight": 2,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 4,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "今週の回数",
+          "en": "This week"
+        },
+        "goal": "goal_count",
+        "compare": {
+          "with": "last_count",
+          "label": {
+            "ja": "週ごとの回数",
+            "en": "Times per week"
+          }
+        }
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "目標",
+          "en": "Goal"
+        }
+      },
+      "last_count": {
+        "type": "int",
+        "means": "先週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "optional": true,
+        "label": {
+          "ja": "先週の回数",
+          "en": "Last week"
+        }
+      },
+      "done_rate": {
+        "type": "int",
+        "means": "目標に対する割合（%）"
+      },
+      "week_days": {
+        "type": "days",
+        "means": "月曜からの、できた日",
+        "label": {
+          "ja": "できた日",
+          "en": "Days done"
+        }
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した",
+        "facts": [
+          "done_count",
+          "habit_name"
+        ]
+      },
+      "goal_met": {
+        "means": "今週の目標に届いた",
+        "when": {
+          "fact": "done_rate",
+          "gte": 100
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      },
+      "near_goal": {
+        "means": "目標まであと少し",
+        "when": {
+          "all": [
+            {
+              "fact": "done_rate",
+              "gte": 80
+            },
+            {
+              "fact": "done_rate",
+              "lte": 99
+            }
+          ]
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ja": "習慣を見る",
+          "en": "View habit"
+        }
+      },
+      "try_morning": {
+        "means": "朝の時間に変える",
+        "name": "change_time",
+        "args": {
+          "slot": "morning"
+        },
+        "label": {
+          "ja": "朝に変える",
+          "en": "Move to mornings"
+        }
+      }
+    },
+    "avoid": [
+      "AI"
+    ],
+    "visuals": 1
+  },
+  "input": {
+    "lang": "ja",
+    "facts": {
+      "done_count": 0,
+      "goal_count": 6,
+      "last_count": 3,
+      "done_rate": 83,
+      "week_days": "0000000"
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"記録が残っています\"",
+    "}, {\"component\": \"Pr",
+    "ogressRing\", \"value\"",
+    ": \"done_count\"}, {\"c",
+    "omponent\": \"WeekDots",
+    "\", \"days\": \"week_day",
+    "s\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "recorded\", \"text\": \"",
+    "いつでも見返せます\", \"tone\": ",
+    "\"praise\"}, {\"compone",
+    "nt\": \"PrimaryAction\"",
+    ", \"action\": \"open_ha",
+    "bit\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "記録が残っています"
+      },
+      {
+        "component": "Insight",
+        "text": "いつでも見返せます",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "ProgressRing",
+        "reason": "unknown_fact"
+      },
+      {
+        "component": "WeekDots",
+        "reason": "unknown_fact"
+      }
+    ],
+    "complete": true
+  }
+}

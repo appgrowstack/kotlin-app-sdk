@@ -166,22 +166,21 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"Almos",
-    "t there\", \"sub\": \"こ",
-    "の調子です\"}, {\"componen",
-    "t\": \"ProgressRing\",",
-    " \"value\": \"done_cou",
-    "nt\"}, {\"component\":",
-    " \"Insight\", \"claim\"",
-    ": \"near_goal\", \"tex",
-    "t\": \"あと少しです\", \"tone",
-    "\": \"praise\"}, {\"com",
-    "ponent\": \"PrimaryAc",
-    "tion\", \"action\": \"o",
-    "pen_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"Almost th",
+    "ere\"}, {\"component\":",
+    " \"ProgressRing\", \"va",
+    "lue\": \"done_count\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"near",
+    "_goal\", \"text\": \"あと少",
+    "しです\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "PrimaryAction\", \"act",
+    "ion\": \"open_habit\"}]",
+    "}"
   ],
   "expect": {
     "sections": [

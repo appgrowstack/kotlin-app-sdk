@@ -15,10 +15,30 @@ public enum class AiSurfaceState(public val wire: String) {
     }
 }
 
-public data class AiSurfaceContent(val state: AiSurfaceState, val operations: List<JsonObject> = emptyList()) {
+public data class AiSurfaceContent(
+    val state: AiSurfaceState,
+    val operations: List<JsonObject> = emptyList(),
+    val turns: Map<Int, AiSurfaceContent> = emptyMap(),
+) {
     public fun toJson(): JsonObject = buildJsonObject {
         put("state", state.wire)
         put("operations", JsonArray(operations))
+        if (turns.isNotEmpty()) put("turns", JsonObject(turns.entries.associate { (n, turn) -> n.toString() to turn.toJson() }))
+    }
+
+    internal fun adding(arrived: AiSurfaceContent, turn: Int?): AiSurfaceContent? {
+        if (turn == null) return copy(state = arrived.state, operations = operations + arrived.operations)
+        val asked = turns[turn]?.adding(arrived, null) ?: return null
+        return copy(turns = turns + (turn to asked))
+    }
+}
+
+public data class AiSurfaceTurn(val step: String, val answers: JsonObject, val thread: String, val after: String) {
+    public fun toJson(): JsonObject = buildJsonObject {
+        put("step", step)
+        put("answers", JsonObject(answers.toSortedMap()))
+        put("thread", thread)
+        put("after", after)
     }
 }
 
@@ -39,6 +59,7 @@ public data class AiSurfaceRequest(
     val lang: String,
     val facts: Map<String, JsonPrimitive>,
     val privateNames: Set<String>,
+    val turn: AiSurfaceTurn? = null,
 ) {
     public fun toJson(): JsonObject = buildJsonObject {
         put("task", task)
@@ -46,6 +67,7 @@ public data class AiSurfaceRequest(
             put("lang", lang)
             put("facts", JsonObject(facts.toSortedMap()))
             put("private", JsonArray(privateNames.sorted().map(::JsonPrimitive)))
+            turn?.let { put("turn", it.toJson()) }
         })
     }
 

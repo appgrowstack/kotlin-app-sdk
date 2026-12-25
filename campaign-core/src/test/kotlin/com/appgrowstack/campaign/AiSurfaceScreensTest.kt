@@ -50,13 +50,15 @@ class AiSurfaceScreensTest {
     private fun request(streak: Int = 3, screen: RemoteScreenSpec = spec) =
         RemoteScreenRequest(screen, mapOf(screen.id to screen), "home", campaign = "c1", facts = mapOf("streak" to JsonPrimitive(streak)))
 
-    private suspend fun TestScope.host(composes: Boolean = true): RemoteScreenHost {
+    private suspend fun TestScope.host(composes: Boolean = true, onApply: suspend (RemoteScreenApply) -> RemoteScreenApplyResult = { RemoteScreenApplyResult.DONE }): RemoteScreenHost {
         val bundles = RemoteScreenBundles(Files.createTempDirectory("ai").toFile())
         bundles.prefetch(listOf(sha), FakeRemoteScreenBundleFetcher(mapOf(sha to page)))
         return RemoteScreenHost(
             bundles, FakeRemoteScreenPurchasing(products = mapOf(null to emptyList())).purchases, recorder.record, { "ja" },
             callbacks = UnconfinedTestDispatcher(testScheduler), scope = backgroundScope,
             aiSurfaces = if (composes) AiSurfaces(source, scope = backgroundScope) else null,
+            applies = mapOf("set_week_times" to RemoteScreenAppAction(mapOf("times" to RemoteScreenActionArg(RemoteScreenActionArg.Kind.INT, required = true)))),
+            onApply = onApply,
         ).apply { surfaces = { FakeRemoteScreenSurface(FakeRemoteScreenSurface.Behavior.Ready()).also { made += it } } }
     }
 
@@ -453,6 +455,152 @@ class AiSurfaceScreensTest {
         runCurrent()
         assertEquals(null, shown.value)
         assertTrue(made.last().destroyed)
+    }
+
+    private suspend fun RemoteScreenRun.send(id: Int, method: String, args: String): String? =
+        receive("""{"id":$id,"method":"$method","args":$args}""", origin)
+
+    private suspend fun RemoteScreenRun.turn(id: Int, n: Int, answers: String) = send(id, "turn", """{"n":$n,"step":"pace","answers":$answers}""")
+
+    private suspend fun RemoteScreenRun.apply(id: Int, tap: Int = 1) =
+        send(id, "apply", """{"name":"set_week_times","args":{"times":3},"before":{"times":5},"tap":$tap}""")
+
+    private suspend fun RemoteScreenRun.answer() = send(9, "track", """{"name":"surface_answer","props":{"input":"want","option":"easier"}}""")
+
+    private fun call(n: Int) = "aic_" + n.toString().padStart(20, '0')
+
+    private fun answersWithTheirOwnCalls() {
+        source.answer = { emit(FakeAiSurfaceSource.DONE.replace(FakeAiSurfaceSource.CALL, call(source.asked.size)).toByteArray()) }
+    }
+
+    @Test
+    fun aTurnReachesThePageWithItsNumberAndFollowsTheCallItsAnswersCameFrom() = runTest {
+        answersWithTheirOwnCalls()
+        val run = show(host()).run
+        runCurrent()
+        run.turn(2, 1, """{"want":"easier"}""")
+        runCurrent()
+        run.turn(3, 2, """{"want":"easier","times":3}""")
+        runCurrent()
+        run.turn(4, 3, """{"want":"more"}""")
+        runCurrent()
+        assertEquals(listOf(null, call(1), call(2), call(1)), source.asked.map { it.turn?.after })
+        assertEquals(listOf(null, call(1), call(1), call(1)), source.asked.map { it.turn?.thread })
+        val pushed = made.single().surfacePushes().filter { it["turn"] == JsonPrimitive(1) }
+        assertEquals(2, pushed.flatMap { it.getValue("operations").jsonArray }.size)
+        assertEquals(listOf(AiSurfaceState.DONE, AiSurfaceState.DONE, AiSurfaceState.DONE), run.session.surface!!.turns.values.map { it.state })
+        run.send(5, "report", """{"n":2}""")
+        runCurrent()
+        assertEquals(listOf(call(3)), source.reported.toList())
+    }
+
+    @Test
+    fun aTurnWithoutAFirstCallFailsAtOnce() = runTest {
+        source.token = { null }
+        val run = show(host()).run
+        runCurrent()
+        run.turn(2, 1, """{"want":"easier"}""")
+        runCurrent()
+        assertEquals(AiSurfaceState.FAILED, run.session.surface!!.turns.getValue(1).state)
+    }
+
+    @Test
+    fun closingStopsReadingATurn() = runTest {
+        val showing = show(host())
+        runCurrent()
+        source.answer = { awaitCancellation() }
+        showing.run.turn(2, 1, """{"want":"easier"}""")
+        runCurrent()
+        assertEquals(1, source.openCount)
+        close(showing)
+        assertEquals(0, source.openCount)
+    }
+
+    @Test
+    fun theSameTapAsksTheAppOnceAndTheCardCanBeClosedMeanwhile() = runTest {
+        val applied = mutableListOf<RemoteScreenApply>()
+        val answer = CompletableDeferred<RemoteScreenApplyResult>()
+        val host = host { applied += it; answer.await() }
+        val showing = show(host)
+        val replies = mutableListOf<String?>()
+        for (id in 2..3) backgroundScope.launch { replies += showing.run.apply(id) }
+        runCurrent()
+        assertEquals(1, applied.size)
+        assertTrue(showing.run.isAnswering)
+        close(showing)
+        assertEquals(1, recorder.named("screen_closed").size)
+        assertFalse(showing.run.session.isApplying)
+        answer.complete(RemoteScreenApplyResult.DONE)
+        runCurrent()
+        assertEquals(setOf<String?>("""{"id":2,"ok":true,"result":"done"}""", """{"id":3,"ok":true,"result":"done"}"""), replies.toSet())
+        assertEquals(1, recorder.named("screen_action").count { it.params["action"] == JsonPrimitive("apply") })
+        val again = show(host)
+        assertSame(showing.run, again.run)
+        again.run.apply(4)
+        assertEquals(2, applied.size)
+    }
+
+    @Test
+    fun theResultIsRecordedEvenWhenThePageIsGone() = runTest {
+        val answer = CompletableDeferred<RemoteScreenApplyResult>()
+        val run = show(host { answer.await() }).run
+        val page = backgroundScope.launch { run.apply(2) }
+        runCurrent()
+        page.cancel()
+        answer.complete(RemoteScreenApplyResult.DONE)
+        runCurrent()
+        assertEquals(JsonPrimitive("done"), recorder.named("screen_action").single().params["result"])
+    }
+
+    @Test
+    fun anAppThatThrowsFailsAndTheSameTapAsksAgain() = runTest {
+        var asked = 0
+        val run = show(host { asked += 1; if (asked == 1) error("offline") else RemoteScreenApplyResult.DONE }).run
+        assertEquals("""{"id":2,"ok":true,"result":"failed"}""", run.apply(2))
+        assertEquals("""{"id":3,"ok":true,"result":"done"}""", run.apply(3))
+        assertEquals("""{"id":4,"ok":true,"result":"done"}""", run.apply(4))
+        assertEquals(2, asked)
+    }
+
+    @Test
+    fun aHeldPageChangesNothingAndAsksNothing() = runTest {
+        var asked = 0
+        val run = assertNotNull(host { asked += 1; RemoteScreenApplyResult.DONE }.heldRun(request()))
+        runCurrent()
+        assertEquals("""{"id":2,"ok":true,"result":"failed"}""", run.apply(2))
+        run.turn(3, 1, """{"want":"easier"}""")
+        runCurrent()
+        assertEquals(0, asked)
+        assertEquals(1, source.asked.size)
+    }
+
+    @Test
+    fun aCardBeingAnsweredIsNotMadeAgainWhenItsFactsChange() = runTest {
+        val facts = ChangingFacts(3)
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val job = cardWith(facts, hostWithChangingFacts(), shown, mutableListOf())
+        val first = next(shown)
+        first.answer()
+        facts.streak.value = 4
+        runCurrent()
+        assertSame(first, shown.value)
+        assertEquals(1, made.size)
+        assertFalse(made.single().destroyed)
+        job.cancel()
+    }
+
+    @Test
+    fun aCardAnsweredWhileItIsMadeAgainStays() = runTest {
+        val ready = CompletableDeferred<Unit>()
+        val seen = mutableListOf<RemoteScreenRun?>()
+        val (job, first) = cardBeingMadeAgain(ready, ChangingFacts(3), seen, hostWithChangingFacts())
+        first.answer()
+        ready.complete(Unit)
+        runCurrent()
+        assertEquals(listOf<RemoteScreenRun?>(first), seen)
+        assertFalse(made.first().destroyed)
+        assertTrue(made.drop(1).all { it.destroyed })
+        job.cancel()
     }
 
     private suspend fun TestScope.cardBeingMadeAgain(until: CompletableDeferred<Unit>, facts: ChangingFacts, seen: MutableList<RemoteScreenRun?>, host: RemoteScreenHost,

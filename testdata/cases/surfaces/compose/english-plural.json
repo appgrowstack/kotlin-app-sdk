@@ -166,26 +166,23 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"recorde",
-    "d\", \"text\": \"You sh",
-    "owed up {done_count",
-    "}\", \"sub\": \"That st",
-    "ill counts\"}, {\"com",
-    "ponent\": \"ProgressR",
-    "ing\", \"value\": \"don",
-    "e_count\"}, {\"compon",
-    "ent\": \"PrimaryActio",
-    "n\", \"action\": \"open",
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"You showed",
+    " up {done_count}\"}, ",
+    "{\"component\": \"Progr",
+    "essRing\", \"value\": \"",
+    "done_count\"}, {\"comp",
+    "onent\": \"PrimaryActi",
+    "on\", \"action\": \"open",
     "_habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "You showed up {done_count}",
-        "sub": "That still counts"
+        "text": "You showed up {done_count}"
       },
       {
         "component": "ProgressRing",
@@ -218,8 +215,7 @@
                 "args": {
                   "value": "You showed up ${/facts/done_count/text}"
                 }
-              },
-              "sub": "That still counts"
+              }
             }
           ],
           "dataModel": {

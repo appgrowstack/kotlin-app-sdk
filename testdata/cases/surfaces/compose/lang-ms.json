@@ -1,0 +1,186 @@
+{
+  "description": "マレー語：数の語・残りの言い方・文字・使わない語をマレー語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ms": "{n} kali"
+        },
+        "label": {
+          "ms": "Minggu ini"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ms": "{n} kali"
+        },
+        "label": {
+          "ms": "Sasaran"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "ms": "{n} kali"
+        },
+        "label": {
+          "ms": "Baki"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ms": "Lihat tabiat"
+        }
+      }
+    },
+    "avoid": [
+      "gagal"
+    ]
+  },
+  "input": {
+    "lang": "ms-MY",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} hampir capai sasa",
+    "ran\"}, {\"component\":",
+    " \"ProgressRing\", \"va",
+    "lue\": \"done_count\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"reco",
+    "rded\", \"text\": \"Lapa",
+    "n hari berturut-turu",
+    "t\", \"tone\": \"praise\"",
+    "}, {\"component\": \"In",
+    "sight\", \"claim\": \"re",
+    "corded\", \"text\": \"Ti",
+    "nggal {left_count} l",
+    "agi untuk capai sasa",
+    "ran\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "Insight\", \"claim\": \"",
+    "recorded\", \"text\": \"",
+    "Sudah separuh jalan\"",
+    ", \"tone\": \"praise\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"reco",
+    "rded\", \"text\": \"Satu",
+    " demi satu, semuanya",
+    " jadi mudah\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"recorded\", \"",
+    "text\": \"Tinggal {don",
+    "e_count} lagi\", \"ton",
+    "e\": \"praise\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"继续加油\", \"to",
+    "ne\": \"praise\"}, {\"co",
+    "mponent\": \"Insight\",",
+    " \"claim\": \"recorded\"",
+    ", \"text\": \"Jangan ta",
+    "kut gagal\", \"tone\": ",
+    "\"praise\"}, {\"compone",
+    "nt\": \"PrimaryAction\"",
+    ", \"action\": \"open_ha",
+    "bit\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} hampir capai sasaran"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "Tinggal {left_count} lagi untuk capai sasaran",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "Satu demi satu, semuanya jadi mudah",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "description": "ポルトガル語：数の語・残りの言い方・文字・使わない語をポルトガル語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "pt": {
+            "one": "{n} vez",
+            "other": "{n} vezes"
+          }
+        },
+        "label": {
+          "pt": "Esta semana"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "pt": {
+            "one": "{n} vez",
+            "other": "{n} vezes"
+          }
+        },
+        "label": {
+          "pt": "Meta"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "pt": {
+            "one": "{n} vez",
+            "other": "{n} vezes"
+          }
+        },
+        "label": {
+          "pt": "Faltam"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "pt": "Ver meu hábito"
+        }
+      }
+    },
+    "avoid": [
+      "fracasso"
+    ]
+  },
+  "input": {
+    "lang": "pt-BR",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} está indo bem\"}, ",
+    "{\"component\": \"Progr",
+    "essRing\", \"value\": \"",
+    "done_count\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"São cinco d",
+    "ias seguidos\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"Faltam só {",
+    "left_count} para a s",
+    "ua meta\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"Falta só um dia\"",
+    ", \"tone\": \"praise\"},",
+    " {\"component\": \"Insi",
+    "ght\", \"claim\": \"reco",
+    "rded\", \"text\": \"É um",
+    " bom momento para co",
+    "ntinuar\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"Faltam só {done_",
+    "count}\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"recorded\", \"text\"",
+    ": \"Mais um dia concl",
+    "uído\", \"tone\": \"prai",
+    "se\"}, {\"component\": ",
+    "\"Insight\", \"claim\": ",
+    "\"recorded\", \"text\": ",
+    "\"もう少しです\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"Isso não é um fr",
+    "acasso\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"PrimaryAction\", \"",
+    "action\": \"open_habit",
+    "\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} está indo bem"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "Faltam só {left_count} para a sua meta",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "É um bom momento para continuar",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "Mais um dia concluído",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

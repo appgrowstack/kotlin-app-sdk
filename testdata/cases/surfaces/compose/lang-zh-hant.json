@@ -1,0 +1,198 @@
+{
+  "description": "繁体字の中国語（香港）：数の語・残りの言い方・文字・使わない語を繁体字の中国語（香港）の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "zh-Hant": "{n}次"
+        },
+        "label": {
+          "zh-Hant": "本週次數"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "zh-Hant": "{n}次"
+        },
+        "label": {
+          "zh-Hant": "目標"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "zh-Hant": "{n}次"
+        },
+        "label": {
+          "zh-Hant": "還差"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "zh-Hant": "查看習慣"
+        }
+      }
+    },
+    "avoid": [
+      "失敗"
+    ]
+  },
+  "input": {
+    "lang": "zh-HK",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e}快達成目標了\"}, {\"compon",
+    "ent\": \"ProgressRing\"",
+    ", \"value\": \"done_cou",
+    "nt\"}, {\"component\": ",
+    "\"Insight\", \"claim\": ",
+    "\"recorded\", \"text\": ",
+    "\"你堅持了三天\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"還差{left_count}就能",
+    "達標\", \"tone\": \"praise",
+    "\"}, {\"component\": \"I",
+    "nsight\", \"claim\": \"r",
+    "ecorded\", \"text\": \"仲",
+    "差一日就完成\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"recorded\", \"text\"",
+    ": \"告別三分鐘熱度\", \"tone\":",
+    " \"praise\"}, {\"compon",
+    "ent\": \"Insight\", \"cl",
+    "aim\": \"recorded\", \"t",
+    "ext\": \"還差{done_count",
+    "}就能達標\", \"tone\": \"pra",
+    "ise\"}, {\"component\":",
+    " \"Insight\", \"claim\":",
+    " \"recorded\", \"text\":",
+    " \"第二天早上更容易開始\", \"tone",
+    "\": \"praise\"}, {\"comp",
+    "onent\": \"Insight\", \"",
+    "claim\": \"recorded\", ",
+    "\"text\": \"もう少しです\", \"t",
+    "one\": \"praise\"}, {\"c",
+    "omponent\": \"Insight\"",
+    ", \"claim\": \"recorded",
+    "\", \"text\": \"继续加油，你做得",
+    "很好\", \"tone\": \"praise",
+    "\"}, {\"component\": \"I",
+    "nsight\", \"claim\": \"r",
+    "ecorded\", \"text\": \"不",
+    "要怕失敗\", \"tone\": \"prai",
+    "se\"}, {\"component\": ",
+    "\"PrimaryAction\", \"ac",
+    "tion\": \"open_habit\"}",
+    "]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name}快達成目標了"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "還差{left_count}就能達標",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "告別三分鐘熱度",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "第二天早上更容易開始",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

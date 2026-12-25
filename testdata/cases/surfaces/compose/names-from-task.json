@@ -166,29 +166,26 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週も続けましょう\"}, ",
-    "{\"component\": \"Prog",
-    "ressRing\", \"value\":",
-    " \"done_count\", \"lab",
-    "el\": \"先週の回数\"}, {\"co",
-    "mponent\": \"Progress",
-    "Ring\", \"value\": \"do",
-    "ne_count\"}, {\"compo",
-    "nent\": \"PrimaryActi",
-    "on\", \"action\": \"ope",
-    "n_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\", \"label\": \"先週の",
+    "回数\"}, {\"component\": ",
+    "\"ProgressRing\", \"val",
+    "ue\": \"done_count\"}, ",
+    "{\"component\": \"Prima",
+    "ryAction\", \"action\":",
+    " \"open_habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週も続けましょう"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

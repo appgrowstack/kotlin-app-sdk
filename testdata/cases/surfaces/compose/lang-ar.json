@@ -1,0 +1,224 @@
+{
+  "description": "アラビア語：数の語・残りの言い方・文字・使わない語をアラビア語の決まりで断り、自然な文は通す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "Insight": 4,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 7,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ar": {
+            "zero": "{n} مرة",
+            "one": "{n} مرة",
+            "two": "{n} مرة",
+            "few": "{n} مرات",
+            "many": "{n} مرة",
+            "other": "{n} مرة"
+          }
+        },
+        "label": {
+          "ar": "هذا الأسبوع"
+        },
+        "goal": "goal_count"
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ar": {
+            "zero": "{n} مرة",
+            "one": "{n} مرة",
+            "two": "{n} مرة",
+            "few": "{n} مرات",
+            "many": "{n} مرة",
+            "other": "{n} مرة"
+          }
+        },
+        "label": {
+          "ar": "الهدف"
+        }
+      },
+      "left_count": {
+        "type": "int",
+        "means": "目標まで残りの回数",
+        "format": {
+          "ar": {
+            "zero": "{n} مرة",
+            "one": "{n} مرة",
+            "two": "{n} مرة",
+            "few": "{n} مرات",
+            "many": "{n} مرة",
+            "other": "{n} مرة"
+          }
+        },
+        "label": {
+          "ar": "المتبقي"
+        },
+        "role": "left"
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した。目標に近い",
+        "facts": [
+          "done_count",
+          "goal_count",
+          "left_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ar": "عرض العادة"
+        }
+      }
+    },
+    "avoid": [
+      "فشل"
+    ]
+  },
+  "input": {
+    "lang": "ar",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 7,
+      "left_count": 2
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"{habit_nam",
+    "e} تقترب من الهدف\"},",
+    " {\"component\": \"Prog",
+    "ressRing\", \"value\": ",
+    "\"done_count\"}, {\"com",
+    "ponent\": \"Insight\", ",
+    "\"claim\": \"recorded\",",
+    " \"text\": \"أكملت ثلاث",
+    " مرات\", \"tone\": \"pra",
+    "ise\"}, {\"component\":",
+    " \"Insight\", \"claim\":",
+    " \"recorded\", \"text\":",
+    " \"تبقى لك {left_coun",
+    "t} للوصول إلى هدفك\",",
+    " \"tone\": \"praise\"}, ",
+    "{\"component\": \"Insig",
+    "ht\", \"claim\": \"recor",
+    "ded\", \"text\": \"بقي ي",
+    "وم واحد\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"لست وحدك في هذا ",
+    "الطريق\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"recorded\", \"text\"",
+    ": \"راجعت مرتين هذا ا",
+    "لأسبوع\", \"tone\": \"pr",
+    "aise\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"recorded\", \"text\"",
+    ": \"ألف مبروك على هذا",
+    " التقدم\", \"tone\": \"p",
+    "raise\"}, {\"component",
+    "\": \"Insight\", \"claim",
+    "\": \"recorded\", \"text",
+    "\": \"تبقى لك {done_co",
+    "unt}\", \"tone\": \"prai",
+    "se\"}, {\"component\": ",
+    "\"Insight\", \"claim\": ",
+    "\"recorded\", \"text\": ",
+    "\"Keep going\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"recorded\", \"",
+    "text\": \"لا تخف من ال",
+    "فشل\", \"tone\": \"prais",
+    "e\"}, {\"component\": \"",
+    "PrimaryAction\", \"act",
+    "ion\": \"open_habit\"}]",
+    "}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name} تقترب من الهدف"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "تبقى لك {left_count} للوصول إلى هدفك",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "لست وحدك في هذا الطريق",
+        "tone": "praise"
+      },
+      {
+        "component": "Insight",
+        "text": "ألف مبروك على هذا التقدم",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "misused_fact"
+      },
+      {
+        "component": "Insight",
+        "reason": "wrong_language"
+      },
+      {
+        "component": "Insight",
+        "reason": "avoided_word"
+      }
+    ],
+    "complete": true
+  }
+}

@@ -170,18 +170,16 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"今週は七回",
-    "もできました\", \"sub\": \"よく",
-    "できました\"}, {\"componen",
-    "t\": \"ProgressRing\",",
-    " \"value\": \"done_cou",
-    "nt\"}, {\"component\":",
-    " \"PrimaryAction\", \"",
-    "action\": \"open_habi",
-    "t\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"今週は七回もできま",
+    "した\"}, {\"component\": ",
+    "\"ProgressRing\", \"val",
+    "ue\": \"done_count\"}, ",
+    "{\"component\": \"Prima",
+    "ryAction\", \"action\":",
+    " \"open_habit\"}]}"
   ],
   "expect": {
     "sections": [

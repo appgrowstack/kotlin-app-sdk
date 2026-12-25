@@ -40,7 +40,15 @@ internal data class AiSurfaceProgress(
     fun failed(): AiSurfaceProgress = copy(content = content.copy(state = AiSurfaceState.FAILED))
 }
 
-internal class AiSurfaceReading(val progress: StateFlow<AiSurfaceProgress>, private val looked: Job, private val work: Job, private val job: Job) {
+internal class AiSurfaceReading(
+    val request: AiSurfaceRequest,
+    val progress: StateFlow<AiSurfaceProgress>,
+    private val looked: Job,
+    private val work: Job,
+    private val job: Job,
+) {
+    val call: String? get() = progress.value.call
+
     suspend fun awaitLookup(withinMillis: Long) {
         withTimeoutOrNull(withinMillis) { looked.join() }
     }
@@ -88,7 +96,7 @@ public class AiSurfaces(
             looked.complete()
         }
         job.invokeOnCompletion { work.cancel() }
-        return AiSurfaceReading(progress, looked, work, job)
+        return AiSurfaceReading(request, progress, looked, work, job)
     }
 
     internal suspend fun prepare(screenSha256: String, request: AiSurfaceRequest, person: String? = person()): Boolean {

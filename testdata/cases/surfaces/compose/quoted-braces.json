@@ -166,19 +166,17 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"「\\\\\\\"]}続く\\\\\\\"",
-    "」\"}, {\"component\": ",
-    "\"ProgressRing\", \"va",
-    "lue\": \"done_count\"}",
-    ", {\"component\": \"Pr",
-    "imaryAction\", \"acti",
-    "on\": \"open_habit\"}]",
-    "}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"PrimaryAction\", \"",
+    "action\": \"open_habit",
+    "\"}]}"
   ],
   "expect": {
     "sections": [

@@ -166,35 +166,31 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"ProgressRing",
-    "\", \"value\": \"done_c",
-    "ount\"}, {\"component",
-    "\": \"Insight\", \"clai",
-    "m\": \"goal_met\", \"te",
-    "xt\": \"目標に届きました\", \"t",
-    "one\": \"praise\"}, {\"",
-    "component\": \"Insigh",
-    "t\", \"claim\": \"unkno",
-    "wn\", \"text\": \"続いていま",
-    "す\", \"tone\": \"praise",
-    "\"}, {\"component\": \"",
-    "PrimaryAction\", \"ac",
-    "tion\": \"open_habit\"",
-    "}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"Insight\", \"claim\"",
+    ": \"goal_met\", \"text\"",
+    ": \"目標に届きました\", \"tone\"",
+    ": \"praise\"}, {\"compo",
+    "nent\": \"Insight\", \"c",
+    "laim\": \"unknown\", \"t",
+    "ext\": \"続いています\", \"ton",
+    "e\": \"praise\"}, {\"com",
+    "ponent\": \"PrimaryAct",
+    "ion\", \"action\": \"ope",
+    "n_habit\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

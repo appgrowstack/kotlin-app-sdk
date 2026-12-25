@@ -140,6 +140,18 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **When facts change.** While a card with a `surface` is shown, changing one of the facts its screen reads composes it
   again. The card stays as it is until the new one is ready, then it is replaced. It is removed when there is nothing to show
   for the new values, and a card that the person closed stays closed. Each replacement counts as one more time shown
+- **While the person answers.** A page can ask a question, and compose the next contents from the option the person
+  tapped. From the first answer until 30 minutes after the last one, changed facts do not compose the card again
+- **Changing a setting.** Pass `applies` and `onApply` to the host to let a page change a setting when the person taps its
+  button. The page can only use the names and arguments you declare. Return `DONE` only when the change is saved.
+  `apply.before` has the values the page showed as current: return `REFUSED` when they no longer match. Undo arrives as
+  another `apply` with the values swapped. `onApply` runs on the main thread, once per tap, and is not cancelled when the
+  card is closed. An exception counts as `FAILED`. A held page cannot change anything
+
+  ```kotlin
+  applies = mapOf("set_week_times" to RemoteScreenAppAction(mapOf("habit" to RemoteScreenActionArg(STRING, true), "times" to RemoteScreenActionArg(INT, true)))),
+  onApply = { apply -> habits.setWeekTimes(apply.args, expecting = apply.before) },
+  ```
 - **When the person changes.** Call `stack.forgetPerson()` when they sign out and `stack.adopt(…)` when someone else signs in.
   `forgetPerson()` removes only the person's id: the price, the first-seen date and the assignments stay. At once, the SDK erases the kept content,
   stops the answers being read, throws away the held pages of screens with a `surface` and closes the ones that are open (`CLOSED`, without

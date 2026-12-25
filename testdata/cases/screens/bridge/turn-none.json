@@ -1,0 +1,125 @@
+{
+  "description": "AI が組む中身の無い画面では、続きを頼めない",
+  "setup": {
+    "plan": {
+      "screen": "card_week_review",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "card",
+      "placement": "home_week_review",
+      "campaign": "home-week-review",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": {
+        "min": 120,
+        "max": 520
+      }
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ],
+      "applies": {
+        "set_week_times": {
+          "description": "週の回数",
+          "args": {
+            "habit": {
+              "type": "string",
+              "required": true
+            },
+            "times": {
+              "type": "int",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "products": [],
+    "screen_facts": [
+      "achieved_count"
+    ],
+    "facts": {
+      "achieved_count": 5
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    },
+    "applied": "done"
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 100,
+        "message": "{\"id\": 1, \"method\": \"ready\", \"args\": {\"height\": 300}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": 300
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "card_week_review",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "home_week_review",
+              "campaign": "home-week-review",
+              "price_tier": null,
+              "ready_ms": 100,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 200,
+        "message": "{\"id\": 2, \"method\": \"turn\", \"args\": {\"n\": 1, \"step\": \"pace\", \"answers\": {\"want\": \"easier\"}}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": false,
+          "error": "unknown_action"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

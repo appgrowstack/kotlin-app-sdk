@@ -306,6 +306,10 @@ public data class RemoteScreenActionArg(val kind: Kind, val required: Boolean) {
 
 public data class RemoteScreenAppAction(val args: Map<String, RemoteScreenActionArg> = emptyMap())
 
+public data class RemoteScreenApply(val name: String, val args: JsonObject, val before: JsonObject = JsonObject(emptyMap()), val tap: Int = 1)
+
+public enum class RemoteScreenApplyResult(public val wire: String) { DONE("done"), REFUSED("refused"), FAILED("failed") }
+
 public data class RemoteScreenEvent(val name: String, val params: JsonObject)
 
 public object RemoteScreenHostRules {
@@ -313,6 +317,7 @@ public object RemoteScreenHostRules {
         "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:"
 
     public const val READY_TIMEOUT_MILLIS: Long = 1_500
+    internal const val ANSWERING_MILLIS: Long = 30 * 60_000
 
     public val HAPTICS: Set<String> = setOf("selection", "success", "light")
 

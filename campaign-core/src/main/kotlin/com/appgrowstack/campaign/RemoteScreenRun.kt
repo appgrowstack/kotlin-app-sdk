@@ -3,16 +3,19 @@ package com.appgrowstack.campaign
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.util.concurrent.ConcurrentHashMap
 
 public data class RemoteScreenOrigin(val isMainFrame: Boolean, val origin: String) {
     public fun accepts(): Boolean = isMainFrame && origin.trimEnd('/') == RemoteScreenPage.ORIGIN
@@ -72,6 +75,10 @@ public class RemoteScreenRun internal constructor(
     private var timeout: Job? = null
     private var composing: Job? = null
     @Volatile private var stoppedComposing = false
+    @Volatile private var answeredAtMs: Long? = null
+    private val turns = ConcurrentHashMap<Int, Turn>()
+
+    private class Turn(val reading: AiSurfaceReading, val following: Job)
     private val pushing = Mutex()
 
     public var timings: RemoteScreenTimings = timings
@@ -93,6 +100,9 @@ public class RemoteScreenRun internal constructor(
     internal val hasFailedSurface: Boolean get() = reading != null && session.surface?.state == AiSurfaceState.FAILED
     internal val hasUnfinishedSurface: Boolean get() = stoppedComposing && session.surface?.state == AiSurfaceState.LIVE
 
+    internal val isAnswering: Boolean
+        get() = !isDone && (session.isApplying || answeredAtMs?.let { screens.clock.millis() - it < RemoteScreenHostRules.ANSWERING_MILLIS } ?: false)
+
     private fun at(): Long = maxOf(0L, screens.clock.millis() - startedAt)
 
     public fun context(): JsonObject = session.contextNow()
@@ -100,7 +110,7 @@ public class RemoteScreenRun internal constructor(
     public suspend fun receive(text: String, origin: RemoteScreenOrigin): String? {
         if (!origin.accepts()) return null
         if (timings.bridgeAtMs == null) timings = timings.copy(bridgeAtMs = screens.clock.millis())
-        return input(RemoteScreenHostInput.Message(at(), text))
+        return withContext(NonCancellable) { input(RemoteScreenHostInput.Message(at(), text)) }
     }
 
     public fun pageLoaded() {
@@ -191,6 +201,7 @@ public class RemoteScreenRun internal constructor(
         shown = CompletableDeferred()
         failed = CompletableDeferred()
         height = null
+        answeredAtMs = null
         onClose = {}
         onGone = {}
         onNext = {}
@@ -206,6 +217,8 @@ public class RemoteScreenRun internal constructor(
     }
 
     public fun stopComposing() {
+        turns.values.forEach { it.reading.stop(); it.following.cancel() }
+        turns.clear()
         if (reading == null) return
         stoppedComposing = true
         reading.stop()
@@ -215,15 +228,35 @@ public class RemoteScreenRun internal constructor(
     private fun startComposing() {
         val reading = reading ?: return
         if (isDone || session.surface?.state != AiSurfaceState.LIVE) return
-        composing = scope.launch {
-            reading.progress.transformWhile { emit(it.content); !it.isOver }.collect { content ->
-                val arrived = content.operations.drop(session.surface?.operations.orEmpty().size)
-                if (arrived.isNotEmpty() || content.state != AiSurfaceState.LIVE) {
-                    input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(content.state, arrived)))
-                }
+        composing = follow(reading, turn = null)
+    }
+
+    private fun follow(reading: AiSurfaceReading, turn: Int?): Job = scope.launch {
+        reading.progress.transformWhile { emit(it.content); !it.isOver }.collect { content ->
+            val before = if (turn == null) session.surface else session.surface?.turns?.get(turn)
+            val arrived = content.operations.drop(before?.operations.orEmpty().size)
+            if (arrived.isNotEmpty() || content.state != AiSurfaceState.LIVE) {
+                input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(content.state, arrived), turn))
             }
         }
     }
+
+    private suspend fun ask(turn: RemoteScreenHostEffect.Turn) {
+        val first = reading?.call
+        val asked = first?.let { AiSurfaceTurn(turn.step, turn.answers, thread = it, after = callBefore(turn.answers) ?: it) }
+        val answer = asked?.let { screens.composeTurn(plan, reading.request.copy(turn = it), person) }
+        if (answer == null) {
+            input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(AiSurfaceState.FAILED), turn.n))
+        } else {
+            turns[turn.n] = Turn(answer, follow(answer, turn.n))
+        }
+    }
+
+    private fun callBefore(answers: JsonObject): String? = turns.values.map { it.reading }
+        .filter { it.call != null && it.earlierAnswers.size < answers.size && it.earlierAnswers.all { (name, value) -> answers[name] == value } }
+        .maxByOrNull { it.earlierAnswers.size }?.call
+
+    private val AiSurfaceReading.earlierAnswers: JsonObject get() = request.turn?.answers ?: JsonObject(emptyMap())
 
     private suspend fun giveUpUnfinishedSurface() {
         if (hasUnfinishedSurface) input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(AiSurfaceState.FAILED)))
@@ -256,10 +289,12 @@ public class RemoteScreenRun internal constructor(
     }
 
     private suspend fun input(input: RemoteScreenHostInput): String? {
+        val wasHeld = hold != null
         val step = advance(input)
         if (isDone) stopComposing()
+        if (step.effects.any { it is RemoteScreenHostEffect.Apply || it is RemoteScreenHostEffect.Turn } || step.events.any(::isAnswer)) answeredAtMs = screens.clock.millis()
         if (step.previous == RemoteScreenHostPhase.LOADING && step.phase == RemoteScreenHostPhase.SHOWN) timings = timings.copy(readyAtMs = screens.clock.millis())
-        val held = hold
+        val held = hold.takeIf { wasHeld }
         if (held != null) held.records += RemoteScreenHold.Record.Step(session, step) else screens.recordStep(session, step, timings)
         for (effect in step.effects) {
             if (held != null && effect.waitsForSight) continue
@@ -275,14 +310,17 @@ public class RemoteScreenRun internal constructor(
                 is RemoteScreenHostEffect.Fallback -> failed.complete(Unit)
                 is RemoteScreenHostEffect.Next -> onNext(effect.name)
                 RemoteScreenHostEffect.OpenOffer -> onOpenOffer()
-                RemoteScreenHostEffect.Report -> reading?.progress?.value?.call?.let(screens::reportSurface)
-                is RemoteScreenHostEffect.Purchase, RemoteScreenHostEffect.Restore -> Unit
+                is RemoteScreenHostEffect.Report -> (if (effect.turn == null) reading else turns[effect.turn]?.reading)?.call?.let(screens::reportSurface)
+                is RemoteScreenHostEffect.Turn -> ask(effect)
+                is RemoteScreenHostEffect.Purchase, RemoteScreenHostEffect.Restore, is RemoteScreenHostEffect.Apply -> Unit
             }
         }
         if (input is RemoteScreenHostInput.Expire && step.previous == RemoteScreenHostPhase.SHOWN && step.phase == RemoteScreenHostPhase.CLOSED) onClose(RemoteScreenResult.SKIPPED)
         if (step.phase != RemoteScreenHostPhase.LOADING) timeout?.cancel()
         return step.reply
     }
+
+    private fun isAnswer(event: RemoteScreenEvent): Boolean = event.name == "screen_action" && event.params["action"] == JsonPrimitive("surface_answer")
 }
 
 internal class RemoteScreenHold {
@@ -296,4 +334,4 @@ internal class RemoteScreenHold {
 
 private val RemoteScreenHostEffect.waitsForSight: Boolean
     get() = this is RemoteScreenHostEffect.Action || this is RemoteScreenHostEffect.OpenUrl || this is RemoteScreenHostEffect.Haptic ||
-        this is RemoteScreenHostEffect.Report
+        this is RemoteScreenHostEffect.Report || this is RemoteScreenHostEffect.Turn

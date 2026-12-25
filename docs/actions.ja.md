@@ -14,8 +14,8 @@
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.33.0")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.33.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.34.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.34.0")
 }
 ```
 

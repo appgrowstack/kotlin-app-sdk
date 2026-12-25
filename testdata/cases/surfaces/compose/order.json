@@ -166,33 +166,29 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"ProgressR",
-    "ing\", \"value\": \"don",
-    "e_count\"}, {\"compon",
-    "ent\": \"Headline\", \"",
-    "claim\": \"near_goal\"",
-    ", \"text\": \"{habit_n",
-    "ame}、あと少しです\", \"sub\"",
-    ": \"今週は{done_count}で",
-    "きました\"}, {\"component",
-    "\": \"WeekDots\", \"day",
-    "s\": \"week_days\"}, {",
-    "\"component\": \"Prima",
-    "ryAction\", \"action\"",
-    ": \"open_habit\"}, {\"",
-    "component\": \"Insigh",
-    "t\", \"claim\": \"near_",
-    "goal\", \"text\": \"続きで",
-    "す\", \"tone\": \"praise",
-    "\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"ProgressRin",
+    "g\", \"value\": \"done_c",
+    "ount\"}, {\"component\"",
+    ": \"Headline\", \"claim",
+    "\": \"near_goal\", \"tex",
+    "t\": \"{habit_name}、あと",
+    "少しです\"}, {\"component\"",
+    ": \"WeekDots\", \"days\"",
+    ": \"week_days\"}, {\"co",
+    "mponent\": \"PrimaryAc",
+    "tion\", \"action\": \"op",
+    "en_habit\"}, {\"compon",
+    "ent\": \"Insight\", \"cl",
+    "aim\": \"near_goal\", \"",
+    "text\": \"続きです\", \"tone",
+    "\": \"praise\"}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "WeekDots",

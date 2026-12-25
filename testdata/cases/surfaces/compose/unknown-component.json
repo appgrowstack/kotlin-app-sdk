@@ -166,31 +166,28 @@
     ]
   },
   "chunks": [
-    "{\"sections\": [{\"com",
-    "ponent\": \"Headline\"",
-    ", \"claim\": \"near_go",
-    "al\", \"text\": \"{habi",
-    "t_name}、あと少しです\", \"s",
-    "ub\": \"今週は{done_coun",
-    "t}できました\"}, {\"compon",
-    "ent\": \"Html\", \"html",
-    "\": \"<b>x</b>\"}, {\"c",
-    "omponent\": \"Choice\"",
-    ", \"prompt\": \"次は\", \"",
-    "options\": []}, {\"co",
-    "mponent\": \"Progress",
-    "Ring\", \"value\": \"do",
-    "ne_count\"}, {\"compo",
-    "nent\": \"PrimaryActi",
-    "on\", \"action\": \"ope",
-    "n_habit\"}]}"
+    "{\"sections\": [{\"comp",
+    "onent\": \"Headline\", ",
+    "\"claim\": \"near_goal\"",
+    ", \"text\": \"{habit_na",
+    "me}、あと少しです\"}, {\"comp",
+    "onent\": \"Html\", \"htm",
+    "l\": \"<b>x</b>\"}, {\"c",
+    "omponent\": \"Choice\",",
+    " \"prompt\": \"次は\", \"op",
+    "tions\": []}, {\"compo",
+    "nent\": \"ProgressRing",
+    "\", \"value\": \"done_co",
+    "unt\"}, {\"component\":",
+    " \"PrimaryAction\", \"a",
+    "ction\": \"open_habit\"",
+    "}]}"
   ],
   "expect": {
     "sections": [
       {
         "component": "Headline",
-        "text": "{habit_name}、あと少しです",
-        "sub": "今週は{done_count}できました"
+        "text": "{habit_name}、あと少しです"
       },
       {
         "component": "ProgressRing",

@@ -1,0 +1,389 @@
+{
+  "description": "動きのグラフは、古い順の数と、一番新しい数の表示と、両端の名前を出す",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "Breakdown": 1,
+      "ItemList": 1,
+      "Trend": 1,
+      "Countdown": 1,
+      "Scale": 1,
+      "WeekDots": 1,
+      "PrimaryAction": 1
+    },
+    "min": 2,
+    "max": 8,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "read_right": {
+        "type": "int",
+        "means": "読解の正解",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "読解"
+        },
+        "goal": "read_all",
+        "optional": true
+      },
+      "read_all": {
+        "type": "int",
+        "means": "読解で答えた数",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "答えた数"
+        },
+        "optional": true
+      },
+      "talk_right": {
+        "type": "int",
+        "means": "会話の正解",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "会話"
+        },
+        "goal": "talk_all",
+        "optional": true
+      },
+      "talk_all": {
+        "type": "int",
+        "means": "会話で答えた数",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "答えた数"
+        },
+        "optional": true
+      },
+      "word_right": {
+        "type": "int",
+        "means": "語彙の正解",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "語彙"
+        },
+        "goal": "word_all",
+        "optional": true
+      },
+      "word_all": {
+        "type": "int",
+        "means": "語彙で答えた数",
+        "format": {
+          "ja": "{n}問"
+        },
+        "label": {
+          "ja": "答えた数"
+        },
+        "optional": true
+      },
+      "book_title": {
+        "type": "string",
+        "means": "読んでいる本",
+        "private": true,
+        "optional": true
+      },
+      "book_id": {
+        "type": "string",
+        "means": "読んでいる本のid",
+        "private": true,
+        "optional": true
+      },
+      "book_page": {
+        "type": "int",
+        "means": "今のページ",
+        "format": {
+          "ja": "{n}ページ"
+        },
+        "label": {
+          "ja": "今のページ"
+        },
+        "goal": "book_pages",
+        "optional": true
+      },
+      "book_pages": {
+        "type": "int",
+        "means": "全部のページ",
+        "format": {
+          "ja": "{n}ページ"
+        },
+        "label": {
+          "ja": "全部のページ"
+        },
+        "optional": true
+      },
+      "other_title": {
+        "type": "string",
+        "means": "もう1冊",
+        "private": true,
+        "optional": true
+      },
+      "monthly": {
+        "type": "series",
+        "means": "月ごとの冊数",
+        "format": {
+          "ja": "{n}冊"
+        },
+        "label": {
+          "ja": "月ごとの本"
+        },
+        "ends": {
+          "from": {
+            "ja": "3か月前"
+          },
+          "to": {
+            "ja": "先月"
+          }
+        },
+        "optional": true
+      },
+      "exam_date": {
+        "type": "date",
+        "means": "テストの日",
+        "label": {
+          "ja": "テストの日"
+        },
+        "left": "exam_days",
+        "optional": true
+      },
+      "exam_days": {
+        "type": "int",
+        "means": "テストまでの日数",
+        "format": {
+          "ja": "{n}日"
+        },
+        "label": {
+          "ja": "残りの日"
+        },
+        "role": "left",
+        "optional": true
+      },
+      "level": {
+        "type": "int",
+        "means": "見込み",
+        "label": {
+          "ja": "見込み"
+        },
+        "steps": [
+          {
+            "ja": "遠い"
+          },
+          {
+            "ja": "近い"
+          },
+          {
+            "ja": "届く"
+          }
+        ],
+        "optional": true
+      },
+      "days": {
+        "type": "days",
+        "means": "した日",
+        "label": {
+          "ja": "した日"
+        },
+        "start": "days_from",
+        "optional": true
+      },
+      "days_from": {
+        "type": "int",
+        "means": "1文字目の曜日",
+        "optional": true
+      }
+    },
+    "groups": {
+      "sections": {
+        "means": "分野ごとの正解",
+        "label": {
+          "ja": "分野ごとの正解"
+        },
+        "items": [
+          {
+            "value": "read_right"
+          },
+          {
+            "value": "talk_right"
+          },
+          {
+            "value": "word_right"
+          }
+        ]
+      },
+      "books": {
+        "means": "読んでいる本",
+        "label": {
+          "ja": "読んでいる本"
+        },
+        "items": [
+          {
+            "name": "book_title",
+            "value": "book_page"
+          },
+          {
+            "name": "other_title"
+          }
+        ]
+      }
+    },
+    "claims": {
+      "always": {
+        "means": "記録がある",
+        "facts": [
+          "exam_date",
+          "level"
+        ],
+        "say": {
+          "ja": "記録が残っています"
+        }
+      }
+    },
+    "actions": {
+      "open_book": {
+        "means": "読んでいる本を開く",
+        "name": "open_route",
+        "args": {
+          "route": "book"
+        },
+        "fill": {
+          "book": "book_id"
+        },
+        "label": {
+          "ja": "本を開く"
+        }
+      },
+      "open_home": {
+        "means": "ホームを開く",
+        "name": "open_home",
+        "label": {
+          "ja": "ホームを開く"
+        }
+      }
+    },
+    "avoid": []
+  },
+  "input": {
+    "lang": "ja",
+    "facts": {
+      "monthly": "2,0,1,3"
+    },
+    "private": []
+  },
+  "chunks": [
+    "{\"sections\":[{\"component\":\"Headline\",\"claim\":\"always\",\"text\":\"記録が残っています\"},{\"component\":\"Trend\",\"values\":\"monthly\"},{\"component\":\"PrimaryAction\",\"action\":\"open_home\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "記録が残っています"
+      },
+      {
+        "component": "Trend",
+        "values": "monthly"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_home"
+      }
+    ],
+    "operations": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "main",
+          "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0"
+              ]
+            },
+            {
+              "id": "s0",
+              "component": "Headline",
+              "text": "記録が残っています"
+            }
+          ],
+          "dataModel": {
+            "facts": {
+              "monthly": {
+                "value": "2,0,1,3",
+                "text": "3冊"
+              }
+            },
+            "private": {}
+          }
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1"
+              ]
+            },
+            {
+              "id": "s1",
+              "component": "Trend",
+              "values": {
+                "@path": "/facts/monthly/value"
+              },
+              "values_text": {
+                "@path": "/facts/monthly/text"
+              },
+              "label": "月ごとの本",
+              "from_label": "3か月前",
+              "to_label": "先月"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2"
+              ]
+            },
+            {
+              "id": "s2",
+              "component": "PrimaryAction",
+              "label": "ホームを開く",
+              "action": {
+                "event": {
+                  "name": "open_home"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "dropped": [],
+    "complete": true
+  }
+}
