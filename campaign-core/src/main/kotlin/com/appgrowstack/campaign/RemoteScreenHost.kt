@@ -570,7 +570,7 @@ public class RemoteScreenHost(
         }
 
         private suspend fun make(given: Map<String, CampaignValue>) {
-            val request = host.inlineRequest(last, placement, given)?.let { it.copy(inlineHeight = heightOf(it.screen)) }
+            val request = host.inlineRequest(last, placement, given)?.let { it.copy(inlineHeight = heightOf(it.screen), replacesShown = shown != null) }
             val plan = (request?.let { host.open(it) } as? RemoteScreenOpen.Ready)?.plan ?: return
             last = plan.request
             made = host.load(plan) { surface(it) }?.let { InlineCard(it, given) }
@@ -745,7 +745,7 @@ public class RemoteScreenHost(
     internal suspend fun recordStep(session: RemoteScreenHostMachine, step: RemoteScreenHostStep, timings: RemoteScreenTimings?) {
         val before = step.previous
         if (before == RemoteScreenHostPhase.LOADING && step.phase == RemoteScreenHostPhase.SHOWN) {
-            runCatching { onShown(session.plan.request) }
+            if (!session.plan.request.replacesShown) runCatching { onShown(session.plan.request) }
         }
         step.events.forEach { record(timings?.applied(it) ?: it) }
         step.paywallEvents.forEach(record)

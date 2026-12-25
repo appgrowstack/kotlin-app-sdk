@@ -94,6 +94,7 @@ public data class RemoteScreenRequest(
     val inlineHeight: ClosedFloatingPointRange<Double>? = null,
     val paywall: RemoteScreenPaywallContext? = null,
     internal val person: RemoteScreenPerson? = null,
+    internal val replacesShown: Boolean = false,
 ) {
     val showsCloseButton: Boolean get() = paywall?.closeButton ?: true
 

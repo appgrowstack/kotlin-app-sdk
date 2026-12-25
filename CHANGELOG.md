@@ -4,6 +4,23 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-26
+
+### Before you update
+
+- iOS: a card that the person closed now waits for `after_dismiss_days` before it appears again. It did not wait before, so check that number in your campaigns.
+- iOS records more `campaign_dismissed`, and both platforms record fewer `campaign_shown` for cards. Do not compare these counts across this version.
+
+### Added
+
+- Swift: `onInlineClosed` on `CampaignScreenPresenting` and `RemoteScreenHost`: which card the person closed, and how. `CampaignRuntime` uses it. Your own `CampaignScreenPresenting` keeps working without it.
+
+### Fixed
+
+- A card that is composed again because its facts changed is counted as shown once. Each new composition counted before, so the card reached the limit of the campaign too early.
+- Swift: closing a card is recorded as `campaign_dismissed` and kept as a dismissal, as in Kotlin.
+- Swift: `RemoteScreenSlot` at the end of a scroll view moves smoothly when the card gets shorter. The scroll view jumped in one frame before.
+
 ## [0.35.1] - 2026-12-26
 
 ### Fixed

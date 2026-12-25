@@ -8,7 +8,7 @@
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.35.1")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.36.0")
 }
 ```
 

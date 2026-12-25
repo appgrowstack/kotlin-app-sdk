@@ -393,6 +393,8 @@ class AiSurfaceScreensTest {
         var decided = 0
         host.inlineResolver = { _, _ -> decided += 1; request(screen = card) }
         host.people.inlineAgain = { last, _ -> last.copy(facts = mapOf("streak" to JsonPrimitive(1)), person = host.people.current) }
+        var counted = 0
+        host.onShown = { counted += 1 }
         val shown = MutableStateFlow<RemoteScreenRun?>(null)
         val job = card(host, shown)
         val first = next(shown)
@@ -407,6 +409,7 @@ class AiSurfaceScreensTest {
         assertEquals(AiSurfaceContent(AiSurfaceState.FAILED), third.session.surface)
         assertEquals(2, source.asked.size)
         assertEquals(listOf(true, true, false), made.map { it.destroyed })
+        assertEquals(3, counted)
         job.cancel()
         runCurrent()
         assertTrue(made.last().destroyed)
@@ -455,6 +458,21 @@ class AiSurfaceScreensTest {
         runCurrent()
         assertEquals(null, shown.value)
         assertTrue(made.last().destroyed)
+    }
+
+    @Test
+    fun aCardMadeAgainIsCountedOnce() = runTest {
+        val facts = ChangingFacts(3)
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val host = hostWithChangingFacts()
+        var counted = 0
+        host.onShown = { counted += 1 }
+        val job = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        facts.streak.value = 4
+        next(shown, first)
+        assertEquals(1, counted)
+        job.cancel()
     }
 
     private suspend fun RemoteScreenRun.send(id: Int, method: String, args: String): String? =
