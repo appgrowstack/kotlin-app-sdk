@@ -3,7 +3,7 @@ package com.appgrowstack.purchases
 import com.appgrowstack.purchases.testing.FakeEntitlementServer
 import com.appgrowstack.purchases.testing.FakePurchasing
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
 import java.time.Duration
@@ -126,12 +126,11 @@ class EntitlementResolverTest {
     fun transactionUpdatesAreRecorded() = runTest {
         val server = FakeEntitlementServer(premium)
         val purchasing = FakePurchasing()
-        val job = resolver(purchasing, server).start(this)
-        advanceUntilIdle()
+        resolver(purchasing, server).start(backgroundScope)
+        runCurrent()
         purchasing.emit(FakePurchasing.transaction("premium", originalId = "family"))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals("family", server.sent.single().single().originalId)
-        job.cancel()
     }
 
     @Test

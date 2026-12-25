@@ -1,0 +1,1521 @@
+{
+  "cases": [
+    {
+      "name": "a-cancelled-subscription-ends-at-its-expiry",
+      "description": "更新しない購読は、期限の時刻に終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": false
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": false
+            }
+          },
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 2
+          }
+        },
+        {
+          "at": 9000,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-late-renewal-keeps-premium",
+      "description": "更新が期限の後に届いても、Premiumは切れない",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 110,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 200,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 3,
+            "expires_at": 200
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-subscription-that-is-not-renewed-ends-after-the-second-read",
+      "description": "更新が届かない購読は、30秒後の2回目の読みで終わり、15分後にもう1回だけ読む",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 129,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 9000,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 4
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-renewal-before-the-expiry-moves-the-next-check",
+      "description": "期限が延びたら、次に読む時刻も延びる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 50,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 200,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 2,
+            "expires_at": 200
+          }
+        },
+        {
+          "at": 199,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "an-answer-that-stays-past-its-expiry-is-read-every-fifteen-minutes",
+      "description": "期限が過ぎたままの答えが続く間は、15分に1回だけ読む",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 3729,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 3730,
+            "reads": 6
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "the-store-alone-ends-after-the-second-read",
+      "description": "サーバーが知らない購読は、ストアの答えが無くなったら終わる",
+      "grace": 259200,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": null,
+              "state": "none",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "store": {
+              "product_id": "annual",
+              "expires_at": 100
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "store": null
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": false,
+            "state": "none",
+            "next_check": 1030,
+            "reads": 3
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "the-store-alone-is-renewed",
+      "description": "サーバーが知らない購読の更新が、ストアから少し遅れて届く",
+      "grace": 259200,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": null,
+              "state": "none",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "store": {
+              "product_id": "annual",
+              "expires_at": 100
+            }
+          },
+          "do": "foreground"
+        },
+        {
+          "at": 99,
+          "set": {
+            "store": null
+          }
+        },
+        {
+          "at": 105,
+          "set": {
+            "store": {
+              "product_id": "annual",
+              "expires_at": 200
+            }
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "expires_at": 200
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "without-a-connection-it-ends-with-the-grace",
+      "description": "圏外では猶予の終わりまで続き、終わりの時刻に切れる",
+      "grace": 86400,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": "unreachable"
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 86499,
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 86500,
+            "reads": 98
+          }
+        },
+        {
+          "at": 86500,
+          "expect": {
+            "premium": false,
+            "state": "none",
+            "next_check": null,
+            "reads": 99
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "the-grace-ends-when-the-server-answers-again",
+      "description": "猶予の間に通信が戻ったら、サーバーの答えを使う",
+      "grace": 86400,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": "unreachable"
+          }
+        },
+        {
+          "at": 500,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 1030
+          }
+        },
+        {
+          "at": 1030,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "without-a-connection-and-a-grace-it-ends-after-the-second-read",
+      "description": "猶予が0で圏外なら、2回目の読みで終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": "unreachable"
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": false,
+            "state": "none",
+            "next_check": 1030
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "the-billing-grace-ends-at-its-end",
+      "description": "支払いの猶予は、猶予の終わりの時刻に切れる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 150,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "grace",
+              "expires_at": 100,
+              "grace_until": 200,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "grace",
+            "next_check": 200
+          }
+        },
+        {
+          "at": 199,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 200,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-refund-found-at-the-expiry-ends-at-once",
+      "description": "期限に読んだ答えが返金なら、待たずに終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "revoked",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": false,
+            "state": "revoked",
+            "next_check": null,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-pass-ends-at-its-end",
+      "description": "パスは更新が無いので、待たずに終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": null,
+              "state": "none",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "store": {
+              "product_id": "pass",
+              "expires_at": 100
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "store": null
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": false,
+            "state": "none",
+            "next_check": null,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-grant-of-the-app-is-read-again-at-its-end",
+      "description": "アプリの権利は、期限の時刻に読み直す",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": null,
+              "state": "none",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "app": {
+              "until": 100
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "app": {
+              "until": 200
+            }
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "expires_at": 200
+          }
+        },
+        {
+          "at": 199,
+          "set": {
+            "app": null
+          }
+        },
+        {
+          "at": 200,
+          "expect": {
+            "premium": false,
+            "state": "none",
+            "next_check": null
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-purchase-without-an-end-is-not-checked",
+      "description": "期限の無い購入は、読み直しを予約しない",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": null,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": null,
+            "reads": 1
+          }
+        },
+        {
+          "at": 90000,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": null,
+            "reads": 1
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-store-that-still-has-an-ended-purchase-is-read-again",
+      "description": "サーバーが終わったと答えた後も、期限を持たないストアの購入が残っている間は読み直す",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            },
+            "store": {
+              "product_id": "annual",
+              "expires_at": null
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          }
+        },
+        {
+          "at": 100,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 200,
+          "set": {
+            "store": null
+          }
+        },
+        {
+          "at": 1030,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 4
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-foreground-while-a-renewal-is-awaited-keeps-premium",
+      "description": "更新を待つ30秒の間にforegroundが走っても、Premiumは切れず、予約も消えない",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 105,
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 120,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 200,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 3,
+            "expires_at": 200
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-refresh-while-a-renewal-is-awaited-keeps-premium",
+      "description": "更新を待つ30秒の間にrefreshが走っても、Premiumは切れず、予約も消えない",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 105,
+          "do": "refresh",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 120,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 200,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 3,
+            "expires_at": 200
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-renewal-sixty-seconds-late-is-found-fifteen-minutes-later",
+      "description": "更新が60秒遅れた購読は、15分後の読み直しで戻る",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 160,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 5000,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 600,
+          "do": "foreground",
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": 1030,
+            "reads": 3
+          }
+        },
+        {
+          "at": 1030,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 5000,
+            "reads": 4
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "a-return-just-after-the-expiry-waits-for-the-renewal",
+      "description": "背面で期限を過ぎ、10秒後に戻った時は、更新を待つ",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 50,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 110,
+          "wakes": false,
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 130,
+            "reads": 2
+          }
+        },
+        {
+          "at": 120,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 200,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 130,
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 200,
+            "reads": 3
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-return-long-after-the-expiry-ends-at-once",
+      "description": "背面で期限を過ぎ、長く経ってから戻った時は、すぐに終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 50,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 7200,
+          "wakes": false,
+          "do": "foreground",
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": 8100,
+            "reads": 2
+          }
+        },
+        {
+          "at": 20000,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 3
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "a-launch-after-the-expiry-answers-at-once",
+      "description": "起動した時にはもう期限が切れていれば、待たずに答える",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 50,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 110,
+          "wakes": false,
+          "do": "launch",
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 2
+          }
+        },
+        {
+          "at": 9000,
+          "expect": {
+            "premium": false,
+            "state": "expired",
+            "next_check": null,
+            "reads": 2
+          }
+        }
+      ],
+      "premium_changes": [
+        true
+      ]
+    },
+    {
+      "name": "a-refund-while-a-renewal-is-awaited-ends-at-once",
+      "description": "更新を待つ間に返金が分かったら、すぐに終わる",
+      "grace": 0,
+      "steps": [
+        {
+          "at": 0,
+          "set": {
+            "server": {
+              "active": true,
+              "source": "store",
+              "product_id": "annual",
+              "state": "active",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          },
+          "do": "foreground",
+          "expect": {
+            "premium": true,
+            "state": "active",
+            "next_check": 100,
+            "reads": 1
+          }
+        },
+        {
+          "at": 99,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "expired",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": true
+            }
+          }
+        },
+        {
+          "at": 105,
+          "set": {
+            "server": {
+              "active": false,
+              "source": null,
+              "product_id": "annual",
+              "state": "revoked",
+              "expires_at": 100,
+              "grace_until": null,
+              "will_renew": null
+            }
+          },
+          "do": "force",
+          "expect": {
+            "premium": false,
+            "state": "revoked",
+            "next_check": null,
+            "reads": 3
+          }
+        }
+      ],
+      "premium_changes": [
+        true,
+        false
+      ]
+    }
+  ]
+}

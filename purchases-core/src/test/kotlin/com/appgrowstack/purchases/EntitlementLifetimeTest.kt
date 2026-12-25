@@ -57,12 +57,14 @@ class EntitlementLifetimeTest {
     }
 
     @Test
-    fun withoutAGraceItEndsAtTheExpiry() = runTest {
+    fun withoutAGraceItEndsAfterTheWaitForTheRenewal() = runTest {
         val resolver = resolver()
         answers(true, EntitlementState.ACTIVE)
         resolver.refresh()
         server.reachable = false
-        now = tomorrow
+        now = tomorrow.plusSeconds(29)
+        assertEquals(EntitlementState.ACTIVE, resolver.refresh().state)
+        now = tomorrow.plusSeconds(30)
         assertFalse(resolver.refresh().isPremium)
     }
 

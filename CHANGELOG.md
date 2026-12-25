@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-26
+
+### Fixed
+
+- A subscription, a pass or a grant that ends while the app stays open now ends at that time. A started `EntitlementResolver` reads the store and the server again at the end of the answer, and at the end of a grace. It stayed Premium until the app came back to the foreground before. When a renewal is late, Premium stays until a second read, 30 seconds after the end, also after `foreground()`, `refresh()` or a transaction. With `grace` `0` it stays for these 30 seconds too. A subscription that ended there and may still renew is read once more 15 minutes later. An answer that stays past its end is read once every 15 minutes, and `stop()` (the `Job` of `start(scope)` in Kotlin) cancels the check. Kotlin: a test that calls `start(scope)` with a clock that never moves must use `backgroundScope` and `runCurrent()`, because `advanceUntilIdle()` waits for the end without stopping.
+
 ## [0.35.0] - 2026-12-25
 
 ### Before you update

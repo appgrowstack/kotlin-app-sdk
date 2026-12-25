@@ -3,11 +3,15 @@ package com.appgrowstack.purchases
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -69,6 +73,13 @@ public class EntitlementResolver(
     private var unchecked: List<StoreTransaction> = emptyList()
     private val personHasChanged = AtomicBoolean(false)
     private val personChanges = Channel<Unit>(Channel.CONFLATED)
+    private val alarms = MutableSharedFlow<Instant?>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val rings = Channel<Unit>(Channel.CONFLATED)
+    private var forgotAnswers = false
+
+    @Volatile
+    internal var nextCheck: Instant? = null
+        private set
 
     public val updates: StateFlow<Entitlement> = state.asStateFlow()
 
@@ -92,12 +103,42 @@ public class EntitlementResolver(
         launch {
             for (change in personChanges) foreground()
         }
+        launch {
+            alarms.collectLatest { due ->
+                if (due != null) {
+                    waitUntil(due)
+                    rings.trySend(Unit)
+                }
+            }
+        }
+        launch {
+            for (ring in rings) check()
+        }
         foreground()
     }
 
     public suspend fun foreground(): Entitlement = turn.withLock { resolve(force = false, Delivery.EVERYTHING) }
 
     public suspend fun refresh(force: Boolean = false): Entitlement = turn.withLock { resolve(force, Delivery.UNDELIVERED) }
+
+    internal suspend fun check(): Unit = turn.withLock {
+        val due = nextCheck ?: return@withLock
+        if (due.isAfter(now())) schedule(due) else resolve(force = true, Delivery.UNDELIVERED)
+    }
+
+    private fun schedule(due: Instant?) {
+        nextCheck = due
+        alarms.tryEmit(due)
+    }
+
+    private suspend fun waitUntil(due: Instant) {
+        while (true) {
+            val at = now()
+            if (!due.isAfter(at)) return
+            val left = java.time.Duration.between(at, due).coerceAtMost(EntitlementDeadline.LONGEST_WAIT)
+            delay(left.toMillis().coerceAtLeast(1))
+        }
+    }
 
     public suspend fun record(transactions: List<StoreTransaction>): Entitlement = record(transactions, isAsked = false)
 
@@ -173,6 +214,7 @@ public class EntitlementResolver(
     }
 
     public suspend fun forget(): Unit = turn.withLock {
+        forgotAnswers = true
         server.forget()
         save { it.withoutAnswers().copy(unsent = emptyList(), ownership = it.ownership.withoutPurchases()) }
     }
@@ -182,7 +224,10 @@ public class EntitlementResolver(
         val person = server.person
         val before = store.record.ownership.person
         val forgetsAnswers = told || (before != null && before != person)
-        if (forgetsAnswers) server.forget()
+        if (forgetsAnswers) {
+            forgotAnswers = true
+            server.forget()
+        }
         save { record ->
             val followed = record.ownership.become(person, record.unsent)
             val (ownership, unsent) = followed.ownership.retrying(version, sendsUnlinked = !server.readsPurchases, followed.unsent)
@@ -362,7 +407,28 @@ public class EntitlementResolver(
             guarded { purchasing.serverAnswered(known.entitlement, uncovered) }
         }
         val answer = if (override == null) withApp(resolution.answer, force, readsServer, at) else resolution.answer
+        return settle(answer, storeOnly, at)
+    }
+
+    private fun settle(answer: Entitlement, storeOnly: StoreEntitlement?, at: Instant): Entitlement {
+        val previous = current
+        val isSamePerson = !forgotAnswers
+        forgotAnswers = false
+        val awaited = if (isSamePerson) EntitlementDeadline.awaitedRenewal(previous, answer, at) else null
+        val settled = awaited?.plus(EntitlementDeadline.SETTLE)
+        if (settled != null && at.isBefore(settled)) {
+            schedule(settled)
+            return previous
+        }
         publish(answer)
+        val keepsCheck = isSamePerson && !previous.isPremium && EntitlementDeadline.mayRenew(answer)
+        schedule(
+            when {
+                answer.isPremium -> EntitlementDeadline.next(answer, store.record, storeOnly, grace, at)
+                awaited != null -> at.plus(EntitlementRules.FRESH)
+                else -> nextCheck?.takeIf { keepsCheck && it.isAfter(at) }
+            },
+        )
         return answer
     }
 
