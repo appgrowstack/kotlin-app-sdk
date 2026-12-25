@@ -137,6 +137,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   app gets no error. A held page is made again when a sent value, the language or the person changes. `runtime.prepareSurface("home_week_review")` composes ahead of time and
   returns `true` when the content is ready. The page's `report()` sends a `bad` rating for the content shown. Pass
   `stack.aiSurfaces(userToken, storage)` as `aiSurfaces` to `stack.remoteScreenHost(…)`, or your own `AiSurfaceSource` in `RemoteScreenHost(aiSurfaces = AiSurfaces(source, storage))`
+- **When facts change.** While a card with a `surface` is shown, changing one of the facts its screen reads composes it
+  again. The card stays as it is until the new one is ready, then it is replaced. It is removed when there is nothing to show
+  for the new values, and a card that the person closed stays closed. Each replacement counts as one more time shown
 - **When the person changes.** Call `stack.forgetPerson()` when they sign out and `stack.adopt(…)` when someone else signs in.
   `forgetPerson()` removes only the person's id: the price, the first-seen date and the assignments stay. At once, the SDK erases the kept content,
   stops the answers being read, throws away the held pages of screens with a `surface` and closes the ones that are open (`CLOSED`, without

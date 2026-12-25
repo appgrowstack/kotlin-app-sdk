@@ -9,10 +9,13 @@ import com.appgrowstack.campaign.testing.FakeRemoteScreenSurface
 import com.appgrowstack.campaign.testing.RecordingRemoteScreenSink
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -405,6 +408,150 @@ class AiSurfaceScreensTest {
         job.cancel()
         runCurrent()
         assertTrue(made.last().destroyed)
+    }
+
+    private class ChangingFacts(first: Int) {
+        val streak = MutableStateFlow(first)
+        fun now() = facts(streak.value)
+        val changes = streak.map(::facts)
+        private fun facts(streak: Int) = mapOf<String, CampaignValue>("streak" to CampaignValue.IntValue(streak.toLong()))
+    }
+
+    private fun TestScope.cardWith(facts: ChangingFacts, host: RemoteScreenHost, shown: MutableStateFlow<RemoteScreenRun?>, seen: MutableList<RemoteScreenRun?>) =
+        backgroundScope.launch {
+            host.whileInline(
+                "home", 64.0..160.0,
+                facts = { facts.now() },
+                factChanges = facts.changes,
+                surface = { FakeRemoteScreenSurface(FakeRemoteScreenSurface.Behavior.Ready()).also { made += it } },
+                show = { seen += it; shown.value = it },
+            )
+        }
+
+    private suspend fun TestScope.hostWithChangingFacts(surface: AiSurfaceSpec? = spec.surface): RemoteScreenHost {
+        val host = host()
+        val card = spec.copy(kind = RemoteScreenKind.CARD, surface = surface)
+        val given = { facts: Map<String, CampaignValue> -> mapOf("streak" to JsonPrimitive((facts.getValue("streak") as CampaignValue.IntValue).value)) }
+        host.inlineResolver = { _, facts -> request(screen = card).copy(facts = given(facts)) }
+        host.people.inlineAgain = { last, facts -> last.copy(facts = given(facts), person = host.people.current) }
+        return host
+    }
+
+    @Test
+    fun aCardIsMadeAgainWhenItsFactsChangeAndStaysUntilTheNewOneIsReady() = runTest {
+        val facts = ChangingFacts(3)
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val seen = mutableListOf<RemoteScreenRun?>()
+        val job = cardWith(facts, hostWithChangingFacts(), shown, seen)
+        val first = next(shown)
+        facts.streak.value = 4
+        val second = next(shown, first)
+        assertEquals(listOf(3, 4), source.asked.map { it.facts.getValue("streak").content.toInt() })
+        assertEquals(listOf<RemoteScreenRun?>(first, second), seen)
+        assertEquals(listOf(true, false), made.map { it.destroyed })
+        job.cancel()
+        runCurrent()
+        assertEquals(null, shown.value)
+        assertTrue(made.last().destroyed)
+    }
+
+    private suspend fun TestScope.cardBeingMadeAgain(until: CompletableDeferred<Unit>, facts: ChangingFacts, seen: MutableList<RemoteScreenRun?>, host: RemoteScreenHost,
+                                                      shown: MutableStateFlow<RemoteScreenRun?> = MutableStateFlow(null)): Pair<Job, RemoteScreenRun> {
+        val job = cardWith(facts, host, shown, seen)
+        val first = next(shown)
+        val again = checkNotNull(host.people.inlineAgain)
+        host.people.inlineAgain = { last, given -> until.await(); again(last, given) }
+        facts.streak.value = 4
+        runCurrent()
+        assertEquals(1, made.size)
+        return job to first
+    }
+
+    @Test
+    fun aCardClosedWhileItIsMadeAgainStaysClosed() = runTest {
+        val facts = ChangingFacts(3)
+        val seen = mutableListOf<RemoteScreenRun?>()
+        val (job, first) = cardBeingMadeAgain(CompletableDeferred(), facts, seen, hostWithChangingFacts())
+        first.close(RemoteScreenCloseHow.SWIPE)
+        runCurrent()
+        facts.streak.value = 5
+        runCurrent()
+        assertEquals(listOf(first, null), seen)
+        assertEquals(1, made.size)
+        job.cancel()
+        runCurrent()
+        assertTrue(made.single().destroyed)
+    }
+
+    @Test
+    fun aCardBeingMadeAgainIsHiddenAtOnceWhenThePersonLeaves() = runTest {
+        val facts = ChangingFacts(3)
+        val seen = mutableListOf<RemoteScreenRun?>()
+        val ready = CompletableDeferred<Unit>()
+        val host = hostWithChangingFacts()
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val (job, first) = cardBeingMadeAgain(ready, facts, seen, host, shown)
+        leave(host, "uid:u2")
+        assertEquals(null, seen.last())
+        assertTrue(made.first().destroyed)
+        ready.complete(Unit)
+        val second = next(shown, first)
+        assertEquals<RemoteScreenRun?>(second, seen.last())
+        assertEquals(listOf(true, false), made.map { it.destroyed })
+        job.cancel()
+        runCurrent()
+        assertTrue(made.last().destroyed)
+    }
+
+    @Test
+    fun everyCardIsDestroyedWhenTheSlotLeavesWhileACardIsMadeAgain() = runTest {
+        val ready = CompletableDeferred<Unit>()
+        val (job, _) = cardBeingMadeAgain(ready, ChangingFacts(3), mutableListOf(), hostWithChangingFacts())
+        ready.complete(Unit)
+        job.cancel()
+        runCurrent()
+        assertTrue(made.all { it.destroyed })
+    }
+
+    @Test
+    fun theLatestFactsAreTriedWhenTheOnesBeforeGiveNothing() = runTest {
+        val facts = ChangingFacts(3)
+        val shown = MutableStateFlow<RemoteScreenRun?>(null)
+        val host = hostWithChangingFacts()
+        val job = cardWith(facts, host, shown, mutableListOf())
+        val first = next(shown)
+        val again = checkNotNull(host.people.inlineAgain)
+        host.people.inlineAgain = { last, given ->
+            if (facts.streak.value == 4) {
+                facts.streak.value = 5
+                yield()
+                null
+            } else {
+                again(last, given)
+            }
+        }
+        facts.streak.value = 4
+        val second = next(shown, first)
+        assertEquals(JsonPrimitive(5), second.plan.request.facts["streak"])
+        job.cancel()
+    }
+
+    @Test
+    fun aClosedCardAndACardWithoutASurfaceAreNotMadeAgainWhenFactsChange() = runTest {
+        for (surface in listOf(spec.surface, null)) {
+            made.clear()
+            val facts = ChangingFacts(3)
+            val shown = MutableStateFlow<RemoteScreenRun?>(null)
+            val job = cardWith(facts, hostWithChangingFacts(surface), shown, mutableListOf())
+            val run = next(shown)
+            if (surface != null) run.onClose(RemoteScreenResult.CLOSED)
+            facts.streak.value = 4
+            runCurrent()
+            assertEquals(1, made.size)
+            job.cancel()
+            runCurrent()
+            assertTrue(made.single().destroyed)
+        }
     }
 
     @Test

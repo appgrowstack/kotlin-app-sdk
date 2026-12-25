@@ -4,6 +4,16 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-25
+
+### Fixed
+
+- A card with a `surface` no longer keeps old numbers when the app passes new facts to `RemoteScreenSlot`. It is composed again with the new values, and the card on screen stays until the new one is ready. Facts that the screen does not read, cards without a `surface`, and cards the person closed are left alone.
+
+### Changed
+
+- Kotlin: `RemoteScreenHost.whileInline` has a new optional parameter, `factChanges`. `RemoteScreenSlot` passes it for you. Only code that calls `whileInline` itself needs to be compiled again.
+
 ## [0.32.0] - 2026-12-25
 
 ### Added

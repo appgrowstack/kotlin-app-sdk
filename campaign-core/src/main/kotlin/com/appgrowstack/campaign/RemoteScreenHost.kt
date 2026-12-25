@@ -1,5 +1,6 @@
 package com.appgrowstack.campaign
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -7,15 +8,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -494,47 +504,158 @@ public class RemoteScreenHost(
         height: ClosedFloatingPointRange<Double>,
         textScale: () -> Double = { 1.0 },
         facts: suspend () -> Map<String, CampaignValue> = { emptyMap() },
+        factChanges: Flow<Map<String, CampaignValue>> = emptyFlow(),
         surface: (RemoteScreenPlan) -> RemoteScreenSurface,
         show: (RemoteScreenRun?) -> Unit,
     ) {
-        var last: RemoteScreenRequest? = null
-        while (true) {
-            val version = people.versions.value
-            val request = inlineRequest(last, placement, facts())?.let { it.copy(inlineHeight = it.screen.inlineHeight(height, textScale())) }
-            val plan = request?.let { open(it) as? RemoteScreenOpen.Ready }?.plan
-            last = plan?.request ?: last
-            val run = plan?.let { load(it, surface) }
-            if (run == null) {
-                if (people.versions.value == version) return
-                continue
+        val latest = MutableStateFlow<Map<String, CampaignValue>?>(null)
+        coroutineScope {
+            val reading = launch { factChanges.collect { latest.value = it } }
+            InlineSlot(this@RemoteScreenHost, placement, facts, latest, surface, show) { it.inlineHeight(height, textScale()) }.run()
+            reading.cancel()
+        }
+    }
+
+    private class InlineCard(val run: RemoteScreenRun, val given: Map<String, CampaignValue>) {
+        val closed = CompletableDeferred<Unit>()
+        val isClosed: Boolean get() = closed.isCompleted || run.isDone
+
+        fun reads(facts: Map<String, CampaignValue>, otherThan: Map<String, CampaignValue> = given): Boolean =
+            run.plan.screen.facts.any { facts[it] != otherThan[it] }
+    }
+
+    private enum class InlineEnd { PERSON_LEFT, NEW_FACTS }
+
+    private class InlineSlot(
+        private val host: RemoteScreenHost,
+        private val placement: String,
+        private val facts: suspend () -> Map<String, CampaignValue>,
+        private val latest: MutableStateFlow<Map<String, CampaignValue>?>,
+        private val surface: (RemoteScreenPlan) -> RemoteScreenSurface,
+        private val show: (RemoteScreenRun?) -> Unit,
+        private val heightOf: (RemoteScreenSpec) -> ClosedFloatingPointRange<Double>,
+    ) {
+        private val people = host.people
+        private var last: RemoteScreenRequest? = null
+        private var shown: InlineCard? = null
+        private var made: InlineCard? = null
+
+        suspend fun run() {
+            try {
+                while (true) {
+                    val card = firstCard() ?: return
+                    present(card)
+                    if (!stayUpToDate()) return
+                    leave()
+                }
+            } finally {
+                made?.let(::destroy)
+                leave()
             }
-            if (!showUntilThePersonLeaves(run, show)) return
+        }
+
+        private suspend fun firstCard(): InlineCard? {
+            while (true) {
+                val version = people.versions.value
+                latest.value = null
+                make(facts())
+                made?.let { return it }
+                if (people.versions.value == version) return null
+            }
+        }
+
+        private suspend fun make(given: Map<String, CampaignValue>) {
+            val request = host.inlineRequest(last, placement, given)?.let { it.copy(inlineHeight = heightOf(it.screen)) }
+            val plan = (request?.let { host.open(it) } as? RemoteScreenOpen.Ready)?.plan ?: return
+            last = plan.request
+            made = host.load(plan) { surface(it) }?.let { InlineCard(it, given) }
+        }
+
+        private fun present(card: InlineCard) {
+            val before = shown
+            shown = card
+            made = null
+            card.run.onClose = { close(card) }
+            card.run.onGone = { close(card) }
+            show(card.run.takeIf(host::isForThisPerson))
+            before?.let(::destroy)
+        }
+
+        private fun close(card: InlineCard) {
+            card.closed.complete(Unit)
+            show(null)
+        }
+
+        private fun leave() {
+            val card = shown ?: return
+            shown = null
+            show(null)
+            destroy(card)
+        }
+
+        private fun destroy(card: InlineCard) {
+            card.run.onClose = {}
+            card.run.onGone = {}
+            card.run.stop()
+            card.run.surface.destroy()
+        }
+
+        private suspend fun stayUpToDate(): Boolean {
+            while (true) {
+                val card = shown ?: return false
+                if (card.run.plan.screen.surface == null) awaitCancellation()
+                if (untilOutdated(card) == InlineEnd.PERSON_LEFT) return !card.isClosed
+                val hasNext = makeWhileShown(card)
+                if (card.isClosed || !host.isForThisPerson(card.run)) {
+                    made?.let(::destroy)
+                    made = null
+                    continue
+                }
+                if (!hasNext) return false
+                made?.let(::present)
+            }
+        }
+
+        private suspend fun untilOutdated(card: InlineCard): InlineEnd = merge(
+            people.versions.filter { !host.isForThisPerson(card.run) }.map { InlineEnd.PERSON_LEFT },
+            latest.filterNotNull().filter { !card.isClosed && card.reads(it) }.map { InlineEnd.NEW_FACTS },
+        ).first()
+
+        private suspend fun makeWhileShown(card: InlineCard): Boolean = coroutineScope {
+            val making = async { makeWithLatest(card) }
+            val leaving = launch {
+                people.versions.first { !host.isForThisPerson(card.run) }
+                show(null)
+                making.cancel()
+            }
+            val closing = launch {
+                card.closed.await()
+                making.cancel()
+            }
+            try {
+                making.await()
+            } catch (cancelled: CancellationException) {
+                currentCoroutineContext().ensureActive()
+                false
+            } finally {
+                leaving.cancel()
+                closing.cancel()
+            }
+        }
+
+        private suspend fun makeWithLatest(card: InlineCard): Boolean {
+            while (true) {
+                val given = latest.value ?: card.given
+                make(given)
+                if (made != null) return true
+                if (!card.reads(latest.value ?: given, otherThan = given)) return false
+            }
         }
     }
 
     private suspend fun inlineRequest(last: RemoteScreenRequest?, placement: String, facts: Map<String, CampaignValue>): RemoteScreenRequest? {
         val again = people.inlineAgain
         return if (last == null || again == null) inlineResolver(placement, facts) else again(last, facts)
-    }
-
-    private suspend fun showUntilThePersonLeaves(run: RemoteScreenRun, show: (RemoteScreenRun?) -> Unit): Boolean {
-        val isClosed = AtomicBoolean(false)
-        val close = {
-            isClosed.set(true)
-            show(null)
-        }
-        run.onClose = { close() }
-        run.onGone = close
-        try {
-            if (isForThisPerson(run)) show(run)
-            if (run.plan.screen.surface == null) awaitCancellation()
-            people.versions.first { !isForThisPerson(run) }
-        } finally {
-            show(null)
-            run.stop()
-            run.surface.destroy()
-        }
-        return !isClosed.get()
     }
 
     internal suspend fun replay(hold: RemoteScreenHold, shown: RemoteScreenHostMachine, timings: RemoteScreenTimings, paywall: List<RemoteScreenEvent>) {

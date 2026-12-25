@@ -261,6 +261,7 @@ public fun RemoteScreenSlot(
                 isFirst = false
                 latestFacts
             },
+            factChanges = snapshotFlow { latestFacts },
             surface = { plan ->
                 val tallest = plan.screen.inlineHeight(heightRange, latestTextZoom / 100.0).endInclusive
                 webViews.take(plan.screen.kind, RemoteScreenPage.Insets(), width, with(density) { tallest.toFloat().dp.roundToPx() }).apply {
