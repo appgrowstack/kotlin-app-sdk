@@ -1,0 +1,27 @@
+{
+  "description": "月は前の期限から暦で足す",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "month",
+        "count": 1
+      },
+      "purchased_at": 1801364400000,
+      "revoked": false
+    },
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "month",
+        "count": 1
+      },
+      "purchased_at": 1802217600000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1803783600000,
+    1806202800000
+  ]
+}

@@ -1,5 +1,8 @@
 package com.appgrowstack.purchases.testing
 
+import com.appgrowstack.purchases.AppEntitlement
+import com.appgrowstack.purchases.AppEntitlementReading
+import com.appgrowstack.purchases.EntitlementSending
 import com.appgrowstack.purchases.EntitlementServer
 import com.appgrowstack.purchases.OfferingID
 import com.appgrowstack.purchases.PurchaseFailure
@@ -72,9 +75,20 @@ public class FakePurchasing(
 
 public fun Purchasing.Companion.fake(purchasing: FakePurchasing): Purchasing = Purchasing { purchasing }
 
+public class FakeAppEntitlement(public var answer: AppEntitlement = AppEntitlement.None) : AppEntitlementReading {
+    public var reads: Int = 0
+        private set
+
+    override suspend fun appEntitlement(): AppEntitlement {
+        reads += 1
+        return answer
+    }
+}
+
 public class FakeEntitlementServer(
     public var answer: ServerEntitlement = ServerEntitlement.NONE,
     public var reachable: Boolean = true,
+    override var person: String? = null,
 ) : EntitlementServer {
     public var reads: Int = 0
         private set
@@ -86,8 +100,8 @@ public class FakeEntitlementServer(
         return answer.takeIf { reachable }
     }
 
-    override suspend fun send(transactions: List<StoreTransaction>): ServerEntitlement? {
-        sent += transactions
-        return answer.takeIf { reachable }
+    override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
+        sent += transactions + taken
+        return if (reachable) EntitlementSending(answer) else EntitlementSending(null, unsent = transactions + taken)
     }
 }

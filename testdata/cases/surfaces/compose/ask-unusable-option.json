@@ -1,5 +1,5 @@
 {
-  "description": "条件に合わない選択肢を選んだ問いは落とす",
+  "description": "条件に合わない選択肢は外し、残りの選択肢で問いを出す",
   "spec": {
     "components": {
       "Headline": 1,
@@ -378,6 +378,14 @@
       {
         "component": "Headline",
         "text": "先週は{week_done}できました"
+      },
+      {
+        "component": "Ask",
+        "prompt": "今週変えたいことはありますか？",
+        "input": "want",
+        "options": [
+          "easier"
+        ]
       }
     ],
     "dropped": [
@@ -386,6 +394,6 @@
         "reason": "unknown_fact"
       }
     ],
-    "complete": false
+    "complete": true
   }
 }

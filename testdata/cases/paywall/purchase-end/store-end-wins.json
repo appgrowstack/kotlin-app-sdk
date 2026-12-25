@@ -1,0 +1,14 @@
+{
+  "description": "ストアの期限があれば、パスの長さより先に使う",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "day",
+    "count": 30
+  },
+  "purchased_at": 1798156800000,
+  "expires_at": 1798588800000,
+  "expect": {
+    "kind": "at",
+    "at": 1798588800000
+  }
+}

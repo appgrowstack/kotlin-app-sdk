@@ -1,0 +1,39 @@
+{
+  "description": "サーバーの答えのパスに期限が無ければ、Premium にしない",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": true,
+    "source": "store",
+    "product_id": "app_pass_30d",
+    "base_plan": null,
+    "state": "active",
+    "expires_at": null,
+    "grace_until": null,
+    "will_renew": null,
+    "grant": null
+  },
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": "app_pass_30d",
+      "plan": "pass",
+      "expires_at": null,
+      "will_renew": null,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

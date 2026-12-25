@@ -100,7 +100,7 @@ public object SessionRules {
         "campaign_presented", "campaign_tapped", "campaign_dismissed", "campaign_action_completed", "screen_shown",
         "screen_action", "screen_closed", "screen_failed", "paywall_declined", "paywall_purchase_abandoned",
         "paywall_purchase_failed", "paywall_step_shown", "paywall_gate_resolved", "purchase_restored",
-        "entitlement_changed", "offer_window_started", "debug_menu_opened", "debug_override_changed", "debug_reset",
+        "purchase_rejected", "entitlement_changed", "offer_window_started", "debug_menu_opened", "debug_override_changed", "debug_reset",
         "debug_scenario_applied", "sdk_start", "sdk_misconfigured", "media_failed", "app_updated", "link_opened",
         "link_paste_offered", "link_paste_tapped", "action_result", "startup_stage",
     )

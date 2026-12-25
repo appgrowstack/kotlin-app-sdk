@@ -6,52 +6,47 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 import java.time.Instant
 
-public interface EntitlementStore {
-    public var cache: EntitlementCache?
-    public var unsent: List<StoreTransaction>
-    public var sentKey: String?
+public data class EntitlementRecord(
+    val cache: EntitlementCache? = null,
+    val unsent: List<StoreTransaction> = emptyList(),
+    val sentKey: String? = null,
+    val lastStore: StoreEntitlement? = null,
+    val app: AppEntitlementCache? = null,
+    val ownership: PurchaseOwnership = PurchaseOwnership(),
+) {
+    internal fun withoutAnswers(): EntitlementRecord = copy(cache = null, sentKey = null, lastStore = null, app = null)
 }
 
-public class MemoryEntitlementStore(
-    override var cache: EntitlementCache? = null,
-    override var unsent: List<StoreTransaction> = emptyList(),
-    override var sentKey: String? = null,
-) : EntitlementStore
+public interface EntitlementStore {
+    public var record: EntitlementRecord
+}
+
+public class MemoryEntitlementStore(override var record: EntitlementRecord = EntitlementRecord()) : EntitlementStore
 
 public class FileEntitlementStore(directory: File) : EntitlementStore {
     private val file = File(directory, "purchases-entitlement.json")
     private val lock = Any()
-    private var loaded: Snapshot? = null
+    private val temp = File(directory, file.name + ".tmp")
+    private var loaded: EntitlementRecord? = null
 
-    private data class Snapshot(val cache: EntitlementCache?, val unsent: List<StoreTransaction>, val sentKey: String?)
+    override var record: EntitlementRecord
+        get() = synchronized(lock) { loaded ?: read().also { loaded = it } }
+        set(value) = synchronized(lock) {
+            loaded = value
+            write(value)
+        }
 
-    override var cache: EntitlementCache?
-        get() = snapshot().cache
-        set(value) = update { it.copy(cache = value) }
-
-    override var unsent: List<StoreTransaction>
-        get() = snapshot().unsent
-        set(value) = update { it.copy(unsent = value.takeLast(EntitlementResolver.UNSENT_LIMIT)) }
-
-    override var sentKey: String?
-        get() = snapshot().sentKey
-        set(value) = update { it.copy(sentKey = value) }
-
-    private fun snapshot(): Snapshot = synchronized(lock) { loaded ?: read().also { loaded = it } }
-
-    private fun update(change: (Snapshot) -> Snapshot): Unit = synchronized(lock) {
-        val next = change(snapshot())
-        loaded = next
+    private fun write(record: EntitlementRecord) {
         runCatching {
             file.parentFile?.mkdirs()
-            val temp = File(file.parentFile, file.name + ".tmp")
-            temp.writeText(encode(next).toString())
+            temp.writeText(encode(record).toString())
             if (!temp.renameTo(file)) {
                 file.delete()
                 temp.renameTo(file)
@@ -59,31 +54,92 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
         }
     }
 
-    private fun read(): Snapshot {
-        val root = runCatching { Json.parseToJsonElement(file.readText()) as? JsonObject }.getOrNull() ?: return Snapshot(null, emptyList(), null)
+    private fun read(): EntitlementRecord {
+        val root = runCatching { Json.parseToJsonElement((if (file.exists()) file else temp).readText()) as? JsonObject }.getOrNull() ?: return EntitlementRecord()
         val cache = (root["cache"] as? JsonObject)?.let { c ->
             val entitlement = c["entitlement"]?.let(ServerEntitlement::of) ?: return@let null
             val readAt = (c["read_at"] as? JsonPrimitive)?.longOrNull?.let(Instant::ofEpochMilli) ?: return@let null
-            EntitlementCache(entitlement, readAt)
+            EntitlementCache(entitlement, readAt, (c["sees_purchases"] as? JsonPrimitive)?.booleanOrNull == true)
         }
-        val unsent = (root["unsent"] as? JsonArray)?.mapNotNull(::transaction) ?: emptyList()
         val key = (root["sent_key"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        return Snapshot(cache, unsent, key)
+        return EntitlementRecord(
+            cache, transactions(root["unsent"]), key, (root["last_store"] as? JsonObject)?.let(::storeEntitlement), (root["app"] as? JsonObject)?.let(::app),
+            (root["ownership"] as? JsonObject)?.let(::ownership) ?: PurchaseOwnership(),
+        )
     }
 
-    private fun encode(snapshot: Snapshot): JsonObject = buildJsonObject {
+    private fun transactions(json: JsonElement?): List<StoreTransaction> = (json as? JsonArray)?.mapNotNull(::transaction).orEmpty()
+
+    private fun ownership(json: JsonObject): PurchaseOwnership = PurchaseOwnership(
+        person = json.text("person"),
+        unlinked = transactions(json["unlinked"]),
+        linked = (json["linked"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+        waiting = (json["waiting"] as? JsonObject)?.mapValues { transactions(it.value) }.orEmpty(),
+        rejected = (json["rejected"] as? JsonArray)?.mapNotNull(::rejection).orEmpty().associateBy { it.transaction.key },
+        held = (json["held"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty().toSet(),
+    )
+
+    private fun encode(record: EntitlementRecord): JsonObject = buildJsonObject {
         put(
             "cache",
-            snapshot.cache?.let {
+            record.cache?.let {
                 buildJsonObject {
                     put("entitlement", it.entitlement.toJson())
                     put("read_at", it.readAt.toEpochMilli())
+                    put("sees_purchases", it.seesPurchases)
                 }
             } ?: JsonNull,
         )
-        put("unsent", JsonArray(snapshot.unsent.map(::encode)))
-        put("sent_key", snapshot.sentKey)
+        put("unsent", JsonArray(record.unsent.map(::encode)))
+        put("sent_key", record.sentKey)
+        put("last_store", record.lastStore?.let(::encode) ?: JsonNull)
+        put("app", record.app?.let(::encode) ?: JsonNull)
+        put("ownership", encode(record.ownership))
     }
+
+    private fun encode(ownership: PurchaseOwnership): JsonObject = buildJsonObject {
+        put("person", ownership.person)
+        put("unlinked", JsonArray(ownership.unlinked.map(::encode)))
+        put("linked", JsonArray(ownership.linked.map(::JsonPrimitive)))
+        put("waiting", JsonObject(ownership.waiting.mapValues { (_, transactions) -> JsonArray(transactions.map(::encode)) }))
+        put("rejected", JsonArray(ownership.rejected.values.map(::encode)))
+        put("held", JsonArray(ownership.held.map(::JsonPrimitive)))
+    }
+
+    private fun encode(rejection: PurchaseRejection): JsonObject = buildJsonObject {
+        put("transaction", encode(rejection.transaction))
+        put("reason", rejection.reason)
+        put("person", rejection.person)
+        put("version", rejection.version)
+    }
+
+    private fun rejection(element: JsonElement): PurchaseRejection? {
+        val json = element as? JsonObject ?: return null
+        val transaction = json["transaction"]?.let(::transaction) ?: return null
+        return PurchaseRejection(transaction, json.text("reason") ?: return null, json.text("person"), json.text("version"))
+    }
+
+    private fun encode(entitlement: StoreEntitlement): JsonObject = buildJsonObject {
+        put("product_id", entitlement.productId)
+        put("expires_at", entitlement.expiresAt?.toEpochMilli())
+        put("base_plan", entitlement.basePlan)
+    }
+
+    private fun encode(app: AppEntitlementCache): JsonObject = buildJsonObject {
+        put("grant", app.grant?.toJson() ?: JsonNull)
+        put("read_at", app.readAt.toEpochMilli())
+    }
+
+    private fun storeEntitlement(json: JsonObject): StoreEntitlement? =
+        json.text("product_id")?.let { StoreEntitlement(it, json.time("expires_at"), json.text("base_plan")) }
+
+    private fun app(json: JsonObject): AppEntitlementCache? =
+        json.time("read_at")?.let { AppEntitlementCache((json["grant"] as? JsonObject)?.let(EntitlementGrant::of), it) }
+
+    private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    private fun JsonObject.time(key: String): Instant? =
+        (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.let(Instant::ofEpochMilli)
 
     private fun encode(t: StoreTransaction): JsonObject = buildJsonObject {
         put("store", t.store.wire)
@@ -98,17 +154,15 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
 
     private fun transaction(element: JsonElement): StoreTransaction? {
         val o = element as? JsonObject ?: return null
-        fun text(key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        fun time(key: String) = (o[key] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.let(Instant::ofEpochMilli)
         return StoreTransaction(
-            store = text("store")?.let(PurchaseStore::of) ?: return null,
-            productId = text("product_id") ?: return null,
-            originalId = text("original_id") ?: return null,
-            purchasedAt = time("purchased_at") ?: return null,
-            expiresAt = time("expires_at"),
-            environment = text("environment"),
-            signed = text("signed") ?: return null,
-            basePlan = text("base_plan"),
+            store = o.text("store")?.let(PurchaseStore::of) ?: return null,
+            productId = o.text("product_id") ?: return null,
+            originalId = o.text("original_id") ?: return null,
+            purchasedAt = o.time("purchased_at") ?: return null,
+            expiresAt = o.time("expires_at"),
+            environment = o.text("environment"),
+            signed = o.text("signed") ?: return null,
+            basePlan = o.text("base_plan"),
         )
     }
 }

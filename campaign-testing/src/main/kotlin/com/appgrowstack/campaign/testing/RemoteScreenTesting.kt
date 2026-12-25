@@ -152,7 +152,7 @@ public class FakeRemoteScreenPurchasing(
                 )
             },
             introEligible = product.hasIntroOffer,
-            commitment = product.commitment?.let { PurchaseCommitment(it.price, it.installments, it.totalPrice) },
+            commitment = product.commitment?.let { PurchaseCommitment(it.packageId, it.price, -1, it.installments, it.totalPrice) },
         )
     }
 }

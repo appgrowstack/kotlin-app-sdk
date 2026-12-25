@@ -1,5 +1,5 @@
 {
-  "description": "同じ選択肢が2つある問いは落とす",
+  "description": "同じ選択肢を2回書いた問いは、1つにして出す",
   "spec": {
     "components": {
       "Headline": 1,
@@ -378,6 +378,14 @@
       {
         "component": "Headline",
         "text": "先週は{week_done}できました"
+      },
+      {
+        "component": "Ask",
+        "prompt": "今週変えたいことはありますか？",
+        "input": "want",
+        "options": [
+          "easier"
+        ]
       }
     ],
     "dropped": [
@@ -386,6 +394,6 @@
         "reason": "repeated"
       }
     ],
-    "complete": false
+    "complete": true
   }
 }

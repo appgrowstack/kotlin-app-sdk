@@ -8,8 +8,10 @@
     "active": false,
     "source": null,
     "product_id": "app_premium_annual",
+    "base_plan": null,
     "state": "revoked",
     "expires_at": 1825920000000,
+    "grace_until": null,
     "will_renew": false,
     "grant": null
   },

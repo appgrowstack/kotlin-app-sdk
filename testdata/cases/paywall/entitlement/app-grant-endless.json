@@ -1,0 +1,40 @@
+{
+  "description": "期限の無いアプリの権利も使う。サーバーに届かなくてもよい",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": null,
+  "app_grant": {
+    "kind": "app",
+    "reason": "family",
+    "until": null,
+    "by": null
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "grant",
+      "grant": {
+        "kind": "app",
+        "reason": "family",
+        "until": null,
+        "by": null
+      },
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

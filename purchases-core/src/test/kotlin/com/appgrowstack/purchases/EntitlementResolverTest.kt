@@ -63,8 +63,10 @@ class EntitlementResolverTest {
     @Test
     fun purchaseSendsTheTransactionAndUsesTheAnswer() = runTest {
         val server = FakeEntitlementServer()
-        val purchasing = FakePurchasing(purchaseOutcome = { pkg, _ ->
+        lateinit var purchasing: FakePurchasing
+        purchasing = FakePurchasing(purchaseOutcome = { pkg, _ ->
             server.answer = premium
+            purchasing.storeEntitlement = StoreEntitlement("premium", basePlan = "annual")
             PurchaseOutcome.Purchased(FakePurchasing.transaction(pkg.productId, basePlan = pkg.basePlan))
         })
         val changes = mutableListOf<EntitlementChange>()
@@ -87,23 +89,23 @@ class EntitlementResolverTest {
         val purchasing = FakePurchasing(storeEntitlement = StoreEntitlement("premium"))
         val resolver = resolver(purchasing, server, store)
         resolver.record(listOf(FakePurchasing.transaction("premium")))
-        assertEquals(1, store.unsent.size)
+        assertEquals(1, store.record.unsent.size)
         assertEquals(EntitlementSource.LOCAL, resolver.current.source)
         assertTrue(resolver.current.isPremium)
         server.reachable = true
         resolver.refresh()
-        assertEquals(0, store.unsent.size)
+        assertEquals(0, store.record.unsent.size)
         assertEquals(EntitlementSource.STORE, resolver.current.source)
         assertEquals(2, server.sent.size)
     }
 
     @Test
-    fun unsentKeepsTheNewestFifty() {
+    fun theSamePurchaseWaitsOnceInTheOrderItCameLast() {
         val many = (1..60).map { FakePurchasing.transaction("premium", originalId = "t$it") }
         val kept = EntitlementResolver.merged(many + FakePurchasing.transaction("premium", originalId = "t5"))
-        assertEquals(50, kept.size)
+        assertEquals(60, kept.size)
         assertEquals("t5", kept.last().originalId)
-        assertEquals("t12", kept.first().originalId)
+        assertEquals("t1", kept.first().originalId)
     }
 
     @Test
@@ -135,7 +137,7 @@ class EntitlementResolverTest {
     @Test
     fun overrideWinsAndSkipsTheServer() = runTest {
         val server = FakeEntitlementServer()
-        val resolver = resolver(server = server, overriding = { EntitlementOverride(EntitlementOverrideKind.PREMIUM, "premium") })
+        val resolver = resolver(server = server, overriding = { EntitlementOverride(EntitlementOverrideKind.PREMIUM, "app_premium_annual") })
         val answer = resolver.refresh()
         assertEquals(EntitlementSource.OVERRIDE, answer.source)
         assertEquals(PurchasePlan.ANNUAL, answer.plan)
@@ -155,15 +157,15 @@ class EntitlementResolverTest {
     fun fileStoreKeepsCacheUnsentAndKey() {
         val dir = Files.createTempDirectory("purchases").toFile()
         val tx = FakePurchasing.transaction("premium", basePlan = "annual")
-        FileEntitlementStore(dir).apply {
-            cache = EntitlementCache(premium.copy(grant = EntitlementGrant(EntitlementGrantKind.PLATFORM, "tester", now, "owner")), now)
-            unsent = listOf(tx)
-            sentKey = "k"
-        }
+        FileEntitlementStore(dir).record = EntitlementRecord(
+            cache = EntitlementCache(premium.copy(grant = EntitlementGrant(EntitlementGrantKind.PLATFORM, "tester", now, "owner")), now),
+            unsent = listOf(tx),
+            sentKey = "k",
+        )
         val read = FileEntitlementStore(dir)
-        assertEquals(EntitlementCache(premium.copy(grant = EntitlementGrant(EntitlementGrantKind.PLATFORM, "tester", now, "owner")), now), read.cache)
-        assertEquals(listOf(tx), read.unsent)
-        assertEquals("k", read.sentKey)
+        assertEquals(EntitlementCache(premium.copy(grant = EntitlementGrant(EntitlementGrantKind.PLATFORM, "tester", now, "owner")), now), read.record.cache)
+        assertEquals(listOf(tx), read.record.unsent)
+        assertEquals("k", read.record.sentKey)
         dir.deleteRecursively()
     }
 
@@ -178,7 +180,8 @@ class EntitlementResolverTest {
         assertEquals(setOf(OfferingID.DEFAULT), parsed.offerings.keys)
         assertEquals("premium", parsed.entitlement)
         assertEquals(PurchasePlan.MONTHLY, parsed.plan("premium", "monthly"))
-        assertEquals(PurchasePlan.ANNUAL, parsed.plan("premium"))
+        assertEquals(PurchasePlan.ANNUAL, parsed.plan("premium", "annual"))
+        assertNull(parsed.plan("premium"))
         assertEquals(PurchasePlan.MONTHLY, parsed.plan("app_premium_monthly"))
         assertEquals(null, parsed.plan("other"))
     }

@@ -59,6 +59,8 @@ class AppGrowStackTest {
     @Test
     fun identityReadsTheSessionAnswer() {
         assertEquals(AppGrowStackIdentity("uid:u1", merged = false), AppGrowStackIdentity.fromJson("""{"person_id":"uid:u1","merged":false}"""))
+        assertEquals(AppGrowStackIdentity("uid:u1", merged = true, mergedFrom = "uid:u0"), AppGrowStackIdentity.fromJson("""{"person_id":"uid:u1","merged":true,"merged_from":"uid:u0"}"""))
+        assertEquals(AppGrowStackIdentity("uid:u1", merged = false), AppGrowStackIdentity.fromJson("""{"person_id":"uid:u1","merged":false,"merged_from":null}"""))
         assertEquals(null, AppGrowStackIdentity.fromJson("""{"person_id":"x"}"""))
     }
 
@@ -133,12 +135,41 @@ class AppGrowStackTest {
         for (id in listOf("uid:u1", "uid:u1", "not valid", "uid:u2")) s.adopt(AppGrowStackIdentity(id, merged = false))
         s.forgetPerson()
         s.forgetPerson()
-        assertEquals(listOf("uid:u1", "uid:u2", null), told)
+        assertEquals(listOf(null, "uid:u1", "uid:u2", null), told)
         assertEquals(s.installId, s.person())
-        assertEquals(null, storage.personId)
+        assertEquals("none", storage.personId)
+        assertEquals(null, stack(storage = storage).adoptedPerson())
         assertEquals(firstSeenAt, storage.firstSeenAt)
         s.adopt(AppGrowStackIdentity("uid:u3", merged = false))
         s.forgetLocalState()
-        assertEquals(listOf("uid:u1", "uid:u2", null, "uid:u3", null), told)
+        assertEquals(listOf(null, "uid:u1", "uid:u2", null, "uid:u3", null), told)
+    }
+
+    @Test
+    fun mergedPeopleAreAskedTwentyAtATimeAndARefusalIsNotAskedAgain() {
+        for (status in listOf(200, 404)) {
+            val sent = mutableListOf<AppGrowStackRequest>()
+            val s = stack(http = { sent += it; AppGrowStackResponse(status, """{"merged_from":["uid:p01","uid:stranger"]}""".toByteArray()) })
+            val from = (1..21).map { "uid:p%02d".format(it) }.toSet()
+            assertEquals(emptySet(), s.findMergedPeople(from))
+            assertEquals(0, sent.size)
+            s.adopt(AppGrowStackIdentity("uid:u1", merged = false))
+            val expected = if (status == 200) setOf("uid:p01") else emptySet()
+            repeat(2) { assertEquals(expected, s.findMergedPeople(from)) }
+            assertEquals(2, sent.size)
+            assertEquals("""{"person_id":"uid:u1","from":["uid:p21"]}""", sent.last().body?.decodeToString())
+            assertEquals(s.installId, sent.last().headers["AppGrowStack-Install"])
+            assertEquals("POST", sent.last().method)
+        }
+    }
+
+    @Test
+    fun thePersonHeaderIsKeptAndNeverAdoptedHasNone() {
+        val storage = MemoryAppGrowStackStorage()
+        assertEquals(emptyMap(), stack(storage = storage).personHeaders())
+        stack(storage = storage).adopt(AppGrowStackIdentity("uid:a", merged = false))
+        assertEquals(mapOf("AppGrowStack-Person" to "uid:a"), stack(storage = storage).personHeaders())
+        stack(storage = storage).forgetPerson()
+        assertEquals(mapOf("AppGrowStack-Person" to "none"), stack(storage = storage).personHeaders())
     }
 }

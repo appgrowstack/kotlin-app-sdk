@@ -1,0 +1,14 @@
+{
+  "description": "週は7日で数える",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "week",
+    "count": 2
+  },
+  "purchased_at": 1798156800000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1799366400000
+  }
+}

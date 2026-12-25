@@ -1,0 +1,11 @@
+{
+  "description": "購読はストアの期限を使う",
+  "plan": "annual",
+  "pass_length": null,
+  "purchased_at": 1798156800000,
+  "expires_at": 1829692800000,
+  "expect": {
+    "kind": "at",
+    "at": 1829692800000
+  }
+}

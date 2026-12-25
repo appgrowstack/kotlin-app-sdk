@@ -71,7 +71,7 @@ feature.
 | `support-appgrowstack` | Support | `stack.supportTransport(uid, tokens)`: requests, screenshots, replies with the owner token and help articles on `/v1/support/*`, and `sendFeedback(text, campaign, choice, context, lang)` for what a person wrote in a survey or a feedback screen (`POST /v1/support/feedback`). `stack.supportContext(device)`: the context with the stack's recent activity |
 | `sessions-appgrowstack` | Session records | `stack.sessionSink()`: the `SessionSink` that sends the light record's batches (`POST /v1/sessions/batches`) and hands back the server's replay decision, kept properties, `upload_token` and live offer. `stack.sessionReplaySink()`: the `SessionReplaySink` that sends the recording's segments (`PUT /v1/sessions/<session_id>/segments/<seq>`). `sessionEventProps(sessions)`: `session_id` and `screen` to add to each analytics event's props, so the server joins events to sessions |
 | `setup-appgrowstack` | Analytics, actions, startup, campaigns, links, session records | `AppGrowStackSetup`: `start()`, `refresh()`, `links(…)`, `connect(campaigns)`, and `campaignRecord`, `remoteScreenRecord` and `configRecord` for an `AnalyticsClient`. `setup.tap`: the `AnalyticsClient` that passes the app's events to the campaigns, the recent activity and the session record. `analytics.actionReporter()` and `analytics.startup(steps, scope)`: `action_result` and `startup_stage` events. `links.campaignFacts`: the link facts for the engine's `deviceFacts`. Runs on the JVM |
-| `setup-android-appgrowstack` | The same, on Android | `appGrowStackSetup(application, publicKey, signingKeys, installId, …)`: an `AppGrowStackSetup` made from the app's version, language, ANDROID_ID and files. `context.bundledCampaigns()`: reads `assets/appgrowstack-campaigns.json` for `stack.paywall(…, bundled = …)` |
+| `setup-android-appgrowstack` | The same, on Android | `appGrowStackSetup(application, publicKey, signingKeys, installId, …)`: an `AppGrowStackSetup` made from the app's version, language, ANDROID_ID and files. `context.bundledCampaigns()`: reads `assets/appgrowstack-campaigns.json` (or the file in `subdirectory`) for `stack.paywall(…, bundled = …)` and `stack.bundledCampaignSource(filesDir, context.bundledCampaigns())`. The latter goes to `stack.campaignSource(fallback)`: it checks the signature and puts the screens of the file in the screen store, so the first launch without a connection shows the same screens |
 | `config-appgrowstack` | Remote config | `stack.startConfig(storage, record, bundled)`: the started `RemoteConfigValues` with the stack's facts, segments and keys. `stack.configSource()`: the config set fetched from the server (`GET /v1/config/sets/<public key>`, ETag, 304). `stack.configFacts()`: the device values for the rules. `stack.configAssignment()`: the id variants follow (ANDROID_ID, else the install id) and its source |
 
 ## Quick Start
@@ -112,13 +112,14 @@ Or make the stack yourself and add only the connectors you use:
 
 ```kotlin
 import android.provider.Settings
-import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.environment.AppEnvironment
 import com.appgrowstack.environment.android.current
 import com.appgrowstack.stack.AppGrowStackServer
+import com.appgrowstack.stack.campaign.BUNDLED_CAMPAIGNS_FILE
+import com.appgrowstack.stack.campaign.bundledCampaignSource
 import com.appgrowstack.stack.campaign.campaignSource
 import com.appgrowstack.stack.config.configSource
 import com.appgrowstack.stack.sessions.sessionReplaySink
@@ -141,7 +142,7 @@ val stack = AppGrowStack(
 
 // campaign-appgrowstack: pass it as CampaignEngine(fetcher = …)
 val fetcher = stack.campaignSource(
-    fallback = BundledCampaignSetFetcher { assets.open("campaigns.json").bufferedReader().use { it.readText() } },
+    fallback = stack.bundledCampaignSource(filesDir) { assets.open(BUNDLED_CAMPAIGNS_FILE).bufferedReader().use { it.readText() } },
 )
 
 // sessions-appgrowstack: pass it as AppSessions(sink = …), and the recording's as SessionReplayRecorder(sink = …)

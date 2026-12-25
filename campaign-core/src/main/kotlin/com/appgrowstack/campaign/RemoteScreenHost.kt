@@ -768,7 +768,7 @@ public class RemoteScreenHost(
     }
 
     override suspend fun seed(bundles: Map<String, ByteArray>) {
-        this.bundles.prefetch(bundles.keys, RemoteScreenBundleFetching { bundles.getValue(it) })
+        this.bundles.seed(bundles)
     }
 
     override suspend fun openStep(request: RemoteScreenRequest, over: Boolean, presented: (RemoteScreenPresented) -> Unit): PaywallStepHandle {

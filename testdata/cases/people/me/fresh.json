@@ -23,8 +23,10 @@
         "active": true,
         "source": "store",
         "product_id": "app_premium_annual",
+        "base_plan": null,
         "state": "active",
         "expires_at": 1825920000000,
+        "grace_until": null,
         "will_renew": true,
         "grant": null
       },
@@ -60,8 +62,10 @@
           "active": true,
           "source": "store",
           "product_id": "app_premium_annual",
+          "base_plan": null,
           "state": "active",
           "expires_at": 1825920000000,
+          "grace_until": null,
           "will_renew": true,
           "grant": null
         },

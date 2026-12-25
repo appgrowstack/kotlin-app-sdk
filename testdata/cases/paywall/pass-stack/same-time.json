@@ -1,0 +1,27 @@
+{
+  "description": "同じ時刻の購入は id の順に足す",
+  "passes": [
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "day",
+        "count": 90
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    },
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1808562030000,
+    1800786030000
+  ]
+}

@@ -8,8 +8,10 @@
       "active": true,
       "source": "store",
       "product_id": "app_premium_monthly",
+      "base_plan": null,
       "state": "active",
       "expires_at": 1799996400000,
+      "grace_until": null,
       "will_renew": true,
       "grant": null
     },

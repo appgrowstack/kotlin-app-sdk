@@ -1,0 +1,27 @@
+{
+  "description": "渡す順でなく買った順に足し、答えは渡した順で返す",
+  "passes": [
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1799922030000,
+      "revoked": false
+    },
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1803378030000,
+    1800786030000
+  ]
+}

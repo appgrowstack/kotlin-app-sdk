@@ -25,6 +25,10 @@ public class RemoteScreenBundles(directory: File) {
         hashes.toSet().filter { SHA256.matches(it) }.map { sha -> async { if (keep(sha, source)) sha else null } }.awaitAll().filterNotNull().toSet()
     }
 
+    public suspend fun seed(bundles: Map<String, ByteArray>) {
+        prefetch(bundles.keys, RemoteScreenBundleFetching { bundles.getValue(it) })
+    }
+
     private suspend fun keep(sha: String, source: RemoteScreenBundleFetching): Boolean {
         if (has(sha)) return true
         val bytes = try {

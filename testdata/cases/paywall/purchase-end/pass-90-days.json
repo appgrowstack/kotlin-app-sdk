@@ -1,0 +1,14 @@
+{
+  "description": "90日のパスは、購入の時刻の90日後の同じ時刻に切れる",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "day",
+    "count": 90
+  },
+  "purchased_at": 1798194030000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1805970030000
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "有効な間に買い足すと、前の期限から数える",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    },
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1799922030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1800786030000,
+    1803378030000
+  ]
+}

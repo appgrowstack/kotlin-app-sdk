@@ -1,5 +1,5 @@
 {
-  "description": "何も変えない選択肢をモデルが書いた問いは落とす",
+  "description": "何も変えない選択肢をモデルが書いた時は、その選択肢を外して問いを出す",
   "spec": {
     "components": {
       "Headline": 1,
@@ -378,6 +378,14 @@
       {
         "component": "Headline",
         "text": "先週は{week_done}できました"
+      },
+      {
+        "component": "Ask",
+        "prompt": "今週変えたいことはありますか？",
+        "input": "want",
+        "options": [
+          "easier"
+        ]
       }
     ],
     "dropped": [
@@ -386,6 +394,6 @@
         "reason": "unknown_fact"
       }
     ],
-    "complete": false
+    "complete": true
   }
 }

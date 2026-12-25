@@ -1,0 +1,10 @@
+{
+  "description": "買い切りは期限なし",
+  "plan": "lifetime",
+  "pass_length": null,
+  "purchased_at": 1798156800000,
+  "expires_at": null,
+  "expect": {
+    "kind": "never"
+  }
+}

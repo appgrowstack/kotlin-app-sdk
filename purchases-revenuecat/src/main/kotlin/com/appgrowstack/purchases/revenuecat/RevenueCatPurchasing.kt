@@ -2,6 +2,7 @@ package com.appgrowstack.purchases.revenuecat
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.appgrowstack.purchases.OfferingID
 import com.appgrowstack.purchases.PurchaseCatalog
 import com.appgrowstack.purchases.PurchaseCatalogPackage
@@ -207,6 +208,9 @@ internal object RevenueCatRules {
 }
 
 public fun Purchasing.Companion.revenueCat(context: Context, apiKey: String, activity: () -> Activity?): Purchasing = Purchasing { purchasing ->
+    if (context.isDebuggable) purchasing.catalog().passProblem(readsPassLengths = false)?.let(::error)
     if (!Purchases.isConfigured) Purchases.configure(PurchasesConfiguration.Builder(context.applicationContext, apiKey).build())
     RevenueCatPurchasing(activity, purchasing.catalog)
 }
+
+private val Context.isDebuggable: Boolean get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

@@ -174,6 +174,23 @@ class AppGrowStackMeTest {
     }
 
     @Test
+    fun anAnswerForThePersonBeforeIsNotKeptAndTheNextOneIsRead() = runTest {
+        val http = HeldHttp()
+        val stack = stack(http = http)
+        stack.adopt(AppGrowStackIdentity("uid:a", merged = false))
+        val read = async(start = CoroutineStart.UNDISPATCHED) { stack.me.refresh(force = true) }
+        val held = http.request()
+        stack.forgetPerson()
+        held.complete(me(state = "active"))
+        val next = http.request()
+        assertNull(state(stack))
+        next.complete(me(state = "expired"))
+        assertEquals(AppGrowStackMePart.entries.toSet(), read.await())
+        assertEquals("expired", state(stack))
+        assertEquals(listOf("uid:a", "none"), http.sent.map { it.headers["AppGrowStack-Person"] })
+    }
+
+    @Test
     fun theOwnerClaimWaitsForAReadAndSendsItsOwn() = runTest {
         val http = HeldHttp()
         val stack = stack(http = http)

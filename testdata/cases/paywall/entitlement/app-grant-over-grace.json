@@ -1,0 +1,54 @@
+{
+  "description": "猶予の答えより、アプリの権利を先に使う",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "active",
+      "expires_at": 1799827200000,
+      "grace_until": null,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799740800000
+  },
+  "server": null,
+  "store": null,
+  "grace_ms": 604800000,
+  "app_grant": {
+    "kind": "app",
+    "reason": "family",
+    "until": 1800086400000,
+    "by": null
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": null,
+      "plan": null,
+      "expires_at": 1800086400000,
+      "will_renew": null,
+      "source": "grant",
+      "grant": {
+        "kind": "app",
+        "reason": "family",
+        "until": 1800086400000,
+        "by": null
+      },
+      "checked_at": 1799740800000
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

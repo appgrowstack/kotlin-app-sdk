@@ -1,0 +1,14 @@
+{
+  "description": "月は UTC の暦で足し、無い日は短い月の最後の日にする",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "month",
+    "count": 1
+  },
+  "purchased_at": 1801439999000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1803859199000
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "description": "届かずキャッシュも無い時は、最後に見たストアの答えを猶予の長さだけ使う",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": null,
+  "grace_ms": 604800000,
+  "last_store": {
+    "product_id": "app_premium_annual",
+    "expires_at": 1799827200000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "grace",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1799827200000,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

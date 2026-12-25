@@ -1,0 +1,14 @@
+{
+  "description": "月の足し算は年をまたぐ",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "month",
+    "count": 3
+  },
+  "purchased_at": 1796040000000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1803816000000
+  }
+}

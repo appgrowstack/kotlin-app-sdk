@@ -123,6 +123,26 @@ public final class com/appgrowstack/campaign/BundledCampaignSetFetcher : com/app
 	public fun getSigningKeys ()Ljava/util/List;
 }
 
+public final class com/appgrowstack/campaign/BundledCampaigns : com/appgrowstack/campaign/CampaignSetFetching {
+	public fun <init> (Ljava/util/List;Lcom/appgrowstack/campaign/RemoteScreenBundles;Lkotlin/jvm/functions/Function0;)V
+	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getSigningKeys ()Ljava/util/List;
+}
+
+public final class com/appgrowstack/campaign/BundledCampaigns$Reason : java/lang/Enum {
+	public static final field BAD_SIGNATURE Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+	public static final field MALFORMED Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+	public static final field MISSING Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+	public static fun values ()[Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+}
+
+public final class com/appgrowstack/campaign/BundledCampaigns$Unusable : java/lang/Exception {
+	public fun <init> (Lcom/appgrowstack/campaign/BundledCampaigns$Reason;)V
+	public final fun getReason ()Lcom/appgrowstack/campaign/BundledCampaigns$Reason;
+}
+
 public final class com/appgrowstack/campaign/Campaign {
 	public fun <init> (Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignType;Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Lcom/appgrowstack/rules/RuleCondition;Lcom/appgrowstack/campaign/CampaignLimits;Ljava/lang/String;Lcom/appgrowstack/experiment/ExperimentBuckets;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignTap;Lcom/appgrowstack/campaign/CampaignScreenSpec;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignType;Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/lang/Long;Ljava/lang/Long;Ljava/util/List;Lcom/appgrowstack/rules/RuleCondition;Lcom/appgrowstack/campaign/CampaignLimits;Ljava/lang/String;Lcom/appgrowstack/experiment/ExperimentBuckets;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Lcom/appgrowstack/campaign/CampaignTap;Lcom/appgrowstack/campaign/CampaignScreenSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -3058,6 +3078,7 @@ public final class com/appgrowstack/campaign/RemoteScreenBundles {
 	public final fun open (Ljava/lang/String;)Lcom/appgrowstack/campaign/RemoteScreenBundleOpen;
 	public final fun prefetch (Ljava/util/Collection;Lcom/appgrowstack/campaign/RemoteScreenBundleFetching;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun prune (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun seed (Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/campaign/RemoteScreenBundles$Companion {
@@ -4020,6 +4041,7 @@ public final class com/appgrowstack/campaign/RemoteScreenProduct {
 	public final fun getPricePerMonth ()Ljava/lang/String;
 	public final fun getProductId ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun sells (Ljava/lang/String;)Z
 	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
 	public fun toString ()Ljava/lang/String;
 }

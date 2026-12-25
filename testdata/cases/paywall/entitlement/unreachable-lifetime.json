@@ -8,8 +8,10 @@
       "active": true,
       "source": "store",
       "product_id": "app_lifetime",
+      "base_plan": null,
       "state": "active",
       "expires_at": null,
+      "grace_until": null,
       "will_renew": null,
       "grant": null
     },

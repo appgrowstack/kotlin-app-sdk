@@ -484,8 +484,8 @@ class PurchasesStore(private val env: Env) : Store {
                     "expires_at" to ms(answer.expiresAt),
                     "checked_at" to ms(answer.checkedAt),
                 ),
-                "cached_at" to ms(saved.cache?.readAt),
-                "unsent" to JsonPrimitive(saved.unsent.size),
+                "cached_at" to ms(saved.record.cache?.readAt),
+                "unsent" to JsonPrimitive(saved.record.unsent.size),
                 "last_outcome" to lastOutcome,
             )
         }

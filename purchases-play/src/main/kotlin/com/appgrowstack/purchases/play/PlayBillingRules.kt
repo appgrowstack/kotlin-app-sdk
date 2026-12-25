@@ -1,5 +1,6 @@
 package com.appgrowstack.purchases.play
 
+import com.appgrowstack.purchases.PurchaseCatalog
 import com.appgrowstack.purchases.PurchaseCatalogPackage
 import com.appgrowstack.purchases.PurchaseCommitment
 import com.appgrowstack.purchases.PurchaseFailure
@@ -11,10 +12,8 @@ import com.appgrowstack.purchases.PurchasePaymentMode
 import com.appgrowstack.purchases.PurchasePeriod
 import com.appgrowstack.purchases.PurchaseStore
 import com.appgrowstack.purchases.StoreTransaction
-import java.text.NumberFormat
+import java.time.Duration
 import java.time.Instant
-import java.util.Currency
-import java.util.Locale
 
 internal data class PlayPhase(
     val formattedPrice: String,
@@ -53,6 +52,10 @@ internal data class PlayPurchase(
     val state: Int,
     val purchaseTime: Long,
     val acknowledged: Boolean,
+    val suspended: Boolean = false,
+    val renews: Boolean = false,
+    val updatesTo: List<String> = emptyList(),
+    val buyer: PlayBuyer = PlayBuyer(),
 ) {
     companion object {
         const val UNSPECIFIED: Int = 0
@@ -60,6 +63,19 @@ internal data class PlayPurchase(
         const val PENDING: Int = 2
     }
 }
+
+internal data class PlayBuyer(val accountId: String? = null, val profileId: String? = null)
+
+internal enum class PlayReplacementMode { WITHOUT_PRORATION, CHARGE_FULL_PRICE }
+
+internal data class PlayReplacement(val token: String, val productId: String, val mode: PlayReplacementMode)
+
+internal data class PlayOrder(
+    val productId: String,
+    val offerToken: String?,
+    val buyer: PlayBuyer,
+    val replacement: PlayReplacement? = null,
+)
 
 internal object PlayBillingRules {
     const val OK = 0
@@ -143,13 +159,16 @@ internal object PlayBillingRules {
             val price = product.oneTime ?: return null
             return PurchasePackage(
                 id = entry.id, productId = product.productId, plan = entry.plan, price = price.formattedPrice,
-                priceAmountMicros = price.priceAmountMicros, currencyCode = price.currencyCode,
+                priceAmountMicros = price.priceAmountMicros, currencyCode = price.currencyCode, passLength = entry.passLength,
             )
         }
         val basePlan = android.basePlan ?: return null
         val base = basePlanOffer(product, basePlan) ?: return null
         val full = base.phases.lastOrNull() ?: return null
         val chosen = defaultOffer(product, basePlan)
+        val commitment = base.installments?.takeIf { it > 1 }
+            ?.let { PurchaseCommitment.of(entry.id, full.formattedPrice, full.priceAmountMicros, full.currencyCode, it) }
+        if (entry.id == PurchaseCommitment.TWELVE_MONTHS && commitment == null) return null
         val intro = chosen?.takeIf { it.offerId != null }?.let { introOffer(it.phases) }
         return PurchasePackage(
             id = entry.id,
@@ -161,21 +180,46 @@ internal object PlayBillingRules {
             period = PurchasePeriod.iso8601(full.billingPeriod),
             introOffer = intro,
             introEligible = intro != null,
-            commitment = base.installments?.takeIf { it > 1 }?.let { commitment(full, it) },
+            commitment = commitment,
             basePlan = basePlan,
         )
     }
 
-    fun commitment(phase: PlayPhase, installments: Int): PurchaseCommitment =
-        PurchaseCommitment(phase.formattedPrice, installments, money(phase.priceAmountMicros * installments, phase.currencyCode))
+    fun subscriptionToReplace(purchases: List<PlayPurchase>, productId: String, replaceable: Set<String>): PlayPurchase? =
+        purchases
+            .filter { purchase -> purchase.state == PlayPurchase.PURCHASED && purchase.products.any { it in replaceable } }
+            .sortedWith(
+                compareByDescending<PlayPurchase> { productId in it.products }
+                    .thenBy { it.suspended }
+                    .thenByDescending { it.renews }
+                    .thenByDescending { it.purchaseTime },
+            )
+            .firstOrNull()
 
-    fun money(micros: Long, currencyCode: String): String {
-        val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
-        runCatching { Currency.getInstance(currencyCode) }.getOrNull()?.let {
-            format.currency = it
-            format.maximumFractionDigits = it.defaultFractionDigits.coerceAtLeast(0)
-        }
-        return format.format(micros / 1_000_000.0)
+    fun replacement(owned: PlayPurchase, ownedProduct: PlayProduct?, ownedPlan: String?, wanted: PlayProduct, basePlan: String): PlayReplacement? {
+        val sameProduct = wanted.productId in owned.products
+        if (sameProduct && ownedPlan == basePlan) return null
+        val mayBeTheSamePlan = sameProduct && ownedPlan == null
+        val possible = ownedProduct?.offers.orEmpty()
+            .filter { it.offerId == null && !(sameProduct && it.basePlanId == basePlan) && (ownedPlan == null || it.basePlanId == ownedPlan) }
+        if (sameProduct && possible.isEmpty()) return null
+        val next = basePlanOffer(wanted, basePlan)
+        val nextDays = next?.let(::billingDays)
+        val becomesLonger = !mayBeTheSamePlan && nextDays != null && possible.isNotEmpty() && possible.all { offer -> billingDays(offer)?.let { it < nextDays } == true }
+        val prepaid = next?.phases?.lastOrNull()?.recurrenceMode == PlayPhase.NON_RECURRING
+        val mode = if (owned.suspended || prepaid || becomesLonger) PlayReplacementMode.CHARGE_FULL_PRICE else PlayReplacementMode.WITHOUT_PRORATION
+        val productId = if (sameProduct) wanted.productId else ownedProduct?.productId ?: owned.products.first()
+        return PlayReplacement(owned.token, productId, mode)
+    }
+
+    private fun billingDays(offer: PlayOffer): Long? =
+        offer.phases.lastOrNull()?.let { PurchasePeriod.iso8601(it.billingPeriod) }?.let { Duration.between(Instant.EPOCH, it.end(Instant.EPOCH)).toDays() }
+
+    fun ended(purchases: List<PlayPurchase>, productId: String, catalog: PurchaseCatalog, now: Instant): List<PlayPurchase> {
+        val bought = purchases.filter { it.state == PlayPurchase.PURCHASED }
+        val dated = catalog.dated(bought.map { purchase -> transaction(purchase, purchase.products.firstOrNull { catalog.passLength(it) != null } ?: purchase.products.first()) })
+        val ended = dated.filter { it.expiresAt?.isAfter(now) == false }.map { it.signed }.toSet()
+        return bought.filter { productId in it.products && it.token in ended }
     }
 
     fun transaction(purchase: PlayPurchase, productId: String = purchase.products.first(), basePlan: String? = null): StoreTransaction =

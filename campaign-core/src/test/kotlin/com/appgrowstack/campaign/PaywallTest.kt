@@ -13,6 +13,7 @@ import com.appgrowstack.purchases.PurchaseOption
 import com.appgrowstack.purchases.PurchasePlan
 import com.appgrowstack.purchases.ServerEntitlement
 import com.appgrowstack.purchases.OfferingID
+import com.appgrowstack.purchases.EntitlementSending
 import com.appgrowstack.purchases.EntitlementServer
 import com.appgrowstack.purchases.StoreEntitlement
 import com.appgrowstack.purchases.StoreTransaction
@@ -66,9 +67,9 @@ class PaywallTest {
     private class Server : EntitlementServer {
         var answer: ServerEntitlement = ServerEntitlement.NONE
         override suspend fun read(): ServerEntitlement = answer
-        override suspend fun send(transactions: List<StoreTransaction>): ServerEntitlement {
+        override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
             transactions.lastOrNull()?.let { answer = ServerEntitlement(true, EntitlementSource.STORE, it.productId, EntitlementState.ACTIVE, null, true, null) }
-            return answer
+            return EntitlementSending(answer)
         }
     }
 
@@ -245,6 +246,7 @@ class PaywallTest {
         val built = build(PaywallGate.PURCHASE)
         val outcome = async { built.paywall.recommend("onboarding_end") }
         val minimal = built.paywall.minimal.first { it != null }!!
+        server.answer = ServerEntitlement(true, EntitlementSource.STORE, "app_premium_annual", EntitlementState.ACTIVE, null, true, null)
         assertEquals("restored", minimal.also { store.restoreOutcome = com.appgrowstack.purchases.RestoreOutcome.Restored(emptyList()) }.restore())
         assertEquals(PaywallOutcome.Restored, outcome.await())
     }

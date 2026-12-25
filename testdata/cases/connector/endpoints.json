@@ -96,6 +96,15 @@
       ]
     },
     {
+      "name": "findMergedPeople",
+      "method": "POST",
+      "path": "/v1/people/me/merges",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-Install"
+      ]
+    },
+    {
       "name": "getMySegments",
       "method": "GET",
       "path": "/v1/people/me/segments",

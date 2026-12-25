@@ -134,6 +134,7 @@ public final class com/appgrowstack/campaign/testing/FakeRemoteScreenPurchasing 
 	public fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun serverAnswered (Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setGate (Lkotlinx/coroutines/CompletableDeferred;)V
 	public final fun setProducts (Ljava/util/Map;)V
 	public final fun setPurchaseOutcome (Lcom/appgrowstack/purchases/PurchaseOutcome;)V

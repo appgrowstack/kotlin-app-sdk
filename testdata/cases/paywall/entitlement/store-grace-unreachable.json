@@ -1,0 +1,42 @@
+{
+  "description": "サーバーが猶予（grace）と答えた購読は、届かない時も expires_at でなく grace_until まで Premium",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "grace",
+      "expires_at": 1799568000000,
+      "grace_until": 1800259200000,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799913600000
+  },
+  "server": null,
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "grace",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1799568000000,
+      "will_renew": true,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1799913600000
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

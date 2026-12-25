@@ -1,0 +1,45 @@
+{
+  "description": "購入が有効なら、アプリの権利より購入を出す",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": true,
+    "source": "store",
+    "product_id": "app_premium_annual",
+    "base_plan": null,
+    "state": "active",
+    "expires_at": 1800086400000,
+    "grace_until": null,
+    "will_renew": true,
+    "grant": null
+  },
+  "store": null,
+  "app_grant": {
+    "kind": "app",
+    "reason": "family",
+    "until": null,
+    "by": null
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1800086400000,
+      "will_renew": true,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

@@ -1,15 +1,18 @@
 package com.appgrowstack.stack.campaign
 
+import com.appgrowstack.campaign.BundledCampaigns
 import com.appgrowstack.campaign.CampaignContext
 import com.appgrowstack.campaign.CampaignFetchResult
 import com.appgrowstack.campaign.CampaignSdk
 import com.appgrowstack.campaign.CampaignSetFetchFailure
 import com.appgrowstack.campaign.CampaignSetFetching
+import com.appgrowstack.campaign.RemoteScreenBundles
 import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
 public class AppGrowStackCampaignSetFetcher(
@@ -43,6 +46,9 @@ public class AppGrowStackCampaignSetFetcher(
 
 public fun AppGrowStack.campaignSource(fallback: CampaignSetFetching? = null): AppGrowStackCampaignSetFetcher =
     AppGrowStackCampaignSetFetcher(this, fallback)
+
+public fun AppGrowStack.bundledCampaignSource(directory: File, read: () -> String?): BundledCampaigns =
+    BundledCampaigns(signingKeys, RemoteScreenBundles(directory), read)
 
 public val AppGrowStack.campaignContext: CampaignContext
     get() = CampaignContext(

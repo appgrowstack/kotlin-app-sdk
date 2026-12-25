@@ -8,8 +8,10 @@
     "active": true,
     "source": "grant",
     "product_id": null,
+    "base_plan": null,
     "state": "active",
     "expires_at": 1800604800000,
+    "grace_until": null,
     "will_renew": null,
     "grant": {
       "kind": "platform",

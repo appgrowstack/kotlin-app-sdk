@@ -411,7 +411,7 @@ public class RemoteScreenHostMachine(
 
     private suspend fun purchase(args: JsonObject, at: Long): JsonElement {
         val packageId = args["packageId"]?.stringOrNull() ?: throw Refused("bad_args")
-        val product = plan.products.await().firstOrNull { it.packageId == packageId } ?: throw Refused("not_in_offering")
+        val product = plan.products.await().firstOrNull { it.sells(packageId) } ?: throw Refused("not_in_offering")
         lastProduct = product
         effects += RemoteScreenHostEffect.Purchase(packageId)
         if (isPaywall) paywallEvents += RemoteScreenEvents.purchaseTapped(plan, paywallId, product, seconds(shownAt, at))

@@ -1,0 +1,42 @@
+{
+  "description": "キャッシュが15分以内でも期限が過ぎていて、サーバーを読めなければ、Premium にしない",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "active",
+      "expires_at": 1800000000000,
+      "grace_until": null,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799999700000
+  },
+  "server": null,
+  "store": null,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_premium_monthly": "monthly",
+    "app_lifetime": "lifetime"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

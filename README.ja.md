@@ -27,9 +27,11 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.34.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:campaign-core:0.35.0")
 }
 ```
+
+バージョンを上げる前に、[CHANGELOG.md](CHANGELOG.md)のそのバージョンの「Before you update」を読む。
 
 ## モジュールの一覧
 

@@ -1,0 +1,27 @@
+{
+  "description": "前のパスが返金されると、後のパスは買った時から数える。返金された物は null",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": true
+    },
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1799922030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    null,
+    1802514030000
+  ]
+}

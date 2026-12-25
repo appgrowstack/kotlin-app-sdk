@@ -1,11 +1,15 @@
 package com.appgrowstack.purchases
 
 import kotlinx.coroutines.flow.Flow
+import java.text.NumberFormat
 import java.time.Instant
+import java.time.ZoneOffset
+import java.util.Currency
+import java.util.Locale
 
 public object PurchasesSdk {
     public const val NAME: String = "kotlin-app-purchases"
-    public const val VERSION: String = "0.34.0"
+    public const val VERSION: String = "0.35.0"
 }
 
 @JvmInline
@@ -35,6 +39,16 @@ public enum class PurchasePeriodUnit(public val wire: String) {
 }
 
 public data class PurchasePeriod(val unit: PurchasePeriodUnit, val count: Int) {
+    public fun end(start: Instant): Instant {
+        val from = start.atOffset(ZoneOffset.UTC)
+        return when (unit) {
+            PurchasePeriodUnit.DAY -> from.plusDays(count.toLong())
+            PurchasePeriodUnit.WEEK -> from.plusWeeks(count.toLong())
+            PurchasePeriodUnit.MONTH -> from.plusMonths(count.toLong())
+            PurchasePeriodUnit.YEAR -> from.plusYears(count.toLong())
+        }.toInstant()
+    }
+
     public companion object {
         private val ISO = Regex("^P(\\d+)([DWMY])$")
 
@@ -68,10 +82,28 @@ public data class PurchaseIntroOffer(
 )
 
 public data class PurchaseCommitment(
+    val packageId: String,
     val price: String,
+    val priceAmountMicros: Long,
     val installments: Int,
     val totalPrice: String,
-)
+) {
+    public companion object {
+        public const val TWELVE_MONTHS: String = "12mo_commitment"
+
+        public fun of(packageId: String, price: String, priceAmountMicros: Long, currencyCode: String, installments: Int): PurchaseCommitment =
+            PurchaseCommitment(packageId, price, priceAmountMicros, installments, money(priceAmountMicros * installments, currencyCode))
+
+        private fun money(micros: Long, currencyCode: String): String {
+            val format = NumberFormat.getCurrencyInstance(Locale.getDefault())
+            runCatching { Currency.getInstance(currencyCode) }.getOrNull()?.let {
+                format.currency = it
+                format.maximumFractionDigits = it.defaultFractionDigits.coerceAtLeast(0)
+            }
+            return format.format(micros / 1_000_000.0)
+        }
+    }
+}
 
 public data class PurchasePackage(
     val id: String,
@@ -86,10 +118,23 @@ public data class PurchasePackage(
     val introEligible: Boolean = false,
     val commitment: PurchaseCommitment? = null,
     val basePlan: String? = null,
-)
+) {
+    public val isCommitment: Boolean get() = id == PurchaseCommitment.TWELVE_MONTHS || id == commitment?.packageId
+
+    public val committed: PurchasePackage?
+        get() {
+            val plan = commitment ?: return null
+            if (isCommitment) return this
+            return copy(
+                id = plan.packageId, price = plan.price, priceAmountMicros = plan.priceAmountMicros,
+                period = PurchasePeriod(PurchasePeriodUnit.MONTH, 1), passLength = null, introOffer = null, introEligible = false,
+            )
+        }
+}
 
 public data class PurchaseOffering(val id: OfferingID, val packages: List<PurchasePackage>) {
-    public fun pkg(id: String): PurchasePackage? = packages.firstOrNull { it.id == id }
+    public fun pkg(id: String): PurchasePackage? =
+        packages.firstOrNull { it.id == id } ?: packages.firstOrNull { it.commitment?.packageId == id }?.committed
 }
 
 public sealed interface PurchaseOption {
@@ -112,6 +157,7 @@ public sealed class PurchaseFailure(public val wire: String) : Exception(wire) {
     public data object Verification : PurchaseFailure("verification")
 
     public data object AlreadyOwned : PurchaseFailure("already_owned")
+
 
     public data class Store(val code: String) : PurchaseFailure("store")
 }
@@ -146,13 +192,26 @@ public data class StoreTransaction(
     val environment: String? = null,
     val signed: String,
     val basePlan: String? = null,
-)
+) {
+    internal val purchaseId: String get() = listOf(store.wire, productId, originalId).joinToString(":")
+
+    internal val key: String
+        get() = listOf(purchaseId, purchasedAt.toEpochMilli(), expiresAt?.toEpochMilli() ?: "").joinToString(":")
+}
 
 public data class StoreEntitlement(
     val productId: String,
     val expiresAt: Instant? = null,
     val basePlan: String? = null,
-)
+) {
+    public companion object {
+        public fun strongest(transactions: List<StoreTransaction>, catalog: PurchaseCatalog, now: Instant): StoreEntitlement? =
+            catalog.dated(transactions.filter { catalog.owns(it.productId) })
+                .filter { it.expiresAt?.isAfter(now) != false }
+                .maxWithOrNull(compareBy(nullsLast()) { it.expiresAt })
+                ?.let { StoreEntitlement(it.productId, it.expiresAt, it.basePlan) }
+    }
+}
 
 public interface StorePurchasing {
     public suspend fun offering(id: OfferingID): Result<PurchaseOffering>
@@ -161,6 +220,7 @@ public interface StorePurchasing {
     public suspend fun currentTransactions(): List<StoreTransaction>
     public fun transactionUpdates(): Flow<StoreTransaction>
     public suspend fun storeEntitlement(): StoreEntitlement?
+    public suspend fun serverAnswered(answer: ServerEntitlement, unchecked: List<StoreTransaction>) {}
 }
 
 public data class PurchasingContext(

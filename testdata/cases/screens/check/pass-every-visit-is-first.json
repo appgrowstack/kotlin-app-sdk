@@ -1,0 +1,8 @@
+{
+  "description": "前に開いた時の記録があると横にはみ出す画面。大きさごとに、初めて開いた端末として表示する",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

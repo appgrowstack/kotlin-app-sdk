@@ -55,6 +55,7 @@ public final class com/appgrowstack/stack/campaign/AppGrowStackScreenBundleFetch
 }
 
 public final class com/appgrowstack/stack/campaign/CampaignAppGrowStackKt {
+	public static final fun bundledCampaignSource (Lcom/appgrowstack/stack/AppGrowStack;Ljava/io/File;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/campaign/BundledCampaigns;
 	public static final fun campaignSource (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignSetFetching;)Lcom/appgrowstack/stack/campaign/AppGrowStackCampaignSetFetcher;
 	public static synthetic fun campaignSource$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignSetFetching;ILjava/lang/Object;)Lcom/appgrowstack/stack/campaign/AppGrowStackCampaignSetFetcher;
 	public static final fun getCampaignContext (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/campaign/CampaignContext;

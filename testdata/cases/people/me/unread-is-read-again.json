@@ -40,8 +40,10 @@
       "active": false,
       "source": null,
       "product_id": null,
+      "base_plan": null,
       "state": "none",
       "expires_at": null,
+      "grace_until": null,
       "will_renew": null,
       "grant": null
     },
@@ -79,8 +81,10 @@
           "active": false,
           "source": null,
           "product_id": null,
+          "base_plan": null,
           "state": "none",
           "expires_at": null,
+          "grace_until": null,
           "will_renew": null,
           "grant": null
         },

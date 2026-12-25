@@ -218,6 +218,8 @@ public data class RemoteScreenProduct(
         commitment?.let { put("commitment", it.toJson()) }
     })
 
+    public fun sells(packageId: String): Boolean = packageId == this.packageId || packageId == commitment?.packageId
+
     public companion object {
         public const val PASS: String = "pass"
 
@@ -238,14 +240,15 @@ public data class RemoteScreenProduct(
                 period = period,
                 hasIntroOffer = pkg.introOffer != null && pkg.introEligible,
                 introOffer = pkg.introOffer?.let(RemoteScreenIntroOffer::of),
-                commitment = pkg.commitment?.let { RemoteScreenCommitment(pkg.id, it.price, it.installments, it.totalPrice) },
+                commitment = pkg.commitment?.let { RemoteScreenCommitment(it.packageId, it.price, it.installments, it.totalPrice) },
                 passLength = passLength,
                 priceAmountMicros = pkg.priceAmountMicros.takeIf { money },
                 currencyCode = pkg.currencyCode.takeIf { money },
             )
             if (!money) return base
-            val perMonth = if (period == "year") runCatching { pricePerDay(pkg.priceAmountMicros, pkg.currencyCode, 12, locale) }.getOrNull() else null
-            val perDay = base.days?.let { days -> runCatching { pricePerDay(pkg.priceAmountMicros, pkg.currencyCode, days, locale) }.getOrNull() }
+            val amount = pkg.priceAmountMicros * (if (pkg.isCommitment) pkg.commitment?.installments ?: 1 else 1)
+            val perMonth = if (period == "year") runCatching { pricePerDay(amount, pkg.currencyCode, 12, locale) }.getOrNull() else null
+            val perDay = base.days?.let { days -> runCatching { pricePerDay(amount, pkg.currencyCode, days, locale) }.getOrNull() }
             return base.copy(pricePerMonth = perMonth, pricePerDay = perDay)
         }
 

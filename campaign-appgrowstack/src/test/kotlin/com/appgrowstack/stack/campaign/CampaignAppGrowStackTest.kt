@@ -7,6 +7,7 @@ import com.appgrowstack.campaign.CampaignContext
 import com.appgrowstack.campaign.CampaignFetchResult
 import com.appgrowstack.campaign.CampaignSdk
 import com.appgrowstack.campaign.CampaignSetFetchFailure
+import com.appgrowstack.campaign.RemoteScreenBundles
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.stack.AppGrowStackServer
@@ -16,12 +17,14 @@ import com.appgrowstack.stack.AppGrowStackResponse
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
+import java.nio.file.Files
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -92,5 +95,17 @@ class CampaignAppGrowStackTest {
         assertEquals(CampaignFetchResult.Bundled(bundledJson, bundled.etag), offline.campaignSource(bundled).fetch(null))
         assertFailsWith<IOException> { offline.campaignSource(bundled).fetch("\"v4\"") }
         assertFailsWith<IOException> { offline.campaignSource().fetch(null) }
+    }
+
+    @Test
+    fun theBundledFileIsTheSetAndItsScreensUntilTheFirstFetch() = runTest {
+        val directory = Files.createTempDirectory("source").toFile()
+        val page = "<html>p</html>"
+        val sha = RemoteScreenBundles.sha256(page.toByteArray())
+        val stack = stack { throw IOException("offline") }
+        val source = stack.campaignSource(stack.bundledCampaignSource(directory) { """{"set":{"version":1},"bundles":{"$sha":"$page"}}""" })
+        assertEquals("""{"version":1}""", assertIs<CampaignFetchResult.Bundled>(source.fetch(null)).body)
+        assertTrue(RemoteScreenBundles(directory).has(sha))
+        directory.deleteRecursively()
     }
 }

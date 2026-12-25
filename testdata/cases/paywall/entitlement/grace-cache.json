@@ -1,0 +1,43 @@
+{
+  "description": "届かず、購読のキャッシュの期限が過ぎても、猶予の長さの中は Premium（grace）",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "active",
+      "expires_at": 1799827200000,
+      "grace_until": null,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799740800000
+  },
+  "server": null,
+  "store": null,
+  "grace_ms": 604800000,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "grace",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1799827200000,
+      "will_renew": true,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1799740800000
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

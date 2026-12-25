@@ -1,0 +1,32 @@
+{
+  "description": "ストアだけの答えのパスは、期限の前なら Premium",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": {
+    "product_id": "app_pass_30d",
+    "expires_at": 1800086400000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": "app_pass_30d",
+      "plan": "pass",
+      "expires_at": 1800086400000,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

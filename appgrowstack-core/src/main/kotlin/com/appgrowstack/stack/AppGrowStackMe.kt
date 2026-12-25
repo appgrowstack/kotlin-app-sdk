@@ -78,7 +78,7 @@ public data class AppGrowStackMeSaved(val parts: Map<AppGrowStackMePart, AppGrow
 }
 
 public class AppGrowStackMe internal constructor(private val stack: AppGrowStack, private val storage: AppGrowStackStorage) {
-    private class Reading(val accepted: Boolean, val parts: Set<AppGrowStackMePart>)
+    private class Reading(val accepted: Boolean, val parts: Set<AppGrowStackMePart>, val person: Map<String, String>)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Any()
@@ -92,9 +92,12 @@ public class AppGrowStackMe internal constructor(private val stack: AppGrowStack
 
     public suspend fun refresh(force: Boolean = false): Set<AppGrowStackMePart> {
         if (!force && saved.isFresh(stack.clock.instant())) return emptySet()
-        val shared = synchronized(lock) { reading ?: begin(ownerClaim = null) }
-        shared.start()
-        return shared.await().parts
+        while (true) {
+            val shared = synchronized(lock) { reading ?: begin(ownerClaim = null) }
+            shared.start()
+            val result = shared.await()
+            if (result.person == stack.personHeaders()) return result.parts
+        }
     }
 
     public fun put(entitlement: JsonObject) {
@@ -121,7 +124,7 @@ public class AppGrowStackMe internal constructor(private val stack: AppGrowStack
         lateinit var started: Deferred<Reading>
         started = scope.async(start = CoroutineStart.LAZY) {
             try {
-                read(ownerClaim)
+                read(ownerClaim, stack.personHeaders())
             } finally {
                 synchronized(lock) { if (reading === started) reading = null }
             }
@@ -130,10 +133,10 @@ public class AppGrowStackMe internal constructor(private val stack: AppGrowStack
         return started
     }
 
-    private suspend fun read(ownerClaim: String?): Reading = try {
+    private suspend fun read(ownerClaim: String?, person: Map<String, String>): Reading = try {
         val storefront = stack.storefront()
         val base = stack.request("GET", PATH, AppGrowStackSdk.NAME, AppGrowStackSdk.VERSION)
-        val headers = base.headers + buildMap {
+        val headers = base.headers + person + buildMap {
             put("AppGrowStack-Assignment", "${stack.assignmentSource}:${stack.assignmentId}")
             storefront?.let { put("AppGrowStack-Storefront", it) }
             ownerClaim?.let { put(AppGrowStackOwnerClaim.HEADER, it) }
@@ -141,16 +144,17 @@ public class AppGrowStackMe internal constructor(private val stack: AppGrowStack
         val sentAt = stack.clock.instant()
         val response = stack.send(AppGrowStackRequest(base.method, base.url, headers, null))
         if (AppGrowStackAnswer.of(response.status) != AppGrowStackAnswer.Accepted) {
-            Reading(false, emptySet())
+            Reading(false, emptySet(), person)
         } else {
             val answer = AppGrowStackMeSaved.answer(response.body.toString(Charsets.UTF_8)).orEmpty()
+                .filterKeys { it != AppGrowStackMePart.ENTITLEMENT || person == stack.personHeaders() }
             change { it.settled(answer, sentAt, keeping = changedDuringReading) }
-            Reading(true, answer.keys)
+            Reading(true, answer.keys, person)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {
-        Reading(false, emptySet())
+        Reading(false, emptySet(), person)
     }
 
     private fun replace(parts: Set<AppGrowStackMePart>, body: (AppGrowStackMeSaved) -> AppGrowStackMeSaved) = change { saved ->

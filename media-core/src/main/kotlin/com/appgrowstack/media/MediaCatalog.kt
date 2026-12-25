@@ -11,7 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 public object MediaSdk {
     public const val NAME: String = "kotlin-app-media"
 
-    public const val VERSION: String = "0.34.0"
+    public const val VERSION: String = "0.35.0"
 }
 
 @Serializable

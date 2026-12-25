@@ -5,6 +5,7 @@ import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.environment.AppEnvironment
 
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
@@ -77,11 +78,11 @@ public class AppGrowStack(
 
     public fun adopt(identity: AppGrowStackIdentity) {
         val id = AppGrowStackIdentity.validPersonId(identity.personId) ?: return
-        personBox.set(id)
+        personBox.set(id, identity.mergedFrom?.let(AppGrowStackIdentity::validPersonId))
     }
 
     public fun forgetPerson() {
-        personBox.set(null)
+        personBox.set(AppGrowStackPersonBox.SIGNED_OUT)
     }
 
     public fun forgetFirstSeen() {
@@ -187,6 +188,7 @@ public class MemoryAppGrowStackStorage(
 public data class AppGrowStackIdentity(
     val personId: String,
     val merged: Boolean,
+    val mergedFrom: String? = null,
 ) {
     public companion object {
         private val PERSON_ID = Regex("uid:[A-Za-z0-9._-]{1,128}|[a-z0-9-]{8,64}")
@@ -195,7 +197,11 @@ public data class AppGrowStackIdentity(
 
         public fun fromJson(json: String): AppGrowStackIdentity? = runCatching {
             val o = kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject
-            AppGrowStackIdentity(o.getValue("person_id").jsonPrimitive.content, o.getValue("merged").jsonPrimitive.boolean)
+            AppGrowStackIdentity(
+                personId = o.getValue("person_id").jsonPrimitive.content,
+                merged = o.getValue("merged").jsonPrimitive.boolean,
+                mergedFrom = o["merged_from"]?.jsonPrimitive?.contentOrNull,
+            )
         }.getOrNull()
     }
 }

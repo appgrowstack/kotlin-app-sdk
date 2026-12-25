@@ -41,7 +41,24 @@ public data class EntitlementGrant(
     val reason: String,
     val until: Instant?,
     val by: String?,
-)
+) {
+    internal fun toJson(): JsonObject = buildJsonObject {
+        put("kind", kind.wire)
+        put("reason", reason)
+        put("until", until?.toEpochMilli())
+        put("by", by)
+    }
+
+    internal companion object {
+        fun of(json: JsonObject): EntitlementGrant? {
+            fun text(key: String) = (json[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            val kind = text("kind")?.let(EntitlementGrantKind::of) ?: return null
+            val reason = text("reason") ?: return null
+            val until = (json["until"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.let(Instant::ofEpochMilli)
+            return EntitlementGrant(kind, reason, until, text("by"))
+        }
+    }
+}
 
 public data class Entitlement(
     val isPremium: Boolean,
@@ -77,25 +94,24 @@ public data class ServerEntitlement(
     val expiresAt: Instant?,
     val willRenew: Boolean?,
     val grant: EntitlementGrant?,
+    val graceUntil: Instant? = null,
+    val basePlan: String? = null,
 ) {
+    internal fun hasEnded(now: Instant): Boolean {
+        val end = if (state == EntitlementState.GRACE) graceUntil else expiresAt
+        return active && end != null && !end.isAfter(now)
+    }
+
     public fun toJson(): JsonObject = buildJsonObject {
         put("active", active)
         put("source", source?.wire)
         put("product_id", productId)
+        put("base_plan", basePlan)
         put("state", state.wire)
         put("expires_at", expiresAt?.toEpochMilli())
+        put("grace_until", graceUntil?.toEpochMilli())
         put("will_renew", willRenew)
-        put(
-            "grant",
-            grant?.let {
-                buildJsonObject {
-                    put("kind", it.kind.wire)
-                    put("reason", it.reason)
-                    put("until", it.until?.toEpochMilli())
-                    put("by", it.by)
-                }
-            } ?: JsonNull,
-        )
+        put("grant", grant?.toJson() ?: JsonNull)
     }
 
     public companion object {
@@ -107,19 +123,17 @@ public data class ServerEntitlement(
             val o = element as? JsonObject ?: return null
             val active = (o["active"] as? JsonPrimitive)?.booleanOrNull ?: return null
             val state = o["state"].text()?.let(EntitlementState::of) ?: return null
-            val grant = (o["grant"] as? JsonObject)?.let { g ->
-                val kind = g["kind"].text()?.let(EntitlementGrantKind::of) ?: return@let null
-                val reason = g["reason"].text() ?: return@let null
-                EntitlementGrant(kind, reason, g["until"].instant(), g["by"].text())
-            }
+            val grant = (o["grant"] as? JsonObject)?.let(EntitlementGrant::of)
             return ServerEntitlement(
                 active = active,
-                source = o["source"].text()?.let(EntitlementSource::of),
+                source = o["source"].text()?.let(EntitlementSource::of)?.takeIf { it == EntitlementSource.STORE || it == EntitlementSource.GRANT },
                 productId = o["product_id"].text(),
                 state = state,
                 expiresAt = o["expires_at"].instant(),
                 willRenew = (o["will_renew"] as? JsonPrimitive)?.booleanOrNull,
                 grant = grant,
+                graceUntil = o["grace_until"].instant(),
+                basePlan = o["base_plan"].text(),
             )
         }
 
@@ -128,7 +142,19 @@ public data class ServerEntitlement(
     }
 }
 
-public data class EntitlementCache(val entitlement: ServerEntitlement, val readAt: Instant)
+public sealed interface AppEntitlement {
+    public data class Granted(val reason: String, val until: Instant?) : AppEntitlement
+    public data object None : AppEntitlement
+    public data object Unavailable : AppEntitlement
+}
+
+public fun interface AppEntitlementReading {
+    public suspend fun appEntitlement(): AppEntitlement
+}
+
+public data class AppEntitlementCache(val grant: EntitlementGrant?, val readAt: Instant)
+
+public data class EntitlementCache(val entitlement: ServerEntitlement, val readAt: Instant, val seesPurchases: Boolean = false)
 
 public enum class EntitlementOverrideKind(public val wire: String) {
     PREMIUM("premium"), FREE("free"), EXPIRED("expired");
@@ -153,6 +179,10 @@ public data class EntitlementResolution(
 public object EntitlementRules {
     public val FRESH: Duration = Duration.ofMinutes(15)
 
+    internal fun isFresh(readAt: Instant, now: Instant): Boolean = !now.isBefore(readAt) && !now.isAfter(readAt.plus(FRESH))
+
+    internal fun isFresh(cache: EntitlementCache, now: Instant): Boolean = isFresh(cache.readAt, now) && !cache.entitlement.hasEnded(now)
+
     public suspend fun resolve(
         now: Instant,
         override: EntitlementOverride?,
@@ -160,36 +190,67 @@ public object EntitlementRules {
         store: StoreEntitlement?,
         plan: (productId: String, basePlan: String?) -> PurchasePlan?,
         force: Boolean = false,
+        grace: Duration = Duration.ZERO,
+        lastStore: StoreEntitlement? = null,
         server: suspend () -> ServerEntitlement?,
     ): EntitlementResolution {
         if (override != null) return EntitlementResolution(overridden(override, plan), readsServer = false, writesCache = null)
-        val fresh = cache != null && !force && !now.isAfter(cache.readAt.plus(FRESH))
+        val fresh = cache != null && !force && isFresh(cache, now)
+        val boughtPlan = { productId: String, basePlan: String? ->
+            plan(productId, basePlan ?: listOfNotNull(store, lastStore).firstOrNull { it.productId == productId }?.basePlan)
+        }
+        fun inGrace(end: Instant) = !end.isAfter(now) && now.isBefore(end.plus(grace))
         var written: EntitlementCache? = null
+        var unanswered = false
         val base: Entitlement? = when {
-            fresh -> answer(cache!!.entitlement, cache.readAt, plan)
+            fresh -> answer(cache!!.entitlement, cache.readAt, boughtPlan)
             else -> {
                 val read = server()
                 when {
                     read != null -> {
                         written = EntitlementCache(read, now)
-                        answer(read, now, plan)
+                        answer(read, now, boughtPlan)
                     }
-                    cache != null && cache.entitlement.expiresAt?.isAfter(now) != false -> answer(cache.entitlement, cache.readAt, plan)
-                    else -> null
+                    else -> {
+                        unanswered = true
+                        cache?.let { answer(it.entitlement, it.readAt, boughtPlan) }?.let { kept ->
+                            val end = cache.entitlement.graceUntil ?: kept.expiresAt
+                            when {
+                                end == null || end.isAfter(now) -> kept
+                                kept.isPremium && kept.source == EntitlementSource.STORE && kept.plan != PurchasePlan.PASS && kept.willRenew != false && inGrace(end) ->
+                                    kept.copy(state = EntitlementState.GRACE)
+                                else -> null
+                            }
+                        }
+                    }
                 }
             }
         }
         val decided = base ?: Entitlement.INITIAL
-        val answer = if (store != null && !decided.isPremium) {
-            Entitlement(
-                isPremium = true, state = EntitlementState.ACTIVE, productId = store.productId,
-                plan = plan(store.productId, store.basePlan), expiresAt = store.expiresAt, willRenew = null,
-                source = EntitlementSource.LOCAL, grant = null, checkedAt = base?.checkedAt,
-            )
-        } else {
-            decided
+        fun local(found: StoreEntitlement, state: EntitlementState) = Entitlement(
+            isPremium = true, state = state, productId = found.productId, plan = plan(found.productId, found.basePlan),
+            expiresAt = found.expiresAt, willRenew = null, source = EntitlementSource.LOCAL, grant = null, checkedAt = base?.checkedAt,
+        )
+        val late = lastStore?.takeIf { last ->
+            last.expiresAt?.let(::inGrace) == true && plan(last.productId, last.basePlan) != PurchasePlan.PASS &&
+                (unanswered || base?.state == EntitlementState.NONE)
+        }
+        val answer = when {
+            decided.isPremium -> decided
+            store != null && (store.expiresAt?.isAfter(now) ?: (plan(store.productId, store.basePlan) != PurchasePlan.PASS)) -> local(store, EntitlementState.ACTIVE)
+            late != null -> local(late, EntitlementState.GRACE)
+            else -> decided
         }
         return EntitlementResolution(answer, readsServer = !fresh, writesCache = written)
+    }
+
+    public fun granted(answer: Entitlement, grant: EntitlementGrant?, now: Instant): Entitlement {
+        if (grant == null || grant.until?.isAfter(now) == false) return answer
+        if (answer.isPremium && answer.state != EntitlementState.GRACE) return answer
+        return Entitlement(
+            isPremium = true, state = EntitlementState.ACTIVE, productId = null, plan = null, expiresAt = grant.until, willRenew = null,
+            source = EntitlementSource.GRANT, grant = grant, checkedAt = answer.checkedAt,
+        )
     }
 
     private fun overridden(override: EntitlementOverride, plan: (String, String?) -> PurchasePlan?): Entitlement {
@@ -211,15 +272,19 @@ public object EntitlementRules {
         )
     }
 
-    private fun answer(server: ServerEntitlement, checkedAt: Instant, plan: (String, String?) -> PurchasePlan?): Entitlement = Entitlement(
-        isPremium = server.active,
-        state = server.state,
-        productId = server.productId,
-        plan = server.productId?.let { plan(it, null) },
-        expiresAt = server.expiresAt,
-        willRenew = server.willRenew,
-        source = server.source ?: EntitlementSource.STORE,
-        grant = server.grant,
-        checkedAt = checkedAt,
-    )
+    private fun answer(server: ServerEntitlement, checkedAt: Instant, plan: (String, String?) -> PurchasePlan?): Entitlement {
+        val bought = server.productId?.let { plan(it, server.basePlan) }
+        val endless = server.active && server.source != EntitlementSource.GRANT && bought == PurchasePlan.PASS && server.expiresAt == null
+        return Entitlement(
+            isPremium = server.active && !endless,
+            state = if (endless) EntitlementState.NONE else server.state,
+            productId = server.productId,
+            plan = bought,
+            expiresAt = server.expiresAt,
+            willRenew = server.willRenew,
+            source = server.source ?: EntitlementSource.STORE,
+            grant = server.grant.takeIf { server.source == EntitlementSource.GRANT },
+            checkedAt = checkedAt,
+        )
+    }
 }

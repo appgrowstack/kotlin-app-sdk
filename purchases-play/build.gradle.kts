@@ -28,6 +28,7 @@ kotlin {
 dependencies {
     api(project(":purchases-core"))
     implementation(libs.play.billing)
+    testImplementation(project(":purchases-testing"))
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.coroutines.test)
 }

@@ -14,8 +14,8 @@ Every tap gives exactly one result: done, blocked with a reason, or failed with 
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.34.0")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.34.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.35.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.35.0")
 }
 ```
 

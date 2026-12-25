@@ -1,17 +1,31 @@
+public final class com/appgrowstack/purchases/testing/FakeAppEntitlement : com/appgrowstack/purchases/AppEntitlementReading {
+	public fun <init> ()V
+	public fun <init> (Lcom/appgrowstack/purchases/AppEntitlement;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/AppEntitlement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun appEntitlement (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAnswer ()Lcom/appgrowstack/purchases/AppEntitlement;
+	public final fun getReads ()I
+	public final fun setAnswer (Lcom/appgrowstack/purchases/AppEntitlement;)V
+}
+
 public final class com/appgrowstack/purchases/testing/FakeEntitlementServer : com/appgrowstack/purchases/EntitlementServer {
 	public fun <init> ()V
-	public fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;Z)V
-	public synthetic fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;ZLjava/lang/String;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/ServerEntitlement;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun forget ()V
 	public final fun getAnswer ()Lcom/appgrowstack/purchases/ServerEntitlement;
 	public fun getChanges ()Lkotlinx/coroutines/flow/Flow;
 	public fun getLatest ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun getPerson ()Ljava/lang/String;
 	public final fun getReachable ()Z
 	public final fun getReads ()I
+	public fun getReadsPurchases ()Z
 	public final fun getSent ()Ljava/util/List;
+	public fun mergedPeople (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun send (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun send (Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setAnswer (Lcom/appgrowstack/purchases/ServerEntitlement;)V
+	public fun setPerson (Ljava/lang/String;)V
 	public final fun setReachable (Z)V
 }
 
@@ -33,6 +47,7 @@ public final class com/appgrowstack/purchases/testing/FakePurchasing : com/appgr
 	public fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun restore (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun serverAnswered (Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setOfferingFailure (Lcom/appgrowstack/purchases/PurchaseFailure;)V
 	public final fun setOfferings (Ljava/util/Map;)V
 	public final fun setPurchaseOutcome (Lkotlin/jvm/functions/Function2;)V
@@ -50,5 +65,144 @@ public final class com/appgrowstack/purchases/testing/FakePurchasing$Companion {
 
 public final class com/appgrowstack/purchases/testing/PurchasesTestingKt {
 	public static final fun fake (Lcom/appgrowstack/purchases/Purchasing$Companion;Lcom/appgrowstack/purchases/testing/FakePurchasing;)Lcom/appgrowstack/purchases/Purchasing;
+}
+
+public final class com/appgrowstack/purchases/testing/StorePurchasingConformance {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Lkotlin/jvm/functions/Function1;)V
+	public final fun violations (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreRecord {
+	public fun <init> ()V
+	public final fun add (Lcom/appgrowstack/purchases/testing/StoreRecord$Event;)V
+	public final fun getEvents ()Ljava/util/List;
+	public final fun onDelivery (Lkotlin/jvm/functions/Function1;)V
+	public final fun readyToAnswer (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/appgrowstack/purchases/testing/StoreRecord$Event {
+}
+
+public final class com/appgrowstack/purchases/testing/StoreRecord$Event$Charged : com/appgrowstack/purchases/testing/StoreRecord$Event {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Charged;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Charged;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Charged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreRecord$Event$Opened : com/appgrowstack/purchases/testing/StoreRecord$Event {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Opened;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Opened;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Opened;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreRecord$Event$Replaced : com/appgrowstack/purchases/testing/StoreRecord$Event {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Replaced;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Replaced;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Replaced;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOriginalId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreRecord$Event$Settled : com/appgrowstack/purchases/testing/StoreRecord$Event {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Settled;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Settled;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreRecord$Event$Settled;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOriginalId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Lcom/appgrowstack/purchases/PurchaseCatalog;Ljava/time/Instant;Ljava/util/List;Lcom/appgrowstack/purchases/testing/StoreScript$Answer;Lcom/appgrowstack/purchases/testing/StoreRecord;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/PurchaseStore;Lcom/appgrowstack/purchases/PurchaseCatalog;Ljava/time/Instant;Ljava/util/List;Lcom/appgrowstack/purchases/testing/StoreScript$Answer;Lcom/appgrowstack/purchases/testing/StoreRecord;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAnswer ()Lcom/appgrowstack/purchases/testing/StoreScript$Answer;
+	public final fun getCatalog ()Lcom/appgrowstack/purchases/PurchaseCatalog;
+	public final fun getNow ()Ljava/time/Instant;
+	public final fun getOwned ()Ljava/util/List;
+	public final fun getProducts ()Ljava/util/List;
+	public final fun getPurchased ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public final fun getRecord ()Lcom/appgrowstack/purchases/testing/StoreRecord;
+	public final fun getStore ()Lcom/appgrowstack/purchases/PurchaseStore;
+}
+
+public abstract interface class com/appgrowstack/purchases/testing/StoreScript$Answer {
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript$Answer$Buys : com/appgrowstack/purchases/testing/StoreScript$Answer {
+	public fun <init> (Lcom/appgrowstack/purchases/StoreTransaction;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public final fun copy (Lcom/appgrowstack/purchases/StoreTransaction;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Buys;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Buys;Lcom/appgrowstack/purchases/StoreTransaction;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Buys;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTransaction ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript$Answer$Cancels : com/appgrowstack/purchases/testing/StoreScript$Answer {
+	public static final field INSTANCE Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Cancels;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript$Answer$Fails : com/appgrowstack/purchases/testing/StoreScript$Answer {
+	public fun <init> (Lcom/appgrowstack/purchases/PurchaseFailure;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public final fun copy (Lcom/appgrowstack/purchases/PurchaseFailure;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Fails;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Fails;Lcom/appgrowstack/purchases/PurchaseFailure;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Fails;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/appgrowstack/purchases/PurchaseFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript$Answer$Waits : com/appgrowstack/purchases/testing/StoreScript$Answer {
+	public fun <init> (Lcom/appgrowstack/purchases/StoreTransaction;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public final fun copy (Lcom/appgrowstack/purchases/StoreTransaction;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Waits;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Waits;Lcom/appgrowstack/purchases/StoreTransaction;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreScript$Answer$Waits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTransaction ()Lcom/appgrowstack/purchases/StoreTransaction;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/purchases/testing/StoreScript$Product {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()J
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;)Lcom/appgrowstack/purchases/testing/StoreScript$Product;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/testing/StoreScript$Product;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/purchases/PurchasePlan;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/purchases/testing/StoreScript$Product;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()J
+	public final fun getBasePlan ()Ljava/lang/String;
+	public final fun getCurrencyCode ()Ljava/lang/String;
+	public final fun getPackageId ()Ljava/lang/String;
+	public final fun getPlan ()Lcom/appgrowstack/purchases/PurchasePlan;
+	public final fun getPrice ()Ljava/lang/String;
+	public final fun getProductId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

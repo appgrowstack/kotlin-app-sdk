@@ -1,0 +1,17 @@
+{
+  "description": "1つだけなら、購入の時刻に長さを足した時刻",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1800786030000
+  ]
+}

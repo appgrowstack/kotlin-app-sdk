@@ -1,0 +1,14 @@
+{
+  "description": "2月29日の1年後は2月28日",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "year",
+    "count": 1
+  },
+  "purchased_at": 1835416800000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1866952800000
+  }
+}

@@ -96,7 +96,9 @@ public fun appGrowStackApp(
     )
 }
 
-public fun Context.bundledCampaigns(): () -> String? = { assetText(BUNDLED_CAMPAIGNS_FILE) }
+public fun Context.bundledCampaigns(subdirectory: String? = null): () -> String? = {
+    assetText(listOfNotNull(subdirectory, BUNDLED_CAMPAIGNS_FILE).joinToString("/"))
+}
 
 public fun Context.assetText(name: String): String? = try {
     assets.open(name).bufferedReader().use { it.readText() }

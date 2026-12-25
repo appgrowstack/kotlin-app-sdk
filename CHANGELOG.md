@@ -4,6 +4,73 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-25
+
+### Before you update
+
+- **Your app sells a pass (a purchase that ends after some days) through RevenueCat: do not only raise the version.** People who buy or own a pass lose Premium with `Purchasing.revenueCat`, even when the manifest has the lengths. In the same update, move to `Purchasing.storeKit` or `Purchasing.playBilling` and write `pass_length` on each pass in the `paywall` of the manifest. A debug build stops at launch and names the passes until this is done.
+- **People sign in to your app: call `stack.forgetPerson()` at launch when nobody is signed in**, after you have read the session. A device that signed out with 0.34 or older kept nothing about it, so the SDK takes it for one that nobody ever signed in to, and it still reads the entitlement of the person before.
+- People sign in to your app: pass `mergedFrom` of the session's person to `AppGrowStackIdentity`. Without it, the SDK asks the server whether the people whose purchases still wait were merged.
+- iOS: publish your sets with `script_sha256` for each screen before you release this version. A screen without it is not read, so its paywall or page does not appear.
+- Android: you stopped selling a subscription that some people still have: pass its product to `Purchasing.playBilling(…, retiredSubscriptions = setOf("old_product"))`. Otherwise a person who buys another plan pays for two.
+- `grace` is 3 days when you do not pass it. Pass `0` (`Duration.ZERO`) to end a subscription at its expiry without a connection.
+- Your app has its own `EntitlementStore`: it now has one property, `record`. Save the whole `EntitlementRecord` in one write. `MemoryEntitlementStore` takes a record too.
+- Your app has its own `EntitlementServer`: `send` also gets `person`, the person the purchases belong to, and `taken`, the purchases that the server has taken before and that must not move to another person. It returns `EntitlementSending`, which says what did not arrive (`unsent`), what the server put off (`postponed`) and what it refused (`rejected`). Give `readsPurchases` `false` when `read()` does not see the purchases of the device.
+- Kotlin: your app has its own `StorePurchasing`: `serverAnswered` also gets `unchecked`, the purchases that the answer does not cover. `currentTransactions()` throws when the store cannot be read, and `PlayBillingPurchasing` does so. It returned an empty list before.
+- Your app runs `StorePurchasingConformance` for Google Play: report `replaced` (`Replaced` in Kotlin) to `script.record` when a purchase replaces a subscription.
+- Swift: your app has its own `StorePurchasing`, or buys without `EntitlementResolver`: `finish(_:)` is new. `StoreKitPurchasing` no longer finishes a transaction by itself. The resolver finishes it after it is saved. Without the resolver, call `finish(_:)` after you have given what was bought.
+
+### Added
+
+- `PlayBillingPurchasing` replaces the subscription that the person has when they buy another one of the catalog, so nobody pays for two. A longer plan is paid at once and keeps the unused days; another plan is paid from the next renewal. The same plan bought again, or a plan that is not known, is never paid at once. It bought a second subscription before.
+- `PlayBillingPurchasing` lets Google Play tell the person about a failed payment when the app comes to the front. The app adds no code.
+- A debug build stops when the catalog sells a pass that can never be Premium.
+- `PurchasesStoreKit` reads the monthly plan with a 12-month commitment of an annual product and sells it on iOS 26.4 and later. The annual package has `commitment`, and `offering.package("12mo_commitment")` is the package to buy. On older versions there is no commitment, and buying its package gives `notAllowed`. The page can buy it too: the bridge refused the package before.
+- `pass_length` on a pass in the `paywall` of the manifest, read into `PurchaseCatalogPackage.passLength`. A pass ends that long after its purchase time.
+- `AppGrowStack-Person` on the reads of the entitlement and on the purchases: the adopted person, or `none` after `forgetPerson()`. It is kept on the device. A signed-out device no longer reads the entitlement of the person before.
+- `grace` on `stack.purchases(…)` and `EntitlementResolver`: how long a subscription stays Premium after its end when nothing newer can be read. It is counted from the end of the store's billing grace when the server gives one. It is 3 days by default, the time the RevenueCat SDK keeps an entitlement without a connection. A refund, an ended subscription, a cancelled one and a pass get none.
+- `app` on `stack.purchases(…)` and `EntitlementResolver` (`AppEntitlementReading`): an entitlement that only the app's server knows, such as one shared by a family.
+- `entitlements.personChanged()`. `stack.purchases(…)` calls it when the person of the stack changes: the answers kept for the person before are dropped, the purchases of this store account are sent again, and the new person's entitlement is read. The next person saw the kept answer for up to 15 minutes, and the purchase stayed with the person before.
+- `StorePurchasingConformance` in `PurchasesTesting` and `purchases-testing`: the rules every `StorePurchasing` follows, for the implementations of the SDK and your own. It also checks that updates are passed on, that purchases are finished or acknowledged, that a waiting, ended or refunded purchase gives nothing, that a payment in grace keeps Premium, that a second tap or the same plan is not charged again, that an update is not finished before it is handed over, that Premium ends with the billing grace, and that another plan on Google Play replaces the one before.
+- `graceUntil` on the server's answer, and on `StoreTransaction` and `StoreEntitlement` in Swift: the end of the store's billing grace.
+- `person` on `EntitlementServer`: who is signed in. Without it, all purchases are treated as made by nobody in particular.
+- `basePlan` on the server's answer. When one product has several plans, the answer says which one the person has.
+- `retiredSubscriptions` on `Purchasing.playBilling(…)`: subscriptions that are no longer sold but that a new purchase must replace.
+- Swift: `reason` on `StoreTransaction`: whether it is a purchase or a renewal. `StoreKitPurchasing` reads it from StoreKit. Give it in your own `StorePurchasing`; without it, a renewal counts as a new purchase.
+- Swift: `accountID()` on `StorePurchasing`, the id of the store account in use. `StoreKitPurchasing` gives the `appTransactionID`. It is `nil` in an implementation that does not have it.
+- The first answer no longer waits for the server when the store says Premium. The server's answer then corrects it. When the last answer was a refund, the server is asked first.
+- `mergedFrom` on `AppGrowStackIdentity` and on the person of the session. When the server says that a person was merged into another one, the purchases that wait for the old id go to the new one. For ids it did not name, the SDK asks `POST /v1/people/me/merges` at launch and after an identity. Your own `EntitlementServer` can give `mergedPeople(from)`.
+- `purchase_rejected` in the common catalog, which is now version 20.
+- A purchase that the server refuses is recorded with its reason: `purchase_rejected` in Swift, `onRejected` on `stack.purchases(…)` in Kotlin.
+- `BundledCampaigns` and `stack.bundledCampaignSource(…)`: `appgrowstack-campaigns.json` as the fallback of `stack.campaignSource(fallback:)`. It checks the signature of the set and puts the screens of the file in the screen store. `AppGrowStack.bundledCampaigns(_:subdirectory:)` and `context.bundledCampaigns(subdirectory)` find the file in a folder.
+
+### Changed
+
+- `PurchaseCommitment` has `packageID` and `priceAmountMicros`, and `StoreEntitlement.strongest` takes the catalog. `EntitlementStore` keeps one `EntitlementRecord`: the answers, the unsent purchases and whose they are. It is saved in one write, so an app that stops in between does not lose a purchase or give it to another person. The unsent purchases and the answer that 0.34 left on the device are read. The limit of 50 unsent purchases is gone, and so are `unsentLimit` and `UNSENT_LIMIT`: a purchase is dropped only when the server refuses it.
+- A pass bought while another one runs adds its days to the end, by the same rule as the server. A refunded pass takes its days back.
+- Restoring no longer ignores products that left the catalog. They are sent, and the restore succeeds when the server says Premium. When the server, or Google Play behind it, cannot be reached, it fails with `network`. A purchase that the server put off for another reason does not make it fail.
+- When one product has several plans and the base plan is not known, `plan` is `nil` instead of the first one.
+- A pass whose length is not given is no longer Premium. It was Premium without an end. See "Before you update".
+- iOS: a screen of a set without a valid `script_sha256` is not read, as on Android. A campaign that shows it is recorded as `campaign_rejected`.
+
+### Fixed
+
+- Kotlin: `PlayBillingPurchasing` consumes an ended pass before it is bought again. The second purchase failed with `alreadyOwned`. It does this only when an answer that saw the pass also says that the person is not Premium, so a wrong device clock does not remove a pass that still runs.
+- iOS: a person whose payment is in the store's billing grace stays Premium until the grace ends.
+- iOS: a transaction is saved on the device before it is finished. It could be lost when the app stopped in between.
+- One purchase that the server refuses no longer holds back all the others. The server answers for each one: a refused one leaves the queue, and one it could not check yet stays. A failed request keeps its purchases for later.
+- A failed request no longer stops the ones after it. Purchases go 20 at a time, and those after a failed 20 were never sent.
+- A purchase made while signed out is linked to the person who signs in next. A pass that is used up is linked too, although the store no longer returns it. What the store account in use did not buy is not linked: a subscription that the store no longer returns, and a pass bought with another store account. On Android such a pass is forgotten as soon as Google Play no longer returns it before its end.
+- A person who is signed out, or whose id the server does not know for this device, keeps Premium from a product that is no longer sold. The purchases on the device are sent again when the answer is 15 minutes old, with `AppGrowStack-Purchase-Refresh: 1`, so they stay with the person who has them. On iOS a renewal is sent the same way once the server has taken the subscription for this person. In return, a person whose subscription moved to someone else gets it back by restoring, not at the next renewal.
+- A purchase that the server refuses is sent once and recorded once. It was sent and recorded each time the app opened. A restore sends it again, and so does the first launch after a new version of the app or the SDK, unless the reason is `purchase_gone` or `test_store`.
+- One purchase that the server puts off no longer makes the SDK send everything twice, fail every restore and keep an ended pass. It is sent once each time the app opens.
+- A purchase that could not be sent for one person is no longer sent for the next one.
+- A renewal, or the same subscription bought again, is sent to the server. It was taken for one already sent.
+- A kept answer is read again when the device clock was set back, or when the entitlement ended.
+- A second purchase during a purchase opens no second screen and gives `cancelled`.
+- Kotlin: a purchase of another product no longer ends the purchase that waits, and a plan change that waits for its payment gives `Pending`.
+- An answer with an unknown `source` or kind of grant is read. Swift dropped the whole answer.
+
 ## [0.34.0] - 2026-12-25
 
 ### Added

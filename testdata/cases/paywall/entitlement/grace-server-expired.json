@@ -1,0 +1,57 @@
+{
+  "description": "終わったというサーバーの答えは、猶予の中でもすぐに信じる",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "active",
+      "expires_at": 1799827200000,
+      "grace_until": null,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799740800000
+  },
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": "app_premium_annual",
+    "base_plan": null,
+    "state": "expired",
+    "expires_at": 1799827200000,
+    "grace_until": null,
+    "will_renew": false,
+    "grant": null
+  },
+  "store": null,
+  "grace_ms": 604800000,
+  "last_store": {
+    "product_id": "app_premium_annual",
+    "expires_at": 1799827200000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "expired",
+      "product_id": "app_premium_annual",
+      "plan": "annual",
+      "expires_at": 1799827200000,
+      "will_renew": false,
+      "source": "store",
+      "grant": null,
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

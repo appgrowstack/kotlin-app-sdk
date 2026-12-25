@@ -219,7 +219,7 @@ paywall.register("onboarding_end") { openHome() }
 Content composed for the person, prepared ahead of the screen.
 
 ```kotlin
-session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged, it.mergedFrom)) }
 val aiSurfaces = stack.aiSurfaces(userToken = { session.userToken() }, storage = applicationContext.aiSurfaceStorage())
 val host = stack.remoteScreenHost(purchasing, filesDir, record, entitlements, aiSurfaces = aiSurfaces)
 val runtime = stack.campaignRuntime(campaigns, host, record)
@@ -238,7 +238,7 @@ suspend fun signOut() {
 
 suspend fun switchTo(account: Account) {
     session.signIn(account)
-    session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+    session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged, it.mergedFrom)) }
 }
 ```
 

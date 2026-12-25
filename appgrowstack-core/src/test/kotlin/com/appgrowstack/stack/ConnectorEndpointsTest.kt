@@ -106,8 +106,12 @@ private val connectorCalls: List<ConnectorCall> = listOf(
     ConnectorCall("notifyOpened") { it.notificationOpenReporter().report("snd_1") },
     ConnectorCall("getMe") { it.me.refresh() },
     ConnectorCall("getMe", "owner claim") { it.claimOwner("https://example.com/app/owner-claim/${"a".repeat(32)}") },
-    ConnectorCall("postEntitlementTransactions") { AppGrowStackEntitlementServer(it).send(listOf(transaction(PurchaseStore.APP_STORE))) },
-    ConnectorCall("recordGooglePurchases") { AppGrowStackEntitlementServer(it).send(listOf(transaction(PurchaseStore.PLAY_STORE))) },
+    ConnectorCall("postEntitlementTransactions") { AppGrowStackEntitlementServer(it).send(listOf(transaction(PurchaseStore.APP_STORE)), it.adoptedPerson(), emptyList()) },
+    ConnectorCall("recordGooglePurchases") { AppGrowStackEntitlementServer(it).send(listOf(transaction(PurchaseStore.PLAY_STORE)), it.adoptedPerson(), emptyList()) },
+    ConnectorCall("findMergedPeople") {
+        it.adopt(AppGrowStackIdentity("uid:a", merged = false))
+        AppGrowStackEntitlementServer(it).mergedPeople(setOf("uid:b"))
+    },
     ConnectorCall("getMe", "entitlement") { AppGrowStackEntitlementServer(it).read() },
     ConnectorCall("postSessionBatch") { it.sessionSink().send(batch) },
     ConnectorCall("putSessionSegment") { it.sessionReplaySink().upload(SessionReplayUpload(SESSION, 3, "i1", "t", byteArrayOf(1))) },

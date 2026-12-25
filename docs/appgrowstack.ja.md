@@ -33,7 +33,7 @@ SDKの機能はどれも単体で動きます。コネクタはAppGrowStackの�
 | `support-appgrowstack` | 問い合わせ | `stack.supportTransport(uid, tokens)`: 問い合わせ・スクリーンショット・オーナーのトークンで読む返事・ヘルプの記事（`/v1/support/*`）と、アンケートや意見の画面で書いた文を送る `sendFeedback(text, campaign, choice, context, lang)`（`POST /v1/support/feedback`）。`stack.supportContext(device)`: つなぐ型の直近の記録を添えた文脈 |
 | `sessions-appgrowstack` | 行動の記録 | `stack.sessionSink()`: 軽い記録のバッチを送る `SessionSink`（`POST /v1/sessions/batches`）。サーバーが決めたリプレイの要否・残すプロパティ・`upload_token`・ライブの誘いを返す。`stack.sessionReplaySink()`: 録画の塊を送る `SessionReplaySink`（`PUT /v1/sessions/<session_id>/segments/<seq>`）。`sessionEventProps(sessions)`: 計測の出来事のpropsに足す `session_id` と `screen`。サーバーが出来事とセッションをつなぐ |
 | `setup-appgrowstack` | 計測・操作・起動・キャンペーン・リンク・行動の記録 | `AppGrowStackSetup`: `start()`・`refresh()`・`links(…)`・`connect(campaigns)`と、`AnalyticsClient`に送る`campaignRecord`・`remoteScreenRecord`・`configRecord`。`setup.tap`: アプリの出来事をキャンペーン・直近の記録・行動の記録に渡す`AnalyticsClient`。`analytics.actionReporter()`と`analytics.startup(steps, scope)`: `action_result`と`startup_stage`を送る。`links.campaignFacts`: エンジンの`deviceFacts`に渡すリンクの値。JVMで動く |
-| `setup-android-appgrowstack` | 同じ物のAndroid版 | `appGrowStackSetup(application, publicKey, signingKeys, installId, …)`: アプリのバージョン・言語・ANDROID_ID・ファイルの場所から`AppGrowStackSetup`を作る。`context.bundledCampaigns()`: `stack.paywall(…, bundled = …)`に渡す`assets/appgrowstack-campaigns.json`を読む |
+| `setup-android-appgrowstack` | 同じ物のAndroid版 | `appGrowStackSetup(application, publicKey, signingKeys, installId, …)`: アプリのバージョン・言語・ANDROID_ID・ファイルの場所から`AppGrowStackSetup`を作る。`context.bundledCampaigns()`: `stack.paywall(…, bundled = …)`と`stack.bundledCampaignSource(filesDir, context.bundledCampaigns())`に渡す`assets/appgrowstack-campaigns.json`（`subdirectory`を渡すとそのフォルダの中）を読む。後の方は`stack.campaignSource(fallback)`に渡す。署名を確認し、中の画面を画面の保存先に入れるので、圏外の最初の起動でも同じ画面が出る |
 | `config-appgrowstack` | リモートの設定 | `stack.startConfig(storage, record, bundled)`: stackの端末の値・セグメント・キーを渡して読み始めた`RemoteConfigValues`。`stack.configSource()`: 設定の組をサーバーから取る（`GET /v1/config/sets/<public key>`・ETag・304）。`stack.configFacts()`: 規則に使う端末の値。`stack.configAssignment()`: 案を決めるid（ANDROID_ID、無ければインストールのid）とその元 |
 
 ## はじめに
@@ -74,13 +74,14 @@ lifecycleScope.launch { setup.start() }   // on the main thread, once
 
 ```kotlin
 import android.provider.Settings
-import com.appgrowstack.campaign.BundledCampaignSetFetcher
 import com.appgrowstack.rules.SigningKey
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackApp
 import com.appgrowstack.environment.AppEnvironment
 import com.appgrowstack.environment.android.current
 import com.appgrowstack.stack.AppGrowStackServer
+import com.appgrowstack.stack.campaign.BUNDLED_CAMPAIGNS_FILE
+import com.appgrowstack.stack.campaign.bundledCampaignSource
 import com.appgrowstack.stack.campaign.campaignSource
 import com.appgrowstack.stack.config.configSource
 import com.appgrowstack.stack.sessions.sessionReplaySink
@@ -103,7 +104,7 @@ val stack = AppGrowStack(
 
 // campaign-appgrowstack: pass it as CampaignEngine(fetcher = …)
 val fetcher = stack.campaignSource(
-    fallback = BundledCampaignSetFetcher { assets.open("campaigns.json").bufferedReader().use { it.readText() } },
+    fallback = stack.bundledCampaignSource(filesDir) { assets.open(BUNDLED_CAMPAIGNS_FILE).bufferedReader().use { it.readText() } },
 )
 
 // sessions-appgrowstack: pass it as AppSessions(sink = …), and the recording's as SessionReplayRecorder(sink = …)

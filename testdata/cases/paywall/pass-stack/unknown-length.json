@@ -1,0 +1,34 @@
+{
+  "description": "長さの分からないパスは null で、ほかのパスの期限を変えない",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    },
+    {
+      "id": "2",
+      "pass_length": null,
+      "purchased_at": 1798626030000,
+      "revoked": false
+    },
+    {
+      "id": "3",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1799058030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1800786030000,
+    null,
+    1803378030000
+  ]
+}

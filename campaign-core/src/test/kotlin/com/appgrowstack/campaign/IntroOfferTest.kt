@@ -15,6 +15,7 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class IntroOfferTest {
     private val firstYear = PurchaseIntroOffer("¥5,000", PurchasePeriod(PurchasePeriodUnit.YEAR, 1), 1, 1, PurchasePaymentMode.PAY_UP_FRONT, "¥6,000")
@@ -57,8 +58,14 @@ class IntroOfferTest {
 
     @Test
     fun aCommitmentPlanAndAPassLengthAreKept() {
-        val commitment = RemoteScreenProduct.of(annual.copy(commitment = PurchaseCommitment("¥500", 12, "¥6,000")), Locale.JAPAN)
-        assertEquals(RemoteScreenCommitment("\$rc_annual", "¥500", 12, "¥6,000"), commitment.commitment)
+        val digits = Regex("[^0-9.,]")
+        val pkg = annual.copy(commitment = PurchaseCommitment("12mo_commitment", "¥500", 500_000_000, 12, "¥6,000"))
+        val commitment = RemoteScreenProduct.of(pkg, Locale.JAPAN)
+        assertEquals(RemoteScreenCommitment("12mo_commitment", "¥500", 12, "¥6,000"), commitment.commitment)
+        assertTrue(commitment.sells("\$rc_annual") && commitment.sells("12mo_commitment") && !commitment.sells("\$rc_monthly"))
+        val committed = RemoteScreenProduct.of(pkg.committed!!, Locale.JAPAN)
+        assertEquals("¥500", committed.price)
+        assertEquals("500", committed.pricePerMonth.orEmpty().replace(digits, ""))
         val pass = RemoteScreenProduct.of(
             PurchasePackage("pass_3m", "pro.pass.3m", PurchasePlan.PASS, "¥2,700", 2_700_000_000, "JPY", passLength = PurchasePeriod(PurchasePeriodUnit.MONTH, 3)),
             Locale.JAPAN,

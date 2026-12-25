@@ -1,0 +1,14 @@
+{
+  "description": "30日のパスは、購入の時刻の30日後の同じ時刻に切れる",
+  "plan": "pass",
+  "pass_length": {
+    "unit": "day",
+    "count": 30
+  },
+  "purchased_at": 1798194030000,
+  "expires_at": null,
+  "expect": {
+    "kind": "at",
+    "at": 1800786030000
+  }
+}

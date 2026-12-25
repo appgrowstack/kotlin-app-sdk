@@ -1,0 +1,50 @@
+{
+  "description": "ほかの答えが Premium でない時は、アプリの権利を使う",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": {
+    "active": false,
+    "source": null,
+    "product_id": null,
+    "base_plan": null,
+    "state": "none",
+    "expires_at": null,
+    "grace_until": null,
+    "will_renew": null,
+    "grant": null
+  },
+  "store": null,
+  "app_grant": {
+    "kind": "app",
+    "reason": "family",
+    "until": 1800086400000,
+    "by": null
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": true,
+      "state": "active",
+      "product_id": null,
+      "plan": null,
+      "expires_at": 1800086400000,
+      "will_renew": null,
+      "source": "grant",
+      "grant": {
+        "kind": "app",
+        "reason": "family",
+        "until": 1800086400000,
+        "by": null
+      },
+      "checked_at": 1800000000000
+    },
+    "reads_server": true,
+    "writes_cache": true
+  }
+}

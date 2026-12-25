@@ -1,0 +1,43 @@
+{
+  "description": "猶予の長さがちょうど終わったら Premium でない",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": {
+    "entitlement": {
+      "active": true,
+      "source": "store",
+      "product_id": "app_premium_annual",
+      "base_plan": null,
+      "state": "active",
+      "expires_at": 1799395200000,
+      "grace_until": null,
+      "will_renew": true,
+      "grant": null
+    },
+    "read_at": 1799740800000
+  },
+  "server": null,
+  "store": null,
+  "grace_ms": 604800000,
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

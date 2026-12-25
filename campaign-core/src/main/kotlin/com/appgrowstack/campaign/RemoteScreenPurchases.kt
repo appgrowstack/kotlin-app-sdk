@@ -42,9 +42,10 @@ public class RemoteScreenPurchases(
     public suspend fun purchase(packageId: String, offering: String?, option: PurchaseOption? = null): PurchaseOutcome {
         val key = offering?.let(::OfferingID) ?: OfferingID.DEFAULT
         val pkg = (loaded[key] ?: offering(offering))?.pkg(packageId) ?: return PurchaseOutcome.Failed(PurchaseFailure.ProductNotFound)
+        val allowed = option.takeUnless { pkg.isCommitment && (it is PurchaseOption.Promotional || it is PurchaseOption.WinBack) }
         inFlight.incrementAndGet()
         try {
-            val outcome = guarded { entitlements?.purchase(pkg, option) ?: purchasing.purchase(pkg, option) }
+            val outcome = guarded { entitlements?.purchase(pkg, allowed) ?: purchasing.purchase(pkg, allowed) }
                 ?: return PurchaseOutcome.Failed(PurchaseFailure.StoreUnavailable)
             if (outcome is PurchaseOutcome.Purchased) guarded { onPurchased(outcome.transaction) }
             return outcome

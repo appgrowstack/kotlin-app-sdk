@@ -22,6 +22,7 @@ public data class Session(
 public data class SessionPerson(
     @SerialName("person_id") val personId: String,
     val merged: Boolean,
+    @SerialName("merged_from") val mergedFrom: String? = null,
 )
 
 @Serializable

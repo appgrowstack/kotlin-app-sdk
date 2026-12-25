@@ -1,0 +1,10 @@
+{
+  "description": "長さの分からないパスは、期限なしにせず「分からない」にする",
+  "plan": "pass",
+  "pass_length": null,
+  "purchased_at": 1798156800000,
+  "expires_at": null,
+  "expect": {
+    "kind": "unknown"
+  }
+}

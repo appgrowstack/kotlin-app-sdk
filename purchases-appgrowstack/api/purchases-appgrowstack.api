@@ -5,23 +5,26 @@ public final class com/appgrowstack/stack/purchases/AppGrowStackEntitlementServe
 	public fun forget ()V
 	public fun getChanges ()Lkotlinx/coroutines/flow/Flow;
 	public fun getLatest ()Lcom/appgrowstack/purchases/EntitlementCache;
+	public fun getPerson ()Ljava/lang/String;
+	public fun getReadsPurchases ()Z
+	public fun mergedPeople (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun send (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun send (Ljava/util/List;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/stack/purchases/AppGrowStackEntitlementServer$Companion {
 }
 
 public final class com/appgrowstack/stack/purchases/AppGrowStackPurchases {
-	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/EntitlementServer;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/EntitlementServer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/AppEntitlementReading;Ljava/time/Duration;Lcom/appgrowstack/purchases/EntitlementServer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/AppEntitlementReading;Ljava/time/Duration;Lcom/appgrowstack/purchases/EntitlementServer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getEntitlements ()Lcom/appgrowstack/purchases/EntitlementResolver;
 	public final fun getPurchasing ()Lcom/appgrowstack/purchases/StorePurchasing;
 }
 
 public final class com/appgrowstack/stack/purchases/PurchasesAppGrowStackKt {
-	public static final fun purchases (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/stack/purchases/AppGrowStackPurchases;
-	public static synthetic fun purchases$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/stack/purchases/AppGrowStackPurchases;
+	public static final fun purchases (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/AppEntitlementReading;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/stack/purchases/AppGrowStackPurchases;
+	public static synthetic fun purchases$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/Purchasing;Lcom/appgrowstack/purchases/EntitlementStore;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/purchases/EntitlementOverriding;Lcom/appgrowstack/purchases/PurchaseSimulating;Lcom/appgrowstack/purchases/AppEntitlementReading;Ljava/time/Duration;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/appgrowstack/stack/purchases/AppGrowStackPurchases;
 	public static final fun purchasingContext (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/purchases/PurchasingContext;
 }
 

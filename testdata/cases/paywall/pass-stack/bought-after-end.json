@@ -1,0 +1,27 @@
+{
+  "description": "切れた後に買うと、買った時から数える",
+  "passes": [
+    {
+      "id": "1",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1798194030000,
+      "revoked": false
+    },
+    {
+      "id": "2",
+      "pass_length": {
+        "unit": "day",
+        "count": 30
+      },
+      "purchased_at": 1801650030000,
+      "revoked": false
+    }
+  ],
+  "expect": [
+    1800786030000,
+    1804242030000
+  ]
+}
