@@ -1,0 +1,65 @@
+{
+  "description": "RUN_FINISHED が来ないまま終わったら failed",
+  "chunks": [
+    "data: {\"type\":\"RUN_STARTED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"protocolVersion\":\"1.0\"}\n\n",
+    "data: {\"type\":\"ACTIVITY_SNAPSHOT\",\"messageId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"activityType\":\"a2ui-surface\",\"content\":{\"a2ui_operations\":[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"main\",\"catalogId\":\"https://appgrowstack.com/catalogs/surfaces/1\",\"components\":[{\"id\":\"root\",\"component\":\"Stack\",\"children\":[\"s0\"]},{\"id\":\"s0\",\"component\":\"Headline\",\"text\":\"今週もよく続きました\"}],\"dataModel\":{\"facts\":{},\"private\":{}}}}]}}\n\n",
+    "data: {\"type\":\"ACTIVITY_DELTA\",\"messageId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"activityType\":\"a2ui-surface\",\"patch\":[{\"op\":\"add\",\"path\":\"/a2ui_operations/-\",\"value\":{\"version\":\"1.0\",\"updateComponents\":{\"surfaceId\":\"main\",\"components\":[{\"id\":\"root\",\"component\":\"Stack\",\"children\":[\"s0\",\"s1\"]},{\"id\":\"s1\",\"component\":\"PrimaryAction\",\"label\":\"習慣を見る\",\"action\":{\"event\":{\"name\":\"open_habit\"}}}]}}}]}\n\n"
+  ],
+  "expect": {
+    "operations": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "main",
+          "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0"
+              ]
+            },
+            {
+              "id": "s0",
+              "component": "Headline",
+              "text": "今週もよく続きました"
+            }
+          ],
+          "dataModel": {
+            "facts": {},
+            "private": {}
+          }
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1"
+              ]
+            },
+            {
+              "id": "s1",
+              "component": "PrimaryAction",
+              "label": "習慣を見る",
+              "action": {
+                "event": {
+                  "name": "open_habit"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "state": "failed",
+    "call": "aic_A1b2C3d4E5f6G7h8I9j0"
+  }
+}

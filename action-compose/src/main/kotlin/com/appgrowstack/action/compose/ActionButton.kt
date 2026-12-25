@@ -35,7 +35,7 @@ public fun ActionButton(
 ) {
     val running by action.running.collectAsState()
     val lastResult by action.lastResult.collectAsState()
-    val state = ActionButtonState(action.readiness(), running, lastResult)
+    val state = action.buttonState(running, lastResult)
     val scope = rememberCoroutineScope()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = horizontalAlignment) {
         Box(

@@ -26,9 +26,14 @@ internal class ScreenSet(
         val facts = spec.facts.joinToString(",") { "\"$it\"" }
         return """
             "${spec.id}":{"sha256":"${spec.sha256}","kind":"${spec.kind.wire}","fallback":"${spec.fallback}","min_host":{"android":"0.1.0"},"facts":[$facts],
-             "bytes":100,"script_sha256":"${spec.scriptSha256}","presentation":"${spec.presentation.wire}","dismiss":{"after_seconds":${spec.dismissAfterSeconds}}}
+             "bytes":100,"script_sha256":"${spec.scriptSha256}","presentation":"${spec.presentation.wire}","dismiss":{"after_seconds":${spec.dismissAfterSeconds}}${surface(spec)}}
         """.trimIndent()
     }
+
+    private fun surface(spec: RemoteScreenSpec): String = spec.surface?.let { surface ->
+        fun names(list: List<String>) = list.joinToString(",") { "\"$it\"" }
+        ",\"surface\":{\"task\":\"${surface.task}\",\"send\":[${names(surface.send)}],\"private\":[${names(surface.privateNames)}]}"
+    }.orEmpty()
 
     suspend fun engine(scope: CoroutineScope, params: CampaignParams = CampaignParams.None): CampaignEngine = CampaignEngine(
         context = CampaignContext(appVersion = "3.3.0", build = "330", channel = "play", lang = "ja", region = "JP"),

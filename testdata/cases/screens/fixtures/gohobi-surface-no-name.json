@@ -1,0 +1,235 @@
+{
+  "description": "AIの中身は全部届いたが、文に使う習慣の名前が端末に無い人",
+  "langs": [
+    "ja",
+    "en"
+  ],
+  "region": "JP",
+  "facts": {
+    "week_days": "1111100",
+    "done_count": 5,
+    "goal_count": 6,
+    "last_count": 3,
+    "streak_days": 12,
+    "reward_count": 2
+  },
+  "products": [],
+  "manifest": {
+    "features": [],
+    "reviews": [],
+    "deadline_facts": []
+  },
+  "surface": {
+    "state": "done",
+    "operations": [
+      {
+        "version": "1.0",
+        "createSurface": {
+          "surfaceId": "main",
+          "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0"
+              ]
+            },
+            {
+              "id": "s0",
+              "component": "Headline",
+              "text": {
+                "@call": "formatString",
+                "args": {
+                  "value": "${/private/habit_name}、あと少しです"
+                }
+              }
+            }
+          ],
+          "dataModel": {
+            "facts": {
+              "done_count": {
+                "value": 5,
+                "text": "5回"
+              },
+              "goal_count": {
+                "value": 6,
+                "text": "6回"
+              },
+              "last_count": {
+                "value": 3,
+                "text": "3回"
+              },
+              "streak_days": {
+                "value": 12,
+                "text": "12日"
+              },
+              "reward_count": {
+                "value": 2,
+                "text": "2個"
+              },
+              "week_days": {
+                "value": "1111100"
+              }
+            },
+            "private": {}
+          }
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1"
+              ]
+            },
+            {
+              "id": "s1",
+              "component": "WeekDots",
+              "days": {
+                "@path": "/facts/week_days/value"
+              },
+              "label": "できた日"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2"
+              ]
+            },
+            {
+              "id": "s2",
+              "component": "ProgressRing",
+              "value": {
+                "@path": "/facts/done_count/value"
+              },
+              "value_text": {
+                "@path": "/facts/done_count/text"
+              },
+              "goal": {
+                "@path": "/facts/goal_count/value"
+              },
+              "goal_text": {
+                "@path": "/facts/goal_count/text"
+              },
+              "label": "今週の回数"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2",
+                "s3"
+              ]
+            },
+            {
+              "id": "s3",
+              "component": "Stats",
+              "items": [
+                {
+                  "label": "続いた日",
+                  "value": {
+                    "@path": "/facts/streak_days/text"
+                  }
+                },
+                {
+                  "label": "もらえた数",
+                  "value": {
+                    "@path": "/facts/reward_count/text"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ]
+            },
+            {
+              "id": "s4",
+              "component": "Insight",
+              "text": {
+                "@call": "formatString",
+                "args": {
+                  "value": "先週は${/facts/last_count/text}でした。週の前半に進められたのが効いています"
+                }
+              },
+              "tone": "praise"
+            }
+          ]
+        }
+      },
+      {
+        "version": "1.0",
+        "updateComponents": {
+          "surfaceId": "main",
+          "components": [
+            {
+              "id": "root",
+              "component": "Stack",
+              "children": [
+                "s0",
+                "s1",
+                "s2",
+                "s3",
+                "s4",
+                "s5"
+              ]
+            },
+            {
+              "id": "s5",
+              "component": "PrimaryAction",
+              "label": "習慣を見る",
+              "action": {
+                "event": {
+                  "name": "open_habit"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

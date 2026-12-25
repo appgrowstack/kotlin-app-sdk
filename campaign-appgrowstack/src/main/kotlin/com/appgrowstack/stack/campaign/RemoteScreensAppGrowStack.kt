@@ -1,5 +1,6 @@
 package com.appgrowstack.stack.campaign
 
+import com.appgrowstack.campaign.AiSurfaces
 import com.appgrowstack.campaign.CampaignEngine
 import com.appgrowstack.campaign.CampaignFacts
 import com.appgrowstack.campaign.CampaignPreview
@@ -18,6 +19,7 @@ import com.appgrowstack.purchases.StorePurchasing
 import com.appgrowstack.stack.AppGrowStack
 import com.appgrowstack.stack.AppGrowStackMisconfiguration
 import com.appgrowstack.stack.AppGrowStackRequest
+import com.appgrowstack.stack.onPersonChange
 import com.appgrowstack.stack.onPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,6 +67,7 @@ public fun AppGrowStack.remoteScreenHost(
     urlHosts: Set<String> = emptySet(),
     onAction: suspend (name: String, args: JsonObject) -> Unit = { _, _ -> },
     paywallCount: (() -> Int)? = null,
+    aiSurfaces: AiSurfaces? = null,
 ): RemoteScreenHost {
     record(startEvent())
     misconfiguration?.let { record(misconfiguredEvent(it)) }
@@ -80,7 +83,8 @@ public fun AppGrowStack.remoteScreenHost(
         clock = clock,
         paywallCount = paywallCount,
         bundleFetcher = AppGrowStackScreenBundleFetcher(this),
-    )
+        aiSurfaces = aiSurfaces,
+    ).also { host -> onPersonChange(host::personChanged) }
 }
 
 public fun AppGrowStack.campaignRuntime(

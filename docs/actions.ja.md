@@ -14,14 +14,16 @@
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.30.0")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.30.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.32.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.32.0")
 }
 ```
 
 ## 形
 
 - `readiness()` は「今できるか」を `Ready` か `Blocked(理由)` で返す。ボタンに何を出すかと、タップで動くかを同じ関数で決めるので、2つがずれない
+- `readiness` は `mutableStateOf` の値から読む。Composableの引数を読む時は `rememberUpdatedState` を通す
+- `readiness` が止めた時の理由は、`Ready` になったら `ActionButton` から消える。自前のボタンは `action.buttonState()` で同じ状態を読む
 - `run()` は `ActionResult` を1つ返す。`Done`・`Blocked(理由)`（何も実行しなかった）・`Failed(理由)`（実行したが失敗した）のどれか。投げた `ActionFailure` はその理由に、`IOException` は `OFFLINE`（`SocketTimeoutException` は `TIMEOUT`）に、ほかは `UNKNOWN` になる
 - `run()` は必ず `ActionRecord`（`action`・`result`・`reason`・`ms`）を1件送る。実行中にもう一度押すと、実行せず `Blocked(BUSY)` を返す
 - 操作ごとに時間の上限を持つ（既定は30秒）。過ぎたら処理を止めて `Failed(TIMEOUT)` にする

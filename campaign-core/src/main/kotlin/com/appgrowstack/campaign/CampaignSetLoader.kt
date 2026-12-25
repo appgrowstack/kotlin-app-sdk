@@ -87,6 +87,7 @@ public object CampaignSetLoader {
 
     private val SHA256 = Regex("^[0-9a-f]{64}$")
     private val SCREEN_KINDS = setOf("paywall", "fullscreen", "sheet", "modal", "card", "banner")
+    private val AI_TASK = Regex("^[a-z][a-z0-9_]{1,47}$")
     private val SCRIPT_SHA256 = Regex("^[A-Za-z0-9+/]{43}=$")
 
     private val OFFERING = Regex("^[a-z][a-z0-9_]{0,39}$")
@@ -199,8 +200,16 @@ public object CampaignSetLoader {
             }
             val close = string(entry["close"])?.takeIf { it == "start" || it == "end" }
             val after = int((entry["dismiss"] as? JsonObject)?.get("after_seconds"))?.takeIf { it in 3..10 } ?: CampaignScreen.DISMISS_AFTER_SECONDS
-            id to CampaignScreen(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation, close, after)
+            id to CampaignScreen(id, sha, kind, fallback, minHost, facts, bytes.toLong(), script, swipe, presentation, close, after, surfaceOf(entry["surface"], facts))
         }.toMap()
+    }
+
+    private fun surfaceOf(json: JsonElement?, facts: List<String>): AiSurfaceSpec? {
+        val entry = json as? JsonObject ?: return null
+        fun names(key: String): List<String>? = (entry[key] as? JsonArray)?.map { name -> string(name)?.takeIf { it in facts } ?: return null }
+        val task = string(entry["task"])?.takeIf { AI_TASK.matches(it) } ?: return null
+        val send = names("send")?.takeIf { it.isNotEmpty() } ?: return null
+        return AiSurfaceSpec(task, send, names("private") ?: return null)
     }
 
     private fun parseScreenCampaign(obj: JsonObject, id: String, status: String, registry: CampaignRegistry, screens: Map<String, CampaignScreen>): Campaign {

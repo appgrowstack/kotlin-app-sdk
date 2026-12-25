@@ -1,5 +1,5 @@
 {
-  "description": "この起動でもう1件出した（policy を書かないので max_per_session 1）",
+  "description": "この起動でもう1件出した（policy を書かないので max_per_session 1）。サーバーの値まで要る件は、上限で止まった事を送らない",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,

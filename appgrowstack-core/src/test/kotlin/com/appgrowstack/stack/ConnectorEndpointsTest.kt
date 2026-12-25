@@ -119,7 +119,7 @@ private val connectorCalls: List<ConnectorCall> = listOf(
 )
 
 private val endpointsTheSdkDoesNotCall = setOf(
-    "postEvents", "getNoticeImage", "getMediaPrivateFile", "createAiCall", "createAiFeedback", "createOfferSignature",
+    "postEvents", "getNoticeImage", "getMediaPrivateFile", "createAiCall", "createOfferSignature",
     "pairPreviewDevice", "getPreviewCatalog", "getPreviewPattern", "getMySegments", "getMyEntitlement", "listOfferWindows",
 )
 

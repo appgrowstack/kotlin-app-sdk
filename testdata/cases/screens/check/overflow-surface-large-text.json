@@ -1,0 +1,10 @@
+{
+  "description": "AIが組んだ中身の枠の高さが決まっていて、文字を大きくすると文が枠からはみ出す",
+  "kind": "card",
+  "fixture": "gohobi-surface",
+  "expect": {
+    "failures": [
+      "overflow"
+    ]
+  }
+}

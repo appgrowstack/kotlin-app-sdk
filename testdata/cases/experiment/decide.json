@@ -1,5 +1,5 @@
 {
-  "description": "中核の判定（docs/design/experimentation.md 5.3節）。arms の最初が比べる元。probability_better は最初の案より良い確率、guardrails は悪くなっていない確率、expected_loss は期待損失（無ければ良い確率0.5で分ける）。status_quo は今の形の案（実験は最初の案、学びの回り方の前後の比べは after）。winner は keep の案か revert の時の最初の案、extend の時は status_quo。学びの回り方の schema/cases/insights/decision.json の全部の行を、案1つの入力として含む",
+  "description": "中核の判定（docs/design/experimentation.md 5.3節）。arms の最初が比べる元。probability_better は最初の案より良い確率、guardrails は悪くなっていない確率、expected_loss は期待損失（無ければ良い確率0.5で分ける）。status_quo は今の形の案（実験は最初の案、学びの回り方の前後の比べは after）。n は案の指標を数えた人数、needed_per_arm は1案に要る人数で、どれかの案が届かない間は良い確率が基準を超えても keep にしない（null なら人数を見ない）。winner は keep の案か revert の時の最初の案、extend の時は status_quo。学びの回り方の schema/cases/insights/decision.json の全部の行を、案1つの入力として含む",
   "vectors": [
     {
       "description": "学びの回り方と同じ: 良い確率が80%以上でガードレールが無い",
@@ -7,17 +7,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.86,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -35,17 +38,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.8,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -63,12 +69,14 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.9,
             "expected_loss": null,
             "guardrails": [
@@ -79,6 +87,7 @@
             ]
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -96,12 +105,14 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.9,
             "expected_loss": null,
             "guardrails": [
@@ -112,6 +123,7 @@
             ]
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -129,12 +141,14 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.97,
             "expected_loss": null,
             "guardrails": [
@@ -145,6 +159,7 @@
             ]
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -162,17 +177,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.15,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -190,17 +208,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.6,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -218,17 +239,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -246,17 +270,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.62,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -274,17 +301,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.41,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -302,17 +332,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.5,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -330,17 +363,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -358,17 +394,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.3,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 0,
@@ -386,12 +425,14 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.92,
             "expected_loss": null,
             "guardrails": [
@@ -402,6 +443,7 @@
             ]
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -419,12 +461,14 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.7,
             "expected_loss": null,
             "guardrails": [
@@ -435,6 +479,7 @@
             ]
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -452,17 +497,20 @@
         "arms": [
           {
             "name": "before",
+            "n": null,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "after",
+            "n": null,
             "probability_better": 0.86,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": null,
         "keep_probability": 0.9,
         "extensions": 0,
         "max_extensions": 1,
@@ -480,23 +528,27 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.03,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.84,
             "expected_loss": 0.01,
             "guardrails": []
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.91,
             "expected_loss": 0.005,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -514,12 +566,14 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.02,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.95,
             "expected_loss": 0.004,
             "guardrails": [
@@ -531,6 +585,7 @@
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.85,
             "expected_loss": 0.01,
             "guardrails": [
@@ -541,6 +596,7 @@
             ]
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -558,12 +614,14 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.02,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.95,
             "expected_loss": 0.004,
             "guardrails": [
@@ -575,6 +633,7 @@
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.85,
             "expected_loss": 0.01,
             "guardrails": [
@@ -585,6 +644,7 @@
             ]
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -602,23 +662,27 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.001,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.1,
             "expected_loss": 0.03,
             "guardrails": []
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.15,
             "expected_loss": 0.02,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -636,23 +700,27 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.01,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.1,
             "expected_loss": 0.03,
             "guardrails": []
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.6,
             "expected_loss": 0.008,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 0,
         "max_extensions": 1,
@@ -670,23 +738,27 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.012,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.66,
             "expected_loss": 0.006,
             "guardrails": []
           },
           {
             "name": "b",
+            "n": 60,
             "probability_better": 0.4,
             "expected_loss": 0.02,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -704,17 +776,20 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.004,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.42,
             "expected_loss": 0.011,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -732,17 +807,20 @@
         "arms": [
           {
             "name": "control",
+            "n": 60,
             "probability_better": null,
             "expected_loss": 0.01,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 60,
             "probability_better": 0.5,
             "expected_loss": 0.01,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -760,17 +838,20 @@
         "arms": [
           {
             "name": "control",
+            "n": 0,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           },
           {
             "name": "a",
+            "n": 0,
             "probability_better": null,
             "expected_loss": null,
             "guardrails": []
           }
         ],
+        "needed_per_arm": 40,
         "keep_probability": 0.8,
         "extensions": 1,
         "max_extensions": 1,
@@ -780,6 +861,266 @@
         "decision": "revert",
         "winner": "control",
         "reason": "no_data"
+      }
+    },
+    {
+      "description": "人数: 良い確率が基準を超えても、1案に要る人数に届かなければ延ばす",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 1,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 4,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "control",
+        "reason": "too_few"
+      }
+    },
+    {
+      "description": "人数: 新しい案だけが届いても、最初の案が届かなければ延ばす",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 39,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 60,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "control",
+        "reason": "too_few"
+      }
+    },
+    {
+      "description": "人数: ちょうど要る人数なら keep",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 40,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 40,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "a",
+        "reason": "better"
+      }
+    },
+    {
+      "description": "人数: 3案のどれか1つでも届かなければ延ばす",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 60,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 60,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": []
+          },
+          {
+            "name": "b",
+            "n": 10,
+            "probability_better": 0.4,
+            "expected_loss": 0.01,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "control",
+        "reason": "too_few"
+      }
+    },
+    {
+      "description": "人数: 足りないまま延ばし切ったら、今までどおり期待損失の一番小さい案",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 1,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 4,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 1,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "keep",
+        "winner": "a",
+        "reason": "lowest_loss"
+      }
+    },
+    {
+      "description": "人数: 足りなくても、ガードレールが悪くなったらすぐ revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 1,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 4,
+            "probability_better": 0.92,
+            "expected_loss": 0.004,
+            "guardrails": [
+              {
+                "metric": "d1_return",
+                "prob_not_worse": 0.1
+              }
+            ]
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "guardrail"
+      }
+    },
+    {
+      "description": "人数: 足りなくても、全部の案が悪い確率80%以上なら revert",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 1,
+            "probability_better": null,
+            "expected_loss": 0.001,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 4,
+            "probability_better": 0.1,
+            "expected_loss": 0.03,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "revert",
+        "winner": "control",
+        "reason": "worse"
+      }
+    },
+    {
+      "description": "人数: 足りず良い確率も基準に届かなければ、決まらないので延ばす",
+      "input": {
+        "arms": [
+          {
+            "name": "control",
+            "n": 1,
+            "probability_better": null,
+            "expected_loss": 0.02,
+            "guardrails": []
+          },
+          {
+            "name": "a",
+            "n": 4,
+            "probability_better": 0.6,
+            "expected_loss": 0.004,
+            "guardrails": []
+          }
+        ],
+        "needed_per_arm": 40,
+        "keep_probability": 0.8,
+        "extensions": 0,
+        "max_extensions": 1,
+        "status_quo": "control"
+      },
+      "expect": {
+        "decision": "extend",
+        "winner": "control",
+        "reason": "unsure"
       }
     }
   ]

@@ -42,6 +42,20 @@ class IntroOfferTest {
     }
 
     @Test
+    fun theCurrencyDecidesTheDecimalsNotTheRegionOfTheDevice() {
+        fun perMonth(micros: Long, currency: String, locale: Locale): String =
+            RemoteScreenProduct.of(annual.copy(priceAmountMicros = micros, currencyCode = currency), locale).pricePerMonth.orEmpty()
+        val digits = Regex("[^0-9.,]")
+        assertEquals("2.50", perMonth(29_990_000, "USD", Locale.JAPAN).replace(digits, ""))
+        assertEquals("2.50", perMonth(29_990_000, "USD", Locale.US).replace(digits, ""))
+        assertEquals("2.50", perMonth(29_990_000, "EUR", Locale.KOREA).replace(digits, ""))
+        assertEquals("2,50", perMonth(29_990_000, "EUR", Locale.GERMANY).replace(digits, ""))
+        assertEquals("500", perMonth(6_000_000_000, "JPY", Locale.US).replace(digits, ""))
+        assertEquals("500", perMonth(6_000_000_000, "JPY", Locale.JAPAN).replace(digits, ""))
+        assertEquals("0.16", RemoteScreenProduct.pricePerDay(59_990_000, "USD", 365, Locale.JAPAN).replace(digits, ""))
+    }
+
+    @Test
     fun aCommitmentPlanAndAPassLengthAreKept() {
         val commitment = RemoteScreenProduct.of(annual.copy(commitment = PurchaseCommitment("¥500", 12, "¥6,000")), Locale.JAPAN)
         assertEquals(RemoteScreenCommitment("\$rc_annual", "¥500", 12, "¥6,000"), commitment.commitment)

@@ -4,6 +4,39 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-25
+
+### Added
+
+- Surfaces: a remote screen whose `screen.json` has `surface` can show content that the server composes for one person. The SDK asks `POST /v1/ai/surfaces` once when the screen is made, reads the answer as it streams, and hands each message to the page over the bridge (`surface`). The page shows its own fixed content when nothing arrives. The SDK stops reading after 20 seconds, never asks twice at the same time for the same content, and keeps the 20 newest finished contents on the device for the same person, language and values.
+- `runtime.prepareSurface(_:)` (Swift) and `runtime.prepareSurface(placement)` (Kotlin) make the content of a placement ready before the app shows it. They return `true` when it is ready.
+- `stack.remoteScreenHost(…, userToken:)` (Swift) takes the token of the signed-in person. In Kotlin, pass `aiSurfaces = stack.aiSurfaces(userToken, context.aiSurfaceStorage())` to `stack.remoteScreenHost(…)`. Call `stack.adopt(…)` before the first screen: the SDK tells people apart by the person id that the app adopted, and asks nothing without it.
+- `stack.forgetPerson()` removes only the person id. Call it when the person signs out. Prices, the first launch time and assignments stay.
+- The page can report content with `report`, which sends a `bad` rating to `POST /v1/ai/calls/:call/feedback`.
+- When the person changes (`adopt` with another person, `forgetPerson()`, `forgetIdentity()`, and `forgetLocalState()` in Kotlin), the SDK deletes the kept contents, stops the answers it is reading and throws away the prepared pages. Cards with a `surface` are made again. Other open screens with a `surface` close with the result `closed`, and no `screen_closed` or `campaign_dismissed` is recorded. Values that the SDK keeps (`facts.provide(_:cached:)` in Swift, `facts.provideCached` in Kotlin) are dropped and read again. The next decision, for any screen, waits for them for up to 3 seconds.
+- The upper height limit of an inline card or banner with a `surface` (and of an overlay banner on iOS) is multiplied twice by the device's text size, because larger text makes both taller lines and more lines. Screens without a `surface` keep their limit.
+
+### Changed
+
+- Swift: `PaywallPresenting` has two new requirements, `leaveStep(_:)` and `leftWithThePerson(_:)`. Only apps that implement the protocol themselves need to add them. `PaywallStepEnd` has a new case, `personChanged`: a `switch` over it without `default` must handle it.
+- Swift: a full screen or a sheet that is told to close while it is still appearing now closes after it has appeared. UIKit could ignore the request before. A screen opened right after a sheet of the app, and closed before UIKit attached it, no longer stays on the screen.
+
+### Fixed
+
+- Kotlin: the price per month and per day of a remote screen product use the decimals of the currency, not of the device region. $29.99 a year on a Japanese device is now $2.50 a month (it was $2), and ¥6,000 a year on a US device is ¥500 (it was ¥500.00), as on iOS.
+- Kotlin: on a full remote screen, the icons of the status bar and the navigation bar are dark over a light page and white over a dark page. They were white on every page, so the clock and the battery could not be read on a light page. The window of the app keeps its own icons.
+
+## [0.31.0] - 2026-12-25
+
+### Added
+
+- `AppAction.stoppedByReadiness` (Swift) and `AppAction.buttonState()` (Kotlin), for a button of your own that shows the same reasons as `ActionButton`.
+- Common catalog 19: the reasons `limited_max_per_session`, `limited_max_per_day` and `limited_min_minutes_between` of `campaign_skipped`. When a product limit stops a campaign that this device has not shown yet and whose device conditions match, the engine records it once per campaign.
+
+### Fixed
+
+- `ActionButton` no longer keeps the reason of a tap that `readiness` stopped once `readiness` is `ready`. A reason that the work itself returned stays until the next tap or `clearResult()`.
+
 ## [0.30.0] - 2026-12-24
 
 ### Added

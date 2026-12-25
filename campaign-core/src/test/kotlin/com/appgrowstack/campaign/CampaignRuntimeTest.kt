@@ -1,5 +1,8 @@
 package com.appgrowstack.campaign
 
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
 import com.appgrowstack.campaign.testing.FakeCampaignScreens
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.TestScope
@@ -215,5 +218,22 @@ class CampaignRuntimeTest {
         for (reason in RemoteScreenFallbackReason.entries) {
             assertEquals(reason.code, mapped(RemoteScreenRender.FALLBACK, RemoteScreenHeldMiss.NONE, reason).fallbackReason?.code)
         }
+    }
+
+    @Test
+    fun factsOfThePersonWhoLeftAreNotUsedEvenWhenTheyArriveLate() = runTest {
+        val facts = CampaignFacts()
+        val gate = CompletableDeferred<Unit>()
+        var person = 1
+        facts.provideCached("streak") { val read = person; if (read == 1) gate.await(); CampaignValue.of(read) }
+        val late = backgroundScope.launch { runCatching { facts.reload() } }
+        runCurrent()
+        person = 2
+        facts.forget()
+        gate.complete(Unit)
+        late.join()
+        facts.provideCached("broken") { error("offline") }
+        assertEquals(emptyMap(), facts.values)
+        assertEquals(mapOf("streak" to CampaignValue.of(2)), facts.current())
     }
 }

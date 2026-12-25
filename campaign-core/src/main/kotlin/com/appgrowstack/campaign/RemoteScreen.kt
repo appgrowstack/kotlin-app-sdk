@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
+import kotlin.math.pow
 
 public enum class RemoteScreenKind(public val wire: String) {
     PAYWALL("paywall"), FULLSCREEN("fullscreen"), SHEET("sheet"), MODAL("modal"), CARD("card"), BANNER("banner");
@@ -61,6 +62,7 @@ public data class RemoteScreenSpec(
     val presentation: RemoteScreenPresentation = RemoteScreenPresentation.FULL,
     val close: RemoteScreenClose? = null,
     val dismissAfterSeconds: Int = DISMISS_AFTER_SECONDS,
+    val surface: AiSurfaceSpec? = null,
 ) {
     val presentsAsSheet: Boolean
         get() = kind == RemoteScreenKind.SHEET || (kind.needsCloseButton && presentation == RemoteScreenPresentation.SHEET)
@@ -68,6 +70,9 @@ public data class RemoteScreenSpec(
     val isOverlay: Boolean get() = kind == RemoteScreenKind.BANNER && presentation == RemoteScreenPresentation.OVERLAY
 
     val isInline: Boolean get() = kind.isInline && !isOverlay
+
+    public fun inlineHeight(range: ClosedFloatingPointRange<Double>, textScale: Double): ClosedFloatingPointRange<Double> =
+        if (surface == null) range else range.start..range.endInclusive * textScale.coerceAtLeast(1.0).pow(2)
 
     public companion object {
         public const val SKIP: String = "skip"
@@ -88,6 +93,7 @@ public data class RemoteScreenRequest(
     val facts: Map<String, JsonPrimitive> = emptyMap(),
     val inlineHeight: ClosedFloatingPointRange<Double>? = null,
     val paywall: RemoteScreenPaywallContext? = null,
+    internal val person: RemoteScreenPerson? = null,
 ) {
     val showsCloseButton: Boolean get() = paywall?.closeButton ?: true
 
@@ -247,7 +253,11 @@ public data class RemoteScreenProduct(
 
         public fun pricePerDay(priceAmountMicros: Long, currencyCode: String, days: Int, locale: Locale = Locale.getDefault()): String {
             val format = NumberFormat.getCurrencyInstance(locale)
-            format.currency = Currency.getInstance(currencyCode)
+            val currency = Currency.getInstance(currencyCode)
+            val digits = currency.defaultFractionDigits.coerceAtLeast(0)
+            format.currency = currency
+            format.minimumFractionDigits = digits
+            format.maximumFractionDigits = digits
             return format.format(priceAmountMicros / 1_000_000.0 / days.coerceAtLeast(1))
         }
     }

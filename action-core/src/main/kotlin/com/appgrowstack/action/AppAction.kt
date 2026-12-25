@@ -28,11 +28,20 @@ public class AppAction(
     private val lastResultFlow = MutableStateFlow<ActionResult?>(null)
     private val claimed = AtomicBoolean(false)
 
+    @Volatile
+    private var stoppedByReadiness = false
+
     public val running: StateFlow<Boolean> = runningFlow.asStateFlow()
 
     public val lastResult: StateFlow<ActionResult?> = lastResultFlow.asStateFlow()
 
     public fun readiness(): ActionReadiness = readiness.invoke()
+
+    public fun buttonState(running: Boolean = this.running.value, lastResult: ActionResult? = this.lastResult.value): ActionButtonState {
+        val now = readiness()
+        val solved = stoppedByReadiness && now is ActionReadiness.Ready
+        return ActionButtonState(now, running, if (solved) null else lastResult)
+    }
 
     public suspend fun run(): ActionResult {
         val started = TimeSource.Monotonic.markNow()
@@ -53,6 +62,7 @@ public class AppAction(
                     runningFlow.value = false
                 }
             }
+            stoppedByReadiness = blocked != null
             lastResultFlow.value = result
             report(result, started)
             return result
@@ -62,6 +72,7 @@ public class AppAction(
     }
 
     public fun clearResult() {
+        stoppedByReadiness = false
         lastResultFlow.value = null
     }
 

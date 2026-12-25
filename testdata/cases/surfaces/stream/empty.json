@@ -1,0 +1,9 @@
+{
+  "description": "何も届かなければ failed",
+  "chunks": [],
+  "expect": {
+    "operations": [],
+    "state": "failed",
+    "call": null
+  }
+}

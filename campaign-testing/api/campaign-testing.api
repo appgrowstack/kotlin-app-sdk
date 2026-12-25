@@ -5,6 +5,36 @@ public final class com/appgrowstack/campaign/testing/CampaignEventRecorder {
 	public final fun named (Ljava/lang/String;)Ljava/util/List;
 }
 
+public final class com/appgrowstack/campaign/testing/FakeAiSurfaceSource : com/appgrowstack/campaign/AiSurfaceSource {
+	public static final field CALL Ljava/lang/String;
+	public static final field Companion Lcom/appgrowstack/campaign/testing/FakeAiSurfaceSource$Companion;
+	public static final field DONE Ljava/lang/String;
+	public static final field FINISHED Ljava/lang/String;
+	public static final field FIRST Ljava/lang/String;
+	public static final field NEXT Ljava/lang/String;
+	public static final field STARTED Ljava/lang/String;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun compose (Lcom/appgrowstack/campaign/AiSurfaceRequest;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public final fun getAnswer ()Lkotlin/jvm/functions/Function3;
+	public final fun getAsked ()Ljava/util/List;
+	public final fun getOpenCount ()I
+	public final fun getPerson ()Ljava/lang/String;
+	public final fun getReported ()Ljava/util/List;
+	public final fun getToken ()Lkotlin/jvm/functions/Function1;
+	public final fun getTokens ()Ljava/util/List;
+	public fun person ()Ljava/lang/String;
+	public fun reportBad (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setAnswer (Lkotlin/jvm/functions/Function3;)V
+	public final fun setPerson (Ljava/lang/String;)V
+	public final fun setToken (Lkotlin/jvm/functions/Function1;)V
+	public fun userToken (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/testing/FakeAiSurfaceSource$Companion {
+}
+
 public final class com/appgrowstack/campaign/testing/FakeCampaignClock : com/appgrowstack/campaign/CampaignClock {
 	public fun <init> (J)V
 	public final fun advance (J)V
@@ -37,6 +67,7 @@ public final class com/appgrowstack/campaign/testing/FakeCampaignScreens : com/a
 	public fun getOnFinished ()Lkotlin/jvm/functions/Function3;
 	public fun getOnShown ()Lkotlin/jvm/functions/Function2;
 	public final fun getPaywallCloses ()Ljava/util/Map;
+	public fun getPeople ()Lcom/appgrowstack/campaign/RemoteScreenPeople;
 	public final fun getPrefetched ()Ljava/util/Set;
 	public final fun getPresented ()Ljava/util/List;
 	public final fun getSteps ()Ljava/util/List;
@@ -44,6 +75,7 @@ public final class com/appgrowstack/campaign/testing/FakeCampaignScreens : com/a
 	public fun hold (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun isPresenting ()Z
 	public fun prefetch (Ljava/util/Collection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun prepareSurface (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun present (Lcom/appgrowstack/campaign/RemoteScreenRequest;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setCloses (Ljava/util/Map;)V
 	public final fun setHolding (Lkotlin/jvm/functions/Function1;)V

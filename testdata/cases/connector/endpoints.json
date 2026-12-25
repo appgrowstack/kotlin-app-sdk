@@ -254,6 +254,15 @@
       ]
     },
     {
+      "name": "createAiSurface",
+      "method": "POST",
+      "path": "/v1/ai/surfaces",
+      "headers": [
+        "Authorization",
+        "AppGrowStack-User"
+      ]
+    },
+    {
       "name": "createAiFeedback",
       "method": "POST",
       "path": "/v1/ai/calls/:call/feedback",

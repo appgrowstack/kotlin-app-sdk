@@ -4,8 +4,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -61,11 +64,15 @@ public class RemoteScreenRun internal constructor(
     private val scope: CoroutineScope,
     timings: RemoteScreenTimings,
     private var hold: RemoteScreenHold? = null,
+    internal val reading: AiSurfaceReading? = null,
 ) {
     private var shown = CompletableDeferred<Double?>()
     private var failed = CompletableDeferred<Unit>()
     private val startedAt = screens.clock.millis()
     private var timeout: Job? = null
+    private var composing: Job? = null
+    @Volatile private var stoppedComposing = false
+    private val pushing = Mutex()
 
     public var timings: RemoteScreenTimings = timings
         private set
@@ -76,10 +83,15 @@ public class RemoteScreenRun internal constructor(
     public var onNext: (String) -> Unit = {}
     public var onOpenOffer: () -> Unit = {}
 
+    internal val person: RemoteScreenPerson? = session.plan.request.person
+
     public val plan: RemoteScreenPlan get() = session.plan
     public val isHeld: Boolean get() = hold != null
     public val isReady: Boolean get() = session.phase == RemoteScreenHostPhase.SHOWN
     public val isDone: Boolean get() = session.phase == RemoteScreenHostPhase.CLOSED || session.phase == RemoteScreenHostPhase.FAILED
+
+    internal val hasFailedSurface: Boolean get() = reading != null && session.surface?.state == AiSurfaceState.FAILED
+    internal val hasUnfinishedSurface: Boolean get() = stoppedComposing && session.surface?.state == AiSurfaceState.LIVE
 
     private fun at(): Long = maxOf(0L, screens.clock.millis() - startedAt)
 
@@ -160,6 +172,7 @@ public class RemoteScreenRun internal constructor(
         timings = timings.copy(webViewAtMs = screens.clock.millis(), warm = surface.warm)
         surface.start(this)
         armTimeout()
+        startComposing()
         val products = plan.products
         if (!products.isCompleted) scope.launch { products.await().let { input(RemoteScreenHostInput.Update(at(), plan.facts, it, plan.offer, plan.closable)) } }
     }
@@ -183,11 +196,44 @@ public class RemoteScreenRun internal constructor(
         onNext = {}
         onOpenOffer = {}
         input(RemoteScreenHostInput.Reset(at()))
+        giveUpUnfinishedSurface()
         armTimeout()
     }
 
     internal fun stop() {
         timeout?.cancel()
+        stopComposing()
+    }
+
+    public fun stopComposing() {
+        if (reading == null) return
+        stoppedComposing = true
+        reading.stop()
+        composing?.cancel()
+    }
+
+    private fun startComposing() {
+        val reading = reading ?: return
+        if (isDone || session.surface?.state != AiSurfaceState.LIVE) return
+        composing = scope.launch {
+            reading.progress.transformWhile { emit(it.content); !it.isOver }.collect { content ->
+                val arrived = content.operations.drop(session.surface?.operations.orEmpty().size)
+                if (arrived.isNotEmpty() || content.state != AiSurfaceState.LIVE) {
+                    input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(content.state, arrived)))
+                }
+            }
+        }
+    }
+
+    private suspend fun giveUpUnfinishedSurface() {
+        if (hasUnfinishedSurface) input(RemoteScreenHostInput.Surface(at(), AiSurfaceContent(AiSurfaceState.FAILED)))
+    }
+
+    private suspend fun advance(input: RemoteScreenHostInput): RemoteScreenHostStep = when (input) {
+        is RemoteScreenHostInput.Update, is RemoteScreenHostInput.Surface, is RemoteScreenHostInput.Reset -> pushing.withLock {
+            session.step(input).also { step -> step.push?.let { surface.deliver(it.json.toString()) } }
+        }
+        else -> session.step(input)
     }
 
     private fun armTimeout() {
@@ -210,8 +256,8 @@ public class RemoteScreenRun internal constructor(
     }
 
     private suspend fun input(input: RemoteScreenHostInput): String? {
-        val step = session.step(input)
-        step.push?.let { surface.deliver(it.json.toString()) }
+        val step = advance(input)
+        if (isDone) stopComposing()
         if (step.previous == RemoteScreenHostPhase.LOADING && step.phase == RemoteScreenHostPhase.SHOWN) timings = timings.copy(readyAtMs = screens.clock.millis())
         val held = hold
         if (held != null) held.records += RemoteScreenHold.Record.Step(session, step) else screens.recordStep(session, step, timings)
@@ -229,6 +275,7 @@ public class RemoteScreenRun internal constructor(
                 is RemoteScreenHostEffect.Fallback -> failed.complete(Unit)
                 is RemoteScreenHostEffect.Next -> onNext(effect.name)
                 RemoteScreenHostEffect.OpenOffer -> onOpenOffer()
+                RemoteScreenHostEffect.Report -> reading?.progress?.value?.call?.let(screens::reportSurface)
                 is RemoteScreenHostEffect.Purchase, RemoteScreenHostEffect.Restore -> Unit
             }
         }
@@ -248,4 +295,5 @@ internal class RemoteScreenHold {
 }
 
 private val RemoteScreenHostEffect.waitsForSight: Boolean
-    get() = this is RemoteScreenHostEffect.Action || this is RemoteScreenHostEffect.OpenUrl || this is RemoteScreenHostEffect.Haptic
+    get() = this is RemoteScreenHostEffect.Action || this is RemoteScreenHostEffect.OpenUrl || this is RemoteScreenHostEffect.Haptic ||
+        this is RemoteScreenHostEffect.Report

@@ -14,14 +14,16 @@ Every tap gives exactly one result: done, blocked with a reason, or failed with 
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.30.0")
-    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.30.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-core:0.32.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:action-compose:0.32.0")
 }
 ```
 
 ## The shape
 
 - `readiness()` answers "can this run now": `Ready` or `Blocked(reason)`. The same function decides what the button shows and whether the tap runs, so the two cannot drift apart
+- Read values in `readiness` from `mutableStateOf`. Read a parameter of a composable through `rememberUpdatedState`
+- The reason of a tap that `readiness` stopped goes away from `ActionButton` once `readiness` is `Ready`. A button of your own reads the same state with `action.buttonState()`
 - `run()` returns one `ActionResult`: `Done`, `Blocked(reason)` (nothing ran) or `Failed(reason)` (it ran and did not work). A thrown `ActionFailure` becomes its reason, an `IOException` becomes `OFFLINE` (`SocketTimeoutException`: `TIMEOUT`), anything else `UNKNOWN`
 - `run()` always reports one `ActionRecord` (`action`, `result`, `reason`, `ms`). A second tap while it runs returns `Blocked(BUSY)` without running again
 - Each action has a time limit (30 seconds by default). Past it, the work is cancelled and the result is `Failed(TIMEOUT)`

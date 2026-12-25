@@ -9,6 +9,11 @@ import com.appgrowstack.campaign.testing.CampaignEventRecorder
 import com.appgrowstack.campaign.testing.FakeCampaignSetFetcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.time.ZoneId
 import java.util.concurrent.CopyOnWriteArrayList
@@ -197,6 +202,44 @@ class CampaignTriggersTest {
         assertEquals(start, entry.startedAt)
         assertEquals(2L, entry.total)
         assertEquals(mapOf("2026-12-13" to 2L), entry.days)
+    }
+
+    private fun setWith(vararg campaigns: Map<String, String>): String {
+        val set = SharedCasesTest.read(File(SharedCasesTest.directory, "inapp/delay-shown.json")).getValue("set").jsonObject
+        val base = set.getValue("screen_campaigns").jsonArray.single().jsonObject
+        val made = campaigns.map { changed -> JsonObject(base - "triggers" + changed.mapValues { Json.parseToJsonElement(it.value) }) }
+        return JsonObject(set + ("screen_campaigns" to JsonArray(made))).toString()
+    }
+
+    private fun trigger(event: String) = """[{"id":"$event","event":"$event","where":null,"wait_seconds":0}]"""
+
+    @Test
+    fun aProductLimitIsReportedOncePerCampaignThatWasNeverShown() = runTest {
+        val h = Harness()
+        h.load(
+            setWith(
+                mapOf("id" to "\"first\"", "layer" to "\"first\"", "priority" to "90", "triggers" to trigger("habit_achieved")),
+                mapOf("id" to "\"second\"", "layer" to "\"second\"", "triggers" to trigger("habit_left")),
+                mapOf("id" to "\"missed\"", "layer" to "\"missed\"", "triggers" to trigger("habit_left"), "audience" to """{"fact":"platform","eq":"ios"}"""),
+                mapOf("id" to "\"declined\"", "layer" to "\"declined\"", "placements" to """["after_decline"]"""),
+            ),
+        )
+        h.engine.receive(achieved)
+        awaitUntil { h.opened.isNotEmpty() }
+        h.engine.screenShown(h.opened.single())
+
+        h.engine.receive(achieved)
+        repeat(2) {
+            h.engine.receive(ObservedEvent("habit_left", emptyMap()))
+            assertEquals(CampaignScreenDecision.None, h.engine.decideScreen("after_decline"))
+        }
+
+        assertEquals(listOf("first"), h.opened.map { it.campaign })
+        assertEquals(
+            listOf("second" to "habit_left", "declined" to "after_decline"),
+            h.skipped(CampaignSkipReason.LIMITED_MAX_PER_SESSION).map { it.params["campaign"]?.toJson()?.content to it.params["trigger"]?.toJson()?.content },
+        )
+        assertEquals(2, h.recorder.named("campaign_skipped").size)
     }
 
     @Test

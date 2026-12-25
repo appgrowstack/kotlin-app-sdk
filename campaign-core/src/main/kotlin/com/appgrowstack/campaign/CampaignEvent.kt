@@ -28,6 +28,17 @@ public enum class CampaignSkipReason(public val code: String) {
     COUNT_NOT_READY("count_not_ready"),
     MOVED_ON("moved_on"),
     SCREEN_MISSING("screen_missing"),
+    LIMITED_MAX_PER_SESSION("limited_max_per_session"),
+    LIMITED_MAX_PER_DAY("limited_max_per_day"),
+    LIMITED_MIN_MINUTES_BETWEEN("limited_min_minutes_between");
+
+    internal companion object {
+        private val PRODUCT_LIMITS = listOf(LIMITED_MAX_PER_SESSION, LIMITED_MAX_PER_DAY, LIMITED_MIN_MINUTES_BETWEEN).associateBy { it.code }
+
+        fun ofProductLimit(limit: String): CampaignSkipReason? = PRODUCT_LIMITS["limited_$limit"]
+
+        fun isProductLimit(code: String?): Boolean = code in PRODUCT_LIMITS
+    }
 }
 
 internal enum class CampaignsLoadResult(val code: String) {

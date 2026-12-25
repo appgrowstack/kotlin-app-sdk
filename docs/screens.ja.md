@@ -6,7 +6,7 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 
 ## できること
 
-- **プレースメント。** `runtime.register("locked_feature", source = "limit", tappedAt = tappedAt)`は画面を出すsuspendの関数で、終わったら`PURCHASED`・`CLOSED`・`SKIPPED`（出す物が無い。アプリの画面を出す）を返す。`source`はペイウォールを開いたきっかけ（カタログの`PaywallSource`）で、`paywall_*`の記録に全部入る。渡さない時はプレースメントの名前を使う。`onAction`はmainのスレッドで呼ぶ（`RemoteScreenHost(callbacks = …)`で変えられる）。カードと帯は`RemoteScreenSlot(host, webViews, "home_top")`を画面に置く。バンドルが`ready`になるまで高さを取らず、高さは`heightRange`（既定は64〜160dp）に収める
+- **プレースメント。** `runtime.register("locked_feature", source = "limit", tappedAt = tappedAt)`は画面を出すsuspendの関数で、終わったら`PURCHASED`・`CLOSED`・`SKIPPED`（出す物が無い。アプリの画面を出す）を返す。`source`はペイウォールを開いたきっかけ（カタログの`PaywallSource`）で、`paywall_*`の記録に全部入る。渡さない時はプレースメントの名前を使う。`onAction`はmainのスレッドで呼ぶ（`RemoteScreenHost(callbacks = …)`で変えられる）。カードと帯は`RemoteScreenSlot(host, webViews, "home_top")`を画面に置く。バンドルが`ready`になるまで高さを取らず、高さは`heightRange`（既定は64〜160dp）に収める。`surface`のある画面は、上限に端末の文字の倍率を2回掛け（1倍より小さい時は1倍。文字が大きくなると、行の高さと行の数が両方増えるため）、表示中に設定が変わったら計算し直す。置く側のレイアウトは縦に伸びられる形にする。親の高さを固定すると、カードの下が切れる
 - **facts。** `runtime.facts.provide("habit_name") { … }`は、判定する時と画面を開く時に毎回読む。`runtime.facts.provideCached("friends") { … }`は時間のかかる読み取り（suspend）の値を、`refresh()`か`runtime.facts.invalidate("friends")`まで持つ。`invalidate`は、見えているボタンのために持っている画面にも新しい値を送る。ページに渡すのは、バンドルに書いたfactsだけ
 - **値段の段階。** `CampaignPricing`がその人の段階を渡す。組に無い段階・段階なし・インストールのidでの割り当て・EUとイギリスのストアでは、既定の段階を売る。`exposed`は、その人の段階を出した時だけ呼ぶ
 - **断った合図。** ペイウォールを買わずに閉じたら、キャンペーンのエンジンが`paywall_declined`（`placement`・`campaign`・`screen`・`plan_selected`・`seconds`・`via`）を記録し、その引数を合図にして`CampaignRuntime`が`after_decline`を開く。購入のシートを取り消していたら`paywall_purchase_abandoned`（`product`）と`after_abandon`、購入が失敗していたら`paywall_purchase_failed`と`after_fail`。続きで買えたら最初の`register`は`PURCHASED`を返す。アプリの組み込みのペイウォールは`runtime.paywallClosed(CampaignPaywallClose(…), source)`で閉じ方を渡す。続きのプレースメントからさらに続きは開かない。`CampaignEngine.paywallDeclines`が断った回数を端末で数え、`paywall_declines`をfactsに書いた画面にはその数を渡す。ページが`track("plan_selected")`を送ると、合図の`plan_selected`が入る
@@ -29,6 +29,8 @@ Androidのアプリのペイウォール・オンボーディング・シート�
 - **タップの後に待たない。** タップするとすぐにシートを出す。シートが動き始めてから300msで`ready`にならないページは閉じて、アプリのペイウォールを出す（`skipped`）。そのページは次のタップのために持ち続ける
 - **タップから測る。** `register(…, tappedAt = TimeSource.Monotonic.markNow())`は、利用者がタップした時に取った`TimeMark`を受ける。渡さない時は、最長3秒まで画面を用意してから出す。キャンペーンが答えた`register`ごとに`campaign_presented`を1つ送る。中身は画面・`render`（`prepared`・`opened`・`fallback`）・`miss`（持っている画面を使えなかった理由。`none`・`key_mismatch`・`evicted`・`stale_set`・`failed`・`not_prepared`）・fallbackの時の`fallback_reason`（`not_ready`・`failed`・`no_presenter`）と、タップから`register`・判定・画面の用意・シートが動き始めた時・出しきった時までのミリ秒、factsを読むのにかかった時間。`RemoteScreenHostView`が`sheetStarted`・`awaitReady`・`sheetUp`を呼ぶ。自分のビューを使う時も同じ物を呼ぶ
 - **ネイティブの枠。** ペイウォールと全画面はページの上にネイティブの×を重ねる。×の位置は画面の`close`で決める（`start`は左から右の言語で左上・右から左の言語で右上、`end`はその逆、無い時は右上）。シートは`ModalBottomSheet`。戻るで閉じる。`presentation: "sheet"`のペイウォールと全画面は、開ききった`ModalBottomSheet`に×を付けて出す。safe areaはCSSの変数（`--ags-safe-area-inset-top`ほか）、文字の大きさはWebViewのtext zoom、ダークモードは`prefers-color-scheme`で渡す
+- **1人ずつに合わせて組む中身。** 組の画面に`surface`があれば、中身をAIのタスクから受け取る。SDKはページを作る時に、タスクの名前・言語・`send`に書いたfactsの値・`private`に書いたfactsの名前だけを送る。名前を送るのは値が文字列の時だけで、数・真偽・空・空白だけの値は名前も送らない。届いた分は、中身を読まずに`{push: "surface", state, operations}`でページへ渡す。最初に持っている分は`window.agsScreenContext.surface`に入れる。完成した中身は端末に取っておき、画面・タスク・言語・送った値・privateの名前が同じ間は使い回す。取っておくのは新しい20個までで、人が変わったら全部消す。保存先は`context.aiSurfaceStorage()`で、Androidの自動バックアップに入らないディレクトリ。人は`stack.adopt(…)`に渡した`person_id`で見分けるので、最初の画面より前に呼ぶ。同じ人でトークンだけが変わった時は、そのまま使う。頼む時は、その時のトークンを付ける。同じ中身を同時に2回頼まず、使っている最後の画面が閉じたら読むのをやめ、20秒で`failed`にする。1行が256KBを超える答え・全体が1MBを超える答え・UTF-8の形式が正しくない答えも`failed`にする。人のidやトークンが無い時・断られた時・通信できない時も`failed`にする。その時はページがバンドルの中身を出し、アプリには誤りを返さない。持っているページは、送る値・言語・人のどれかが変わったら作り直す。`runtime.prepareSurface("home_week_review")`は前もって中身を用意し、用意できたら`true`を返す。ページの`report()`は、出ている中身に`bad`の評価を送る。使うには、`stack.aiSurfaces(userToken, storage)`を`stack.remoteScreenHost(…)`の`aiSurfaces`に渡す。自分の`AiSurfaceSource`を使うなら`RemoteScreenHost(aiSurfaces = AiSurfaces(source, storage))`に渡す
+- **人が替わった時。** サインアウトの時は`stack.forgetPerson()`、別の人がサインインした時は`stack.adopt(…)`を呼ぶ。`forgetPerson()`は人のidだけを外し、価格・初回起動の日時・割り当ては残す。SDKはすぐに、取っておいた中身を消し、読んでいる途中の答えを止める。`surface`のある画面は、持っているページを捨て、開いていれば閉じる（結果は`CLOSED`で、閉じた回数には数えない）。`surface`のあるカードは作り直し、人がいない間はバンドルの中身を出す。factsは、次の中身を頼む前に読み直す。`surface`の無い画面は変えない。同じ人をもう一度`adopt`しても何もしない。どちらも、先にセッションを切り替えてから呼ぶ。`adopt`を先に呼ぶと、`userToken`がまだ前の人のトークンを返し、次の人の中身をそのトークンで頼むことがある。自分の`AiSurfaceSource`を使う時は、`person()`が変わった後に`host.personChanged()`を呼ぶ
 - **測るが送らない。** `screen_shown`・`screen_action`・`screen_closed`・`screen_failed`と、ペイウォールの`paywall_shown`・`paywall_purchase_tapped`・`paywall_purchase_result`（`sheet_s`付き）・`paywall_closed`はアプリの`record`に渡す。欄はSwiftのSDKと同じ。`paywall_shown.nth`は`RemoteScreenHost(paywallCount = …)`から取る。起動をまたいで数えるならインストールの回数を渡す。SDKは自分では送らない
 - **決まりは純粋。** `campaign-core`はKotlin/JVMなので、ブリッジとfallbackの決まりをheadlessのテストで回せる
 
@@ -83,6 +85,32 @@ paywall.closableMinimalPlacements = setOf("settings", "feature_locked")
 paywall.register("onboarding_end") { openHome() }
 ```
 
+1人ずつに合わせて組む中身を、画面の前に用意する形。
+
+```kotlin
+session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+val aiSurfaces = stack.aiSurfaces(userToken = { session.userToken() }, storage = applicationContext.aiSurfaceStorage())
+val host = stack.remoteScreenHost(purchasing, filesDir, record, entitlements, aiSurfaces = aiSurfaces)
+val runtime = stack.campaignRuntime(campaigns, host, record)
+runtime.facts.provideCached("streak") { CampaignValue.of(habits.streak()) }
+
+scope.launch { runtime.prepareSurface("home_week_review") }
+```
+
+サインアウトと人の切り替え。先にセッションを切り替えてから、stackに伝える。
+
+```kotlin
+suspend fun signOut() {
+    session.signOut()
+    stack.forgetPerson()
+}
+
+suspend fun switchTo(account: Account) {
+    session.signIn(account)
+    session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+}
+```
+
 ボタンが見えている間、画面を持つ形。
 
 ```kotlin
@@ -103,9 +131,10 @@ RemoteScreenVisible(host, "home_trial", source = "home")
 | `RemoteScreenHostView`・`RemoteScreenSlot`・`RemoteScreenVisible`・`RemoteScreenWebViews`（`campaign-android`） | ComposeのビューとWebView |
 | `RemoteScreenHostMachine`・`RemoteScreenHostRules` | WebViewなしのブリッジとホストの決まり |
 | `RemoteScreenBundleFetching`・`RemoteScreenBundles` | sha256で取って端末に持つバンドル |
+| `AiSurfaces`・`AiSurfaceSource`・`AiSurfaceStorage`・`AiSurfaceStreamReader` | 1人ずつに合わせて組む中身。1回だけ頼み、端末に取っておき、届いた順に読む |
 | `RemoteScreenPurchases` | アプリの`StorePurchasing`を通して買う・戻し、画面の値を作る |
 | `Paywall`・`PaywallRules`・`PaywallOutcome`・`PaywallPreview`・`MinimalPaywallModel` | プレースメントの名前で出すペイウォールと、その決まりと答え |
 | `ScreenFlow`・`ScreenFlowRules` | キャンペーンの`flow`の段階 |
 | `OfferWindows`・`OfferWindowRules`・`OfferWindowServer` | 端末に持ってサーバーに送る、オファーの期限 |
 | `RemoteScreenEvent`・`CampaignPlacementResult` | アプリの計測に渡す記録と、プレースメントの終わり方 |
-| `campaign-testing` | `FakeCampaignScreens`・`FakeRemoteScreenBundleFetcher`・`FakeRemoteScreenPurchasing`・`FakeRemoteScreenSurface`・`RecordingRemoteScreenSink` |
+| `campaign-testing` | `FakeAiSurfaceSource`・`FakeCampaignScreens`・`FakeRemoteScreenBundleFetcher`・`FakeRemoteScreenPurchasing`・`FakeRemoteScreenSurface`・`RecordingRemoteScreenSink` |

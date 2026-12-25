@@ -1,6 +1,8 @@
 package com.appgrowstack.campaign
 
-public data class RemoteScreenHeldKey(val sha256: String, val lang: String, val offering: String?)
+public data class RemoteScreenHeldKey(val sha256: String, val lang: String, val offering: String?, val surface: String? = null) {
+    internal fun differsOnlyInSurface(other: RemoteScreenHeldKey): Boolean = surface != other.surface && copy(surface = other.surface) == other
+}
 
 public enum class RemoteScreenHeldMiss(public val code: String) {
     NONE("none"),
@@ -90,6 +92,15 @@ public class RemoteScreenHeld<T : Any> {
 
     public fun keepOnly(sha256s: Set<String>): List<T> = synchronized(this) {
         drop(RemoteScreenHeldMiss.STALE_SET) { it.key.sha256 !in sha256s && it.key !in lent }
+    }
+
+    internal fun dropLeft(hasLeft: (T) -> Boolean): List<T> = synchronized(this) {
+        drop(RemoteScreenHeldMiss.KEY_MISMATCH) { it.key !in lent && hasLeft(it.item) }
+    }
+
+    internal fun dropOtherSurfaces(key: RemoteScreenHeldKey): List<T> = synchronized(this) {
+        visible.removeAll { it.differsOnlyInSurface(key) }
+        drop(RemoteScreenHeldMiss.KEY_MISMATCH) { it.key.differsOnlyInSurface(key) && it.key !in lent }
     }
 
     private fun drop(miss: RemoteScreenHeldMiss, isGone: (Entry<T>) -> Boolean): List<T> {

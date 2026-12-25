@@ -28,8 +28,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +50,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -63,7 +67,6 @@ import com.appgrowstack.campaign.CampaignValue
 import com.appgrowstack.campaign.RemoteScreenHost
 import com.appgrowstack.campaign.RemoteScreenClose
 import com.appgrowstack.campaign.RemoteScreenCloseHow
-import com.appgrowstack.campaign.RemoteScreenOpen
 import com.appgrowstack.campaign.RemoteScreenPage
 import com.appgrowstack.campaign.RemoteScreenShowing
 import com.appgrowstack.campaign.RemoteScreenRun
@@ -204,6 +207,7 @@ private fun PresentedScreen(screens: RemoteScreenHost, current: RemoteScreenShow
                 decorFitsSystemWindows = false,
             ),
         ) {
+            if (full) SystemBarIcons()
             Box(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
                 page(if (full) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 if (full && current.closable) {
@@ -226,7 +230,7 @@ public fun RemoteScreenVisible(
     source: String? = null,
     facts: Map<String, CampaignValue> = emptyMap(),
 ) {
-    LaunchedEffect(screens, placement, source, facts) { screens.visible(placement, source, facts) }
+    LaunchedEffect(screens, placement, source, facts) { screens.whileVisible(placement, source, facts) }
 }
 
 @Composable
@@ -238,34 +242,50 @@ public fun RemoteScreenSlot(
     facts: Map<String, CampaignValue> = emptyMap(),
     heightRange: ClosedFloatingPointRange<Double> = 64.0..160.0,
 ) {
-    var loaded by remember(placement) { mutableStateOf<RemoteScreenRun?>(null) }
-    var gone by remember(placement) { mutableStateOf(false) }
+    var up by remember(placement) { mutableStateOf<RemoteScreenRun?>(null) }
     var width by remember(placement) { mutableIntStateOf(0) }
+    val latestFacts by rememberUpdatedState(facts)
+    val textZoom = textZoom(LocalConfiguration.current.fontScale)
+    val latestTextZoom by rememberUpdatedState(textZoom)
     val density = LocalDensity.current
 
-    LaunchedEffect(placement, width > 0) {
-        if (width <= 0 || loaded != null || gone) return@LaunchedEffect
-        val plan = (screens.openInline(placement, heightRange, facts) as? RemoteScreenOpen.Ready)?.plan ?: return@LaunchedEffect
-        val tallest = with(density) { heightRange.endInclusive.toFloat().dp.roundToPx() }
-        val run = screens.load(plan) { webViews.take(it.screen.kind, RemoteScreenPage.Insets(), width, tallest).apply { fitContent() } } ?: return@LaunchedEffect
-        run.onClose = { gone = true }
-        run.onGone = { gone = true }
-        loaded = run
+    LaunchedEffect(screens, placement) {
+        snapshotFlow { width }.first { it > 0 }
+        var isFirst = true
+        screens.whileInline(
+            placement,
+            heightRange,
+            textScale = { latestTextZoom / 100.0 },
+            facts = {
+                if (!isFirst) withFrameNanos {}
+                isFirst = false
+                latestFacts
+            },
+            surface = { plan ->
+                val tallest = plan.screen.inlineHeight(heightRange, latestTextZoom / 100.0).endInclusive
+                webViews.take(plan.screen.kind, RemoteScreenPage.Insets(), width, with(density) { tallest.toFloat().dp.roundToPx() }).apply {
+                    fitContent()
+                    if (plan.screen.surface != null) zoomText(latestTextZoom)
+                }
+            },
+            show = { up = it },
+        )
     }
-    DisposableEffect(placement) { onDispose { loaded?.surface?.destroy() } }
 
-    val up = loaded?.takeUnless { gone }
+    val shown = up
     Box(
         Modifier
-            .collapsedUntil(up != null)
+            .collapsedUntil(shown != null)
             .then(modifier)
             .fillMaxWidth()
             .onSizeChanged { width = it.width },
     ) {
-        if (up != null) {
-            val web = up.surface as RemoteScreenWebView
-            val height = (web.contentHeight ?: up.height ?: heightRange.start).coerceIn(heightRange).toFloat().dp
-            AndroidView(factory = { web.detach(); web.view }, modifier = Modifier.fillMaxWidth().height(height))
+        if (shown != null) {
+            val web = shown.surface as RemoteScreenWebView
+            val screen = shown.plan.screen
+            val height = (web.contentHeight ?: shown.height ?: heightRange.start).coerceIn(screen.inlineHeight(heightRange, textZoom / 100.0)).toFloat().dp
+            if (screen.surface != null) SideEffect { web.zoomText(textZoom) }
+            key(shown) { AndroidView(factory = { web.detach(); web.view }, modifier = Modifier.fillMaxWidth().height(height)) }
         }
     }
 }

@@ -33,6 +33,9 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.webkit)
+    implementation(libs.androidx.core)
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.coroutines.test)
 }
 
 publishing {

@@ -217,7 +217,7 @@ public class Paywall(
 
     public suspend fun presentationResult(placement: String): PaywallPreview {
         val spec = placementOf(placement)
-        val campaign = runtime.peek(placement, null, runtime.facts.values)?.choice
+        val campaign = runtime.peek(placement, null, runtime.known())?.choice
         val bundled = if (campaign == null) bundledFile?.choice(placement, engine.campaignParams) else null
         val followUp = campaign != null && valuesOf(campaign).resolvedCloseButton == PaywallCloseButton.IF_FOLLOW_UP && followUpMatches(placement, campaign)
         val input = PaywallGateInput(
@@ -261,7 +261,7 @@ public class Paywall(
     }
 
     private suspend fun decided(placement: String, signal: Map<String, CampaignValue>): Shown? =
-        runtime.resolve(placement, null, runtime.facts.values, signal)?.let { resolved -> engine.set?.let { Shown(resolved.choice, it) } }
+        runtime.resolve(placement, null, runtime.known(), signal)?.let { resolved -> engine.set?.let { Shown(resolved.choice, it) } }
 
     private class Resolved(val outcome: PaywallOutcome, val featureCalled: Boolean, val decision: PaywallGateDecision)
 
@@ -370,7 +370,7 @@ public class Paywall(
 
     private suspend fun followUpMatches(placement: String, choice: CampaignScreenChoice): Boolean {
         val signal = CampaignPaywallClose(placement, CampaignPaywallOutcome.Declined, 0.0, choice.campaign, choice.screen.id).signal ?: return false
-        return runtime.peek(signal.placement, null, runtime.facts.values, signal.props) != null
+        return runtime.peek(signal.placement, null, runtime.known(), signal.props) != null
     }
 
     private fun followUpRun(placement: String, shown: Shown, over: Boolean): Run =
@@ -424,6 +424,10 @@ public class Paywall(
                                 return PaywallShownResult(PaywallShownKind.ENTITLED_WHILE_SHOWN)
                             }
                             else -> if (!over) return PaywallShownResult(PaywallShownKind.CLOSED, followUp = PaywallFollowUpResult.CLOSED)
+                        }
+                        if (original.leftWithThePerson) {
+                            original.dismiss()
+                            return PaywallShownResult(PaywallShownKind.CLOSED)
                         }
                         if (!original.backFrom(follow)) {
                             original.dismiss()
@@ -493,8 +497,13 @@ public class Paywall(
         private var visit: CampaignRuntime.PaywallVisit? = null
         private var closedBy = RemoteScreenCloseHow.CLOSE_BUTTON
 
+        private val opened = mutableListOf<PaywallStepHandle>()
+
+        val leftWithThePerson: Boolean get() = opened.any { it.leftWithThePerson }
+
         suspend fun await(watcher: Watcher): Ended {
             val ended = if (flow == null) awaitSingle(watcher) else awaitFlow(flow, watcher)
+            if (leftWithThePerson && (ended == Ended.Failed || ended is Ended.Closed)) return Ended.Closed(emptyList())
             if (ended == Ended.Purchased || ended == Ended.Restored) closedBy = RemoteScreenCloseHow.PURCHASED
             return ended
         }
@@ -512,19 +521,19 @@ public class Paywall(
         ): RemoteScreenRequest? {
             val values = valuesOf(choice)
             val context = RemoteScreenPaywallContext(values.resolvedGate, values.resolvedCloseButton, closable, stepId, step, option, offer())
-            return runtime.request(choice, null, runtime.facts.values, shown.set, offering)?.copy(paywall = context)
+            return runtime.request(choice, null, runtime.known(), shown.set, offering)?.copy(paywall = context)
         }
 
-        private suspend fun open(opened: CampaignScreenChoice, request: RemoteScreenRequest, overTop: Boolean): PaywallStepHandle {
+        private suspend fun open(chosen: CampaignScreenChoice, request: RemoteScreenRequest, overTop: Boolean): PaywallStepHandle {
             if (shown.counting == Counting.CAMPAIGN && visit == null) visit = runtime.startVisit(choice)
             val now = runtime.screens.clock.millis()
             val at = timing ?: Timing(now, 0, now)
             timing = null
             return presenter.openStep(request, overTop) { presented ->
                 if (shown.counting == Counting.NOTHING) return@openStep
-                if (presented.render != RemoteScreenRender.FALLBACK) opened.params.forEach(engine.campaignParams::expose)
-                engine.screenPresented(opened, CampaignScreenMapping.presented(presented, at.sinceTapMs, null, at.tappedAtMs, at.decidedAtMs))
-            }
+                if (presented.render != RemoteScreenRender.FALLBACK) chosen.params.forEach(engine.campaignParams::expose)
+                engine.screenPresented(chosen, CampaignScreenMapping.presented(presented, at.sinceTapMs, null, at.tappedAtMs, at.decidedAtMs))
+            }.also { opened += it }
         }
 
         private suspend fun awaitSingle(watcher: Watcher): Ended {
@@ -594,7 +603,7 @@ public class Paywall(
             if (shown.counting == Counting.CONTINUED && closedBy == RemoteScreenCloseHow.PURCHASED) engine.screenFinished(choice, closedBy)
             val ending = visit ?: return
             visit = null
-            runtime.endVisit(ending, closedBy)
+            runtime.endVisit(ending, closedBy.takeUnless { leftWithThePerson })
         }
 
         private suspend fun closeSteps() {
@@ -662,6 +671,7 @@ public class Paywall(
                 }
                 from = stack.lastOrNull()
                 input = awaitStep(watcher) ?: return Ended.Entitled
+                if (showings[from]?.leftWithThePerson == true) return Ended.Closed(emptyList())
             }
         }
 

@@ -37,6 +37,7 @@ public sealed interface RemoteScreenHostInput {
         val offer: RemoteScreenOffer? = null,
         val closable: Boolean = true,
     ) : RemoteScreenHostInput
+    public data class Surface(override val atMs: Long, val arrived: AiSurfaceContent) : RemoteScreenHostInput
     public data class Reset(override val atMs: Long) : RemoteScreenHostInput
 }
 
@@ -45,6 +46,10 @@ public sealed interface RemoteScreenHostPush {
 
     public data class Update(val context: JsonObject) : RemoteScreenHostPush {
         override val json: JsonObject get() = buildJsonObject { put("push", "update"); put("context", context) }
+    }
+
+    public data class Surface(val arrived: AiSurfaceContent) : RemoteScreenHostPush {
+        override val json: JsonObject get() = JsonObject(mapOf("push" to JsonPrimitive("surface")) + arrived.toJson())
     }
 
     public data object Reset : RemoteScreenHostPush {
@@ -63,6 +68,7 @@ public sealed interface RemoteScreenHostEffect {
     public data class Fallback(val reason: RemoteScreenFailure) : RemoteScreenHostEffect
     public data class Next(val name: String) : RemoteScreenHostEffect
     public data object OpenOffer : RemoteScreenHostEffect
+    public data object Report : RemoteScreenHostEffect
 
     public fun toJson(): JsonObject = buildJsonObject {
         when (val e = this@RemoteScreenHostEffect) {
@@ -76,6 +82,7 @@ public sealed interface RemoteScreenHostEffect {
             is Fallback -> { put("do", "fallback"); put("reason", e.reason.wire) }
             is Next -> { put("do", "next"); put("name", e.name) }
             OpenOffer -> put("do", "open_offer")
+            Report -> put("do", "report")
         }
     }
 }
@@ -134,7 +141,12 @@ public class RemoteScreenHostMachine(
     private val purchases: RemoteScreenPurchases,
     private val paywallNth: () -> Int = { 1 },
     private val clock: Clock = Clock.systemUTC(),
+    surface: AiSurfaceContent? = null,
 ) {
+    @Volatile
+    public var surface: AiSurfaceContent? = surface
+        private set
+
     private val flowStep: RemoteScreenFlowStep? get() = plan.request.paywall?.step
 
     public var plan: RemoteScreenPlan = plan
@@ -220,6 +232,10 @@ public class RemoteScreenHostMachine(
                 if (phase == RemoteScreenHostPhase.LOADING || phase == RemoteScreenHostPhase.SHOWN) push = RemoteScreenHostPush.Update(context())
                 null
             }
+            is RemoteScreenHostInput.Surface -> {
+                push = surfaceArrived(input.arrived)
+                null
+            }
             is RemoteScreenHostInput.Reset -> {
                 if (phase == RemoteScreenHostPhase.CLOSED) {
                     phase = RemoteScreenHostPhase.LOADING
@@ -238,6 +254,13 @@ public class RemoteScreenHostMachine(
             }
         }
         return RemoteScreenHostStep(reply, effects.toList(), events.toList(), phase, paywallEvents.toList(), previous, push)
+    }
+
+    private fun surfaceArrived(arrived: AiSurfaceContent): RemoteScreenHostPush? {
+        val before = surface ?: return null
+        if (phase == RemoteScreenHostPhase.CLOSED || phase == RemoteScreenHostPhase.FAILED) return null
+        surface = AiSurfaceContent(arrived.state, before.operations + arrived.operations)
+        return RemoteScreenHostPush.Surface(arrived)
     }
 
     private suspend fun message(input: RemoteScreenHostInput.Message): String {
@@ -287,6 +310,7 @@ public class RemoteScreenHostMachine(
         "track" -> track(args)
         "next" -> next(args)
         "openOffer" -> openOffer()
+        "report" -> report()
         else -> throw Refused("unknown_method")
     }
 
@@ -337,6 +361,7 @@ public class RemoteScreenHostMachine(
             put("facts", JsonObject(screenFacts(plan.facts)))
             plan.offer?.let { put("offer", it.toJson()) }
             if (!plan.closable) put("closable", false)
+            surface?.let { put("surface", it.toJson()) }
             put("products", JsonArray(products.map { it.toJson() }))
             put("placement", plan.request.placement)
             put("screen", plan.screen.id)
@@ -450,6 +475,13 @@ public class RemoteScreenHostMachine(
         return JsonNull
     }
 
+    private fun report(): JsonElement {
+        if (surface == null) throw Refused("unknown_action")
+        effects += RemoteScreenHostEffect.Report
+        events += RemoteScreenEvents.action(plan, REPORT_SURFACE, emptyMap())
+        return JsonNull
+    }
+
     private fun close(at: Long, how: RemoteScreenCloseHow, restored: Boolean = false) {
         val wasShown = phase == RemoteScreenHostPhase.SHOWN
         phase = RemoteScreenHostPhase.CLOSED
@@ -500,7 +532,8 @@ public class RemoteScreenHostMachine(
 
     private companion object {
         const val PLAN_SELECTED = "plan_selected"
-        val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track", "next", "openOffer")
+        const val REPORT_SURFACE = "report_surface"
+        val METHODS = setOf("ready", "purchase", "restore", "close", "action", "openURL", "haptic", "track", "next", "openOffer", "report")
     }
 }
 

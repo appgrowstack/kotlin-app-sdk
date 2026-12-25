@@ -1,0 +1,149 @@
+{
+  "description": "surface を持たない画面では、届いた中身をページへ送らず、report を unknown_action で断る",
+  "setup": {
+    "plan": {
+      "screen": "card_week_review",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "card",
+      "placement": "home_week_review",
+      "campaign": "home-week-review",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": {
+        "min": 120,
+        "max": 520
+      }
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [],
+    "screen_facts": [
+      "achieved_count"
+    ],
+    "facts": {
+      "achieved_count": 5
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    }
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 200,
+        "message": "{\"id\":1,\"method\":\"ready\",\"args\":{\"height\":300}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": 300
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "card_week_review",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "home_week_review",
+              "campaign": "home-week-review",
+              "price_tier": null,
+              "ready_ms": 200,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 400,
+        "state": "done",
+        "operations": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "main",
+              "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+              "components": [
+                {
+                  "id": "root",
+                  "component": "Stack",
+                  "children": [
+                    "s0"
+                  ]
+                },
+                {
+                  "id": "s0",
+                  "component": "Headline",
+                  "text": "今週もよく続きました"
+                }
+              ],
+              "dataModel": {
+                "facts": {},
+                "private": {}
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 902,
+        "message": "{\"id\":2,\"method\":\"report\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": false,
+          "error": "unknown_action"
+        },
+        "effects": [],
+        "events": [],
+        "phase": "shown"
+      }
+    }
+  ]
+}

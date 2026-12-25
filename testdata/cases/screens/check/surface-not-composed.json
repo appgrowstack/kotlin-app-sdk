@@ -1,0 +1,10 @@
+{
+  "description": "AIの中身が全部届いたのに、文に使う本人の値が無くて決まった中身が出る",
+  "kind": "card",
+  "fixture": "gohobi-surface-no-name",
+  "expect": {
+    "failures": [
+      "surface"
+    ]
+  }
+}

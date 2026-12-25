@@ -121,4 +121,24 @@ class AppGrowStackTest {
         assertEquals(AppGrowStackActivity.CAMPAIGN_LIMIT, activity.campaigns.size)
         assertEquals("c11", activity.campaigns.first().campaign)
     }
+
+    @Test
+    fun aPersonChangeIsToldOnceAndForgettingThePersonKeepsTheRest() {
+        val storage = MemoryAppGrowStackStorage()
+        val s = stack(storage = storage)
+        val firstSeenAt = storage.firstSeenAt
+        val told = mutableListOf<String?>()
+        s.onPersonChange { told += s.adoptedPerson() }
+        s.forgetPerson()
+        for (id in listOf("uid:u1", "uid:u1", "not valid", "uid:u2")) s.adopt(AppGrowStackIdentity(id, merged = false))
+        s.forgetPerson()
+        s.forgetPerson()
+        assertEquals(listOf("uid:u1", "uid:u2", null), told)
+        assertEquals(s.installId, s.person())
+        assertEquals(null, storage.personId)
+        assertEquals(firstSeenAt, storage.firstSeenAt)
+        s.adopt(AppGrowStackIdentity("uid:u3", merged = false))
+        s.forgetLocalState()
+        assertEquals(listOf("uid:u1", "uid:u2", null, "uid:u3", null), told)
+    }
 }

@@ -1,5 +1,7 @@
 package com.appgrowstack.campaign
 
+import kotlinx.coroutines.selects.select
+import com.appgrowstack.campaign.testing.FakeAiSurfaceSource
 import com.appgrowstack.purchases.EntitlementResolver
 import com.appgrowstack.purchases.EntitlementSource
 import com.appgrowstack.purchases.EntitlementState
@@ -38,11 +40,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PaywallTest {
-    private val pages = listOf("paywall", "offer", "envelope", "confirm").associateWith { "<html>$it</html>".toByteArray() }
+    private val pages = listOf("paywall", "offer", "envelope", "confirm", "composed").associateWith { "<html>$it</html>".toByteArray() }
     private val script = "A".repeat(43) + "="
     private fun ref(id: String, kind: RemoteScreenKind = RemoteScreenKind.PAYWALL) =
         RemoteScreenSpec(id, RemoteScreenBundles.sha256(pages.getValue(id)), kind, script, "skip", "0.1.0")
 
+    private val composed = ref("composed").copy(facts = listOf("streak"), surface = AiSurfaceSpec("offer_reason", listOf("streak")))
+    private val source = FakeAiSurfaceSource()
     private val paywall = ref("paywall")
     private val offer = ref("offer")
     private val envelope = ref("envelope", RemoteScreenKind.FULLSCREEN)
@@ -50,7 +54,7 @@ class PaywallTest {
     private val annual = RemoteScreenProduct("\$rc_annual", "premium", "¥6,000", "year")
     private val recorder = RecordingRemoteScreenSink()
     private val set = ScreenSet(
-        listOf(paywall, offer, envelope, confirm),
+        listOf(paywall, offer, envelope, confirm, composed),
         emptyList(),
         mapOf(
             "pricing" to """{"tiers":[{"id":"t","offering":"default","default":true}]}""",
@@ -101,7 +105,7 @@ class PaywallTest {
         val purchases = RemoteScreenPurchases(store, entitlements)
         val screens = RemoteScreenHost(
             bundles = bundles, purchases = purchases, record = recorder.record, lang = { "ja" }, clock = clock,
-            callbacks = dispatcher, scope = backgroundScope,
+            callbacks = dispatcher, scope = backgroundScope, aiSurfaces = AiSurfaces(source, scope = backgroundScope),
         ).apply {
             surfaces = { FakeRemoteScreenSurface(Behavior.Ready()).also { made += it } }
         }
@@ -641,5 +645,45 @@ class PaywallTest {
         assertEquals(CampaignValue.of(40L), presented["decide_ms"])
         assertEquals(CampaignValue.of(240L), presented["presented_ms"])
         assertEquals(JsonPrimitive(200L), recorder.named("paywall_gate_resolved").single().params["ms"])
+    }
+
+    @Test
+    fun aHardPaywallMadeForAPersonClosesWithThemWithoutCallingTheFeature() = runTest {
+        onOnboardingEnd("hard", hardPaywall.replace("\"screen\":\"paywall\"", "\"screen\":\"composed\""))
+        val built = build(fallbackGate = PaywallGate.PURCHASE)
+        var called = false
+        val job = built.paywall.register("onboarding_end") { called = true }
+        built.screens.top("composed")
+        source.person = null
+        built.screens.personChanged()
+        job.join()
+        assertFalse(called)
+        assertNull(built.screens.presenting.value)
+        assertNull(built.paywall.minimal.value)
+        assertEquals(emptyList(), set.recorder.named("campaign_dismissed"))
+        assertEquals(emptyList(), set.recorder.named("paywall_declined"))
+    }
+
+    @Test
+    fun aStepMadeForThePersonWhoLeftIsNotReplacedByTheMinimalPaywall() = runTest {
+        onOnboardingEnd("flow", """
+            "paywall":{"gate":"purchase","close_button":"never"},"flow":{"start":"plans","steps":{
+              "plans":{"screen":"composed","next":{"open":"confirm"}},
+              "confirm":{"screen":"confirm","next":{"back":"plans","close":"end"}}}}
+        """.trimIndent())
+        val built = build()
+        var called = false
+        val job = built.paywall.register("onboarding_end") { called = true }
+        built.screens.top("composed").send("""{"id":2,"method":"next","args":{"name":"open"}}""")
+        val confirm = built.screens.top("confirm")
+        source.person = "uid:u2"
+        built.screens.personChanged()
+        assertEquals(listOf("confirm"), built.screens.stack.value.map { it.plan.screen.id })
+        confirm.send("""{"id":2,"method":"next","args":{"name":"back"}}""")
+        val minimal = async { built.paywall.minimal.first { it != null } }
+        assertTrue(select { job.onJoin { true }; minimal.onAwait { false } })
+        minimal.cancel()
+        assertFalse(called)
+        assertEquals(emptyList(), built.screens.stack.value)
     }
 }

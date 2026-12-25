@@ -1,0 +1,10 @@
+{
+  "description": "AIの中身が、カードに書いた高さより高い",
+  "kind": "card",
+  "fixture": "gohobi-surface",
+  "expect": {
+    "failures": [
+      "surface"
+    ]
+  }
+}

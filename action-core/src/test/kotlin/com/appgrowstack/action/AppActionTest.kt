@@ -48,6 +48,20 @@ class AppActionTest {
     }
 
     @Test
+    fun solvedReasonGoesAway() = runTest {
+        var name = ""
+        val action = AppAction(weekly, reporter, readiness = { if (name.isEmpty()) ActionReadiness.Blocked(ActionReason.NO_DATA) else ActionReadiness.Ready }) {
+            ActionResult.Blocked(ActionReason.LIMIT)
+        }
+        action.run()
+        assertEquals(ActionReason.NO_DATA, action.buttonState().shownReason)
+        name = "読書"
+        assertNull(action.buttonState().shownReason)
+        action.run()
+        assertEquals(ActionReason.LIMIT, action.buttonState().shownReason)
+    }
+
+    @Test
     fun thrownErrorsBecomeFailures() = runTest {
         assertEquals(ActionResult.Failed(ActionReason.LIMIT), AppAction(weekly, reporter) { throw ActionFailure(ActionReason.LIMIT) }.run())
         assertEquals(ActionResult.Failed(ActionReason.OFFLINE), AppAction(weekly, reporter) { throw UnknownHostException("api") }.run())

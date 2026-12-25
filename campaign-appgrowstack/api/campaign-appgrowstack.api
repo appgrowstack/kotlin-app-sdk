@@ -1,3 +1,27 @@
+public final class com/appgrowstack/stack/campaign/AiSurfacesAppGrowStackKt {
+	public static final fun aiSurfaceSource (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;)Lcom/appgrowstack/stack/campaign/AppGrowStackAiSurfaceSource;
+	public static final fun aiSurfaces (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/campaign/AiSurfaceStorage;)Lcom/appgrowstack/campaign/AiSurfaces;
+}
+
+public final class com/appgrowstack/stack/campaign/AppGrowStackAiSurfaceFailure : java/lang/Exception {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class com/appgrowstack/stack/campaign/AppGrowStackAiSurfaceSource : com/appgrowstack/campaign/AiSurfaceSource {
+	public static final field Companion Lcom/appgrowstack/stack/campaign/AppGrowStackAiSurfaceSource$Companion;
+	public static final field USER_HEADER Ljava/lang/String;
+	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun compose (Lcom/appgrowstack/campaign/AiSurfaceRequest;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public fun person ()Ljava/lang/String;
+	public fun reportBad (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun userToken (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/stack/campaign/AppGrowStackAiSurfaceSource$Companion {
+}
+
 public final class com/appgrowstack/stack/campaign/AppGrowStackCampaignSetFetcher : com/appgrowstack/campaign/CampaignSetFetching {
 	public fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignSetFetching;)V
 	public synthetic fun <init> (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignSetFetching;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -60,8 +84,8 @@ public final class com/appgrowstack/stack/campaign/RemoteScreensAppGrowStackKt {
 	public static synthetic fun campaignPricing$default (Lcom/appgrowstack/stack/AppGrowStack;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/config/RemoteConfigValues;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignPricing;
 	public static final fun campaignRuntime (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/campaign/RemoteScreenHost;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/campaign/CampaignFacts;Lcom/appgrowstack/config/RemoteConfigValues;)Lcom/appgrowstack/campaign/CampaignRuntime;
 	public static synthetic fun campaignRuntime$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/campaign/CampaignEngine;Lcom/appgrowstack/campaign/RemoteScreenHost;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/campaign/CampaignFacts;Lcom/appgrowstack/config/RemoteConfigValues;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignRuntime;
-	public static final fun remoteScreenHost (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/purchases/EntitlementResolver;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;)Lcom/appgrowstack/campaign/RemoteScreenHost;
-	public static synthetic fun remoteScreenHost$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/purchases/EntitlementResolver;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHost;
+	public static final fun remoteScreenHost (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/purchases/EntitlementResolver;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/campaign/AiSurfaces;)Lcom/appgrowstack/campaign/RemoteScreenHost;
+	public static synthetic fun remoteScreenHost$default (Lcom/appgrowstack/stack/AppGrowStack;Lcom/appgrowstack/purchases/StorePurchasing;Ljava/io/File;Lkotlin/jvm/functions/Function1;Lcom/appgrowstack/purchases/EntitlementResolver;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lcom/appgrowstack/campaign/AiSurfaces;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHost;
 	public static final fun startEvent (Lcom/appgrowstack/stack/AppGrowStack;)Lcom/appgrowstack/campaign/RemoteScreenEvent;
 }
 

@@ -1,0 +1,13 @@
+{
+  "description": "プロトコルのバージョンが 1 系でなければ failed",
+  "chunks": [
+    "data: {\"type\":\"RUN_STARTED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"protocolVersion\":\"2.0\"}\n\n",
+    "data: {\"type\":\"ACTIVITY_SNAPSHOT\",\"messageId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"activityType\":\"a2ui-surface\",\"content\":{\"a2ui_operations\":[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"main\",\"catalogId\":\"https://appgrowstack.com/catalogs/surfaces/1\",\"components\":[{\"id\":\"root\",\"component\":\"Stack\",\"children\":[\"s0\"]},{\"id\":\"s0\",\"component\":\"Headline\",\"text\":\"今週もよく続きました\"}],\"dataModel\":{\"facts\":{},\"private\":{}}}}]}}\n\n",
+    "data: {\"type\":\"RUN_FINISHED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\"}\n\n"
+  ],
+  "expect": {
+    "operations": [],
+    "state": "failed",
+    "call": null
+  }
+}

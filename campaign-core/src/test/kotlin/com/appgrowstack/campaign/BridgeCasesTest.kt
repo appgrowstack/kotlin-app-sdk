@@ -26,7 +26,7 @@ class BridgeCasesTest {
     @Test
     fun everyBridgeCase() = runTest {
         val files = directory.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
-        assertEquals(22, files.size)
+        assertEquals(24, files.size)
         for (file in files) run(file)
     }
 
@@ -90,7 +90,7 @@ class BridgeCasesTest {
                 else -> RestoreOutcome.Failed(PurchaseFailure.Network)
             },
         ).purchases
-        val session = RemoteScreenHostMachine(plan, setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store)
+        val session = RemoteScreenHostMachine(plan, setup.getValue("lang").str(), setup.getValue("region").str(), actions, urlHosts, store, surface = (setup["surface"] as? JsonObject)?.let(::content))
         case["context"]?.let { assertEquals(it, session.context(), "${file.name} context") }
 
         for ((index, stepJson) in case.getValue("steps").jsonArray.withIndex()) {
@@ -100,6 +100,7 @@ class BridgeCasesTest {
             val step = session.step(when (input.getValue("kind").str()) {
                 "message" -> RemoteScreenHostInput.Message(at, input.getValue("message").str())
                 "tick" -> RemoteScreenHostInput.Tick(at)
+                "surface" -> RemoteScreenHostInput.Surface(at, content(input))
                 "reset" -> RemoteScreenHostInput.Reset(at)
                 "update" -> RemoteScreenHostInput.Update(
                     at, input.getValue("facts").jsonObject.mapValues { it.value.jsonPrimitive }, products(input.getValue("products")),
@@ -120,6 +121,10 @@ class BridgeCasesTest {
             assertTrue(step.paywallEvents.all { it.name.startsWith("paywall_") }, where)
         }
     }
+
+    private fun content(json: JsonObject) = AiSurfaceContent(
+        AiSurfaceState.of(json.getValue("state").str())!!, json.getValue("operations").jsonArray.map { it.jsonObject },
+    )
 
     private fun products(json: JsonElement): List<RemoteScreenProduct> = json.jsonArray.map { it.jsonObject }.map {
             RemoteScreenProduct(

@@ -1,5 +1,5 @@
 {
-  "description": "製品の min_minutes_between（既定10分）。最後にポップアップを出してから10分たっていなければ出さない",
+  "description": "製品の min_minutes_between（既定10分）。最後にポップアップを出してから10分たっていなければ出さない。まだ出していない件なので、上限で止まった事を campaign_skipped で送る",
   "manifest": "gamification-app",
   "set": {
     "schema_version": 1,
@@ -132,7 +132,17 @@
     "outcomes": {
       "streak-after-achieved": "limited:min_minutes_between"
     },
-    "records": [],
+    "records": [
+      {
+        "name": "campaign_skipped",
+        "params": {
+          "campaign": "streak-after-achieved",
+          "set_version": 9,
+          "trigger": "achieved",
+          "reason": "limited_min_minutes_between"
+        }
+      }
+    ],
     "trace": [
       {
         "campaign": "streak-after-achieved",

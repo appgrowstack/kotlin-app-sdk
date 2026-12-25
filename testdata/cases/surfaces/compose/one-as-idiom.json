@@ -1,0 +1,230 @@
+{
+  "description": "「あと一歩」「一回だけ」のような言い回しは数字と見なさない。残りの数を言う「あと一回」「残り一日」は落とす",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "WeekDots": 1,
+      "Stats": 1,
+      "Insight": 2,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 5,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "今週の回数",
+          "en": "This week"
+        },
+        "goal": "goal_count",
+        "compare": {
+          "with": "last_count",
+          "label": {
+            "ja": "週ごとの回数",
+            "en": "Times per week"
+          }
+        }
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "目標",
+          "en": "Goal"
+        }
+      },
+      "last_count": {
+        "type": "int",
+        "means": "先週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "optional": true,
+        "label": {
+          "ja": "先週の回数",
+          "en": "Last week"
+        }
+      },
+      "done_rate": {
+        "type": "int",
+        "means": "目標に対する割合（%）"
+      },
+      "week_days": {
+        "type": "days",
+        "means": "月曜からの、できた日",
+        "label": {
+          "ja": "できた日",
+          "en": "Days done"
+        }
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した",
+        "facts": [
+          "done_count",
+          "habit_name"
+        ]
+      },
+      "goal_met": {
+        "means": "今週の目標に届いた",
+        "when": {
+          "fact": "done_rate",
+          "gte": 100
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      },
+      "near_goal": {
+        "means": "目標まであと少し",
+        "when": {
+          "all": [
+            {
+              "fact": "done_rate",
+              "gte": 80
+            },
+            {
+              "fact": "done_rate",
+              "lte": 99
+            }
+          ]
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ja": "習慣を見る",
+          "en": "View habit"
+        }
+      },
+      "try_morning": {
+        "means": "朝の時間に変える",
+        "name": "change_time",
+        "args": {
+          "slot": "morning"
+        },
+        "label": {
+          "ja": "朝に変える",
+          "en": "Move to mornings"
+        }
+      }
+    },
+    "avoid": [
+      "AI"
+    ]
+  },
+  "input": {
+    "lang": "ja",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 6,
+      "last_count": 3,
+      "done_rate": 83,
+      "week_days": "1111100"
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"com",
+    "ponent\": \"Headline\"",
+    ", \"claim\": \"near_go",
+    "al\", \"text\": \"{habi",
+    "t_name}、あと少しです\", \"s",
+    "ub\": \"今週は{done_coun",
+    "t}できました\"}, {\"compon",
+    "ent\": \"ProgressRing",
+    "\", \"value\": \"done_c",
+    "ount\"}, {\"component",
+    "\": \"Insight\", \"clai",
+    "m\": \"near_goal\", \"t",
+    "ext\": \"あと一回で届きます\", ",
+    "\"tone\": \"nudge\"}, {",
+    "\"component\": \"Insig",
+    "ht\", \"claim\": \"near",
+    "_goal\", \"text\": \"残り",
+    "一日です\", \"tone\": \"nud",
+    "ge\"}, {\"component\":",
+    " \"Insight\", \"claim\"",
+    ": \"near_goal\", \"tex",
+    "t\": \"あと一歩でした。次の一回を気",
+    "楽に\", \"tone\": \"nudge",
+    "\"}, {\"component\": \"",
+    "PrimaryAction\", \"ac",
+    "tion\": \"open_habit\"",
+    "}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "{habit_name}、あと少しです",
+        "sub": "今週は{done_count}できました"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "あと一歩でした。次の一回を気楽に",
+        "tone": "nudge"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      }
+    ],
+    "complete": true
+  }
+}

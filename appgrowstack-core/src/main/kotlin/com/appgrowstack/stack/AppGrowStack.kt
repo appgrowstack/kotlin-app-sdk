@@ -69,15 +69,19 @@ public class AppGrowStack(
 
     public val startMs: Long = (System.nanoTime() - startedNanos) / 1_000_000
 
-    @Volatile
-    private var adopted: String? = storage.personId?.let(AppGrowStackIdentity::validPersonId)
+    internal val personBox: AppGrowStackPersonBox = AppGrowStackPersonBox(storage)
 
-    public fun person(): String = adopted ?: installId
+    public fun person(): String = personBox.id ?: installId
+
+    public fun adoptedPerson(): String? = personBox.id
 
     public fun adopt(identity: AppGrowStackIdentity) {
         val id = AppGrowStackIdentity.validPersonId(identity.personId) ?: return
-        adopted = id
-        storage.personId = id
+        personBox.set(id)
+    }
+
+    public fun forgetPerson() {
+        personBox.set(null)
     }
 
     public fun forgetFirstSeen() {
@@ -86,9 +90,8 @@ public class AppGrowStack(
 
     public fun forgetLocalState() {
         storage.firstSeenAt = null
-        storage.personId = null
         me.forget()
-        adopted = null
+        forgetPerson()
     }
 
     public fun clientHeader(sdk: String, version: String): String = "${app.platform}/${app.version}/$sdk/$version"
@@ -115,6 +118,8 @@ public class AppGrowStack(
     }
 
     public fun send(request: AppGrowStackRequest): AppGrowStackResponse = http.send(request)
+
+    public fun open(request: AppGrowStackRequest): AppGrowStackStream = http.open(request)
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
@@ -212,6 +217,8 @@ public class AppGrowStackResponse(
 
 public fun interface AppGrowStackHttp {
     public fun send(request: AppGrowStackRequest): AppGrowStackResponse
+
+    public fun open(request: AppGrowStackRequest): AppGrowStackStream = SentAppGrowStackStream { send(request) }
 }
 
 public class UrlConnectionAppGrowStackHttp(private val timeoutMillis: Int = 20_000) : AppGrowStackHttp {
@@ -236,4 +243,6 @@ public class UrlConnectionAppGrowStackHttp(private val timeoutMillis: Int = 20_0
             connection.disconnect()
         }
     }
+
+    override fun open(request: AppGrowStackRequest): AppGrowStackStream = UrlConnectionAppGrowStackStream(request, timeoutMillis)
 }

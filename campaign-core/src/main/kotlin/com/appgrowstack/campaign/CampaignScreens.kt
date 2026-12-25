@@ -15,6 +15,7 @@ public data class CampaignScreen(
     val presentation: String = "full",
     val close: String? = null,
     val dismissAfterSeconds: Int = DISMISS_AFTER_SECONDS,
+    val surface: AiSurfaceSpec? = null,
 ) {
     public val isPopup: Boolean
         get() = when (kind) {

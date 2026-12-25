@@ -93,7 +93,12 @@ public object CampaignRules {
                 continue
             }
 
-            limit(campaign, input)?.let { outcomes[campaign.id] = it; continue }
+            limit(campaign, input)?.let { limited ->
+                outcomes[campaign.id] = limited
+                val reason = if (inGlobalHoldout) null else skipByProductLimit(campaign, limited, input, reader, counts)
+                if (reason != null) records.add(CampaignEvent.skipped(campaign.id, version, trigger.id, reason))
+                continue
+            }
 
             campaign.audience?.let { audience ->
                 val evaluator = Evaluator(emptyMap(), reader, counts)
@@ -187,7 +192,13 @@ public object CampaignRules {
             val spec = campaign.screen ?: continue
             if (placement !in spec.placements) continue
             inactive(campaign, input)?.let { outcomes[campaign.id] = it; continue }
-            limit(campaign, input)?.takeIf { placement in SDK_PLACEMENTS || it.what !in PRODUCT_LIMITS }?.let { outcomes[campaign.id] = it; continue }
+            limit(campaign, input)?.takeIf { placement in SDK_PLACEMENTS || it.what !in PRODUCT_LIMITS }?.let { limited ->
+                outcomes[campaign.id] = limited
+                val signalled = spec.signalWhere?.let { matchesProps(it, input.event.props) } ?: true
+                val reason = if (inGlobalHoldout || !signalled) null else skipByProductLimit(campaign, limited, input, reader, counts)
+                if (reason != null) records.add(CampaignEvent.skipped(campaign.id, version, placement, reason))
+                continue
+            }
             campaign.audience?.let { audience ->
                 val evaluator = Evaluator(emptyMap(), reader, counts)
                 var result = evaluator.evaluate(audience, Phase.DEVICE)
@@ -302,6 +313,19 @@ public object CampaignRules {
         CampaignOutcome.Skipped(reason),
         listOf(CampaignEvent.skipped(selection.campaign.id, setVersion, selection.trigger.id, reason)),
     )
+
+    private suspend fun skipByProductLimit(
+        campaign: Campaign,
+        limited: CampaignOutcome.Limited,
+        input: CampaignDecisionInput,
+        reader: FactReader,
+        counts: CampaignCountReader,
+    ): CampaignSkipReason? {
+        val reason = CampaignSkipReason.ofProductLimit(limited.what) ?: return null
+        if (campaign.id in input.sides || input.history.record(campaign.id).shownCount > 0) return null
+        val audience = campaign.audience ?: return reason
+        return reason.takeIf { Evaluator(emptyMap(), reader, counts).evaluate(audience, Phase.DEVICE) == Match.YES }
+    }
 
     private val PRODUCT_LIMITS = setOf("max_per_session", "max_per_day", "min_minutes_between")
 

@@ -1,3 +1,98 @@
+public final class com/appgrowstack/campaign/AiSurfaceContent {
+	public fun <init> (Lcom/appgrowstack/campaign/AiSurfaceState;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/AiSurfaceState;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/AiSurfaceState;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lcom/appgrowstack/campaign/AiSurfaceState;Ljava/util/List;)Lcom/appgrowstack/campaign/AiSurfaceContent;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/AiSurfaceContent;Lcom/appgrowstack/campaign/AiSurfaceState;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/campaign/AiSurfaceContent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperations ()Ljava/util/List;
+	public final fun getState ()Lcom/appgrowstack/campaign/AiSurfaceState;
+	public fun hashCode ()I
+	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaceRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;)Lcom/appgrowstack/campaign/AiSurfaceRequest;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/AiSurfaceRequest;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;ILjava/lang/Object;)Lcom/appgrowstack/campaign/AiSurfaceRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFacts ()Ljava/util/Map;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getPrivateNames ()Ljava/util/Set;
+	public final fun getTask ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/appgrowstack/campaign/AiSurfaceSource {
+	public abstract fun compose (Lcom/appgrowstack/campaign/AiSurfaceRequest;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun person ()Ljava/lang/String;
+	public abstract fun reportBad (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun userToken (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaceSpec {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lcom/appgrowstack/campaign/AiSurfaceSpec;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/AiSurfaceSpec;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lcom/appgrowstack/campaign/AiSurfaceSpec;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPrivateNames ()Ljava/util/List;
+	public final fun getSend ()Ljava/util/List;
+	public final fun getTask ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun request (Ljava/lang/String;Ljava/util/Map;)Lcom/appgrowstack/campaign/AiSurfaceRequest;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaceState : java/lang/Enum {
+	public static final field Companion Lcom/appgrowstack/campaign/AiSurfaceState$Companion;
+	public static final field DONE Lcom/appgrowstack/campaign/AiSurfaceState;
+	public static final field FAILED Lcom/appgrowstack/campaign/AiSurfaceState;
+	public static final field LIVE Lcom/appgrowstack/campaign/AiSurfaceState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/campaign/AiSurfaceState;
+	public static fun values ()[Lcom/appgrowstack/campaign/AiSurfaceState;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaceState$Companion {
+	public final fun of (Ljava/lang/String;)Lcom/appgrowstack/campaign/AiSurfaceState;
+}
+
+public abstract interface class com/appgrowstack/campaign/AiSurfaceStorage {
+	public abstract fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaceStreamReader {
+	public fun <init> ()V
+	public final fun end ()Lcom/appgrowstack/campaign/AiSurfaceState;
+	public final fun getCall ()Ljava/lang/String;
+	public final fun getState ()Lcom/appgrowstack/campaign/AiSurfaceState;
+	public final fun push ([B)Ljava/util/List;
+}
+
+public final class com/appgrowstack/campaign/AiSurfaces {
+	public static final field Companion Lcom/appgrowstack/campaign/AiSurfaces$Companion;
+	public static final field TIMEOUT_MILLIS J
+	public fun <init> (Lcom/appgrowstack/campaign/AiSurfaceSource;Lcom/appgrowstack/campaign/AiSurfaceStorage;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/AiSurfaceSource;Lcom/appgrowstack/campaign/AiSurfaceStorage;Lkotlinx/coroutines/CoroutineScope;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/appgrowstack/campaign/AiSurfaces$Companion {
+}
+
 public final class com/appgrowstack/campaign/BundledCampaignSetFetcher : com/appgrowstack/campaign/CampaignSetFetching {
 	public fun <init> (Lkotlin/jvm/functions/Function0;)V
 	public fun fetch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1411,6 +1506,8 @@ public final class com/appgrowstack/campaign/CampaignRuntime {
 	public final fun hidden (Ljava/lang/String;)V
 	public final fun paywallClosed (Lcom/appgrowstack/campaign/CampaignPaywallClose;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun paywallClosed$default (Lcom/appgrowstack/campaign/CampaignRuntime;Lcom/appgrowstack/campaign/CampaignPaywallClose;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun prepareSurface (Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun prepareSurface$default (Lcom/appgrowstack/campaign/CampaignRuntime;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun present (Lcom/appgrowstack/campaign/CampaignScreenChoice;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun preview (Lcom/appgrowstack/campaign/CampaignPreview;)V
 	public final fun priceTier (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1427,12 +1524,13 @@ public final class com/appgrowstack/campaign/CampaignRuntime$Companion {
 public final class com/appgrowstack/campaign/CampaignScreen {
 	public static final field Companion Lcom/appgrowstack/campaign/CampaignScreen$Companion;
 	public static final field DISMISS_AFTER_SECONDS I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;I)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILcom/appgrowstack/campaign/AiSurfaceSpec;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILcom/appgrowstack/campaign/AiSurfaceSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Ljava/lang/String;
 	public final fun component12 ()I
+	public final fun component13 ()Lcom/appgrowstack/campaign/AiSurfaceSpec;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -1441,8 +1539,8 @@ public final class com/appgrowstack/campaign/CampaignScreen {
 	public final fun component7 ()J
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;I)Lcom/appgrowstack/campaign/CampaignScreen;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignScreen;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignScreen;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILcom/appgrowstack/campaign/AiSurfaceSpec;)Lcom/appgrowstack/campaign/CampaignScreen;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/CampaignScreen;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;JLjava/lang/String;ZLjava/lang/String;Ljava/lang/String;ILcom/appgrowstack/campaign/AiSurfaceSpec;ILjava/lang/Object;)Lcom/appgrowstack/campaign/CampaignScreen;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBytes ()J
 	public final fun getClose ()Ljava/lang/String;
@@ -1455,6 +1553,7 @@ public final class com/appgrowstack/campaign/CampaignScreen {
 	public final fun getPresentation ()Ljava/lang/String;
 	public final fun getScriptSha256 ()Ljava/lang/String;
 	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getSurface ()Lcom/appgrowstack/campaign/AiSurfaceSpec;
 	public final fun getSwipeToDismiss ()Z
 	public fun hashCode ()I
 	public final fun isPopup ()Z
@@ -1602,10 +1701,12 @@ public abstract interface class com/appgrowstack/campaign/CampaignScreenPresenti
 	public fun getLastPaywallClose ()Lcom/appgrowstack/campaign/CampaignPaywallClose;
 	public abstract fun getOnFinished ()Lkotlin/jvm/functions/Function3;
 	public abstract fun getOnShown ()Lkotlin/jvm/functions/Function2;
+	public fun getPeople ()Lcom/appgrowstack/campaign/RemoteScreenPeople;
 	public abstract fun getVisibleResolver ()Lkotlin/jvm/functions/Function4;
 	public abstract fun hold (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun isPresenting ()Z
 	public abstract fun prefetch (Ljava/util/Collection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun prepareSurface (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun present (Lcom/appgrowstack/campaign/RemoteScreenRequest;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun setInlineResolver (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun setOnFinished (Lkotlin/jvm/functions/Function3;)V
@@ -1615,7 +1716,9 @@ public abstract interface class com/appgrowstack/campaign/CampaignScreenPresenti
 
 public final class com/appgrowstack/campaign/CampaignScreenPresenting$DefaultImpls {
 	public static fun getLastPaywallClose (Lcom/appgrowstack/campaign/CampaignScreenPresenting;)Lcom/appgrowstack/campaign/CampaignPaywallClose;
+	public static fun getPeople (Lcom/appgrowstack/campaign/CampaignScreenPresenting;)Lcom/appgrowstack/campaign/RemoteScreenPeople;
 	public static fun isPresenting (Lcom/appgrowstack/campaign/CampaignScreenPresenting;)Z
+	public static fun prepareSurface (Lcom/appgrowstack/campaign/CampaignScreenPresenting;Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class com/appgrowstack/campaign/CampaignScreenRef {
@@ -1836,6 +1939,9 @@ public final class com/appgrowstack/campaign/CampaignSkipReason : java/lang/Enum
 	public static final field COUNT_NOT_READY Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field FACT_UNAVAILABLE Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field IMAGE_NOT_READY Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field LIMITED_MAX_PER_DAY Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field LIMITED_MAX_PER_SESSION Lcom/appgrowstack/campaign/CampaignSkipReason;
+	public static final field LIMITED_MIN_MINUTES_BETWEEN Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field LOWER_PRIORITY Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field MISSING_LOCALE Lcom/appgrowstack/campaign/CampaignSkipReason;
 	public static final field MOVED_ON Lcom/appgrowstack/campaign/CampaignSkipReason;
@@ -2210,6 +2316,13 @@ public final class com/appgrowstack/campaign/CampaignValue$StringValue : com/app
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/campaign/FileAiSurfaceStorage : com/appgrowstack/campaign/AiSurfaceStorage {
+	public fun <init> (Ljava/io/File;)V
+	public final fun getFile ()Ljava/io/File;
+	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/appgrowstack/campaign/FileCampaignStorage : com/appgrowstack/campaign/CampaignStorage {
 	public fun <init> (Ljava/io/File;)V
 	public final fun getDirectory ()Ljava/io/File;
@@ -2227,6 +2340,14 @@ public final class com/appgrowstack/campaign/InMemoryCampaignStorage : com/appgr
 	public fun loadState (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun saveSet (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun saveState (Lcom/appgrowstack/campaign/CampaignStoredState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/campaign/MemoryAiSurfaceStorage : com/appgrowstack/campaign/AiSurfaceStorage {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun load (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/campaign/MemoryOfferWindowStorage : com/appgrowstack/campaign/OfferWindowStorage {
@@ -3048,16 +3169,19 @@ public final class com/appgrowstack/campaign/RemoteScreenHeld$Lent {
 }
 
 public final class com/appgrowstack/campaign/RemoteScreenHeldKey {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/campaign/RemoteScreenHeldKey;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenHeldKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHeldKey;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/appgrowstack/campaign/RemoteScreenHeldKey;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenHeldKey;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHeldKey;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLang ()Ljava/lang/String;
 	public final fun getOffering ()Ljava/lang/String;
 	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getSurface ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -3078,8 +3202,8 @@ public final class com/appgrowstack/campaign/RemoteScreenHeldMiss : java/lang/En
 public final class com/appgrowstack/campaign/RemoteScreenHost : com/appgrowstack/campaign/CampaignScreenPresenting, com/appgrowstack/campaign/PaywallPresenting {
 	public static final field Companion Lcom/appgrowstack/campaign/RemoteScreenHost$Companion;
 	public static final field NOT_READY_WAIT_MILLIS J
-	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenBundles;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/campaign/RemoteScreenBundleFetching;)V
-	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenBundles;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/campaign/RemoteScreenBundleFetching;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenBundles;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/campaign/RemoteScreenBundleFetching;Lcom/appgrowstack/campaign/AiSurfaces;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenBundles;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/util/Map;Ljava/util/Set;Lkotlin/jvm/functions/Function3;Ljava/time/Clock;Lkotlin/jvm/functions/Function0;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineScope;Lcom/appgrowstack/campaign/RemoteScreenBundleFetching;Lcom/appgrowstack/campaign/AiSurfaces;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun awaitReady (Lcom/appgrowstack/campaign/RemoteScreenShowing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun closeCorner (Lcom/appgrowstack/campaign/RemoteScreenPlan;)Lcom/appgrowstack/campaign/RemoteScreenClose$Corner;
 	public fun closeStep (Lcom/appgrowstack/campaign/PaywallStepHandle;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3095,6 +3219,7 @@ public final class com/appgrowstack/campaign/RemoteScreenHost : com/appgrowstack
 	public final fun getOnAction ()Lkotlin/jvm/functions/Function3;
 	public fun getOnFinished ()Lkotlin/jvm/functions/Function3;
 	public fun getOnShown ()Lkotlin/jvm/functions/Function2;
+	public fun getPeople ()Lcom/appgrowstack/campaign/RemoteScreenPeople;
 	public final fun getPresenting ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPurchases ()Lcom/appgrowstack/campaign/RemoteScreenPurchases;
 	public final fun getStack ()Lkotlinx/coroutines/flow/StateFlow;
@@ -3108,11 +3233,14 @@ public final class com/appgrowstack/campaign/RemoteScreenHost : com/appgrowstack
 	public final fun openInline (Ljava/lang/String;Lkotlin/ranges/ClosedFloatingPointRange;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun openInline$default (Lcom/appgrowstack/campaign/RemoteScreenHost;Ljava/lang/String;Lkotlin/ranges/ClosedFloatingPointRange;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun openStep (Lcom/appgrowstack/campaign/RemoteScreenRequest;ZLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun personChanged ()V
 	public fun prefetch (Ljava/util/Collection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun prepareSurface (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun present (Lcom/appgrowstack/campaign/RemoteScreenRequest;JLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun reopenStep (Lcom/appgrowstack/campaign/PaywallStepHandle;Lcom/appgrowstack/campaign/RemoteScreenRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun seed (Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun session (Lcom/appgrowstack/campaign/RemoteScreenPlan;)Lcom/appgrowstack/campaign/RemoteScreenHostMachine;
+	public final fun session (Lcom/appgrowstack/campaign/RemoteScreenPlan;Lcom/appgrowstack/campaign/AiSurfaceContent;)Lcom/appgrowstack/campaign/RemoteScreenHostMachine;
+	public static synthetic fun session$default (Lcom/appgrowstack/campaign/RemoteScreenHost;Lcom/appgrowstack/campaign/RemoteScreenPlan;Lcom/appgrowstack/campaign/AiSurfaceContent;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHostMachine;
 	public fun setInlineResolver (Lkotlin/jvm/functions/Function3;)V
 	public fun setOnFinished (Lkotlin/jvm/functions/Function3;)V
 	public fun setOnShown (Lkotlin/jvm/functions/Function2;)V
@@ -3123,6 +3251,10 @@ public final class com/appgrowstack/campaign/RemoteScreenHost : com/appgrowstack
 	public final fun step (Lcom/appgrowstack/campaign/RemoteScreenHostMachine;Lcom/appgrowstack/campaign/RemoteScreenHostInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun visible (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun visible$default (Lcom/appgrowstack/campaign/RemoteScreenHost;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun whileInline (Ljava/lang/String;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun whileInline$default (Lcom/appgrowstack/campaign/RemoteScreenHost;Ljava/lang/String;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun whileVisible (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun whileVisible$default (Lcom/appgrowstack/campaign/RemoteScreenHost;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/appgrowstack/campaign/RemoteScreenHost$Companion {
@@ -3232,6 +3364,14 @@ public final class com/appgrowstack/campaign/RemoteScreenHostEffect$Purchase : c
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/campaign/RemoteScreenHostEffect$Report : com/appgrowstack/campaign/RemoteScreenHostEffect {
+	public static final field INSTANCE Lcom/appgrowstack/campaign/RemoteScreenHostEffect$Report;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/campaign/RemoteScreenHostEffect$Restore : com/appgrowstack/campaign/RemoteScreenHostEffect {
 	public static final field INSTANCE Lcom/appgrowstack/campaign/RemoteScreenHostEffect$Restore;
 	public fun equals (Ljava/lang/Object;)Z
@@ -3326,6 +3466,19 @@ public final class com/appgrowstack/campaign/RemoteScreenHostInput$Reset : com/a
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/campaign/RemoteScreenHostInput$Surface : com/appgrowstack/campaign/RemoteScreenHostInput {
+	public fun <init> (JLcom/appgrowstack/campaign/AiSurfaceContent;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/appgrowstack/campaign/AiSurfaceContent;
+	public final fun copy (JLcom/appgrowstack/campaign/AiSurfaceContent;)Lcom/appgrowstack/campaign/RemoteScreenHostInput$Surface;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenHostInput$Surface;JLcom/appgrowstack/campaign/AiSurfaceContent;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHostInput$Surface;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArrived ()Lcom/appgrowstack/campaign/AiSurfaceContent;
+	public fun getAtMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/campaign/RemoteScreenHostInput$Tick : com/appgrowstack/campaign/RemoteScreenHostInput {
 	public fun <init> (J)V
 	public final fun component1 ()J
@@ -3358,8 +3511,8 @@ public final class com/appgrowstack/campaign/RemoteScreenHostInput$Update : com/
 }
 
 public final class com/appgrowstack/campaign/RemoteScreenHostMachine {
-	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;)V
-	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lcom/appgrowstack/campaign/AiSurfaceContent;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenPlan;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Set;Lcom/appgrowstack/campaign/RemoteScreenPurchases;Lkotlin/jvm/functions/Function0;Ljava/time/Clock;Lcom/appgrowstack/campaign/AiSurfaceContent;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun changes (Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/campaign/RemoteScreenOffer;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun context (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun contextNow ()Lkotlinx/serialization/json/JsonObject;
@@ -3369,6 +3522,7 @@ public final class com/appgrowstack/campaign/RemoteScreenHostMachine {
 	public final fun getPlan ()Lcom/appgrowstack/campaign/RemoteScreenPlan;
 	public final fun getRestored ()Z
 	public final fun getStartedAtMs ()J
+	public final fun getSurface ()Lcom/appgrowstack/campaign/AiSurfaceContent;
 	public final fun step (Lcom/appgrowstack/campaign/RemoteScreenHostInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -3390,6 +3544,18 @@ public abstract interface class com/appgrowstack/campaign/RemoteScreenHostPush {
 public final class com/appgrowstack/campaign/RemoteScreenHostPush$Reset : com/appgrowstack/campaign/RemoteScreenHostPush {
 	public static final field INSTANCE Lcom/appgrowstack/campaign/RemoteScreenHostPush$Reset;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun getJson ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/appgrowstack/campaign/RemoteScreenHostPush$Surface : com/appgrowstack/campaign/RemoteScreenHostPush {
+	public fun <init> (Lcom/appgrowstack/campaign/AiSurfaceContent;)V
+	public final fun component1 ()Lcom/appgrowstack/campaign/AiSurfaceContent;
+	public final fun copy (Lcom/appgrowstack/campaign/AiSurfaceContent;)Lcom/appgrowstack/campaign/RemoteScreenHostPush$Surface;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenHostPush$Surface;Lcom/appgrowstack/campaign/AiSurfaceContent;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenHostPush$Surface;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArrived ()Lcom/appgrowstack/campaign/AiSurfaceContent;
 	public fun getJson ()Lkotlinx/serialization/json/JsonObject;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -3629,6 +3795,15 @@ public final class com/appgrowstack/campaign/RemoteScreenPaywallContext {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/appgrowstack/campaign/RemoteScreenPeople {
+}
+
+public final class com/appgrowstack/campaign/RemoteScreenPerson {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/appgrowstack/campaign/RemoteScreenPlan {
 	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/io/File;Lkotlinx/coroutines/Deferred;JJLjava/util/Set;)V
 	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/io/File;Lkotlinx/coroutines/Deferred;JJLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -3795,8 +3970,8 @@ public final class com/appgrowstack/campaign/RemoteScreenRender : java/lang/Enum
 }
 
 public final class com/appgrowstack/campaign/RemoteScreenRequest {
-	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;)V
-	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;Lcom/appgrowstack/campaign/RemoteScreenPerson;)V
+	public synthetic fun <init> (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;Lcom/appgrowstack/campaign/RemoteScreenPerson;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/campaign/RemoteScreenSpec;
 	public final fun component10 ()Ljava/util/Map;
 	public final fun component11 ()Lkotlin/ranges/ClosedFloatingPointRange;
@@ -3809,8 +3984,8 @@ public final class com/appgrowstack/campaign/RemoteScreenRequest {
 	public final fun component7 ()Ljava/lang/String;
 	public final fun component8 ()I
 	public final fun component9 ()Ljava/lang/String;
-	public final fun copy (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;)Lcom/appgrowstack/campaign/RemoteScreenRequest;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenRequest;
+	public final fun copy (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;Lcom/appgrowstack/campaign/RemoteScreenPerson;)Lcom/appgrowstack/campaign/RemoteScreenRequest;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenRequest;Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Lkotlin/ranges/ClosedFloatingPointRange;Lcom/appgrowstack/campaign/RemoteScreenPaywallContext;Lcom/appgrowstack/campaign/RemoteScreenPerson;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenRequest;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAssignmentSource ()Ljava/lang/String;
 	public final fun getCampaign ()Ljava/lang/String;
@@ -3864,6 +4039,7 @@ public final class com/appgrowstack/campaign/RemoteScreenRun {
 	public final fun setOnGone (Lkotlin/jvm/functions/Function0;)V
 	public final fun setOnNext (Lkotlin/jvm/functions/Function1;)V
 	public final fun setOnOpenOffer (Lkotlin/jvm/functions/Function0;)V
+	public final fun stopComposing ()V
 	public final fun update (Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/campaign/RemoteScreenOffer;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun update$default (Lcom/appgrowstack/campaign/RemoteScreenRun;Ljava/util/Map;Ljava/util/List;Lcom/appgrowstack/campaign/RemoteScreenOffer;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun waitReady (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3912,11 +4088,12 @@ public final class com/appgrowstack/campaign/RemoteScreenSpec {
 	public static final field Companion Lcom/appgrowstack/campaign/RemoteScreenSpec$Companion;
 	public static final field DISMISS_AFTER_SECONDS I
 	public static final field SKIP Ljava/lang/String;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;I)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;ILcom/appgrowstack/campaign/AiSurfaceSpec;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;ILcom/appgrowstack/campaign/AiSurfaceSpec;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Lcom/appgrowstack/campaign/RemoteScreenClose;
 	public final fun component11 ()I
+	public final fun component12 ()Lcom/appgrowstack/campaign/AiSurfaceSpec;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lcom/appgrowstack/campaign/RemoteScreenKind;
 	public final fun component4 ()Ljava/lang/String;
@@ -3925,8 +4102,8 @@ public final class com/appgrowstack/campaign/RemoteScreenSpec {
 	public final fun component7 ()Ljava/util/List;
 	public final fun component8 ()Z
 	public final fun component9 ()Lcom/appgrowstack/campaign/RemoteScreenPresentation;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;I)Lcom/appgrowstack/campaign/RemoteScreenSpec;
-	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;IILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenSpec;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;ILcom/appgrowstack/campaign/AiSurfaceSpec;)Lcom/appgrowstack/campaign/RemoteScreenSpec;
+	public static synthetic fun copy$default (Lcom/appgrowstack/campaign/RemoteScreenSpec;Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/campaign/RemoteScreenKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/appgrowstack/campaign/RemoteScreenPresentation;Lcom/appgrowstack/campaign/RemoteScreenClose;ILcom/appgrowstack/campaign/AiSurfaceSpec;ILjava/lang/Object;)Lcom/appgrowstack/campaign/RemoteScreenSpec;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getClose ()Lcom/appgrowstack/campaign/RemoteScreenClose;
 	public final fun getDismissAfterSeconds ()I
@@ -3939,8 +4116,10 @@ public final class com/appgrowstack/campaign/RemoteScreenSpec {
 	public final fun getPresentsAsSheet ()Z
 	public final fun getScriptSha256 ()Ljava/lang/String;
 	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getSurface ()Lcom/appgrowstack/campaign/AiSurfaceSpec;
 	public final fun getSwipeToDismiss ()Z
 	public fun hashCode ()I
+	public final fun inlineHeight (Lkotlin/ranges/ClosedFloatingPointRange;D)Lkotlin/ranges/ClosedFloatingPointRange;
 	public final fun isInline ()Z
 	public final fun isOverlay ()Z
 	public fun toString ()Ljava/lang/String;

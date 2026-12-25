@@ -1,0 +1,13 @@
+{
+  "description": "スナップショットより前に続きが来たら failed",
+  "chunks": [
+    "data: {\"type\":\"RUN_STARTED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"protocolVersion\":\"1.0\"}\n\n",
+    "data: {\"type\":\"ACTIVITY_DELTA\",\"messageId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"activityType\":\"a2ui-surface\",\"patch\":[{\"op\":\"add\",\"path\":\"/a2ui_operations/-\",\"value\":{\"version\":\"1.0\",\"updateComponents\":{\"surfaceId\":\"main\",\"components\":[{\"id\":\"root\",\"component\":\"Stack\",\"children\":[\"s0\",\"s1\"]},{\"id\":\"s1\",\"component\":\"PrimaryAction\",\"label\":\"習慣を見る\",\"action\":{\"event\":{\"name\":\"open_habit\"}}}]}}}]}\n\n",
+    "data: {\"type\":\"RUN_FINISHED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\"}\n\n"
+  ],
+  "expect": {
+    "operations": [],
+    "state": "failed",
+    "call": "aic_A1b2C3d4E5f6G7h8I9j0"
+  }
+}

@@ -8,7 +8,7 @@ Run the app's launch as named stages with a time limit each, so one call that do
 
 ```kotlin
 dependencies {
-    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.30.0")
+    implementation("com.github.appgrowstack.kotlin-app-sdk:launch-core:0.32.0")
 }
 ```
 

@@ -1,0 +1,11 @@
+{
+  "description": "端末の文字を大きくすると、AIの中身がプレースメントの高さの上限に倍率を2回掛けた値より高い",
+  "kind": "card",
+  "fixture": "gohobi-surface",
+  "max_height": 300,
+  "expect": {
+    "failures": [
+      "surface"
+    ]
+  }
+}

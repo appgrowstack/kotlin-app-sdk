@@ -11,7 +11,9 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   what opened the paywall (the catalog's `PaywallSource`) and goes into every `paywall_*` record; without it the placement is
   used. `onAction` runs on the main thread (`RemoteScreenHost(callbacks = …)` changes it). Cards and banners go in your layout
   with `RemoteScreenSlot(host, webViews, "home_top")`, which takes no room until the bundle is ready; its height stays within
-  `heightRange` (64 to 160 dp by default)
+  `heightRange` (64 to 160 dp by default). For a screen with a `surface`, the upper limit is multiplied twice by the device's text size
+  (never by less than 1), because larger text makes both taller lines and more lines, and follows it when the setting changes. Let the place you put the slot in grow in height: a parent with a fixed height
+  cuts off the bottom of the card
 - **Facts.** `runtime.facts.provide("habit_name") { … }` reads a value each time a campaign is decided or a screen is opened.
   `runtime.facts.provideCached("friends") { … }` keeps the value of a slow (suspend) read until `refresh()` or
   `runtime.facts.invalidate("friends")`, which also pushes the new values to the screens held for visible buttons. A page gets
@@ -123,6 +125,25 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   fully expanded `ModalBottomSheet` with the close button on it. The safe area is passed as CSS variables
   (`--ags-safe-area-inset-top` and the rest), the font scale as the WebView's text zoom, and dark
   mode through `prefers-color-scheme`
+- **Content composed for the person.** A screen whose set entry has a `surface` gets its content from an AI task. When the page
+  is made, the SDK sends the task, the language, the facts named in `send` and only the names of the facts in `private`
+  whose value is written text (a number, a flag, an empty or a blank text sends no name),
+  and pushes what arrives to the page (`{push: "surface", state, operations}`) without reading it. The part already there is in
+  `window.agsScreenContext.surface`. A finished surface is kept on the device and used again while the screen, the task, the
+  language, the sent values and the private names stay the same; the last 20 are kept, and all are erased when the
+  person changes. They are kept in `context.aiSurfaceStorage()`, a directory that Android leaves out of automatic backup. The person is the `person_id` given to `stack.adopt(…)`: call it before the first screen. A new token for the same person
+  keeps everything, and each request carries the token of that moment. The same surface is requested once at a time, reading stops when the last screen using it closes, and after 20
+  seconds it is `failed`. An answer with a line over 256 KB, over 1 MB in all or with broken UTF-8 is `failed`. No person, no token, a refusal and no connection are `failed` too: the page shows the content in its bundle, and your
+  app gets no error. A held page is made again when a sent value, the language or the person changes. `runtime.prepareSurface("home_week_review")` composes ahead of time and
+  returns `true` when the content is ready. The page's `report()` sends a `bad` rating for the content shown. Pass
+  `stack.aiSurfaces(userToken, storage)` as `aiSurfaces` to `stack.remoteScreenHost(…)`, or your own `AiSurfaceSource` in `RemoteScreenHost(aiSurfaces = AiSurfaces(source, storage))`
+- **When the person changes.** Call `stack.forgetPerson()` when they sign out and `stack.adopt(…)` when someone else signs in.
+  `forgetPerson()` removes only the person's id: the price, the first-seen date and the assignments stay. At once, the SDK erases the kept content,
+  stops the answers being read, throws away the held pages of screens with a `surface` and closes the ones that are open (`CLOSED`, without
+  counting a dismissal). A card with a `surface` is made again, with the content in its bundle while there is no person. The facts are read again
+  before the next content is asked for. Screens without a `surface` stay as they are. Adopting the same person again changes nothing. Switch
+  your session before calling either: if `adopt` comes first, `userToken` can still return the previous person's token, and the
+  next person's content is asked for with it. With your own `AiSurfaceSource`, call `host.personChanged()` after its `person()` changes
 - **Measured, not sent.** `screen_shown`, `screen_action`, `screen_closed`, `screen_failed`, and for
   paywalls `paywall_shown`, `paywall_purchase_tapped`, `paywall_purchase_result` (with `sheet_s`) and `paywall_closed`
   go to your `record`, with the same fields as the Swift SDK. `paywall_shown.nth` comes from
@@ -180,6 +201,32 @@ paywall.closableMinimalPlacements = setOf("settings", "feature_locked")
 paywall.register("onboarding_end") { openHome() }
 ```
 
+Content composed for the person, prepared ahead of the screen.
+
+```kotlin
+session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+val aiSurfaces = stack.aiSurfaces(userToken = { session.userToken() }, storage = applicationContext.aiSurfaceStorage())
+val host = stack.remoteScreenHost(purchasing, filesDir, record, entitlements, aiSurfaces = aiSurfaces)
+val runtime = stack.campaignRuntime(campaigns, host, record)
+runtime.facts.provideCached("streak") { CampaignValue.of(habits.streak()) }
+
+scope.launch { runtime.prepareSurface("home_week_review") }
+```
+
+Signing out and changing the person. Switch the session first, then tell the stack.
+
+```kotlin
+suspend fun signOut() {
+    session.signOut()
+    stack.forgetPerson()
+}
+
+suspend fun switchTo(account: Account) {
+    session.signIn(account)
+    session.person?.let { stack.adopt(AppGrowStackIdentity(it.personId, it.merged)) }
+}
+```
+
 Held while the button is on screen.
 
 ```kotlin
@@ -200,9 +247,10 @@ Main types.
 | `RemoteScreenHostView`, `RemoteScreenSlot`, `RemoteScreenVisible`, `RemoteScreenWebViews` (`campaign-android`) | The Compose views and the web views |
 | `RemoteScreenHostMachine`, `RemoteScreenHostRules` | The bridge and the host rules, without a web view |
 | `RemoteScreenBundleFetching`, `RemoteScreenBundles` | Bundles fetched by sha256 and kept on the device |
+| `AiSurfaces`, `AiSurfaceSource`, `AiSurfaceStorage`, `AiSurfaceStreamReader` | Content composed for the person: requested once, kept on the device and read as it arrives |
 | `RemoteScreenPurchases` | Buys and restores through your `StorePurchasing` and makes the screen values |
 | `Paywall`, `PaywallRules`, `PaywallOutcome`, `PaywallPreview`, `MinimalPaywallModel` | A paywall by placement name, its gate rules and its answers |
 | `ScreenFlow`, `ScreenFlowRules` | The steps of a campaign `flow` |
 | `OfferWindows`, `OfferWindowRules`, `OfferWindowServer` | Timed offer windows, kept on the device and sent to the server |
 | `RemoteScreenEvent`, `CampaignPlacementResult` | The measurements handed to your analytics, and how a placement ended |
-| `campaign-testing` | `FakeCampaignScreens`, `FakeRemoteScreenBundleFetcher`, `FakeRemoteScreenPurchasing`, `FakeRemoteScreenSurface` and `RecordingRemoteScreenSink` |
+| `campaign-testing` | `FakeAiSurfaceSource`, `FakeCampaignScreens`, `FakeRemoteScreenBundleFetcher`, `FakeRemoteScreenPurchasing`, `FakeRemoteScreenSurface` and `RecordingRemoteScreenSink` |

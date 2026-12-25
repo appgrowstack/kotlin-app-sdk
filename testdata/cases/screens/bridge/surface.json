@@ -1,0 +1,409 @@
+{
+  "description": "AI が組んだ中身は、届いた分だけを surface で送る。本人の値が変わった時の update には、それまでに届いた全部が入る。報告は report で受ける。閉じた後は送らない",
+  "setup": {
+    "plan": {
+      "screen": "card_week_review",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "card",
+      "placement": "home_week_review",
+      "campaign": "home-week-review",
+      "price_tier": null,
+      "set_version": 12,
+      "inline_height": {
+        "min": 120,
+        "max": 520
+      }
+    },
+    "lang": "ja",
+    "region": "JP",
+    "manifest": {
+      "actions": {
+        "start_trial": {
+          "description": "お試しを始める",
+          "args": {}
+        },
+        "open_habit_new": {
+          "description": "習慣を作る画面",
+          "args": {
+            "template": {
+              "type": "string",
+              "required": true
+            },
+            "count": {
+              "type": "int",
+              "required": false
+            }
+          }
+        }
+      },
+      "url_hosts": [
+        "gohobishukan.com"
+      ]
+    },
+    "products": [],
+    "screen_facts": [
+      "achieved_count"
+    ],
+    "facts": {
+      "achieved_count": 5
+    },
+    "store": {
+      "purchase": "cancelled",
+      "restore": "nothing"
+    },
+    "surface": {
+      "state": "live",
+      "operations": []
+    }
+  },
+  "context": {
+    "lang": "ja",
+    "region": "JP",
+    "facts": {
+      "achieved_count": 5
+    },
+    "surface": {
+      "state": "live",
+      "operations": []
+    },
+    "products": [],
+    "placement": "home_week_review",
+    "screen": "card_week_review"
+  },
+  "steps": [
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 100,
+        "state": "live",
+        "operations": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "main",
+              "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+              "components": [
+                {
+                  "id": "root",
+                  "component": "Stack",
+                  "children": [
+                    "s0"
+                  ]
+                },
+                {
+                  "id": "s0",
+                  "component": "Headline",
+                  "text": "今週もよく続きました"
+                }
+              ],
+              "dataModel": {
+                "facts": {},
+                "private": {}
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "push": {
+          "push": "surface",
+          "state": "live",
+          "operations": [
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "main",
+                "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Stack",
+                    "children": [
+                      "s0"
+                    ]
+                  },
+                  {
+                    "id": "s0",
+                    "component": "Headline",
+                    "text": "今週もよく続きました"
+                  }
+                ],
+                "dataModel": {
+                  "facts": {},
+                  "private": {}
+                }
+              }
+            }
+          ]
+        },
+        "phase": "loading"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 200,
+        "message": "{\"id\":1,\"method\":\"ready\",\"args\":{\"height\":300}}"
+      },
+      "expect": {
+        "reply": {
+          "id": 1,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "show",
+            "height": 300
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_shown",
+            "props": {
+              "screen": "card_week_review",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "placement": "home_week_review",
+              "campaign": "home-week-review",
+              "price_tier": null,
+              "ready_ms": 200,
+              "set_version": 12
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 400,
+        "state": "done",
+        "operations": [
+          {
+            "version": "1.0",
+            "updateComponents": {
+              "surfaceId": "main",
+              "components": [
+                {
+                  "id": "root",
+                  "component": "Stack",
+                  "children": [
+                    "s0",
+                    "s1"
+                  ]
+                },
+                {
+                  "id": "s1",
+                  "component": "PrimaryAction",
+                  "label": "習慣を見る",
+                  "action": {
+                    "event": {
+                      "name": "open_habit"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "push": {
+          "push": "surface",
+          "state": "done",
+          "operations": [
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "main",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Stack",
+                    "children": [
+                      "s0",
+                      "s1"
+                    ]
+                  },
+                  {
+                    "id": "s1",
+                    "component": "PrimaryAction",
+                    "label": "習慣を見る",
+                    "action": {
+                      "event": {
+                        "name": "open_habit"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "update",
+        "at_ms": 500,
+        "facts": {
+          "achieved_count": 6
+        },
+        "products": []
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "push": {
+          "push": "update",
+          "context": {
+            "lang": "ja",
+            "region": "JP",
+            "facts": {
+              "achieved_count": 6
+            },
+            "surface": {
+              "state": "done",
+              "operations": [
+                {
+                  "version": "1.0",
+                  "createSurface": {
+                    "surfaceId": "main",
+                    "catalogId": "https://appgrowstack.com/catalogs/surfaces/1",
+                    "components": [
+                      {
+                        "id": "root",
+                        "component": "Stack",
+                        "children": [
+                          "s0"
+                        ]
+                      },
+                      {
+                        "id": "s0",
+                        "component": "Headline",
+                        "text": "今週もよく続きました"
+                      }
+                    ],
+                    "dataModel": {
+                      "facts": {},
+                      "private": {}
+                    }
+                  }
+                },
+                {
+                  "version": "1.0",
+                  "updateComponents": {
+                    "surfaceId": "main",
+                    "components": [
+                      {
+                        "id": "root",
+                        "component": "Stack",
+                        "children": [
+                          "s0",
+                          "s1"
+                        ]
+                      },
+                      {
+                        "id": "s1",
+                        "component": "PrimaryAction",
+                        "label": "習慣を見る",
+                        "action": {
+                          "event": {
+                            "name": "open_habit"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "products": [],
+            "placement": "home_week_review",
+            "screen": "card_week_review"
+          }
+        },
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "message",
+        "at_ms": 902,
+        "message": "{\"id\":2,\"method\":\"report\"}"
+      },
+      "expect": {
+        "reply": {
+          "id": 2,
+          "ok": true,
+          "result": null
+        },
+        "effects": [
+          {
+            "do": "report"
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_action",
+            "props": {
+              "screen": "card_week_review",
+              "action": "report_surface"
+            }
+          }
+        ],
+        "phase": "shown"
+      }
+    },
+    {
+      "input": {
+        "kind": "native_close",
+        "at_ms": 2300,
+        "how": "swipe"
+      },
+      "expect": {
+        "reply": null,
+        "effects": [
+          {
+            "do": "close",
+            "how": "swipe"
+          }
+        ],
+        "events": [
+          {
+            "name": "screen_closed",
+            "props": {
+              "screen": "card_week_review",
+              "seconds": 2,
+              "how": "swipe"
+            }
+          }
+        ],
+        "phase": "closed"
+      }
+    },
+    {
+      "input": {
+        "kind": "surface",
+        "at_ms": 2400,
+        "state": "failed",
+        "operations": []
+      },
+      "expect": {
+        "reply": null,
+        "effects": [],
+        "events": [],
+        "phase": "closed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "AIが組んだ中身の枠が、文字の大きさに合わせて伸びる",
+  "kind": "card",
+  "fixture": "gohobi-surface",
+  "expect": {
+    "failures": []
+  }
+}

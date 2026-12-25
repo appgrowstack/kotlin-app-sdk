@@ -1,0 +1,12 @@
+{
+  "description": "中身が1つも無いまま RUN_FINISHED が来たら failed",
+  "chunks": [
+    "data: {\"type\":\"RUN_STARTED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"protocolVersion\":\"1.0\"}\n\n",
+    "data: {\"type\":\"RUN_FINISHED\",\"threadId\":\"aic_A1b2C3d4E5f6G7h8I9j0\",\"runId\":\"aic_A1b2C3d4E5f6G7h8I9j0\"}\n\n"
+  ],
+  "expect": {
+    "operations": [],
+    "state": "failed",
+    "call": "aic_A1b2C3d4E5f6G7h8I9j0"
+  }
+}

@@ -35,14 +35,19 @@ public class CampaignRuntime(
         screens.onShown = ::shown
         screens.onFinished = ::finished
         screens.inlineResolver = { placement, given ->
-            resolve(placement, null, facts.values + given)?.request?.takeIf { it.screen.isInline }
+            resolve(placement, null, known(given))?.request?.takeIf { it.screen.isInline }
         }
+        screens.people?.inlineAgain = { request, given -> choiceOf(request)?.let { request(it, request.source, known(given)) } }
         screens.visibleResolver = { placement, source, given ->
-            peek(placement, source, facts.values + given)?.request?.takeUnless { it.screen.kind.isInline }
+            peek(placement, source, known(given))?.request?.takeUnless { it.screen.kind.isInline }
         }
         engine.presentScreen = { present(it) }
         facts.onChange = ::refreshVisible
+        screens.people?.onChange = facts::forget
+        screens.people?.refreshVisible = ::refreshVisible
     }
+
+    internal suspend fun known(given: Map<String, CampaignValue> = emptyMap()): KnownFacts = KnownFacts(screens.people?.current, facts.current() + given)
 
     public suspend fun register(
         placement: String,
@@ -53,7 +58,7 @@ public class CampaignRuntime(
         if (screens.isPresenting) return CampaignPlacementResult.SKIPPED
         val registeredAtMs = screens.clock.millis()
         val sinceTapMs = tappedAt?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(0L) ?: 0L
-        val values = facts.values
+        val values = known()
         val factsMs = screens.clock.millis() - registeredAtMs
         val resolved = resolve(placement, source, values, signal)?.takeUnless { it.request.screen.isInline } ?: return CampaignPlacementResult.SKIPPED
         val decidedAtMs = screens.clock.millis()
@@ -64,7 +69,7 @@ public class CampaignRuntime(
     public suspend fun present(choice: CampaignScreenChoice): CampaignPlacementResult {
         if (screens.isPresenting) return CampaignPlacementResult.SKIPPED
         val registeredAtMs = screens.clock.millis()
-        val request = request(choice, null, facts.values)?.takeUnless { it.screen.isInline } ?: return CampaignPlacementResult.SKIPPED
+        val request = request(choice, null, known())?.takeUnless { it.screen.isInline } ?: return CampaignPlacementResult.SKIPPED
         remember(choice)
         holdBriefly(request)
         return present(Resolved(choice, request), null, registeredAtMs, 0, null, registeredAtMs)
@@ -107,6 +112,9 @@ public class CampaignRuntime(
         holdPeeked(placement, source)
     }
 
+    public suspend fun prepareSurface(placement: String, facts: Map<String, CampaignValue> = emptyMap()): Boolean =
+        peek(placement, null, known(facts))?.request?.let { screens.prepareSurface(it) } ?: false
+
     public fun hidden(placement: String) {
         visiblePlacements.remove(placement)
     }
@@ -135,35 +143,35 @@ public class CampaignRuntime(
     internal suspend fun resolve(
         placement: String,
         source: String?,
-        values: Map<String, CampaignValue>,
+        known: KnownFacts,
         signal: Map<String, CampaignValue> = emptyMap(),
-    ): Resolved? = resolved(engine.decideScreen(placement, values, signal), source, values)?.also { remember(it.choice) }
+    ): Resolved? = resolved(engine.decideScreen(placement, known.values, signal), source, known)?.also { remember(it.choice) }
 
     internal suspend fun peek(
         placement: String,
         source: String?,
-        values: Map<String, CampaignValue>,
+        known: KnownFacts,
         signal: Map<String, CampaignValue> = emptyMap(),
-    ): Resolved? = resolved(engine.peekScreen(placement, values, signal), source, values)
+    ): Resolved? = resolved(engine.peekScreen(placement, known.values, signal), source, known)
 
-    private suspend fun resolved(decision: CampaignScreenDecision, source: String?, values: Map<String, CampaignValue>): Resolved? {
+    private suspend fun resolved(decision: CampaignScreenDecision, source: String?, known: KnownFacts): Resolved? {
         val choice = (decision as? CampaignScreenDecision.Show)?.choice ?: return null
-        return request(choice, source, values)?.let { Resolved(choice, it) }
+        return request(choice, source, known)?.let { Resolved(choice, it) }
     }
 
     internal suspend fun request(
         choice: CampaignScreenChoice,
         source: String?,
-        values: Map<String, CampaignValue>,
+        known: KnownFacts,
         given: CampaignSet? = null,
         offering: String? = null,
     ): RemoteScreenRequest? {
         val set = given ?: engine.set ?: return null
-        val wantsDeclines = PAYWALL_DECLINES_FACT in choice.screen.facts && PAYWALL_DECLINES_FACT !in values
+        val wantsDeclines = PAYWALL_DECLINES_FACT in choice.screen.facts && PAYWALL_DECLINES_FACT !in known.values
         val declines = if (wantsDeclines) mapOf(PAYWALL_DECLINES_FACT to CampaignValue.of(engine.paywallDeclines)) else emptyMap()
         return CampaignScreenMapping.request(
-            choice, set, source, values + declines, pricing.personTier(), pricing.assignmentSource, country(), offering,
-        )
+            choice, set, source, known.values + declines, pricing.personTier(), pricing.assignmentSource, country(), offering,
+        )?.copy(person = known.person)
     }
 
     internal fun remember(choice: CampaignScreenChoice) {
@@ -174,9 +182,9 @@ public class CampaignRuntime(
 
     internal fun startVisit(choice: CampaignScreenChoice): PaywallVisit = PaywallVisit(choice).also { visits[key(choice.placement, choice.campaign)] = it }
 
-    internal suspend fun endVisit(visit: PaywallVisit, closedBy: RemoteScreenCloseHow) {
+    internal suspend fun endVisit(visit: PaywallVisit, closedBy: RemoteScreenCloseHow?) {
         visits.remove(key(visit.choice.placement, visit.choice.campaign), visit)
-        if (visit.shown.get()) engine.screenFinished(visit.choice, closedBy)
+        if (closedBy != null && visit.shown.get()) engine.screenFinished(visit.choice, closedBy)
     }
 
     private fun visitOf(request: RemoteScreenRequest): PaywallVisit? = visits[key(request.placement, request.campaign)]
@@ -201,7 +209,7 @@ public class CampaignRuntime(
     }
 
     private suspend fun holdPeeked(placement: String, source: String?) {
-        val request = peek(placement, source, facts.values)?.request ?: return
+        val request = peek(placement, source, known())?.request ?: return
         if (!request.screen.kind.isInline) screens.hold(request)
     }
 

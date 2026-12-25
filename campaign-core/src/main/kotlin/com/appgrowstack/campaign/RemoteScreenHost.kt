@@ -5,13 +5,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -80,6 +84,9 @@ public class RemoteScreenShowing internal constructor(
     public val plan: RemoteScreenPlan get() = run.plan
     public val closable: Boolean get() = plan.closable
     internal val finished = AtomicBoolean(false)
+
+    @Volatile
+    internal var leftWithThePerson = false
 }
 
 public class RemoteScreenHost(
@@ -96,6 +103,7 @@ public class RemoteScreenHost(
     private val callbacks: CoroutineContext = Dispatchers.Main,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val bundleFetcher: RemoteScreenBundleFetching? = null,
+    private val aiSurfaces: AiSurfaces? = null,
 ) : CampaignScreenPresenting, PaywallPresenting {
     @Volatile
     override var inlineResolver: suspend (String, Map<String, CampaignValue>) -> RemoteScreenRequest? = { _, _ -> null }
@@ -112,6 +120,8 @@ public class RemoteScreenHost(
     @Volatile
     override var lastPaywallClose: CampaignPaywallClose? = null
         private set
+
+    override val people: RemoteScreenPeople = RemoteScreenPeople { aiSurfaces?.person() }
 
     override val isPresenting: Boolean get() = presentingFlow.value != null
 
@@ -145,7 +155,81 @@ public class RemoteScreenHost(
 
     private class Lent(val run: RemoteScreenRun?, val render: RemoteScreenRender, val miss: RemoteScreenHeldMiss, val reason: RemoteScreenFallbackReason? = null)
 
-    private fun key(request: RemoteScreenRequest): RemoteScreenHeldKey = RemoteScreenHeldKey(request.screen.sha256, lang(), request.offering)
+    private fun key(request: RemoteScreenRequest): RemoteScreenHeldKey {
+        val lang = lang()
+        val surface = request.screen.surface?.request(lang, request.facts)?.key(request.screen.sha256)?.let { "${request.person?.version}:$it" }
+        return RemoteScreenHeldKey(request.screen.sha256, lang, request.offering, surface)
+    }
+
+    private fun dropOtherSurfaces(key: RemoteScreenHeldKey) {
+        if (key.surface != null) held.dropOtherSurfaces(key).forEach(::destroy)
+    }
+
+    private fun RemoteScreenRequest.forSomeone(): RemoteScreenRequest = if (person != null) this else copy(person = people.current)
+
+    private fun isForThisPerson(screen: RemoteScreenSpec, person: RemoteScreenPerson?): Boolean = screen.surface == null || person == people.current
+
+    private fun isForThisPerson(run: RemoteScreenRun): Boolean = isForThisPerson(run.plan.screen, run.person)
+
+    public fun personChanged() {
+        people.changed()
+        aiSurfaces?.personChanged()
+        held.dropLeft { !isForThisPerson(it) }.forEach(::destroy)
+        stackFlow.value.filterNot { isForThisPerson(it.run) }.forEach(::leaveWithThePerson)
+        scope.launch { people.refreshVisible() }
+    }
+
+    private fun leaveWithThePerson(presentation: RemoteScreenShowing) {
+        presentation.leftWithThePerson = true
+        finish(presentation, RemoteScreenResult.CLOSED)
+    }
+
+    private fun shouldAskAgain(run: RemoteScreenRun): Boolean = run.hasFailedSurface && people.current.id != null
+
+    private suspend fun canBeMadeAgain(run: RemoteScreenRun, request: RemoteScreenRequest): Boolean {
+        if (!run.hasFailedSurface) return false
+        val surface = request.screen.surface?.request(lang(), request.facts) ?: return false
+        return withTimeoutOrNull(SURFACE_LOOKUP_WAIT_MILLIS) { aiSurfaces?.hasFinished(request.screen.sha256, surface) } ?: false
+    }
+
+    override suspend fun prepareSurface(request: RemoteScreenRequest): Boolean {
+        val screen = request.screen
+        val spec = screen.surface ?: return false
+        if (!RemoteScreenHostRules.hostFits(screen.minHost)) return false
+        return aiSurfaces?.prepare(screen.sha256, spec.request(lang(), request.facts), request.forSomeone().person?.id) ?: false
+    }
+
+    private suspend fun compose(plan: RemoteScreenPlan): AiSurfaceReading? {
+        val spec = plan.screen.surface ?: return null
+        val person = plan.request.person
+        if (!isForThisPerson(plan.screen, person)) return null
+        val reading = aiSurfaces?.open(plan.screen.sha256, spec.request(lang(), plan.facts), person?.id) ?: return null
+        try {
+            reading.awaitLookup(SURFACE_LOOKUP_WAIT_MILLIS)
+        } catch (error: Throwable) {
+            reading.stop()
+            throw error
+        }
+        return reading
+    }
+
+    private suspend fun prepareRun(plan: RemoteScreenPlan, make: (RemoteScreenPlan) -> RemoteScreenSurface, hold: RemoteScreenHold?): RemoteScreenRun {
+        val reading = compose(plan)
+        try {
+            val content = plan.screen.surface?.let { reading?.progress?.value?.content ?: AiSurfaceContent(AiSurfaceState.FAILED) }
+            val session = session(plan, content).also { it.holding = hold != null }
+            return RemoteScreenRun(
+                this, session, make(plan), scope, RemoteScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs), hold, reading,
+            )
+        } catch (error: Throwable) {
+            reading?.stop()
+            throw error
+        }
+    }
+
+    internal fun reportSurface(call: String) {
+        aiSurfaces?.report(call)
+    }
 
     override suspend fun present(request: RemoteScreenRequest, registeredAtMs: Long, presented: (RemoteScreenPresented) -> Unit): RemoteScreenResult {
         lastPaywallClose = null
@@ -161,15 +245,20 @@ public class RemoteScreenHost(
     private class Opened(val showing: RemoteScreenShowing?, val failure: RemoteScreenFallbackReason?)
 
     private suspend fun show(
-        request: RemoteScreenRequest,
+        asked: RemoteScreenRequest,
         registeredAtMs: Long,
         presented: (RemoteScreenPresented) -> Unit,
         over: Boolean,
         steps: Channel<PaywallStepEnd>? = null,
         onEnd: (RemoteScreenResult) -> Unit,
     ): Opened {
+        val request = asked.forSomeone()
         val key = key(request)
-        val lent = lend(request, key, registeredAtMs)
+        val lent = if (isForThisPerson(request.screen, request.person)) {
+            lend(request, key, registeredAtMs)
+        } else {
+            Lent(null, RemoteScreenRender.FALLBACK, RemoteScreenHeldMiss.KEY_MISMATCH)
+        }
         val trace = RemoteScreenTrace(lent.render, lent.miss, presented)
         val run = lent.run
         if (run == null) {
@@ -182,7 +271,10 @@ public class RemoteScreenHost(
             run.onClose = { result -> finish(showing, result) }
             run.onGone = { finish(showing, RemoteScreenResult.SKIPPED) }
         }
-        if (push(showing, over)) return Opened(showing, null)
+        if (push(showing, over)) {
+            if (!isForThisPerson(run)) leaveWithThePerson(showing)
+            return Opened(showing, null)
+        }
         unwire(run)
         giveBack(run, key)
         trace.fellBack(run.plan.screen.id, RemoteScreenFallbackReason.NO_PRESENTER)
@@ -191,9 +283,10 @@ public class RemoteScreenHost(
 
     private suspend fun lend(request: RemoteScreenRequest, key: RemoteScreenHeldKey, registeredAtMs: Long): Lent {
         building[key]?.await()
+        dropOtherSurfaces(key)
         val lent = held.lend(key)
         val item = lent.item
-        if (item != null && !item.isDone && !item.surface.isGone) {
+        if (item != null && !item.isDone && !item.surface.isGone && isForThisPerson(item) && !canBeMadeAgain(item, request)) {
             item.take(request, registeredAtMs)
             return Lent(item, RemoteScreenRender.PREPARED, RemoteScreenHeldMiss.NONE)
         }
@@ -223,9 +316,14 @@ public class RemoteScreenHost(
             return null
         }
         return withContext(callbacks) {
-            val session = session(plan).also { it.holding = true }
-            RemoteScreenRun(this@RemoteScreenHost, session, make(plan), scope, RemoteScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs), hold)
-                .also { it.start() }
+            val run = prepareRun(plan, make, hold)
+            try {
+                run.start()
+            } catch (error: Throwable) {
+                run.stopComposing()
+                throw error
+            }
+            run
         }
     }
 
@@ -266,6 +364,10 @@ public class RemoteScreenHost(
         visibleResolver(placement, source, facts)?.let { hold(it) }
     }
 
+    public suspend fun whileVisible(placement: String, source: String? = null, facts: Map<String, CampaignValue> = emptyMap()) {
+        people.versions.collectLatest { visible(placement, source, facts) }
+    }
+
     public fun dropHeld() {
         held.dropAll().forEach(::destroy)
     }
@@ -278,31 +380,33 @@ public class RemoteScreenHost(
         val hashes = screens.map { it.sha256 }.toSet()
         bundleFetcher?.let { bundles.prefetch(hashes, it) }
         bundles.prune(hashes)
+        aiSurfaces?.keepOnly(hashes)
     }
 
     override suspend fun hold(request: RemoteScreenRequest) {
         heldRun(request)?.takeUnless { it.isReady }?.outcome()
     }
 
-    internal suspend fun heldRun(request: RemoteScreenRequest): RemoteScreenRun? = scope.async { buildHeld(request) }.await()
+    internal suspend fun heldRun(request: RemoteScreenRequest): RemoteScreenRun? = scope.async { buildHeld(request.forSomeone()) }.await()
 
     private suspend fun buildHeld(request: RemoteScreenRequest): RemoteScreenRun? {
         val make = surfaces ?: return null
-        if (request.screen.kind.isInline) return null
+        if (request.screen.kind.isInline || !isForThisPerson(request.screen, request.person)) return null
         val key = key(request)
         held.seen(key)
+        dropOtherSurfaces(key)
         building[key]?.let { return it.await() }
         held.item(key)?.let { run ->
             if (held.isLent(key)) return run
-            if (!run.isDone && !run.surface.isGone) {
+            if (!run.isDone && !run.surface.isGone && !shouldAskAgain(run) && isForThisPerson(run)) {
                 run.update(request.facts, purchases.products(request.offering), request.paywall?.offer, request.showsCloseButton)
                 return run
             }
-            held.remove(key, RemoteScreenHeldMiss.FAILED)?.let(::destroy)
+            if (held.item(key) === run) held.remove(key, RemoteScreenHeldMiss.FAILED)?.let(::destroy)
         }
         val built = CompletableDeferred<RemoteScreenRun?>()
         building.putIfAbsent(key, built)?.let { return it.await() }
-        val run = try {
+        var run = try {
             start(request, clock.millis(), make, recordFailures = false, fetchesMissing = true)
         } catch (error: Throwable) {
             built.complete(null)
@@ -312,9 +416,15 @@ public class RemoteScreenHost(
         if (run == null) {
             held.remove(key, RemoteScreenHeldMiss.FAILED)
         } else {
-            held.keep(run, key).forEach(::destroy)
-            scope.launch {
-                if (!run.outcome() && held.item(key) === run && !held.isLent(key)) held.remove(key, RemoteScreenHeldMiss.FAILED)?.let(::destroy)
+            val kept = run
+            held.keep(kept, key).forEach(::destroy)
+            if (isForThisPerson(kept)) {
+                scope.launch {
+                    if (!kept.outcome() && held.item(key) === kept && !held.isLent(key)) held.remove(key, RemoteScreenHeldMiss.FAILED)?.let(::destroy)
+                }
+            } else {
+                held.remove(key, RemoteScreenHeldMiss.KEY_MISMATCH)?.let(::destroy)
+                run = null
             }
         }
         built.complete(run)
@@ -323,9 +433,10 @@ public class RemoteScreenHost(
     }
 
     private suspend fun giveBack(run: RemoteScreenRun, key: RemoteScreenHeldKey) {
-        run.reset()
-        val failed = run.isDone || run.surface.isGone
+        val unfinished = run.hasUnfinishedSurface || shouldAskAgain(run) || !isForThisPerson(run)
+        if (!unfinished) run.reset()
         held.giveBack(key).forEach(::destroy)
+        val failed = unfinished || run.isDone || run.surface.isGone || !isForThisPerson(run)
         if (failed && held.item(key) === run) held.remove(key, RemoteScreenHeldMiss.FAILED)?.let(::destroy)
     }
 
@@ -349,7 +460,7 @@ public class RemoteScreenHost(
 
     private suspend fun open(request: RemoteScreenRequest, registeredAtMs: Long, hold: RemoteScreenHold?, fetchesMissing: Boolean): RemoteScreenOpen {
         val products = if (request.screen.kind.isInline) CompletableDeferred(emptyList()) else scope.async { purchases.products(request.offering) }
-        return resolve(request, request.screen, products, registeredAtMs, emptySet(), hold, fetchesMissing)
+        return resolve(request.forSomeone(), request.screen, products, registeredAtMs, emptySet(), hold, fetchesMissing)
     }
 
     public suspend fun fallback(plan: RemoteScreenPlan): RemoteScreenOpen {
@@ -360,8 +471,15 @@ public class RemoteScreenHost(
     public suspend fun load(first: RemoteScreenPlan, surface: (RemoteScreenPlan) -> RemoteScreenSurface): RemoteScreenRun? {
         var plan = first
         while (true) {
-            val run = RemoteScreenRun(this, session(plan), surface(plan), scope, RemoteScreenTimings(plan.registeredAtMs, preparedAtMs = plan.preparedAtMs))
-            if (run.load()) return run
+            val run = prepareRun(plan, surface, hold = null)
+            val isReady = try {
+                run.load()
+            } catch (error: Throwable) {
+                run.stop()
+                run.surface.destroy()
+                throw error
+            }
+            if (isReady) return run
             run.stop()
             run.surface.destroy()
             plan = when (val next = fallback(plan)) {
@@ -369,6 +487,54 @@ public class RemoteScreenHost(
                 RemoteScreenOpen.Skipped -> return null
             }
         }
+    }
+
+    public suspend fun whileInline(
+        placement: String,
+        height: ClosedFloatingPointRange<Double>,
+        textScale: () -> Double = { 1.0 },
+        facts: suspend () -> Map<String, CampaignValue> = { emptyMap() },
+        surface: (RemoteScreenPlan) -> RemoteScreenSurface,
+        show: (RemoteScreenRun?) -> Unit,
+    ) {
+        var last: RemoteScreenRequest? = null
+        while (true) {
+            val version = people.versions.value
+            val request = inlineRequest(last, placement, facts())?.let { it.copy(inlineHeight = it.screen.inlineHeight(height, textScale())) }
+            val plan = request?.let { open(it) as? RemoteScreenOpen.Ready }?.plan
+            last = plan?.request ?: last
+            val run = plan?.let { load(it, surface) }
+            if (run == null) {
+                if (people.versions.value == version) return
+                continue
+            }
+            if (!showUntilThePersonLeaves(run, show)) return
+        }
+    }
+
+    private suspend fun inlineRequest(last: RemoteScreenRequest?, placement: String, facts: Map<String, CampaignValue>): RemoteScreenRequest? {
+        val again = people.inlineAgain
+        return if (last == null || again == null) inlineResolver(placement, facts) else again(last, facts)
+    }
+
+    private suspend fun showUntilThePersonLeaves(run: RemoteScreenRun, show: (RemoteScreenRun?) -> Unit): Boolean {
+        val isClosed = AtomicBoolean(false)
+        val close = {
+            isClosed.set(true)
+            show(null)
+        }
+        run.onClose = { close() }
+        run.onGone = close
+        try {
+            if (isForThisPerson(run)) show(run)
+            if (run.plan.screen.surface == null) awaitCancellation()
+            people.versions.first { !isForThisPerson(run) }
+        } finally {
+            show(null)
+            run.stop()
+            run.surface.destroy()
+        }
+        return !isClosed.get()
     }
 
     internal suspend fun replay(hold: RemoteScreenHold, shown: RemoteScreenHostMachine, timings: RemoteScreenTimings, paywall: List<RemoteScreenEvent>) {
@@ -441,8 +607,8 @@ public class RemoteScreenHost(
 
     public fun closeCorner(plan: RemoteScreenPlan): RemoteScreenClose.Corner = RemoteScreenClose.corner(plan.screen.close, lang())
 
-    public fun session(plan: RemoteScreenPlan): RemoteScreenHostMachine =
-        RemoteScreenHostMachine(plan, lang(), region(), actions, urlHosts, purchases, paywallNth, clock)
+    public fun session(plan: RemoteScreenPlan, surface: AiSurfaceContent? = null): RemoteScreenHostMachine =
+        RemoteScreenHostMachine(plan, lang(), region(), actions, urlHosts, purchases, paywallNth, clock, surface)
 
     public suspend fun step(session: RemoteScreenHostMachine, input: RemoteScreenHostInput): RemoteScreenHostStep {
         val step = session.step(input)
@@ -465,7 +631,7 @@ public class RemoteScreenHost(
 
     public fun finish(presentation: RemoteScreenShowing, result: RemoteScreenResult) {
         val trace = presentation.trace
-        val neverReady = result == RemoteScreenResult.SKIPPED && trace.readyAtMs == null
+        val neverReady = (result == RemoteScreenResult.SKIPPED || presentation.leftWithThePerson) && trace.readyAtMs == null
         if (neverReady) trace.fellBack(presentation.plan.screen.id, RemoteScreenFallbackReason.NO_PRESENTER) else trace.shown(presentation.plan.screen.id)
         remove(presentation)
         if (!presentation.finished.compareAndSet(false, true)) return
@@ -545,5 +711,6 @@ public class RemoteScreenHost(
 
     public companion object {
         public const val NOT_READY_WAIT_MILLIS: Long = 300
+        private const val SURFACE_LOOKUP_WAIT_MILLIS: Long = 100
     }
 }

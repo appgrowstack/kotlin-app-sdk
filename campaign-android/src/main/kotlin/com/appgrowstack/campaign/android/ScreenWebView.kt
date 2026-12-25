@@ -85,7 +85,7 @@ public class RemoteScreenWebView internal constructor(context: Context) : Remote
             displayZoomControls = false
             mediaPlaybackRequiresUserGesture = false
             cacheMode = WebSettings.LOAD_NO_CACHE
-            textZoom = (context.resources.configuration.fontScale * 100).toInt()
+            textZoom = textZoom(context.resources.configuration.fontScale)
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(view.settings, false)
@@ -174,6 +174,10 @@ public class RemoteScreenWebView internal constructor(context: Context) : Remote
         view.performHapticFeedback(constant)
     }
 
+    internal fun zoomText(textZoom: Int) {
+        if (view.settings.textZoom != textZoom) view.settings.textZoom = textZoom
+    }
+
     internal fun fitContent() {
         fitsContent = true
         view.isVerticalScrollBarEnabled = false
@@ -250,6 +254,8 @@ public class RemoteScreenWebView internal constructor(context: Context) : Remote
         override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message?): Boolean = false
     }
 }
+
+internal fun textZoom(fontScale: Float): Int = (fontScale * 100).toInt()
 
 public class RemoteScreenWebViews(private val context: Context) {
     private val spares = RemoteScreenSpares { RemoteScreenWebView(context) }

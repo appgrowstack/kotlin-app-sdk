@@ -302,11 +302,15 @@ public class CampaignEngine(
     }
 
     private fun report(event: CampaignEvent, state: CampaignStoredState): CampaignStoredState {
-        if (event.name != "campaign_rejected") {
-            record(event)
-            return state
+        fun param(name: String) = event.params[name]?.toJson()?.content.orEmpty()
+        val key = when {
+            event.name == "campaign_rejected" -> listOf("campaign", "set_version", "reason").joinToString("|", transform = ::param)
+            event.name == "campaign_skipped" && CampaignSkipReason.isProductLimit(param("reason")) -> "limited|${param("campaign")}"
+            else -> {
+                record(event)
+                return state
+            }
         }
-        val key = listOf("campaign", "set_version", "reason").joinToString("|") { (event.params[it]?.toJson()?.content).orEmpty() }
         if (key in state.reportedRejections) return state
         record(event)
         return state.copy(reportedRejections = state.reportedRejections + key)

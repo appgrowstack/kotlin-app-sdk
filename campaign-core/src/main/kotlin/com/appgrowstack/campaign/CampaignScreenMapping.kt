@@ -15,6 +15,7 @@ public object CampaignScreenMapping {
             presentation = RemoteScreenPresentation.of(screen.presentation),
             close = RemoteScreenClose.of(screen.close),
             dismissAfterSeconds = screen.dismissAfterSeconds,
+            surface = screen.surface,
         )
     }
 

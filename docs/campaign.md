@@ -61,7 +61,10 @@ on the same holdout side.
 - **Gaps between popups.** The set's `policy.min_minutes_between` (default 10) keeps minutes between any two popups.
   It, `max_per_session` and `max_per_day` stop only what the SDK opens: event campaigns and the placements opened
   after a decline (`after_decline`, `after_abandon`, `after_fail`, `after_survey`, `on_event`). A full screen, sheet,
-  modal or paywall the person opened still starts the gap, except for the declined paywall itself
+  modal or paywall the person opened still starts the gap, except for the declined paywall itself. When one of the three stops a campaign
+  this device has not shown yet, and the conditions the device can answer match, `campaign_skipped`
+  (`limited_max_per_session`, `limited_max_per_day` or `limited_min_minutes_between`) is recorded once per campaign.
+  A campaign that needs a server fact is not reported
 - **Segments.** An audience may test `{ "segment": "<id>", "not": true }` against the ids you pass in
   `segments`. A set whose signature does not match the fetcher's `signingKeys` is
   dropped (`bad_signature`), fetched or stored

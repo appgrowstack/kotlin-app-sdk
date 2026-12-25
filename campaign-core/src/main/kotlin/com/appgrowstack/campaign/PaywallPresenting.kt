@@ -19,6 +19,8 @@ public class PaywallStepHandle internal constructor(
 ) {
     public constructor(ends: Channel<PaywallStepEnd>, isOpen: Boolean = true) : this(ends, null, isOpen)
 
+    internal val leftWithThePerson: Boolean get() = showing?.leftWithThePerson == true
+
     public val ends: ReceiveChannel<PaywallStepEnd> get() = steps
 }
 

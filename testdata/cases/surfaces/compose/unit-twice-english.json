@@ -1,0 +1,249 @@
+{
+  "description": "英語でも重なった単位を取り除く。ほかの値の単位が続く文は意味が変わるので落とす。one more は残りの数なので落とす。half は落とさない",
+  "spec": {
+    "components": {
+      "Headline": 1,
+      "ProgressRing": 1,
+      "WeekDots": 1,
+      "Stats": 1,
+      "Insight": 2,
+      "PrimaryAction": 1
+    },
+    "min": 3,
+    "max": 5,
+    "first": "Headline",
+    "last": "PrimaryAction",
+    "facts": {
+      "done_count": {
+        "type": "int",
+        "means": "今週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "今週の回数",
+          "en": "This week"
+        },
+        "goal": "goal_count",
+        "compare": {
+          "with": "last_count",
+          "label": {
+            "ja": "週ごとの回数",
+            "en": "Times per week"
+          }
+        }
+      },
+      "goal_count": {
+        "type": "int",
+        "means": "今週の目標の回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "label": {
+          "ja": "目標",
+          "en": "Goal"
+        }
+      },
+      "last_count": {
+        "type": "int",
+        "means": "先週できた回数",
+        "format": {
+          "ja": "{n}回",
+          "en": {
+            "one": "{n} time",
+            "other": "{n} times"
+          }
+        },
+        "optional": true,
+        "label": {
+          "ja": "先週の回数",
+          "en": "Last week"
+        }
+      },
+      "done_rate": {
+        "type": "int",
+        "means": "目標に対する割合（%）"
+      },
+      "week_days": {
+        "type": "days",
+        "means": "月曜からの、できた日",
+        "label": {
+          "ja": "できた日",
+          "en": "Days done"
+        }
+      },
+      "habit_name": {
+        "type": "string",
+        "means": "習慣の名前",
+        "private": true
+      },
+      "total_days": {
+        "type": "int",
+        "means": "できた日の合計",
+        "format": {
+          "ja": "{n}日",
+          "en": {
+            "one": "{n} day",
+            "other": "{n} days"
+          }
+        },
+        "label": {
+          "ja": "合計",
+          "en": "Total"
+        }
+      }
+    },
+    "claims": {
+      "recorded": {
+        "means": "今週も記録した",
+        "facts": [
+          "done_count",
+          "habit_name"
+        ]
+      },
+      "goal_met": {
+        "means": "今週の目標に届いた",
+        "when": {
+          "fact": "done_rate",
+          "gte": 100
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      },
+      "near_goal": {
+        "means": "目標まであと少し",
+        "when": {
+          "all": [
+            {
+              "fact": "done_rate",
+              "gte": 80
+            },
+            {
+              "fact": "done_rate",
+              "lte": 99
+            }
+          ]
+        },
+        "facts": [
+          "done_count",
+          "goal_count",
+          "habit_name"
+        ]
+      }
+    },
+    "actions": {
+      "open_habit": {
+        "means": "習慣の画面を開く",
+        "name": "open_habit",
+        "label": {
+          "ja": "習慣を見る",
+          "en": "View habit"
+        }
+      },
+      "try_morning": {
+        "means": "朝の時間に変える",
+        "name": "change_time",
+        "args": {
+          "slot": "morning"
+        },
+        "label": {
+          "ja": "朝に変える",
+          "en": "Move to mornings"
+        }
+      }
+    },
+    "avoid": [
+      "AI"
+    ]
+  },
+  "input": {
+    "lang": "en",
+    "facts": {
+      "done_count": 5,
+      "goal_count": 6,
+      "last_count": 3,
+      "done_rate": 83,
+      "week_days": "1111100",
+      "total_days": 40
+    },
+    "private": [
+      "habit_name"
+    ]
+  },
+  "chunks": [
+    "{\"sections\": [{\"com",
+    "ponent\": \"Headline\"",
+    ", \"claim\": \"near_go",
+    "al\", \"text\": \"You d",
+    "id {habit_name} {do",
+    "ne_count} times\", \"",
+    "sub\": \"Close to you",
+    "r goal\"}, {\"compone",
+    "nt\": \"ProgressRing\"",
+    ", \"value\": \"done_co",
+    "unt\"}, {\"component\"",
+    ": \"Insight\", \"claim",
+    "\": \"near_goal\", \"te",
+    "xt\": \"{done_count} ",
+    "days done so far\", ",
+    "\"tone\": \"praise\"}, ",
+    "{\"component\": \"Insi",
+    "ght\", \"claim\": \"nea",
+    "r_goal\", \"text\": \"O",
+    "ne more and you are",
+    " there\", \"tone\": \"p",
+    "raise\"}, {\"componen",
+    "t\": \"Insight\", \"cla",
+    "im\": \"near_goal\", \"",
+    "text\": \"Past half o",
+    "f your goal\", \"tone",
+    "\": \"praise\"}, {\"com",
+    "ponent\": \"PrimaryAc",
+    "tion\", \"action\": \"o",
+    "pen_habit\"}]}"
+  ],
+  "expect": {
+    "sections": [
+      {
+        "component": "Headline",
+        "text": "You did {habit_name} {done_count}",
+        "sub": "Close to your goal"
+      },
+      {
+        "component": "ProgressRing",
+        "value": "done_count"
+      },
+      {
+        "component": "Insight",
+        "text": "Past half of your goal",
+        "tone": "praise"
+      },
+      {
+        "component": "PrimaryAction",
+        "action": "open_habit"
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Insight",
+        "reason": "repeated"
+      },
+      {
+        "component": "Insight",
+        "reason": "literal_number"
+      }
+    ],
+    "complete": true
+  }
+}
