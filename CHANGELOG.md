@@ -4,6 +4,12 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-26
+
+### Fixed
+
+- iOS: a remote screen and a paywall end when the app removes the screen under them, for example with `dismiss(animated:)` on that screen or with another `rootViewController`. `present` returns `closed`. It never returned before, and no other screen could open until the app was started again. During a purchase or a restore, the call waits for its result first, so a purchase is still `purchased`. A removed screen is not a decline: `paywall_declined`, `campaign_dismissed`, `screen_closed` and `paywall_closed` are not sent for it, and no follow-up offer, no other step and not the paywall itself opens on the app's next screen. A screen or a purchase sheet on top, and an app in the background, do not end it.
+
 ## [0.37.0] - 2026-12-26
 
 ### Added
