@@ -1,0 +1,12 @@
+{
+  "description": "シートの上の端から見出しを始め、閉じるボタンに隠れる",
+  "kind": "paywall",
+  "presentation": "sheet",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [],
+    "warnings": [
+      "close_area"
+    ]
+  }
+}

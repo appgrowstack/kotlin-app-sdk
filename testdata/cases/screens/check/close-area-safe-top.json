@@ -1,0 +1,11 @@
+{
+  "description": "上の安全領域の分を下げず、閉じるボタンに見出しが隠れる",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [],
+    "warnings": [
+      "close_area"
+    ]
+  }
+}

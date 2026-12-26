@@ -5,6 +5,9 @@
   "expect": {
     "failures": [
       "close_area"
+    ],
+    "warnings": [
+      "close_area"
     ]
   }
 }

@@ -4,6 +4,18 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-26
+
+### Before you update
+
+- Swift: `ScreenSurface`, `ScreenSurfaceState` and `ScreenSurfaceStreamReader` moved from `CampaignCore` to the new `SurfaceCore`. Add `import SurfaceCore` where your app names them. An app that only presents remote screens changes nothing.
+
+### Added
+
+- Swift: Talk (`TalkCore`, `TalkAppGrowStack`). It sends what a person wrote in their own words and gives the answer as typed cards that your app draws, one at a time: words to say, steps, choices, a plan with a date, the next question, and where to get help. `stack.talk(userToken:)` connects it. See `docs/talk.md`.
+- Swift: `person()` and `userToken()` on `SessionAuthenticator`. The user token your server attaches to a session is kept and renewed before it ends. A refresh that carries no person keeps the last one.
+- Swift: `deleteAccount` succeeds when the server says the account is already deleted, so a retry after a lost answer clears the device.
+
 ## [0.37.1] - 2026-12-26
 
 ### Fixed

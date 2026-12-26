@@ -1,0 +1,8 @@
+{
+  "description": "閉じるボタンに重なる文字が、枠の外に切れて見えない物と、読み上げない飾りだけ",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

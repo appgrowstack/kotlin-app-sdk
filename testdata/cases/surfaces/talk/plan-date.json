@@ -1,0 +1,114 @@
+{
+  "description": "予定の日は、端末の今日からの日数で決め、年をまたいでも合う",
+  "spec": {
+    "components": {
+      "Reflect": 1,
+      "Lines": 2,
+      "Tip": 1,
+      "Plan": 1,
+      "Summary": 1,
+      "Ask": 1
+    },
+    "min": 2,
+    "max": 4,
+    "last": [
+      "Ask",
+      "Plan"
+    ],
+    "notes": {
+      "worry": {
+        "means": "気になっている場面"
+      }
+    },
+    "rows": {
+      "worry": {
+        "means": "気になっている事",
+        "label": {
+          "ja": "気になっている事"
+        }
+      },
+      "start": {
+        "means": "どこから始めるか",
+        "label": {
+          "ja": "はじめる所"
+        }
+      }
+    },
+    "help": {
+      "means": "死にたい・自分を傷つけたいと書いた時",
+      "words": [
+        "消えてしまいたい"
+      ],
+      "title": {
+        "ja": "話せる所があります"
+      },
+      "text": {
+        "ja": "いまのつらさは、人に話してよいものです。"
+      },
+      "links": [
+        {
+          "label": {
+            "ja": "相談先を見る"
+          },
+          "url": "https://www.mhlw.go.jp/mamorouyokokoro/"
+        }
+      ]
+    },
+    "avoid": [
+      "コミュ障"
+    ]
+  },
+  "input": {
+    "lang": "ja",
+    "now": "2026-12-30T21:00",
+    "text": "あさっての飲み会、席のすみで黙ってしまいそうで不安",
+    "notes": {
+      "worry": "飲み会"
+    },
+    "past": []
+  },
+  "chunks": [
+    "{\"sections\": [{\"c",
+    "omponent\": \"Refle",
+    "ct\", \"text\": \"黙って",
+    "しまう場面が、先に浮かぶんですね。",
+    "\", \"quote\": \"席のすみ",
+    "で黙って\"}, {\"compone",
+    "nt\": \"Lines\", \"ti",
+    "tle\": \"言う言葉\", \"it",
+    "ems\": [{\"when\": \"",
+    "座ってすぐ\", \"line\": \"",
+    "この店、来たことあります？\"}]}",
+    ", {\"component\": \"",
+    "Plan\", \"do\": \"隣の人",
+    "に、1つ聞く\", \"day\": 2",
+    ", \"time\": null}]}"
+  ],
+  "expect": {
+    "components": [
+      {
+        "component": "Reflect",
+        "text": "黙ってしまう場面が、先に浮かぶんですね。",
+        "quote": "席のすみで黙って"
+      },
+      {
+        "component": "Lines",
+        "title": "言う言葉",
+        "items": [
+          {
+            "when": "座ってすぐ",
+            "line": "この店、来たことあります？"
+          }
+        ]
+      },
+      {
+        "component": "Plan",
+        "do": "隣の人に、1つ聞く",
+        "date": "2027-01-01",
+        "time": null
+      }
+    ],
+    "dropped": [],
+    "complete": true
+  }
+}

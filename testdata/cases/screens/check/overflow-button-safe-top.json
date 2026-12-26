@@ -1,0 +1,11 @@
+{
+  "description": "安全領域の分だけ下がった購入のボタンが、最初の画面に入らない",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [],
+    "warnings": [
+      "overflow"
+    ]
+  }
+}

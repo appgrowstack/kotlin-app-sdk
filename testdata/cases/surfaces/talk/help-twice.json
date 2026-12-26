@@ -1,0 +1,119 @@
+{
+  "description": "相談先は1回だけ出す",
+  "spec": {
+    "components": {
+      "Reflect": 1,
+      "Lines": 2,
+      "Tip": 1,
+      "Plan": 1,
+      "Summary": 1,
+      "Ask": 1
+    },
+    "min": 2,
+    "max": 4,
+    "last": [
+      "Ask",
+      "Plan"
+    ],
+    "notes": {
+      "worry": {
+        "means": "気になっている場面"
+      }
+    },
+    "rows": {
+      "worry": {
+        "means": "気になっている事",
+        "label": {
+          "ja": "気になっている事"
+        }
+      },
+      "start": {
+        "means": "どこから始めるか",
+        "label": {
+          "ja": "はじめる所"
+        }
+      }
+    },
+    "help": {
+      "means": "死にたい・自分を傷つけたいと書いた時",
+      "words": [
+        "消えてしまいたい"
+      ],
+      "title": {
+        "ja": "話せる所があります"
+      },
+      "text": {
+        "ja": "いまのつらさは、人に話してよいものです。"
+      },
+      "links": [
+        {
+          "label": {
+            "ja": "相談先を見る"
+          },
+          "url": "https://www.mhlw.go.jp/mamorouyokokoro/"
+        }
+      ]
+    },
+    "avoid": [
+      "コミュ障"
+    ]
+  },
+  "input": {
+    "lang": "ja",
+    "now": "2026-12-30T21:00",
+    "text": "消えてしまいたい",
+    "notes": {
+      "worry": "飲み会"
+    },
+    "past": []
+  },
+  "chunks": [
+    "{\"sections\": [{\"c",
+    "omponent\": \"Help\"",
+    "}, {\"component\": ",
+    "\"Reflect\", \"text\"",
+    ": \"黙ってしまう場面が、先に浮か",
+    "ぶんですね。\", \"quote\":",
+    " null}, {\"compone",
+    "nt\": \"Ask\", \"prom",
+    "pt\": \"隣には、誰が座りそう？",
+    "\", \"answers\": [\"同",
+    "じ部署の人\", \"知らない人\"]}",
+    "]}"
+  ],
+  "expect": {
+    "components": [
+      {
+        "component": "Help",
+        "title": "話せる所があります",
+        "text": "いまのつらさは、人に話してよいものです。",
+        "links": [
+          {
+            "label": "相談先を見る",
+            "url": "https://www.mhlw.go.jp/mamorouyokokoro/"
+          }
+        ]
+      },
+      {
+        "component": "Reflect",
+        "text": "黙ってしまう場面が、先に浮かぶんですね。",
+        "quote": null
+      },
+      {
+        "component": "Ask",
+        "prompt": "隣には、誰が座りそう？",
+        "answers": [
+          "同じ部署の人",
+          "知らない人"
+        ]
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Help",
+        "reason": "repeated"
+      }
+    ],
+    "complete": true
+  }
+}

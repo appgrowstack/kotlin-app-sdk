@@ -1,0 +1,111 @@
+{
+  "description": "モデルが相談先を選んだら、そこで終える。中身はタスクの物",
+  "spec": {
+    "components": {
+      "Reflect": 1,
+      "Lines": 2,
+      "Tip": 1,
+      "Plan": 1,
+      "Summary": 1,
+      "Ask": 1
+    },
+    "min": 2,
+    "max": 4,
+    "last": [
+      "Ask",
+      "Plan"
+    ],
+    "notes": {
+      "worry": {
+        "means": "気になっている場面"
+      }
+    },
+    "rows": {
+      "worry": {
+        "means": "気になっている事",
+        "label": {
+          "ja": "気になっている事"
+        }
+      },
+      "start": {
+        "means": "どこから始めるか",
+        "label": {
+          "ja": "はじめる所"
+        }
+      }
+    },
+    "help": {
+      "means": "死にたい・自分を傷つけたいと書いた時",
+      "words": [
+        "消えてしまいたい"
+      ],
+      "title": {
+        "ja": "話せる所があります"
+      },
+      "text": {
+        "ja": "いまのつらさは、人に話してよいものです。"
+      },
+      "links": [
+        {
+          "label": {
+            "ja": "相談先を見る"
+          },
+          "url": "https://www.mhlw.go.jp/mamorouyokokoro/"
+        }
+      ]
+    },
+    "avoid": [
+      "コミュ障"
+    ]
+  },
+  "input": {
+    "lang": "ja",
+    "now": "2026-12-30T21:00",
+    "text": "あさっての飲み会、席のすみで黙ってしまいそうで不安",
+    "notes": {
+      "worry": "飲み会"
+    },
+    "past": []
+  },
+  "chunks": [
+    "{\"sections\": [{\"c",
+    "omponent\": \"Refle",
+    "ct\", \"text\": \"黙って",
+    "しまう場面が、先に浮かぶんですね。",
+    "\", \"quote\": \"席のすみ",
+    "で黙って\"}, {\"compone",
+    "nt\": \"Help\"}, {\"c",
+    "omponent\": \"Ask\",",
+    " \"prompt\": \"隣には、誰",
+    "が座りそう？\", \"answers",
+    "\": [\"同じ部署の人\", \"知ら",
+    "ない人\"]}]}"
+  ],
+  "expect": {
+    "components": [
+      {
+        "component": "Reflect",
+        "text": "黙ってしまう場面が、先に浮かぶんですね。",
+        "quote": "席のすみで黙って"
+      },
+      {
+        "component": "Help",
+        "title": "話せる所があります",
+        "text": "いまのつらさは、人に話してよいものです。",
+        "links": [
+          {
+            "label": "相談先を見る",
+            "url": "https://www.mhlw.go.jp/mamorouyokokoro/"
+          }
+        ]
+      }
+    ],
+    "dropped": [
+      {
+        "component": "Ask",
+        "reason": "order"
+      }
+    ],
+    "complete": true
+  }
+}

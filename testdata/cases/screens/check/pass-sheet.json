@@ -1,0 +1,9 @@
+{
+  "description": "シートは安全領域を読まず、閉じるボタンの下から見出しを始めれば隠れない",
+  "kind": "paywall",
+  "presentation": "sheet",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

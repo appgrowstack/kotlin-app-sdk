@@ -1,0 +1,11 @@
+{
+  "description": "見出しの上に置いたラベルが、見出しの文字に重なる",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [],
+    "warnings": [
+      "overflow"
+    ]
+  }
+}

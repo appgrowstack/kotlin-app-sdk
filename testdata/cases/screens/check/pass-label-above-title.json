@@ -1,0 +1,8 @@
+{
+  "description": "見出しの上に置いたラベルが、見出しの文字から離れている",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}
