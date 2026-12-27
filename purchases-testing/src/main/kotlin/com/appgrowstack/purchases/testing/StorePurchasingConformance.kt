@@ -111,7 +111,7 @@ public class StorePurchasingConformance(
     private val annual = if (store == PurchaseStore.APP_STORE) "app_annual" else "app_premium"
 
     public suspend fun violations(): List<String> =
-        offerings() + nothingOwned() + owned() + purchases() + passes() + productsOutsideTheCatalog() +
+        offerings() + nothingOwned() + owned() + purchases() + passes() + consumables() + productsOutsideTheCatalog() +
             updates() + settling() + pending() + lapsed() + grace() + buyingAtTheSameTime() + buyingTheSamePlanAgain() + changingThePlan()
 
     private fun transaction(
@@ -210,6 +210,11 @@ public class StorePurchasingConformance(
             check(both.storeEntitlement()?.productId == annual, "ended_pass_does_not_hide_a_subscription")
     }
 
+    private suspend fun consumables(): List<String> {
+        val seats = purchasing(listOf(transaction("app_seat", "seat-1", renews = false)), catalog = SEATS)
+        return check(seats.storeEntitlement() == null, "consumable_is_not_an_entitlement")
+    }
+
     private suspend fun productsOutsideTheCatalog(): List<String> {
         val bought = transaction("another_product", "other-1")
         val other = purchasing(listOf(bought))
@@ -305,6 +310,11 @@ public class StorePurchasingConformance(
                     PurchaseCatalogPackage("\$rc_monthly", PurchasePlan.MONTHLY, "app_monthly", PurchaseAndroidProduct("app_premium", "monthly")),
                 ),
             ),
+            entitlement = "premium",
+        )
+
+        val SEATS = PurchaseCatalog(
+            mapOf(OfferingID.DEFAULT to listOf(PurchaseCatalogPackage("seat", PurchasePlan.CONSUMABLE, "app_seat", PurchaseAndroidProduct("app_seat")))),
             entitlement = "premium",
         )
 

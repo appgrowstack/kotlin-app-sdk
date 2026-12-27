@@ -194,7 +194,7 @@
     {
       "input": {
         "kind": "tick",
-        "at_ms": 5400
+        "at_ms": 6999
       },
       "expect": {
         "reply": null,
@@ -206,7 +206,7 @@
     {
       "input": {
         "kind": "tick",
-        "at_ms": 5500
+        "at_ms": 7000
       },
       "expect": {
         "reply": null,
@@ -231,7 +231,7 @@
     {
       "input": {
         "kind": "reset",
-        "at_ms": 5600
+        "at_ms": 7100
       },
       "expect": {
         "reply": null,

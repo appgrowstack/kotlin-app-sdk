@@ -160,18 +160,19 @@ public class PlayBillingPurchasing internal constructor(
         return RestoreOutcome.Restored(owned)
     }
 
-    override suspend fun currentTransactions(): List<StoreTransaction> {
+    override suspend fun currentTransactions(): List<StoreTransaction> = owned(readPurchases())
+
+    private suspend fun readPurchases(): List<PlayPurchase> {
         client.connect()?.let { throw PlayBillingRules.failure(it) }
         val (code, purchases) = client.purchases()
         if (code != PlayBillingRules.OK) throw PlayBillingRules.failure(code)
-        return owned(purchases)
+        return purchases
     }
 
     override fun transactionUpdates(): Flow<StoreTransaction> = updates.asSharedFlow()
 
     override suspend fun storeEntitlement(): StoreEntitlement? {
-        if (client.connect() != null) return null
-        val bought = client.purchases().second.filter { it.state == PlayPurchase.PURCHASED }.map(::transaction)
+        val bought = readPurchases().filter { it.state == PlayPurchase.PURCHASED }.map(::transaction)
         return StoreEntitlement.strongest(bought, catalog(), now())
     }
 
@@ -184,6 +185,11 @@ public class PlayBillingPurchasing internal constructor(
     override suspend fun serverAnswered(answer: ServerEntitlement, unchecked: List<StoreTransaction>) {
         this.unchecked = unchecked.map { it.signed }.toSet()
         serverSaysEnded = !answer.active
+    }
+
+    override suspend fun finish(transaction: StoreTransaction) {
+        if (catalog().plan(transaction.productId, transaction.basePlan) != PurchasePlan.CONSUMABLE) return
+        if (client.connect() == null) client.consume(transaction.signed)
     }
 
     private suspend fun consumeEnded(productId: String) {

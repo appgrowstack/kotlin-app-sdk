@@ -5,7 +5,9 @@ import java.time.Instant
 public data class PurchaseRejection(val transaction: StoreTransaction, val reason: String, val person: String?, val version: String?) {
     internal val isBlocked: Boolean get() = version != null
 
-    internal fun isDue(current: String): Boolean = version != null && version != current && reason !in FINAL
+    internal val isFinal: Boolean get() = reason in FINAL
+
+    internal fun isDue(current: String): Boolean = version != null && version != current && !isFinal
 
     private companion object {
         val FINAL = setOf("purchase_gone", "test_store")
@@ -25,6 +27,8 @@ public data class PurchaseOwnership(
     internal data class Following(val ownership: PurchaseOwnership, val unsent: List<StoreTransaction>)
 
     internal fun isBlocked(transaction: StoreTransaction): Boolean = rejected[transaction.key]?.isBlocked == true
+
+    internal fun isRefusedForGood(transaction: StoreTransaction): Boolean = rejected[transaction.key]?.isFinal == true
 
     internal fun isAsked(transaction: StoreTransaction): Boolean = transaction.key in asked
 
@@ -71,7 +75,15 @@ public data class PurchaseOwnership(
     }
 
     internal fun usedUp(owned: List<StoreTransaction>, catalog: PurchaseCatalog): List<StoreTransaction> =
-        missing(owned).filter { catalog.isPass(it) && it.purchaseId !in held }
+        (missing(owned).filter { catalog.isPass(it) } + unlinked.filter { person != null && catalog.isConsumable(it) }).filter { it.purchaseId !in held }
+
+    internal fun hasAccepted(transaction: StoreTransaction): Boolean {
+        if (transaction.purchaseId in linked) return true
+        return person == null && transaction.key !in rejected && unlinked.any { it.purchaseId == transaction.purchaseId }
+    }
+
+    internal fun waitsForAnotherPerson(transaction: StoreTransaction): Boolean =
+        waiting.values.any { kept -> kept.any { it.purchaseId == transaction.purchaseId } }
 
     internal fun withoutPassesOfAnotherAccount(owned: List<StoreTransaction>, catalog: PurchaseCatalog, now: Instant): PurchaseOwnership {
         val returned = owned.map { it.purchaseId }.toSet()

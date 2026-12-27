@@ -105,7 +105,7 @@ public object PaywallRules {
             PaywallShownKind.RESTORED -> base.copy(featureCalled = true, outcome = PaywallOutcomeKind.RESTORED)
             PaywallShownKind.ENTITLED_WHILE_SHOWN -> base.copy(featureCalled = true, outcome = PaywallOutcomeKind.ENTITLED)
             PaywallShownKind.SCREEN_FAILED -> {
-                if (gate == PaywallGate.NONE) return base.copy(featureCalled = true, outcome = PaywallOutcomeKind.CLOSED)
+                if (gate == PaywallGate.NONE) return base.copy(featureCalled = true, outcome = PaywallOutcomeKind.SKIPPED)
                 val minimal = base.copy(shown = PaywallShown.MINIMAL, closeButtonShown = input.minimalClosable, backCloses = input.minimalClosable)
                 when (result.minimal) {
                     null -> minimal
@@ -133,7 +133,7 @@ public object PaywallRules {
         }
     }
 
-    private fun nothing(outcome: PaywallOutcomeKind) = PaywallGateDecision(
+    internal fun nothing(outcome: PaywallOutcomeKind) = PaywallGateDecision(
         PaywallShown.NOTHING, null, null, null, PaywallFollowUp.NONE, backToOriginal = false, featureCalled = true, outcome = outcome,
     )
 }

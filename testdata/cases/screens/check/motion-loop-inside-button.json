@@ -1,0 +1,10 @@
+{
+  "description": "購入のボタンの中で、光でない別の動きがずっと繰り返す",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "motion"
+    ]
+  }
+}

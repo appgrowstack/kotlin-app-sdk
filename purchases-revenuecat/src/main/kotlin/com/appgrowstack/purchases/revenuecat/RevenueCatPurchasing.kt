@@ -100,8 +100,8 @@ public class RevenueCatPurchasing(
 
     override suspend fun storeEntitlement(): StoreEntitlement? = try {
         active(purchases().awaitCustomerInfo())
-    } catch (_: PurchasesException) {
-        null
+    } catch (e: PurchasesException) {
+        throw RevenueCatRules.failure(e.code)
     }
 
     private fun active(info: CustomerInfo): StoreEntitlement? {

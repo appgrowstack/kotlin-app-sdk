@@ -2,6 +2,7 @@ package com.appgrowstack.purchases
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
@@ -15,13 +16,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -73,11 +77,17 @@ public class EntitlementResolver(
     private val buying = Mutex()
     private var postponed: Map<String, String> = emptyMap()
     private var unchecked: List<StoreTransaction> = emptyList()
+    private var acceptedNow: List<StoreTransaction> = emptyList()
     private val personHasChanged = AtomicBoolean(false)
     private val personChanges = Channel<Unit>(Channel.CONFLATED)
     private val alarms = MutableSharedFlow<Instant?>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val rings = Channel<Unit>(Channel.CONFLATED)
     private var forgotAnswers = false
+    private var showsAnotherPerson = false
+    private val forgetting = AtomicInteger(0)
+
+    @Volatile
+    private var sending: CoroutineScope? = null
 
     @Volatile
     internal var nextCheck: Instant? = null
@@ -96,6 +106,7 @@ public class EntitlementResolver(
         withTimeoutOrNull(timeout) { answered.first { it } }?.let { current }
 
     public fun start(scope: CoroutineScope): Job = scope.launch {
+        sending = this
         launch {
             purchasing.transactionUpdates().collect { transaction -> record(listOf(transaction)) }
         }
@@ -144,10 +155,31 @@ public class EntitlementResolver(
 
     public suspend fun record(transactions: List<StoreTransaction>): Entitlement = record(transactions, isAsked = false)
 
+    private suspend fun recordBought(transaction: StoreTransaction, wasPremium: Boolean) {
+        val scope = sending?.takeIf { it.isActive && !wasPremium }
+        if (scope == null) {
+            recordAsked(listOf(transaction))
+            return
+        }
+        val recording = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            recordAsked(listOf(transaction))
+        }
+        val premium = scope.launch { state.first { it.isPremium } }
+        select {
+            premium.onJoin {}
+            recording.onJoin {}
+        }
+        premium.cancel()
+    }
+
     private suspend fun recordAsked(transactions: List<StoreTransaction>): Entitlement = withContext(NonCancellable) { record(transactions, isAsked = true) }
 
-    private suspend fun record(transactions: List<StoreTransaction>, isAsked: Boolean): Entitlement = turn.withLock {
+    private suspend fun record(arrived: List<StoreTransaction>, isAsked: Boolean): Entitlement = turn.withLock {
         followPerson()
+        val ownership = store.record.ownership
+        val transactions = arrived.filterNot {
+            catalog().isConsumable(it) && (ownership.waitsForAnotherPerson(it) || (isAsked && ownership.hasAccepted(it)))
+        }
         save { record ->
             record.copy(
                 unsent = merged(record.unsent + transactions.filter { isAsked || !record.ownership.isBlocked(it) }),
@@ -155,7 +187,7 @@ public class EntitlementResolver(
             )
         }
         postponed = postponed - transactions.map { it.key }.toSet()
-        resolve(force = false, Delivery.UNDELIVERED)
+        resolve(force = isAsked && transactions.isEmpty(), Delivery.UNDELIVERED, transactions)
     }
 
     public suspend fun purchase(pkg: PurchasePackage, option: PurchaseOption? = null): PurchaseOutcome {
@@ -172,14 +204,19 @@ public class EntitlementResolver(
             refresh()
             return simulated
         }
+        if (pkg.plan == PurchasePlan.CONSUMABLE && isStillOwned(pkg.productId)) foreground()
+        val wasPremium = current.isPremium
         val outcome = purchasing.purchase(pkg, option)
         when (outcome) {
-            is PurchaseOutcome.Purchased -> recordAsked(listOf(outcome.transaction))
+            is PurchaseOutcome.Purchased -> recordBought(outcome.transaction, wasPremium)
             PurchaseOutcome.Pending -> refresh(force = true)
             else -> Unit
         }
         return outcome
     }
+
+    private suspend fun isStillOwned(productId: String): Boolean =
+        store.record.unsent.any { it.productId == productId } || guarded { purchasing.currentTransactions() }.orEmpty().any { it.productId == productId }
 
     public suspend fun restore(): RestoreOutcome {
         simulating?.restore()?.let { simulated ->
@@ -222,17 +259,37 @@ public class EntitlementResolver(
         personChanges.trySend(Unit)
     }
 
-    public suspend fun forget(): Unit = turn.withLock {
-        forgotAnswers = true
-        server.forget()
-        save { it.withoutAnswers().copy(unsent = emptyList(), ownership = it.ownership.withoutPurchases()) }
+    public suspend fun forget() {
+        forgetting.incrementAndGet()
+        try {
+            returnToInitial()
+            turn.withLock {
+                forgotAnswers = true
+                server.forget()
+                save { it.withoutAnswers().copy(unsent = emptyList(), ownership = it.ownership.withoutPurchases()) }
+                storeAnswer = null
+                schedule(null)
+                returnToInitial()
+            }
+        } finally {
+            forgetting.decrementAndGet()
+        }
+    }
+
+    private fun returnToInitial() {
+        val before = state.value
+        answered.value = false
+        state.value = Entitlement.INITIAL
+        report(before, Entitlement.INITIAL)
     }
 
     private fun followPerson() {
         val told = personHasChanged.getAndSet(false)
         val person = server.person
         val before = store.record.ownership.person
-        val forgetsAnswers = told || (before != null && before != person)
+        val isAnotherPerson = before != null && before != person
+        val forgetsAnswers = told || isAnotherPerson
+        if (isAnotherPerson) showsAnotherPerson = true
         if (forgetsAnswers) {
             forgotAnswers = true
             server.forget()
@@ -318,6 +375,7 @@ public class EntitlementResolver(
         unchecked = sending.unsent + later
         val refused = left + sending.rejected.map { it.transaction.key }
         val accepted = all.filter { it.key !in refused }
+        acceptedNow = accepted
         val alreadyRejected = store.record.ownership.rejected
         val cache = sending.answer?.let { answer ->
             if (readSeesOwned) {
@@ -356,22 +414,40 @@ public class EntitlementResolver(
         if (isBelieved(latest.entitlement, readSeesOwned)) save { it.copy(cache = latest.copy(seesPurchases = server.readsPurchases)) }
     }
 
-    private suspend fun answerEarly(storeOnly: StoreEntitlement?, override: EntitlementOverride?) {
-        if (answered.value) return
-        if (override == null && (storeOnly == null || store.record.cache?.entitlement?.state == EntitlementState.REVOKED)) return
-        val answer = decide(now(), override, storeOnly, fetched = null, force = false).answer
-        if (override != null || answer.isPremium) publish(answer)
+    private suspend fun answerEarly(stored: StoreAnswer, override: EntitlementOverride?) {
+        val replacesAnswer = showsAnotherPerson
+        showsAnotherPerson = false
+        if (personHasChanged.get() || server.person != store.record.ownership.person) {
+            if (replacesAnswer) returnToInitial()
+            return
+        }
+        if (answered.value && current.isPremium && !replacesAnswer) return
+        val at = now()
+        val known = store.record.cache?.entitlement
+        val believed = if (override == null && known?.state == EntitlementState.REVOKED) StoreAnswer(null) else stored
+        val decided = decide(at, override, believed, fetched = null, force = false).answer
+        if (override != null) {
+            publish(decided)
+            return
+        }
+        val answer = EntitlementRules.granted(decided, store.record.app?.grant.takeIf { app != null }, at)
+        val lasts = believed.entitlement != null || (known?.active == true && !known.hasEnded(at))
+        if (answer.isPremium && (answer.state == EntitlementState.ACTIVE || ((replacesAnswer || !answered.value) && lasts))) {
+            publish(answer)
+        } else if (replacesAnswer) {
+            returnToInitial()
+        }
     }
 
     private suspend fun decide(
-        at: Instant, override: EntitlementOverride?, storeOnly: StoreEntitlement?, fetched: ServerEntitlement?, force: Boolean,
+        at: Instant, override: EntitlementOverride?, stored: StoreAnswer, fetched: ServerEntitlement?, force: Boolean,
     ): EntitlementResolution {
         val known = fetched?.let { EntitlementCache(it, at) } ?: store.record.cache
         return EntitlementRules.resolve(
             now = at,
             override = override,
             cache = store.record.cache,
-            store = storeOnly,
+            store = stored.entitlement.takeUnless { stored.endedAfter(known) },
             plan = catalog()::plan,
             force = force,
             grace = grace,
@@ -388,23 +464,25 @@ public class EntitlementResolver(
         return known.readAt.isBefore(end) || store.record.unsent.any { it.productId == last.productId }
     }
 
-    private suspend fun resolve(force: Boolean, delivery: Delivery): Entitlement {
+    private suspend fun resolve(force: Boolean, delivery: Delivery, arrived: List<StoreTransaction> = emptyList()): Entitlement {
         followPerson()
         val override = overriding?.entitlementOverride()
-        val storeOnly = guarded { purchasing.storeEntitlement() }
+        val stored = readStore(arrived)
+        val storeOnly = stored.entitlement
         storeAnswer = storeOnly
-        keep(storeOnly, now())
-        answerEarly(storeOnly, override)
+        answerEarly(stored, override)
         if (delivery == Delivery.EVERYTHING) joinMerged()
         val read = guarded { purchasing.currentTransactions() }
         if (read != null) save { it.copy(ownership = it.ownership.withoutEnded(read, catalog(), now()).withoutPassesOfAnotherAccount(read, catalog(), now())) }
-        val owned = read.orEmpty().filter { !store.record.ownership.isBlocked(it) }
+        val (consumables, others) = read.orEmpty().partition(catalog()::isConsumable)
+        val owned = others.filter { !store.record.ownership.isBlocked(it) }
         var remembered = if (read == null) emptyList() else store.record.ownership.usedUp(read, catalog())
         if (store.record.ownership.person != null && remembered.isNotEmpty()) {
             val claimed = remembered
             save { it.copy(unsent = merged(it.unsent + claimed), ownership = it.ownership.claimed(claimed)) }
             remembered = emptyList()
         }
+        keepUndelivered(consumables)
         val ownsNothing = read != null && owned.isEmpty() && remembered.isEmpty()
         val readSeesOwned = ownsNothing || (server.readsPurchases && owned.all { catalog().owns(it.productId) })
         adoptLatest(readSeesOwned)
@@ -412,9 +490,10 @@ public class EntitlementResolver(
         val isOld = store.record.cache?.let { !EntitlementRules.isFresh(it, now()) } ?: true
         val needsAnswer = readsServer && override == null && (force || isOld)
         val isAnswered = readsServer && deliver(delivery, owned, remembered, needsAnswer, readSeesOwned)
+        finishAccepted(consumables)
         val fetched = if (needsAnswer && !isAnswered) guarded { server.read() }?.takeIf { isBelieved(it, readSeesOwned) } else null
         val at = now()
-        val resolution = decide(at, override, storeOnly, fetched, force && !isAnswered)
+        val resolution = decide(at, override, stored, fetched, force && !isAnswered)
         resolution.writesCache?.let { written -> save { it.copy(cache = (server.latest ?: written).copy(seesPurchases = server.readsPurchases)) } }
         store.record.cache?.takeIf { it.seesPurchases }?.let { known ->
             val uncovered = merged(store.record.unsent + unchecked)
@@ -423,6 +502,22 @@ public class EntitlementResolver(
         }
         val answer = if (override == null) withApp(resolution.answer, force, readsServer, at) else resolution.answer
         return settle(answer, storeOnly, at)
+    }
+
+    private fun keepUndelivered(consumables: List<StoreTransaction>) {
+        val ownership = store.record.ownership
+        val kept = store.record.unsent.map { it.key }.toSet()
+        val undelivered = consumables.filter { it.key !in kept && !ownership.isBlocked(it) && !ownership.hasAccepted(it) && !ownership.waitsForAnotherPerson(it) }
+        if (undelivered.isNotEmpty()) save { it.copy(unsent = merged(it.unsent + undelivered)) }
+    }
+
+    private suspend fun finishAccepted(consumables: List<StoreTransaction>) {
+        val left = store.record.unsent.map { it.key }.toSet()
+        val ownership = store.record.ownership
+        val known = consumables.filter { it.key !in left && (ownership.hasAccepted(it) || ownership.isRefusedForGood(it)) }
+        val finished = merged(known + acceptedNow.filter(catalog()::isConsumable))
+        acceptedNow = emptyList()
+        for (transaction in finished) guarded { purchasing.finish(transaction) }
     }
 
     private fun settle(answer: Entitlement, storeOnly: StoreEntitlement?, at: Instant): Entitlement {
@@ -436,6 +531,7 @@ public class EntitlementResolver(
             return previous
         }
         publish(answer)
+        if (forgetting.get() > 0) return current
         val keepsCheck = isSamePerson && !previous.isPremium && EntitlementDeadline.mayRenew(answer)
         schedule(
             when {
@@ -447,13 +543,40 @@ public class EntitlementResolver(
         return answer
     }
 
+    private class StoreAnswer(val entitlement: StoreEntitlement?, private val keptSince: Instant? = null) {
+        fun endedAfter(known: EntitlementCache?): Boolean {
+            if (keptSince == null || known == null || known.readAt.isBefore(keptSince)) return false
+            val answer = known.entitlement
+            return answer.productId == entitlement?.productId && (answer.state == EntitlementState.REVOKED || answer.state == EntitlementState.EXPIRED)
+        }
+    }
+
+    private suspend fun readStore(arrived: List<StoreTransaction>): StoreAnswer {
+        val read = try {
+            purchasing.storeEntitlement()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return storeUnread(arrived)
+        }
+        keep(read, now())
+        return StoreAnswer(read)
+    }
+
+    private fun storeUnread(arrived: List<StoreTransaction>): StoreAnswer {
+        val at = now()
+        StoreEntitlement.strongest(arrived, catalog(), at)?.let { keep(it, at) }
+        val kept = store.record.storeRead
+        return StoreAnswer(kept?.entitlement, kept?.readAt)
+    }
+
     private fun keep(current: StoreEntitlement?, at: Instant) {
         val next = when {
             current != null -> current.takeIf { it.expiresAt != null }
             store.record.lastStore?.expiresAt?.isAfter(at) == true -> null
             else -> store.record.lastStore
         }
-        save { it.copy(lastStore = next) }
+        save { it.copy(lastStore = next, storeRead = current?.let { found -> StoreRead(found, at) }) }
     }
 
     private suspend fun withApp(answer: Entitlement, force: Boolean, reads: Boolean, at: Instant): Entitlement {
@@ -471,9 +594,14 @@ public class EntitlementResolver(
     }
 
     private fun publish(answer: Entitlement) {
+        if (forgetting.get() > 0) return
         val before = state.value
         state.value = answer
         answered.value = true
+        report(before, answer)
+    }
+
+    private fun report(before: Entitlement, answer: Entitlement) {
         if (before.isPremium != answer.isPremium || before.state != answer.state || before.source != answer.source ||
             before.productId != answer.productId
         ) {

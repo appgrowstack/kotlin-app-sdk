@@ -1,0 +1,10 @@
+{
+  "description": "使い切りの商品は Premium の期限を持たないので、分からないにする",
+  "plan": "consumable",
+  "pass_length": null,
+  "purchased_at": 1798156800000,
+  "expires_at": null,
+  "expect": {
+    "kind": "unknown"
+  }
+}

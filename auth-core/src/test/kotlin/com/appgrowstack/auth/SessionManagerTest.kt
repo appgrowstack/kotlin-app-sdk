@@ -327,7 +327,7 @@ class SessionManagerTest {
         assertEquals("owner-1", sessions.user.value?.id)
         assertEquals("owner-1", store.load()?.user?.id)
         val exchange = worker.calls.first { it.path == "/v1/auth/apple" && it.body.toString().contains("sign_in_existing") }
-        assertNull(exchange.bearer)
+        assertEquals(anonymous.accessToken, exchange.bearer)
         assertEquals("/v1/auth/sign-out", worker.paths.last())
         assertEquals(listOf(anonymous.accessToken), worker.signedOut)
     }
@@ -349,6 +349,28 @@ class SessionManagerTest {
         worker.signOutDown = true
         assertEquals("owner-1", sessions.signIn(ProviderCredential(Provider.Google, "g-sub", "raw-nonce")).id)
         assertEquals("owner-1", store.load()?.user?.id)
+    }
+
+    @Test
+    fun `signInExisting は期限の近いトークンを更新して付け、更新を断られたら残った期限の間は今のトークンを付ける`() = runTest {
+        val credential = ProviderCredential(Provider.Apple, "nobody", "raw-nonce")
+        fun sent() = worker.calls.last { it.path == "/v1/auth/apple" }.bearer
+        store.save(worker.existingSession(expiresAt = clock + 60_000))
+        assertNull(manager().signInExisting(credential))
+        assertEquals(store.load()?.accessToken, sent())
+
+        worker.refreshRevoked = true
+        val ending = worker.existingSession(expiresAt = clock + 60_000)
+        store.save(ending)
+        assertNull(manager().signInExisting(credential))
+        assertEquals(ending.accessToken, sent())
+        assertEquals(ending, store.load())
+
+        val ended = worker.existingSession(expiresAt = clock - 1)
+        store.save(ended)
+        assertNull(manager().signInExisting(credential))
+        assertNull(sent())
+        assertEquals(ended, store.load())
     }
 
     @Test
@@ -401,6 +423,7 @@ class SessionManagerTest {
         val sessions = manager()
         val anonymous = sessions.session()
         val pending = assertNotNull(sessions.findExisting(ProviderCredential(Provider.Apple, "a-sub", "raw-nonce")))
+        assertNull(worker.calls.last { it.path == "/v1/auth/apple" }.bearer)
         pending.cancel()
         assertEquals(anonymous, store.load())
         assertEquals("anon-1", sessions.user.value?.id)

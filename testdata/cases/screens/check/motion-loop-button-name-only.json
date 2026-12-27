@@ -1,0 +1,10 @@
+{
+  "description": "ボタンでない見出しに、購入のボタンの光の名前と属性を付けた動き",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": [
+      "motion"
+    ]
+  }
+}

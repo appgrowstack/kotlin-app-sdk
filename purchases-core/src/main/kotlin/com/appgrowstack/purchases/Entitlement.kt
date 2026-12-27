@@ -217,7 +217,7 @@ public object EntitlementRules {
                             val end = cache.entitlement.graceUntil ?: kept.expiresAt
                             when {
                                 end == null || end.isAfter(now) -> kept
-                                kept.isPremium && kept.source == EntitlementSource.STORE && kept.plan != PurchasePlan.PASS && kept.willRenew != false && inGrace(end) ->
+                                kept.isPremium && kept.source == EntitlementSource.STORE && kept.plan?.needsKnownEnd != true && kept.willRenew != false && inGrace(end) ->
                                     kept.copy(state = EntitlementState.GRACE)
                                 else -> null
                             }
@@ -232,12 +232,12 @@ public object EntitlementRules {
             expiresAt = found.expiresAt, willRenew = null, source = EntitlementSource.LOCAL, grant = null, checkedAt = base?.checkedAt,
         )
         val late = lastStore?.takeIf { last ->
-            last.expiresAt?.let(::inGrace) == true && plan(last.productId, last.basePlan) != PurchasePlan.PASS &&
+            last.expiresAt?.let(::inGrace) == true && plan(last.productId, last.basePlan)?.needsKnownEnd != true &&
                 (unanswered || base?.state == EntitlementState.NONE)
         }
         val answer = when {
             decided.isPremium -> decided
-            store != null && (store.expiresAt?.isAfter(now) ?: (plan(store.productId, store.basePlan) != PurchasePlan.PASS)) -> local(store, EntitlementState.ACTIVE)
+            store != null && (store.expiresAt?.isAfter(now) ?: (plan(store.productId, store.basePlan)?.needsKnownEnd != true)) -> local(store, EntitlementState.ACTIVE)
             late != null -> local(late, EntitlementState.GRACE)
             else -> decided
         }
@@ -274,7 +274,7 @@ public object EntitlementRules {
 
     private fun answer(server: ServerEntitlement, checkedAt: Instant, plan: (String, String?) -> PurchasePlan?): Entitlement {
         val bought = server.productId?.let { plan(it, server.basePlan) }
-        val endless = server.active && server.source != EntitlementSource.GRANT && bought == PurchasePlan.PASS && server.expiresAt == null
+        val endless = server.active && server.source != EntitlementSource.GRANT && bought?.needsKnownEnd == true && server.expiresAt == null
         return Entitlement(
             isPremium = server.active && !endless,
             state = if (endless) EntitlementState.NONE else server.state,

@@ -242,10 +242,10 @@ public class DebugMenu(
         pending?.complete(answer) ?: false
     }
 
-    public suspend fun simulatedPurchase(productId: String): DebugAnswer? {
+    public suspend fun simulatedPurchase(productId: String, grantsPremium: Boolean = true): DebugAnswer? {
         if (!effective.purchaseSimulation) return null
         val answer = ask(DebugQuestion.Purchase(productId))
-        if (answer == DebugAnswer.SUCCESS) overrideEntitlement(DebugEntitlementOverride(DebugEntitlementKind.PREMIUM, productId))
+        if (answer == DebugAnswer.SUCCESS && grantsPremium) overrideEntitlement(DebugEntitlementOverride(DebugEntitlementKind.PREMIUM, productId))
         return answer
     }
 

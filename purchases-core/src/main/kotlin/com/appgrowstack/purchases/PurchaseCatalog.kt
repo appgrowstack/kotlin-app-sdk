@@ -51,17 +51,19 @@ public data class PurchaseCatalog(
 
     public fun end(productId: String, basePlan: String? = null, purchasedAt: Instant?, expiresAt: Instant?): PurchaseEnd {
         if (expiresAt != null) return PurchaseEnd.At(expiresAt)
-        if (plan(productId, basePlan) != PurchasePlan.PASS) return PurchaseEnd.Never
+        if (plan(productId, basePlan)?.needsKnownEnd != true) return PurchaseEnd.Never
         val length = passLength(productId)
         return if (length == null || purchasedAt == null) PurchaseEnd.Unknown else PurchaseEnd.At(length.end(purchasedAt))
     }
 
     public fun dated(transactions: List<StoreTransaction>): List<StoreTransaction> {
-        val (passes, others) = transactions.distinctBy { it.key }
+        val (passes, others) = transactions.distinctBy { it.key }.filterNot(::isConsumable)
             .partition { it.expiresAt == null && plan(it.productId, it.basePlan) == PurchasePlan.PASS }
         val ends = PurchasedPass.ends(passes.map { PurchasedPass(it.originalId, passLength(it.productId), it.purchasedAt) })
         return others + passes.zip(ends).mapNotNull { (pass, end) -> end?.let { pass.copy(expiresAt = it) } }
     }
+
+    internal fun isConsumable(transaction: StoreTransaction): Boolean = plan(transaction.productId, transaction.basePlan) == PurchasePlan.CONSUMABLE
 
     public fun passProblem(readsPassLengths: Boolean): String? {
         val passes = allPackages.filter { it.plan == PurchasePlan.PASS }.mapNotNull { it.android?.product }.distinct()

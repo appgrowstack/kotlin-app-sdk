@@ -9,7 +9,7 @@ import java.util.Locale
 
 public object PurchasesSdk {
     public const val NAME: String = "kotlin-app-purchases"
-    public const val VERSION: String = "0.39.0"
+    public const val VERSION: String = "0.40.0"
 }
 
 @JvmInline
@@ -23,7 +23,9 @@ public value class OfferingID(public val value: String) {
 }
 
 public enum class PurchasePlan(public val wire: String) {
-    ANNUAL("annual"), MONTHLY("monthly"), WEEKLY("weekly"), LIFETIME("lifetime"), PASS("pass");
+    ANNUAL("annual"), MONTHLY("monthly"), WEEKLY("weekly"), LIFETIME("lifetime"), PASS("pass"), CONSUMABLE("consumable");
+
+    internal val needsKnownEnd: Boolean get() = this == PASS || this == CONSUMABLE
 
     public companion object {
         public fun of(wire: String): PurchasePlan? = entries.firstOrNull { it.wire == wire }
@@ -220,6 +222,7 @@ public interface StorePurchasing {
     public suspend fun currentTransactions(): List<StoreTransaction>
     public fun transactionUpdates(): Flow<StoreTransaction>
     public suspend fun storeEntitlement(): StoreEntitlement?
+    public suspend fun finish(transaction: StoreTransaction) {}
     public suspend fun serverAnswered(answer: ServerEntitlement, unchecked: List<StoreTransaction>) {}
 }
 

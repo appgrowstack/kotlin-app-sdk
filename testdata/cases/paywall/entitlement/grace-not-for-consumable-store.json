@@ -1,0 +1,35 @@
+{
+  "description": "使い切りの商品が最後のストアの購入でも、猶予は無い",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": null,
+  "grace_ms": 604800000,
+  "last_store": {
+    "product_id": "app_seats_10",
+    "expires_at": 1799827200000
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass",
+    "app_seats_10": "consumable"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

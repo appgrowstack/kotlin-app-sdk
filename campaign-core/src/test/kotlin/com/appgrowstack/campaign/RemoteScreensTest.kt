@@ -35,7 +35,7 @@ class RemoteScreensTest {
         campaign = "paywall-locked-feature", priceTier = "t4800", offering = "tier_4800", setVersion = 9,
     )
 
-    private val annual = RemoteScreenProduct.of(PurchasePackage("\$rc_annual", "gohobi.pro.annual.4800", PurchasePlan.ANNUAL, "¥4,800", 4_800_000_000, "JPY"))
+    private val annual = RemoteScreenProduct.of(PurchasePackage("\$rc_annual", "gohobi.pro.annual.4800", PurchasePlan.ANNUAL, "¥4,800", 4_800_000_000, "JPY"))!!
 
     private var now = Instant.parse("2026-12-10T03:00:00Z")
     private val clock = object : Clock() {
@@ -118,7 +118,7 @@ class RemoteScreensTest {
     fun aTimedOutScreenFallsBackOnceAndNeverLoops() = runTest {
         val screens = screens(stored())
         val first = assertIs<RemoteScreenOpen.Ready>(screens.open(book.request("locked_feature"))).plan
-        val step = screens.step(screens.session(first), RemoteScreenHostInput.Tick(1_500))
+        val step = screens.step(screens.session(first), RemoteScreenHostInput.Tick(RemoteScreenHostRules.READY_TIMEOUT_MILLIS))
         assertEquals(listOf<RemoteScreenHostEffect>(RemoteScreenHostEffect.Fallback(RemoteScreenFailure.TIMEOUT)), step.effects)
         val second = assertIs<RemoteScreenOpen.Ready>(screens.fallback(first)).plan
         assertEquals("paywall_current_v1", second.screen.id)

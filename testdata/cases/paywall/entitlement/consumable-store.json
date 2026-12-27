@@ -1,0 +1,33 @@
+{
+  "description": "ストアに使い切りの商品だけが残っていても、Premium にしない",
+  "now": 1800000000000,
+  "override": null,
+  "override_readable": false,
+  "cache": null,
+  "server": null,
+  "store": {
+    "product_id": "app_seats_10",
+    "expires_at": null
+  },
+  "plans": {
+    "app_premium_annual": "annual",
+    "app_lifetime": "lifetime",
+    "app_pass_30d": "pass",
+    "app_seats_10": "consumable"
+  },
+  "expect": {
+    "answer": {
+      "is_premium": false,
+      "state": "none",
+      "product_id": null,
+      "plan": null,
+      "expires_at": null,
+      "will_renew": null,
+      "source": "local",
+      "grant": null,
+      "checked_at": null
+    },
+    "reads_server": true,
+    "writes_cache": false
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "gate none の画面を出せなければ続きを呼ぶ",
+  "description": "gate none の画面を出せなければ続きを呼び、閉じた時と分ける",
   "entitled": false,
   "placement": {
     "fallback_gate": "none",
@@ -19,6 +19,6 @@
     "follow_up": "none",
     "back_to_original": false,
     "feature_called": true,
-    "outcome": "closed"
+    "outcome": "skipped"
   }
 }

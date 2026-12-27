@@ -28,7 +28,7 @@ class EntitlementCasesTest {
     @Test
     fun everyEntitlementCase() = runTest {
         val files = files("entitlement")
-        assertEquals(45, files.size)
+        assertEquals(49, files.size)
         for (file in files) check(file)
     }
 
@@ -54,7 +54,7 @@ class EntitlementCasesTest {
     @Test
     fun everyPurchaseEndCase() {
         val files = files("purchase-end")
-        assertEquals(10, files.size)
+        assertEquals(11, files.size)
         for (file in files) {
             val case = Json.parseToJsonElement(file.readText()).jsonObject
             val plan = PurchasePlan.of(case.text("plan")!!)!!

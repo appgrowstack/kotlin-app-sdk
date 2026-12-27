@@ -18,11 +18,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.TimeMark
 
@@ -165,6 +167,8 @@ public class Paywall(
     @Volatile
     public var closableMinimalPlacements: Set<String> = emptySet()
 
+    private val isPresenting = AtomicBoolean(false)
+
     private val minimalFlow = MutableStateFlow<MinimalPaywallModel?>(null)
 
     public val minimal: StateFlow<MinimalPaywallModel?> = minimalFlow.asStateFlow()
@@ -200,19 +204,61 @@ public class Paywall(
         placement: String,
         signal: Map<String, CampaignValue> = emptyMap(),
         tappedAt: TimeMark? = null,
-    ): PaywallOpenOutcome {
-        val chosen = resolve(placement, signal, tappedAt).outcome
-        if (chosen != PaywallOutcome.Skipped) return PaywallOpenOutcome.of(chosen)
-        val shown = forced(placement) ?: bundledChoice(placement)
-        if (shown != null) return PaywallOpenOutcome.of(presentUnconditionally(placement, shown))
+    ): PaywallOpenOutcome = whileFree(PaywallOpenOutcome.Unavailable) { openWhileFree(placement, signal, tappedAt) }
+
+    private suspend fun openWhileFree(placement: String, signal: Map<String, CampaignValue>, tappedAt: TimeMark?): PaywallOpenOutcome {
+        var chosen = decideAndShow(placement, signal, tappedAt, minimalClosable = true)
+        if (chosen.outcome == PaywallOutcome.Skipped && chosen.decision.shown == PaywallShown.NOTHING && !needsNoPaywall(placement)) {
+            (forced(placement) ?: bundledChoice(placement))?.let { chosen = presentShown(placement, it, minimalClosable = true, chosen.alreadyPremium) }
+        }
+        if (chosen.nothingCouldBeShown) return PaywallOpenOutcome.Unavailable
+        if (chosen.outcome != PaywallOutcome.Skipped) return PaywallOpenOutcome.of(chosen.outcome)
+        if (needsNoPaywall(placement)) return PaywallOpenOutcome.Entitled(entitlements.current.source)
         val startedAt = clock.millis()
-        val kind = minimalKind(placement, closable = true)
+        val watcher = entitledWatcher(chosen.alreadyPremium)
+        val kind = try {
+            minimalKind(placement, watcher, minimalClosable = true) ?: return PaywallOpenOutcome.Unavailable
+        } finally {
+            watcher.cancel()
+        }
         val input = PaywallGateInput(false, placementOf(placement).copy(fallbackGate = PaywallGate.PURCHASE), null, null, false, null, true)
         val result = PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = kind)
         val gate = PaywallRules.gate(input.copy(result = result))
         val outcome = outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED)
-        resolved(placement, null, Resolved(outcome, gate.featureCalled, gate), startedAt)
+        resolved(placement, null, Resolved(outcome, gate.featureCalled, gate, chosen.alreadyPremium), startedAt)
         return PaywallOpenOutcome.of(outcome)
+    }
+
+    private suspend fun <T> whileFree(otherwise: T, show: suspend () -> T): T {
+        if (!isPresenting.compareAndSet(false, true)) return otherwise
+        try {
+            return show()
+        } finally {
+            isPresenting.set(false)
+        }
+    }
+
+    private fun needsNoPaywall(placement: String): Boolean = entitlements.current.isPremium && placement !in forEntitled
+
+    public suspend fun prepare(placement: String) {
+        if (needsNoPaywall(placement)) return
+        val request = requestToOpen(placement) ?: return
+        if (!request.screen.isInline) runtime.screens.hold(request)
+    }
+
+    private suspend fun requestToOpen(placement: String): RemoteScreenRequest? {
+        val set = engine.set
+        val peeked = runtime.peek(placement, null, runtime.known())?.choice
+        val shown = when {
+            peeked != null && set != null -> Shown(peeked, set)
+            placementOf(placement).fallbackGate == PaywallGate.PURCHASE -> bundledChoice(placement)
+            else -> forced(placement) ?: bundledChoice(placement)
+        } ?: return null
+        val flow = shown.choice.flow ?: return runtime.request(shown.choice, null, runtime.known(), shown.set)
+        val step = ScreenFlowRules.step(flow, emptyMap(), offerWindows.states(), emptyList(), null).to?.let { flow.steps[it] } ?: return null
+        val first = CampaignRules.screen(step.screen, shown.set, engine.campaignParams) ?: return null
+        val offering = step.offer?.let(offerWindows::offer)?.offering ?: step.offering
+        return runtime.request(shown.choice.copy(screen = first.screen, params = first.params), null, runtime.known(), shown.set, offering)
     }
 
     public suspend fun presentationResult(placement: String): PaywallPreview {
@@ -232,7 +278,7 @@ public class Paywall(
         val signal = engine.paywallClosed(close) ?: return
         if (close.placement in CampaignDeclineSignal.FOLLOW_UP_PLACEMENTS) return
         val followUp = decided(signal.placement, signal.props) ?: return
-        val watcher = entitledWatcher()
+        val watcher = entitledWatcher(alreadyPremium = entitlements.current.isPremium)
         try {
             val run = followUpRun(signal.placement, followUp, over = false)
             run.await(watcher)
@@ -263,7 +309,9 @@ public class Paywall(
     private suspend fun decided(placement: String, signal: Map<String, CampaignValue>): Shown? =
         runtime.resolve(placement, null, runtime.known(), signal)?.let { resolved -> engine.set?.let { Shown(resolved.choice, it) } }
 
-    private class Resolved(val outcome: PaywallOutcome, val featureCalled: Boolean, val decision: PaywallGateDecision)
+    private class Resolved(val outcome: PaywallOutcome, val featureCalled: Boolean, val decision: PaywallGateDecision, val alreadyPremium: Boolean) {
+        val nothingCouldBeShown: Boolean get() = decision.shown == PaywallShown.MINIMAL && decision.outcome == null
+    }
 
     private sealed interface Ended {
         data object Purchased : Ended
@@ -284,31 +332,41 @@ public class Paywall(
     }
 
     private suspend fun resolve(placement: String, signal: Map<String, CampaignValue>, tappedAt: TimeMark?): Resolved {
+        val refused = Resolved(PaywallOutcome.Skipped, false, PaywallRules.nothing(PaywallOutcomeKind.SKIPPED), false)
+        return whileFree(refused) { decideAndShow(placement, signal, tappedAt, minimalClosable(placement)) }
+    }
+
+    private suspend fun decideAndShow(placement: String, signal: Map<String, CampaignValue>, tappedAt: TimeMark?, minimalClosable: Boolean): Resolved {
         val startedAt = clock.millis()
         val registeredAtMs = runtime.screens.clock.millis()
         val sinceTapMs = tappedAt?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(0L) ?: 0L
         val spec = placementOf(placement)
         val entitled = entitledNow()
         val campaign = if (entitled && !spec.forEntitled) null else decided(placement, signal)
-        val bundled = if (campaign == null && !entitled && spec.fallbackGate == PaywallGate.PURCHASE) bundledChoice(placement) else null
-        val first = PaywallGateInput(entitled, spec, campaign?.choice?.let(::valuesOf), bundled?.choice?.let(::valuesOf), false, null, minimalClosable(placement))
+        val bundled = if (campaign == null && !(entitled && !spec.forEntitled) && spec.fallbackGate == PaywallGate.PURCHASE) bundledChoice(placement) else null
+        val first = PaywallGateInput(entitled, spec, campaign?.choice?.let(::valuesOf), bundled?.choice?.let(::valuesOf), false, null, minimalClosable)
         val chosen = PaywallRules.shown(first)
         val content = campaign ?: bundled
         val resolved = if (chosen == null) {
             val decision = PaywallRules.gate(first)
             val outcome = if (decision.outcome == PaywallOutcomeKind.ENTITLED) PaywallOutcome.Entitled(entitlements.current.source) else PaywallOutcome.Skipped
-            Resolved(outcome, decision.featureCalled, decision)
+            Resolved(outcome, decision.featureCalled, decision, entitled)
         } else {
             val (shown, values) = chosen
             val timing = Timing(registeredAtMs, sinceTapMs, runtime.screens.clock.millis())
             val followUp = values.resolvedCloseButton == PaywallCloseButton.IF_FOLLOW_UP && content != null && followUpMatches(placement, content.choice)
             val input = first.copy(followUp = followUp)
-            val result = when (shown) {
-                PaywallShown.MINIMAL -> PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement))
-                else -> shownResult(placement, content!!, values, input, timing)
+            val watcher = entitledWatcher(alreadyPremium = entitled)
+            val result = try {
+                when (shown) {
+                    PaywallShown.MINIMAL -> PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement, watcher, minimalClosable))
+                    else -> shownResult(placement, content!!, values, input, watcher, timing)
+                }
+            } finally {
+                watcher.cancel()
             }
             val gate = PaywallRules.gate(input.copy(result = result))
-            Resolved(outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED), gate.featureCalled, gate)
+            Resolved(outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED), gate.featureCalled, gate, entitled)
         }
         resolved(placement, content?.choice?.campaign, resolved, startedAt)
         return resolved
@@ -317,7 +375,7 @@ public class Paywall(
     public suspend fun presentUnconditionally(placement: String, campaign: String? = null, step: String? = null): PaywallOutcome {
         val forced = forced(placement, campaign) ?: return PaywallOutcome.Skipped
         val shown = if (step == null) forced else Shown(startingAt(forced, step) ?: return PaywallOutcome.Skipped, forced.set, forced.counting)
-        return presentUnconditionally(placement, shown)
+        return presentAlone(placement, shown)
     }
 
     private fun startingAt(shown: Shown, step: String): CampaignScreenChoice? {
@@ -329,19 +387,27 @@ public class Paywall(
     public suspend fun present(screen: String, placement: String = DEBUG_CAMPAIGN): PaywallOutcome {
         val set = campaignSet ?: return PaywallOutcome.Skipped
         val chosen = set.screens[screen] ?: return PaywallOutcome.Skipped
-        return presentUnconditionally(placement, Shown(CampaignScreenChoice(DEBUG_CAMPAIGN, chosen, set.version, placement), set, Counting.NOTHING))
+        return presentAlone(placement, Shown(CampaignScreenChoice(DEBUG_CAMPAIGN, chosen, set.version, placement), set, Counting.NOTHING))
     }
 
-    private suspend fun presentUnconditionally(placement: String, shown: Shown): PaywallOutcome {
+    private suspend fun presentAlone(placement: String, shown: Shown): PaywallOutcome =
+        whileFree(PaywallOutcome.Skipped) { presentShown(placement, shown, minimalClosable(placement), entitlements.current.isPremium).outcome }
+
+    private suspend fun presentShown(placement: String, shown: Shown, minimalClosable: Boolean, alreadyPremium: Boolean): Resolved {
         val startedAt = clock.millis()
         val values = valuesOf(shown.choice)
         val followUp = values.resolvedCloseButton == PaywallCloseButton.IF_FOLLOW_UP && followUpMatches(placement, shown.choice)
-        val input = PaywallGateInput(false, placementOf(placement), values, null, followUp, null, minimalClosable(placement))
-        val result = shownResult(placement, shown, values, input)
+        val input = PaywallGateInput(false, placementOf(placement), values, null, followUp, null, minimalClosable)
+        val watcher = entitledWatcher(alreadyPremium)
+        val result = try {
+            shownResult(placement, shown, values, input, watcher)
+        } finally {
+            watcher.cancel()
+        }
         val gate = PaywallRules.gate(input.copy(result = result))
-        val resolved = Resolved(outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED), gate.featureCalled, gate)
+        val resolved = Resolved(outcomeOf(gate.outcome ?: PaywallOutcomeKind.CLOSED), gate.featureCalled, gate, alreadyPremium)
         resolved(placement, shown.choice.campaign, resolved, startedAt)
-        return resolved.outcome
+        return resolved
     }
 
     private fun resolved(placement: String, campaign: String?, resolved: Resolved, startedAt: Long) {
@@ -381,87 +447,88 @@ public class Paywall(
         shown: Shown,
         values: CampaignPaywall,
         input: PaywallGateInput,
+        watcher: Watcher,
         timing: Timing? = null,
     ): PaywallShownResult {
         val gate = values.resolvedGate
         val closable = PaywallRules.closeShown(values.resolvedCloseButton, input.followUp)
-        val watcher = entitledWatcher()
-        try {
-            val original = Run(placement, shown, closable, over = false, timing)
-            while (true) {
-                when (val ended = original.await(watcher)) {
-                    Ended.Purchased -> return PaywallShownResult(PaywallShownKind.PURCHASED).also { original.dismiss() }
-                    Ended.Restored -> return PaywallShownResult(PaywallShownKind.RESTORED).also { original.dismiss() }
-                    Ended.Entitled -> return PaywallShownResult(PaywallShownKind.ENTITLED_WHILE_SHOWN).also { original.dismiss() }
-                    Ended.Failed -> {
-                        original.dismiss()
-                        recordDeclines(original.takeCloses())
-                        if (gate == PaywallGate.NONE) return PaywallShownResult(PaywallShownKind.SCREEN_FAILED)
-                        return PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement, watcher))
+        val original = Run(placement, shown, closable, over = false, timing)
+        while (true) {
+            when (val ended = original.await(watcher)) {
+                Ended.Purchased -> return PaywallShownResult(PaywallShownKind.PURCHASED).also { original.dismiss() }
+                Ended.Restored -> return PaywallShownResult(PaywallShownKind.RESTORED).also { original.dismiss() }
+                Ended.Entitled -> return PaywallShownResult(PaywallShownKind.ENTITLED_WHILE_SHOWN).also { original.dismiss() }
+                Ended.Failed -> {
+                    original.dismiss()
+                    recordDeclines(original.takeCloses())
+                    if (gate == PaywallGate.NONE) return PaywallShownResult(if (original.wasShown) PaywallShownKind.CLOSED else PaywallShownKind.SCREEN_FAILED)
+                    return PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement, watcher, input.minimalClosable))
+                }
+                is Ended.Closed -> {
+                    val signal = recordDeclines(ended.closes)
+                    val followUp = signal?.takeIf { placement !in CampaignDeclineSignal.FOLLOW_UP_PLACEMENTS }
+                        ?.let { decided(it.placement, it.props)?.let { next -> it to next } }
+                    if (gate == PaywallGate.NONE || followUp == null) original.dismiss()
+                    if (followUp == null) return PaywallShownResult(PaywallShownKind.CLOSED)
+                    val (followSignal, followShown) = followUp
+                    val over = gate == PaywallGate.PURCHASE
+                    val follow = followUpRun(followSignal.placement, followShown, over)
+                    val followEnded = follow.await(watcher)
+                    follow.dismiss()
+                    when (followEnded) {
+                        Ended.Purchased -> {
+                            original.dismiss()
+                            return PaywallShownResult(PaywallShownKind.PURCHASED)
+                        }
+                        Ended.Restored -> {
+                            original.dismiss()
+                            return PaywallShownResult(PaywallShownKind.RESTORED)
+                        }
+                        Ended.Entitled -> {
+                            original.dismiss()
+                            return PaywallShownResult(PaywallShownKind.ENTITLED_WHILE_SHOWN)
+                        }
+                        else -> if (!over) return PaywallShownResult(PaywallShownKind.CLOSED, followUp = PaywallFollowUpResult.CLOSED)
                     }
-                    is Ended.Closed -> {
-                        val signal = recordDeclines(ended.closes)
-                        val followUp = signal?.takeIf { placement !in CampaignDeclineSignal.FOLLOW_UP_PLACEMENTS }
-                            ?.let { decided(it.placement, it.props)?.let { next -> it to next } }
-                        if (gate == PaywallGate.NONE || followUp == null) original.dismiss()
-                        if (followUp == null) return PaywallShownResult(PaywallShownKind.CLOSED)
-                        val (followSignal, followShown) = followUp
-                        val over = gate == PaywallGate.PURCHASE
-                        val follow = followUpRun(followSignal.placement, followShown, over)
-                        val followEnded = follow.await(watcher)
-                        follow.dismiss()
-                        when (followEnded) {
-                            Ended.Purchased -> {
-                                original.dismiss()
-                                return PaywallShownResult(PaywallShownKind.PURCHASED)
-                            }
-                            Ended.Restored -> {
-                                original.dismiss()
-                                return PaywallShownResult(PaywallShownKind.RESTORED)
-                            }
-                            Ended.Entitled -> {
-                                original.dismiss()
-                                return PaywallShownResult(PaywallShownKind.ENTITLED_WHILE_SHOWN)
-                            }
-                            else -> if (!over) return PaywallShownResult(PaywallShownKind.CLOSED, followUp = PaywallFollowUpResult.CLOSED)
-                        }
-                        if (original.leftWithThePerson) {
-                            original.dismiss()
-                            return PaywallShownResult(PaywallShownKind.CLOSED)
-                        }
-                        if (!original.backFrom(follow)) {
-                            original.dismiss()
-                            return PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement, watcher))
-                        }
+                    if (original.leftWithThePerson) {
+                        original.dismiss()
+                        return PaywallShownResult(PaywallShownKind.CLOSED)
+                    }
+                    if (!original.backFrom(follow)) {
+                        original.dismiss()
+                        return PaywallShownResult(PaywallShownKind.SCREEN_FAILED, minimal = minimalKind(placement, watcher, input.minimalClosable))
                     }
                 }
             }
-        } finally {
-            watcher.cancel()
         }
     }
 
     private suspend fun recordDeclines(closes: List<CampaignPaywallClose>): CampaignDeclineSignal? =
         closes.mapNotNull { engine.paywallClosed(it) }.lastOrNull()
 
-    private class Watcher(val entitled: CompletableDeferred<Unit>, val job: Job) {
+    private inner class Watcher(val entitled: CompletableDeferred<Unit>, private val job: Job, private val alreadyPremium: Boolean) {
+        val isEntitled: Boolean get() = !alreadyPremium && entitlements.current.isPremium && !purchases.busy
+
         fun cancel() = job.cancel()
     }
 
-    private fun entitledWatcher(): Watcher {
+    private fun entitledWatcher(alreadyPremium: Boolean): Watcher {
         val entitled = CompletableDeferred<Unit>()
         val job = scope.launch {
-            if (entitlements.current.isPremium) return@launch
+            if (alreadyPremium) return@launch
             entitlements.updates.first { it.isPremium && !purchases.busy }
             entitled.complete(Unit)
         }
-        return Watcher(entitled, job)
+        return Watcher(entitled, job, alreadyPremium)
     }
 
-    private suspend fun minimalKind(placement: String, given: Watcher? = null, closable: Boolean = minimalClosable(placement)): PaywallShownKind {
-        val watcher = given ?: entitledWatcher()
+    private suspend fun minimalKind(placement: String, watcher: Watcher, minimalClosable: Boolean): PaywallShownKind? {
+        if (watcher.isEntitled) return PaywallShownKind.ENTITLED_WHILE_SHOWN
+        val hasPlace = withTimeoutOrNull(MINIMAL_HOST_WAIT_MILLIS) { minimalFlow.subscriptionCount.first { it > 0 } } != null
+        if (watcher.isEntitled) return PaywallShownKind.ENTITLED_WHILE_SHOWN
+        if (!hasPlace) return null
         val done = CompletableDeferred<PaywallShownKind>()
-        val shown = MinimalPaywallModel(placement, purchases.products(null), campaignSet?.legal, closable, purchases, done)
+        val shown = MinimalPaywallModel(placement, purchases.products(null), campaignSet?.legal, minimalClosable, purchases, done)
         minimalFlow.value = shown
         try {
             return select {
@@ -470,7 +537,6 @@ public class Paywall(
             }
         } finally {
             minimalFlow.compareAndSet(shown, null)
-            if (given == null) watcher.cancel()
         }
     }
 
@@ -500,6 +566,7 @@ public class Paywall(
         private val opened = mutableListOf<PaywallStepHandle>()
 
         val leftWithThePerson: Boolean get() = opened.any { it.leftWithThePerson }
+        val wasShown: Boolean get() = opened.any { it.wasShown }
 
         suspend fun await(watcher: Watcher): Ended {
             val ended = if (flow == null) awaitSingle(watcher) else awaitFlow(flow, watcher)
@@ -760,6 +827,7 @@ public class Paywall(
     public companion object {
         public const val VIA_BANNER: String = "banner"
         public const val MAX_TRACES: Int = 50
+        private const val MINIMAL_HOST_WAIT_MILLIS: Long = 1_000
 
         public const val DEBUG_CAMPAIGN: String = "_set"
 

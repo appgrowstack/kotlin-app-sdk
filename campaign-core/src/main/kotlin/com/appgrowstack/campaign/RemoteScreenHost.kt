@@ -89,6 +89,7 @@ public class RemoteScreenShowing internal constructor(
     internal val trace: RemoteScreenTrace,
     internal val key: RemoteScreenHeldKey,
     internal val registeredAtMs: Long,
+    internal val readyWaitMillis: Long,
     internal val onEnd: (RemoteScreenResult) -> Unit,
 ) {
     public val plan: RemoteScreenPlan get() = run.plan
@@ -276,7 +277,7 @@ public class RemoteScreenHost(
         val request = asked.forSomeone()
         val key = key(request)
         val lent = if (isForThisPerson(request.screen, request.person)) {
-            lend(request, key, registeredAtMs)
+            lend(request, key, registeredAtMs, limitsWait = steps != null)
         } else {
             Lent(null, RemoteScreenRender.FALLBACK, RemoteScreenHeldMiss.KEY_MISMATCH)
         }
@@ -287,7 +288,9 @@ public class RemoteScreenHost(
             trace.fellBack(request.screen.id, reason)
             return Opened(null, reason)
         }
-        val showing = RemoteScreenShowing(run, trace, key, registeredAtMs, onEnd)
+        val showing = RemoteScreenShowing(
+            run, trace, key, registeredAtMs, if (steps == null) NOT_READY_WAIT_MILLIS else RemoteScreenHostRules.READY_TIMEOUT_MILLIS, onEnd,
+        )
         if (steps != null) wire(run, steps) else {
             run.onClose = { result -> finish(showing, result) }
             run.onGone = { finish(showing, RemoteScreenResult.SKIPPED) }
@@ -302,8 +305,13 @@ public class RemoteScreenHost(
         return Opened(null, RemoteScreenFallbackReason.NO_PRESENTER)
     }
 
-    private suspend fun lend(request: RemoteScreenRequest, key: RemoteScreenHeldKey, registeredAtMs: Long): Lent {
-        building[key]?.await()
+    private suspend fun lend(request: RemoteScreenRequest, key: RemoteScreenHeldKey, registeredAtMs: Long, limitsWait: Boolean): Lent {
+        val making = building[key]
+        if (!limitsWait) {
+            making?.await()
+        } else if (making != null && withTimeoutOrNull(RemoteScreenHostRules.READY_TIMEOUT_MILLIS) { making.join() } == null) {
+            return Lent(null, RemoteScreenRender.FALLBACK, RemoteScreenHeldMiss.FAILED, RemoteScreenFallbackReason.NOT_READY)
+        }
         dropOtherSurfaces(key)
         val lent = held.lend(key)
         val item = lent.item
@@ -356,7 +364,7 @@ public class RemoteScreenHost(
     public suspend fun awaitReady(presentation: RemoteScreenShowing): Boolean {
         val run = presentation.run
         val trace = presentation.trace
-        val deadline = (trace.presentAtMs ?: clock.millis()) + NOT_READY_WAIT_MILLIS
+        val deadline = (trace.presentAtMs ?: clock.millis()) + presentation.readyWaitMillis
         val ready = run.waitReady(deadline)
         if (presentation.finished.get()) return false
         if (!ready) {

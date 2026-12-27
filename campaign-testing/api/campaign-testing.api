@@ -122,6 +122,7 @@ public final class com/appgrowstack/campaign/testing/FakeRemoteScreenPurchasing 
 	public fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;)V
 	public synthetic fun <init> (Ljava/util/Map;Lcom/appgrowstack/purchases/PurchaseOutcome;Lcom/appgrowstack/purchases/RestoreOutcome;Lcom/appgrowstack/purchases/StoreEntitlement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun finish (Lcom/appgrowstack/purchases/StoreTransaction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getAskedOfferings ()Ljava/util/List;
 	public final fun getBought ()Ljava/util/List;
 	public final fun getBoughtFrom ()Ljava/util/List;

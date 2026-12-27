@@ -77,12 +77,24 @@ public class SessionManager(
         switchTo(exchange(credential, accessToken = null, mode = SignInMode.LinkOrSignIn)).user
     }
 
-    public suspend fun signInExisting(credential: SignInCredential): AuthUser? = findExisting(credential)?.commit()
+    public suspend fun signInExisting(credential: SignInCredential): AuthUser? = existing(credential, currentAccessToken())?.commit()
 
-    public suspend fun findExisting(credential: SignInCredential): PendingSwitch? = try {
-        PendingSwitch(this, exchange(credential, accessToken = null, mode = SignInMode.SignInExisting))
+    public suspend fun findExisting(credential: SignInCredential): PendingSwitch? = existing(credential, accessToken = null)
+
+    private suspend fun existing(credential: SignInCredential, accessToken: String?): PendingSwitch? = try {
+        PendingSwitch(this, exchange(credential, accessToken, SignInMode.SignInExisting))
     } catch (_: AuthError.AccountNotFound) {
         null
+    }
+
+    private suspend fun currentAccessToken(): String? = lock.withLock {
+        val current = loadedSession() ?: return@withLock null
+        if (isFresh(current)) return@withLock current.accessToken
+        try {
+            adopt(api.refresh(current.refreshToken)).accessToken
+        } catch (_: AuthError) {
+            current.accessToken.takeIf { now() < current.accessTokenExpiresAt }
+        }
     }
 
     public suspend fun signInWith(session: Session): AuthUser = commit(session)

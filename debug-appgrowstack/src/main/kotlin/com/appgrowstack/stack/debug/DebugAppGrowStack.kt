@@ -28,6 +28,7 @@ import com.appgrowstack.purchases.PurchaseCatalog
 import com.appgrowstack.purchases.PurchaseFailure
 import com.appgrowstack.purchases.PurchaseOutcome
 import com.appgrowstack.purchases.PurchasePackage
+import com.appgrowstack.purchases.PurchasePlan
 import com.appgrowstack.purchases.PurchaseSimulating
 import com.appgrowstack.purchases.PurchaseStore
 import com.appgrowstack.purchases.RestoreOutcome
@@ -98,7 +99,7 @@ public val DebugMenu.entitlementOverriding: EntitlementOverriding
 
 public fun DebugMenu.purchaseSimulating(store: PurchaseStore = PurchaseStore.PLAY_STORE, now: () -> Instant = Instant::now): PurchaseSimulating =
     object : PurchaseSimulating {
-        override suspend fun purchase(pkg: PurchasePackage): PurchaseOutcome? = when (simulatedPurchase(pkg.productId)) {
+        override suspend fun purchase(pkg: PurchasePackage): PurchaseOutcome? = when (simulatedPurchase(pkg.productId, grantsPremium = pkg.plan != PurchasePlan.CONSUMABLE)) {
             null -> null
             DebugAnswer.SUCCESS -> PurchaseOutcome.Purchased(
                 StoreTransaction(store, pkg.productId, SIMULATED, now(), environment = SIMULATED, signed = "", basePlan = pkg.basePlan),

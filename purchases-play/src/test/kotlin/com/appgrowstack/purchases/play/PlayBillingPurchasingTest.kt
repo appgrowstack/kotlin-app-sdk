@@ -40,6 +40,7 @@ class PlayBillingPurchasingTest {
         var suspended: List<PlayPurchase> = emptyList(),
         private val ownedCode: Int = PlayBillingRules.OK,
         private val purchasesCode: Int = PlayBillingRules.OK,
+        private val connectCode: Int? = null,
         private val updatedToken: String? = null,
         private val holds: Boolean = false,
         private val record: StoreRecord = StoreRecord(),
@@ -64,7 +65,7 @@ class PlayBillingPurchasingTest {
             record.onDelivery { deliver(purchase(it, acknowledged = false)) }
         }
 
-        override suspend fun connect(): Int? = null
+        override suspend fun connect(): Int? = connectCode
 
         override suspend fun products(wanted: List<PurchaseAndroidProduct>) =
             PlayBillingRules.OK to sold.filter { product -> wanted.any { it.product == product.productId } }
@@ -159,6 +160,20 @@ class PlayBillingPurchasingTest {
             PlayBillingPurchasing(client, "install", { script.catalog }, { script.now })
         }
         assertEquals(emptyList(), conformance.violations())
+    }
+
+    @Test
+    fun aConsumableIsConsumedWhenItIsFinishedAndTheOthersAreKept() = runTest {
+        val seat = PurchaseCatalogPackage("seat", PurchasePlan.CONSUMABLE, android = PurchaseAndroidProduct("seat"))
+        val lifetime = PurchaseCatalogPackage("lifetime", PurchasePlan.LIFETIME, android = PurchaseAndroidProduct("lifetime"))
+        val catalog = PurchaseCatalog(mapOf(OfferingID.DEFAULT to listOf(lifetime), OfferingID("seats") to listOf(seat)))
+        fun bought(product: String) = PlayPurchase(listOf(product), "token-$product", PlayPurchase.PURCHASED, NOW.toEpochMilli(), true)
+        val client = FakePlayClient(emptyList(), listOf(bought("seat"), bought("lifetime")))
+        val purchasing = PlayBillingPurchasing(client, "install", { catalog }, { NOW })
+        assertEquals("lifetime", purchasing.storeEntitlement()?.productId)
+        purchasing.currentTransactions().forEach { purchasing.finish(it) }
+        assertEquals(listOf("token-seat"), client.consumed)
+        assertEquals(listOf("lifetime"), purchasing.currentTransactions().map { it.productId })
     }
 
     @Test
@@ -297,6 +312,13 @@ class PlayBillingPurchasingTest {
     fun purchasesThatCannotBeReadAreNotAnEmptyStore() = runTest {
         val client = FakePlayClient(plans(), purchasesCode = PlayBillingRules.NETWORK_ERROR)
         assertEquals(PurchaseFailure.Network, runCatching { PlanChange(client).purchasing.currentTransactions() }.exceptionOrNull())
+        assertEquals(PurchaseFailure.Network, runCatching { PlanChange(client).purchasing.storeEntitlement() }.exceptionOrNull())
+    }
+
+    @Test
+    fun aStoreThatCannotBeReachedIsNotAnEmptyStore() = runTest {
+        val client = FakePlayClient(plans(), listOf(subscribed("yearly")), connectCode = PlayBillingRules.NETWORK_ERROR)
+        assertEquals(PurchaseFailure.Network, runCatching { PlanChange(client).purchasing.storeEntitlement() }.exceptionOrNull())
     }
 
     @Test

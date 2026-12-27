@@ -9,6 +9,7 @@ import com.appgrowstack.purchases.MemoryEntitlementStore
 import com.appgrowstack.purchases.PurchaseAndroidProduct
 import com.appgrowstack.purchases.PurchaseCatalog
 import com.appgrowstack.purchases.PurchaseCatalogPackage
+import com.appgrowstack.purchases.PurchaseOffering
 import com.appgrowstack.purchases.PurchaseOption
 import com.appgrowstack.purchases.PurchasePlan
 import com.appgrowstack.purchases.ServerEntitlement
@@ -16,16 +17,21 @@ import com.appgrowstack.purchases.OfferingID
 import com.appgrowstack.purchases.EntitlementSending
 import com.appgrowstack.purchases.EntitlementServer
 import com.appgrowstack.purchases.StoreEntitlement
+import com.appgrowstack.purchases.StorePurchasing
 import com.appgrowstack.purchases.StoreTransaction
 import com.appgrowstack.campaign.testing.FakeRemoteScreenBundleFetcher
 import com.appgrowstack.campaign.testing.FakeRemoteScreenPurchasing
 import com.appgrowstack.campaign.testing.FakeRemoteScreenSurface
 import com.appgrowstack.campaign.testing.FakeRemoteScreenSurface.Behavior
 import com.appgrowstack.campaign.testing.RecordingRemoteScreenSink
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -82,6 +88,15 @@ class PaywallTest {
     }
     private val made = mutableListOf<FakeRemoteScreenSurface>()
     private var failing = emptySet<String>()
+    private var behavior: Behavior = Behavior.Ready()
+    private var firstProductsAnswer: CompletableDeferred<Unit>? = null
+    private val storeWithSlowFirstAnswer = object : StorePurchasing by store {
+        override suspend fun offering(id: OfferingID): Result<PurchaseOffering> {
+            firstProductsAnswer.also { firstProductsAnswer = null }?.await()
+            return store.offering(id)
+        }
+    }
+    private val premium = ServerEntitlement(true, EntitlementSource.STORE, "app_premium_annual", EntitlementState.ACTIVE, null, true, null)
 
     private fun campaigns(vararg contents: Triple<String, String, String>) {
         set.campaigns = contents.map { (id, placement, content) -> ScreenSet.campaign(id, placement, content) }
@@ -103,12 +118,12 @@ class PaywallTest {
         bundles.prefetch(stored.keys.toList(), FakeRemoteScreenBundleFetcher(stored))
         val entitlements = EntitlementResolver(store, server, MemoryEntitlementStore(), { now })
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        val purchases = RemoteScreenPurchases(store, entitlements)
+        val purchases = RemoteScreenPurchases(storeWithSlowFirstAnswer, entitlements)
         val screens = RemoteScreenHost(
             bundles = bundles, purchases = purchases, record = recorder.record, lang = { "ja" }, clock = clock,
             callbacks = dispatcher, scope = backgroundScope, aiSurfaces = AiSurfaces(source, scope = backgroundScope),
         ).apply {
-            surfaces = { FakeRemoteScreenSurface(Behavior.Ready()).also { made += it } }
+            surfaces = { FakeRemoteScreenSurface(behavior).also { made += it } }
         }
         val catalog = PurchaseCatalog(mapOf(OfferingID("annual_offer") to listOf(PurchaseCatalogPackage("\$rc_annual", PurchasePlan.ANNUAL, android = PurchaseAndroidProduct("premium", "annual-intro")))))
         val windows = OfferWindows(now = { now }, offers = { offers }, catalog = { catalog })
@@ -164,6 +179,175 @@ class PaywallTest {
         minimal.close()
         assertEquals(PaywallOpenOutcome.Closed, outcome.await())
         assertEquals(JsonPrimitive("closed"), recorder.named("paywall_gate_resolved").last().params["outcome"])
+    }
+
+    @Test
+    fun aScreenThatCannotOpenIsNotAScreenThePersonClosed() = runTest {
+        onOnboardingEnd("soft", ScreenSet.screen("paywall"))
+        val broken = listOf<() -> Unit>({ failing = setOf("paywall") }, { failing = emptySet(); behavior = Behavior.Silent })
+        for (breakIt in broken) {
+            breakIt()
+            val built = build()
+            val screens = built.screens
+            backgroundScope.launch { screens.presenting.collect { shown -> shown?.let { screens.sheetStarted(it); screens.awaitReady(it) } } }
+            assertEquals(PaywallOutcome.Skipped, built.paywall.recommend("onboarding_end"))
+            val gate = recorder.named("paywall_gate_resolved").last().params
+            assertEquals(JsonPrimitive("skipped"), gate["outcome"])
+            assertEquals(JsonPrimitive(true), gate["feature_called"])
+            val opened = async { built.paywall.open("onboarding_end") }
+            val minimal = built.paywall.minimal.first { it != null }!!
+            assertTrue(minimal.closable)
+            minimal.close()
+            assertEquals(PaywallOpenOutcome.Closed, opened.await())
+        }
+    }
+
+    @Test
+    fun aPaywallWaitsLongerForItsPageThanAScreenWithAFallbackOfTheApp() = runTest {
+        behavior = Behavior.Silent
+        onOnboardingEnd("soft", ScreenSet.screen("paywall"))
+        val built = build()
+        val outcome = async { built.paywall.recommend("onboarding_end") }
+        val shown = built.screens.presenting.first { it != null }!!
+        built.screens.sheetStarted(shown)
+        val ready = async { built.screens.awaitReady(shown) }
+        advanceTimeBy(2_500)
+        assertFalse(ready.isCompleted)
+        shown.send("""{"id":1,"method":"ready"}""")
+        assertTrue(ready.await())
+        shown.run.close(RemoteScreenCloseHow.CLOSE_BUTTON)
+        assertEquals(PaywallOutcome.Closed, outcome.await())
+    }
+
+    @Test
+    fun preparingMakesTheScreenThatOpeningShowsEvenWhenTheConditionsDoNotMatch() = runTest {
+        set.campaigns = listOf(ScreenSet.campaign("limited", "onboarding_end", ScreenSet.screen("paywall") + ""","audience":{"fact":"platform","eq":"ios"}"""))
+        val built = build()
+        assertEquals(PaywallOutcome.Skipped, built.paywall.recommend("onboarding_end"))
+        built.paywall.prepare("onboarding_end")
+        val outcome = async { built.paywall.open("onboarding_end") }
+        built.screens.top("paywall").run.close(RemoteScreenCloseHow.CLOSE_BUTTON)
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertEquals(1, made.size)
+    }
+
+    @Test
+    fun openingSaysThatNothingCouldBeShown() = runTest {
+        failing = setOf("paywall")
+        for (content in listOf(ScreenSet.screen("paywall"), hardPaywall)) {
+            onOnboardingEnd("any", content)
+            assertEquals(PaywallOpenOutcome.Unavailable, build().paywall.open("onboarding_end"))
+        }
+    }
+
+    @Test
+    fun aScreenThatBreaksAfterItWasShownAnswersClosed() = runTest {
+        onOnboardingEnd("soft", ScreenSet.screen("paywall"))
+        val built = build()
+        val outcome = async { built.paywall.open("onboarding_end") }
+        built.screens.top("paywall").run.gone()
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertEquals(listOf(JsonPrimitive("closed")), recorder.named("paywall_gate_resolved").map { it.params["outcome"] })
+    }
+
+    @Test
+    fun aLaterStepThatCannotOpenAnswersClosed() = runTest {
+        failing = setOf("offer")
+        onOnboardingEnd("flow", """"flow":{"start":"envelope","steps":{"envelope":{"screen":"envelope","next":{"open":"offer","close":"end"}},"offer":{"screen":"offer","next":{"close":"end"}}}}""")
+        val built = build()
+        val outcome = async { built.paywall.open("onboarding_end") }
+        built.screens.top("envelope").next("open")
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertNull(built.paywall.minimal.value)
+    }
+
+    @Test
+    fun becomingPremiumWhileTheScreenIsMadeShowsNoMinimalPaywall() = runTest {
+        for (content in listOf(ScreenSet.screen("paywall"), hardPaywall)) {
+            server.answer = ServerEntitlement.NONE
+            behavior = Behavior.Silent
+            onOnboardingEnd("any", content)
+            val built = build()
+            val outcome = async { built.paywall.open("onboarding_end") }
+            built.screens.presenting.first { it != null }!!.let {
+                server.answer = premium
+                built.entitlements.refresh(force = true)
+                it.run.gone()
+            }
+            assertEquals(PaywallOpenOutcome.Entitled(EntitlementSource.STORE), outcome.await())
+        }
+    }
+
+    @Test
+    fun openingDoesNotWaitForeverForAPreparationThatNeverEnds() = runTest {
+        firstProductsAnswer = CompletableDeferred()
+        onOnboardingEnd("soft", ScreenSet.screen("paywall"))
+        val built = build()
+        backgroundScope.launch { built.paywall.prepare("onboarding_end") }
+        runCurrent()
+        val outcome = async { built.paywall.open("onboarding_end") }
+        built.paywall.minimal.first { it != null }!!.close()
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertEquals(RemoteScreenHostRules.READY_TIMEOUT_MILLIS, testScheduler.currentTime)
+    }
+
+    @Test
+    fun aSecondTapWhileThePaywallOpensAnswersUnavailableAndShowsNothingMore() = runTest {
+        failing = setOf("paywall")
+        onOnboardingEnd("soft", ScreenSet.screen("paywall"))
+        val built = build()
+        val first = async { built.paywall.open("onboarding_end") }
+        val minimal = built.paywall.minimal.first { it != null }!!
+        assertEquals(PaywallOpenOutcome.Unavailable, built.paywall.open("onboarding_end"))
+        var called = false
+        built.paywall.register("onboarding_end") { called = true }.join()
+        assertFalse(called)
+        assertEquals(minimal, built.paywall.minimal.value)
+        minimal.close()
+        assertEquals(PaywallOpenOutcome.Closed, first.await())
+    }
+
+    @Test
+    fun theMinimalPaywallThatOpeningShowsCanAlwaysBeClosed() = runTest {
+        failing = setOf("paywall")
+        for (content in listOf(null, hardPaywall)) {
+            if (content == null) campaigns() else onOnboardingEnd("hard", content)
+            val built = build(PaywallGate.PURCHASE)
+            val outcome = async { built.paywall.open("onboarding_end") }
+            built.paywall.minimal.first { it != null }!!.close()
+            assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        }
+    }
+
+    @Test
+    fun aPaywallForPremiumPeopleStaysOpenWhenTheirEntitlementIsReadAgain() = runTest {
+        server.answer = premium
+        set.campaigns = listOf(ScreenSet.campaign("upgrade", "subscriber_monthly", ScreenSet.screen("paywall")))
+        val built = build()
+        val outcome = async { built.paywall.open("subscriber_monthly") }
+        val shown = built.screens.top("paywall")
+        built.entitlements.refresh(force = true)
+        assertFalse(outcome.isCompleted)
+        shown.run.close(RemoteScreenCloseHow.CLOSE_BUTTON)
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+    }
+
+    @Test
+    fun preparingMakesNothingWhenOpeningShowsTheMinimalPaywall() = runTest {
+        set.campaigns = listOf(ScreenSet.campaign("limited", "onboarding_end", ScreenSet.screen("paywall") + ""","audience":{"fact":"platform","eq":"ios"}"""))
+        build(PaywallGate.PURCHASE).paywall.prepare("onboarding_end")
+        assertEquals(0, made.size)
+    }
+
+    @Test
+    fun aPreparedFlowOpensWithThePreparedFirstStep() = runTest {
+        onOnboardingEnd("flow", """"flow":{"start":"offer","steps":{"offer":{"screen":"offer","offering":"annual_offer","offer":"annual_first_year","next":{"close":"end"}}}}""")
+        val built = build(offers = firstYear)
+        built.paywall.prepare("onboarding_end")
+        val outcome = async { built.paywall.open("onboarding_end") }
+        built.screens.top("offer").run.close(RemoteScreenCloseHow.CLOSE_BUTTON)
+        assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        assertEquals(1, made.size)
     }
 
     @Test

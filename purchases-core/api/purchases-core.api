@@ -173,22 +173,24 @@ public abstract interface class com/appgrowstack/purchases/EntitlementOverriding
 
 public final class com/appgrowstack/purchases/EntitlementRecord {
 	public fun <init> ()V
-	public fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;)V
-	public synthetic fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;Lcom/appgrowstack/purchases/StoreRead;)V
+	public synthetic fun <init> (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;Lcom/appgrowstack/purchases/StoreRead;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/appgrowstack/purchases/EntitlementCache;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Lcom/appgrowstack/purchases/StoreEntitlement;
 	public final fun component5 ()Lcom/appgrowstack/purchases/AppEntitlementCache;
 	public final fun component6 ()Lcom/appgrowstack/purchases/PurchaseOwnership;
-	public final fun copy (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;)Lcom/appgrowstack/purchases/EntitlementRecord;
-	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementRecord;Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementRecord;
+	public final fun component7 ()Lcom/appgrowstack/purchases/StoreRead;
+	public final fun copy (Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;Lcom/appgrowstack/purchases/StoreRead;)Lcom/appgrowstack/purchases/EntitlementRecord;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/EntitlementRecord;Lcom/appgrowstack/purchases/EntitlementCache;Ljava/util/List;Ljava/lang/String;Lcom/appgrowstack/purchases/StoreEntitlement;Lcom/appgrowstack/purchases/AppEntitlementCache;Lcom/appgrowstack/purchases/PurchaseOwnership;Lcom/appgrowstack/purchases/StoreRead;ILjava/lang/Object;)Lcom/appgrowstack/purchases/EntitlementRecord;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getApp ()Lcom/appgrowstack/purchases/AppEntitlementCache;
 	public final fun getCache ()Lcom/appgrowstack/purchases/EntitlementCache;
 	public final fun getLastStore ()Lcom/appgrowstack/purchases/StoreEntitlement;
 	public final fun getOwnership ()Lcom/appgrowstack/purchases/PurchaseOwnership;
 	public final fun getSentKey ()Ljava/lang/String;
+	public final fun getStoreRead ()Lcom/appgrowstack/purchases/StoreRead;
 	public final fun getUnsent ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -775,6 +777,7 @@ public final class com/appgrowstack/purchases/PurchasePeriodUnit$Companion {
 
 public final class com/appgrowstack/purchases/PurchasePlan : java/lang/Enum {
 	public static final field ANNUAL Lcom/appgrowstack/purchases/PurchasePlan;
+	public static final field CONSUMABLE Lcom/appgrowstack/purchases/PurchasePlan;
 	public static final field Companion Lcom/appgrowstack/purchases/PurchasePlan$Companion;
 	public static final field LIFETIME Lcom/appgrowstack/purchases/PurchasePlan;
 	public static final field MONTHLY Lcom/appgrowstack/purchases/PurchasePlan;
@@ -959,6 +962,7 @@ public final class com/appgrowstack/purchases/StoreEntitlement$Companion {
 
 public abstract interface class com/appgrowstack/purchases/StorePurchasing {
 	public abstract fun currentTransactions (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun finish (Lcom/appgrowstack/purchases/StoreTransaction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun offering-hiaeARI (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun purchase (Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun purchase$default (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -969,8 +973,22 @@ public abstract interface class com/appgrowstack/purchases/StorePurchasing {
 }
 
 public final class com/appgrowstack/purchases/StorePurchasing$DefaultImpls {
+	public static fun finish (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/StoreTransaction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun purchase$default (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/PurchasePackage;Lcom/appgrowstack/purchases/PurchaseOption;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun serverAnswered (Lcom/appgrowstack/purchases/StorePurchasing;Lcom/appgrowstack/purchases/ServerEntitlement;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/appgrowstack/purchases/StoreRead {
+	public fun <init> (Lcom/appgrowstack/purchases/StoreEntitlement;Ljava/time/Instant;)V
+	public final fun component1 ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun copy (Lcom/appgrowstack/purchases/StoreEntitlement;Ljava/time/Instant;)Lcom/appgrowstack/purchases/StoreRead;
+	public static synthetic fun copy$default (Lcom/appgrowstack/purchases/StoreRead;Lcom/appgrowstack/purchases/StoreEntitlement;Ljava/time/Instant;ILjava/lang/Object;)Lcom/appgrowstack/purchases/StoreRead;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntitlement ()Lcom/appgrowstack/purchases/StoreEntitlement;
+	public final fun getReadAt ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/purchases/StoreTransaction {

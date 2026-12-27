@@ -2550,6 +2550,7 @@ public final class com/appgrowstack/campaign/Paywall {
 	public final fun getTraces ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun open (Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun open$default (Lcom/appgrowstack/campaign/Paywall;Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun prepare (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun present (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun present$default (Lcom/appgrowstack/campaign/Paywall;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun presentUnconditionally (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -29,10 +29,13 @@ public class FakePurchasing(
     public var transactions: List<StoreTransaction> = emptyList(),
     public var storeEntitlement: StoreEntitlement? = null,
     public var offeringFailure: PurchaseFailure? = null,
+    public var readFailure: PurchaseFailure? = null,
 ) : StorePurchasing {
     private val updates = MutableSharedFlow<StoreTransaction>(extraBufferCapacity = 64)
 
     public val purchases: MutableList<Pair<PurchasePackage, PurchaseOption?>> = mutableListOf()
+
+    public val finished: MutableList<StoreTransaction> = mutableListOf()
 
     public var restores: Int = 0
         private set
@@ -52,11 +55,21 @@ public class FakePurchasing(
         return restoreOutcome
     }
 
-    override suspend fun currentTransactions(): List<StoreTransaction> = transactions
+    override suspend fun currentTransactions(): List<StoreTransaction> {
+        readFailure?.let { throw it }
+        return transactions
+    }
 
     override fun transactionUpdates(): Flow<StoreTransaction> = updates.asSharedFlow()
 
-    override suspend fun storeEntitlement(): StoreEntitlement? = storeEntitlement
+    override suspend fun finish(transaction: StoreTransaction) {
+        finished += transaction
+    }
+
+    override suspend fun storeEntitlement(): StoreEntitlement? {
+        readFailure?.let { throw it }
+        return storeEntitlement
+    }
 
     public fun emit(transaction: StoreTransaction) {
         updates.tryEmit(transaction)

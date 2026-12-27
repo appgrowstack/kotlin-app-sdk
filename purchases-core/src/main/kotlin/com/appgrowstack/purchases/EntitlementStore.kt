@@ -13,6 +13,8 @@ import kotlinx.serialization.json.put
 import java.io.File
 import java.time.Instant
 
+public data class StoreRead(val entitlement: StoreEntitlement, val readAt: Instant)
+
 public data class EntitlementRecord(
     val cache: EntitlementCache? = null,
     val unsent: List<StoreTransaction> = emptyList(),
@@ -20,8 +22,9 @@ public data class EntitlementRecord(
     val lastStore: StoreEntitlement? = null,
     val app: AppEntitlementCache? = null,
     val ownership: PurchaseOwnership = PurchaseOwnership(),
+    val storeRead: StoreRead? = null,
 ) {
-    internal fun withoutAnswers(): EntitlementRecord = copy(cache = null, sentKey = null, lastStore = null, app = null)
+    internal fun withoutAnswers(): EntitlementRecord = copy(cache = null, sentKey = null, lastStore = null, app = null, storeRead = null)
 }
 
 public interface EntitlementStore {
@@ -64,7 +67,7 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
         val key = (root["sent_key"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         return EntitlementRecord(
             cache, transactions(root["unsent"]), key, (root["last_store"] as? JsonObject)?.let(::storeEntitlement), (root["app"] as? JsonObject)?.let(::app),
-            (root["ownership"] as? JsonObject)?.let(::ownership) ?: PurchaseOwnership(),
+            (root["ownership"] as? JsonObject)?.let(::ownership) ?: PurchaseOwnership(), (root["store_read"] as? JsonObject)?.let(::storeRead),
         )
     }
 
@@ -97,6 +100,7 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
         put("unsent", JsonArray(record.unsent.map(::encode)))
         put("sent_key", record.sentKey)
         put("last_store", record.lastStore?.let(::encode) ?: JsonNull)
+        put("store_read", record.storeRead?.let(::encode) ?: JsonNull)
         put("app", record.app?.let(::encode) ?: JsonNull)
         put("ownership", encode(record.ownership))
     }
@@ -130,6 +134,14 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
         put("expires_at", entitlement.expiresAt?.toEpochMilli())
         put("base_plan", entitlement.basePlan)
     }
+
+    private fun encode(read: StoreRead): JsonObject = buildJsonObject {
+        put("entitlement", encode(read.entitlement))
+        put("read_at", read.readAt.toEpochMilli())
+    }
+
+    private fun storeRead(json: JsonObject): StoreRead? =
+        (json["entitlement"] as? JsonObject)?.let(::storeEntitlement)?.let { StoreRead(it, json.time("read_at") ?: return null) }
 
     private fun encode(app: AppEntitlementCache): JsonObject = buildJsonObject {
         put("grant", app.grant?.toJson() ?: JsonNull)

@@ -1,5 +1,5 @@
 {
-  "description": "1500ミリ秒までに ready が来なければ fallback と screen_failed(timeout)。その後の1通は closed で断る",
+  "description": "3000ミリ秒までに ready が来なければ fallback と screen_failed(timeout)。その後の1通は closed で断る",
   "setup": {
     "plan": {
       "screen": "paywall_dark_gold_v1",
@@ -72,7 +72,7 @@
     {
       "input": {
         "kind": "tick",
-        "at_ms": 1000
+        "at_ms": 2999
       },
       "expect": {
         "reply": null,
@@ -84,7 +84,7 @@
     {
       "input": {
         "kind": "tick",
-        "at_ms": 1500
+        "at_ms": 3000
       },
       "expect": {
         "reply": null,
@@ -109,7 +109,7 @@
     {
       "input": {
         "kind": "message",
-        "at_ms": 1600,
+        "at_ms": 3100,
         "message": "{\"id\":1,\"method\":\"ready\"}"
       },
       "expect": {

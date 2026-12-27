@@ -224,13 +224,14 @@ public data class RemoteScreenProduct(
     public companion object {
         public const val PASS: String = "pass"
 
-        public fun of(pkg: PurchasePackage, locale: Locale = Locale.getDefault()): RemoteScreenProduct {
+        public fun of(pkg: PurchasePackage, locale: Locale = Locale.getDefault()): RemoteScreenProduct? {
             val period = when (pkg.plan) {
                 PurchasePlan.ANNUAL -> "year"
                 PurchasePlan.MONTHLY -> "month"
                 PurchasePlan.WEEKLY -> "week"
                 PurchasePlan.LIFETIME -> "lifetime"
                 PurchasePlan.PASS -> PASS
+                PurchasePlan.CONSUMABLE -> return null
             }
             val passLength = pkg.passLength?.takeIf { pkg.plan == PurchasePlan.PASS }?.let { RemoteScreenPassLength(it.unit.wire, it.count) }
             val money = pkg.priceAmountMicros >= 0 && CURRENCY.matches(pkg.currencyCode)
@@ -320,7 +321,7 @@ public object RemoteScreenHostRules {
     public const val CONTENT_SECURITY_POLICY: String =
         "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:"
 
-    public const val READY_TIMEOUT_MILLIS: Long = 1_500
+    public const val READY_TIMEOUT_MILLIS: Long = 3_000
     internal const val ANSWERING_MILLIS: Long = 30 * 60_000
 
     public val HAPTICS: Set<String> = setOf("selection", "success", "light")

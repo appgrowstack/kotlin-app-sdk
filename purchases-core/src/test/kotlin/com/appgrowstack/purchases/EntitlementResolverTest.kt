@@ -79,7 +79,7 @@ class EntitlementResolverTest {
         assertEquals(1, server.reads)
         assertTrue(resolver.current.isPremium)
         assertEquals(PurchasePlan.ANNUAL, resolver.current.plan)
-        assertEquals(false to true, changes.last().let { it.from.isPremium to it.to.isPremium })
+        assertEquals(listOf(false to true, true to true), changes.drop(1).map { it.from.isPremium to it.to.isPremium })
     }
 
     @Test

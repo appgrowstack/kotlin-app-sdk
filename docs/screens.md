@@ -34,7 +34,7 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   and its taps run the bridge's `action`. An inline banner is not shown on `on_event`, and an overlay banner only there
 - **Bundles checked twice.** A bundle is kept only when its bytes hash to its name, and checked again
   each time it opens. A missing or changed bundle, a host too old for it, a bundle that is not
-  `ready` within 1.5 s, or a broken bridge shows its `fallback` (another screen, or `skip` to show nothing)
+  `ready` within 3 s, or a broken bridge shows its `fallback` (another screen, or `skip` to show nothing)
 - **A WebView that cannot leave.** The page is served from the stored file with
   `default-src 'none'`, no `connect-src`, and `script-src` allowing only the set's `script_sha256`; every other request gets a 404 and every navigation is
   stopped. No cookies, no storage, no file access; every permission is denied and JavaScript dialogs
@@ -58,7 +58,7 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   returns `PaywallOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Skipped`). `paywall.open("settings")`
   (a paywall the person tapped to open) never ends silently: when the conditions pick nothing it shows the
   placement's campaign without its conditions, then the minimal paywall with a close button, and returns
-  `PaywallOpenOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Unavailable`), which has no `Skipped`. A person who already has the entitlement goes on without a paywall. `presentationResult`
+  `PaywallOpenOutcome` (`Entitled`, `Purchased`, `Restored`, `Closed`, `Unavailable`), which has no `Skipped`. When the picked screen cannot be shown in time, `open` goes on to the minimal paywall, and returns `Unavailable` when that cannot be shown either. The minimal paywall that `open` shows always has a close button. Keep `MinimalPaywallHost(paywall, appName)` in your content: without it the minimal paywall has no place to appear, and `open` returns `Unavailable` after 1 second. `Closed` means that something was shown and is gone: the person closed it, another person signed in, or a later step of a flow could not open. `prepare("settings")`, called when the button appears, makes the screen that `open` would show, also for a person whom the conditions leave out. `Skipped` from `recommend` means that no campaign was picked or that its screen could not be shown in time. A person who already has the entitlement goes on without a paywall. `presentationResult`
   says what would show (`PaywallPreview`) without showing it, and `reportClosed` passes how your own paywall
   was closed
 - **Hard paywalls.** A campaign's `paywall.gate: "purchase"` runs the feature only after a purchase, a restore
@@ -110,7 +110,7 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
   priority while it is off screen, and the SDK does not call `onPause` or `pauseTimers` on it, so a held page
   keeps running
 - **No wait after the tap.** A tap opens the sheet at once. A page that is not `ready` within 300 ms after the
-  sheet starts is closed and your own paywall is shown instead (`skipped`); the page stays held for the next tap
+  sheet starts is closed and your own paywall is shown instead (`skipped`); the page stays held for the next tap. A screen opened by `Paywall` waits up to 3 seconds
 - **Timed from the tap.** `register(…, tappedAt = TimeSource.Monotonic.markNow())` takes the mark made when the person tapped.
   Without it the screen is prepared first, for up to 3 seconds, and then shown. Each `register` that a campaign answers sends
   one `campaign_presented`: the screen, `render` (`prepared`, `opened` or `fallback`), `miss` (why no held screen was used:

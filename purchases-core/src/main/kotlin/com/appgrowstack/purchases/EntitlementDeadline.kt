@@ -29,7 +29,7 @@ internal object EntitlementDeadline {
     fun awaitedRenewal(previous: Entitlement, next: Entitlement, now: Instant): Instant? {
         val lostPremium = previous.isPremium && !next.isPremium && previous.state == EntitlementState.ACTIVE
         val wasRenewable = (previous.source == EntitlementSource.STORE || previous.source == EntitlementSource.LOCAL) &&
-            previous.plan != PurchasePlan.PASS && previous.willRenew != false
+            previous.plan?.needsKnownEnd != true && previous.willRenew != false
         return previous.expiresAt?.takeIf { lostPremium && wasRenewable && mayRenew(next) && !it.isAfter(now) }
     }
 

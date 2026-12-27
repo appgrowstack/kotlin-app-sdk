@@ -1,0 +1,8 @@
+{
+  "description": "購入のボタンの中の光は、ずっと繰り返してよい",
+  "kind": "paywall",
+  "fixture": "gohobi",
+  "expect": {
+    "failures": []
+  }
+}

@@ -4,6 +4,43 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-28
+
+### Before you update
+
+- `recommend` returns `skipped` when the screen of a `gate: none` campaign could not be shown. It was `closed` before, as if the person had closed it. If your app shows something of its own for `skipped`, it now does so here too.
+- The minimal paywall that `open` shows always has a close button, because the person asked for it. Before, it had none for a `gate: purchase` campaign and for a placement whose `fallback_gate` is `purchase`, unless the placement was in `closableMinimalPlacements`. `recommend` and `register` are as before.
+- Kotlin: a second `open` while a paywall is being shown answers `Unavailable`, and `recommend` and `register` answer `Skipped` without calling the feature, as in Swift. Before, a second paywall could open on top.
+- Kotlin: keep `MinimalPaywallHost(paywall, appName)` in your content. Without it, `open` returns `Unavailable`, and `recommend` and `register` answer `Closed` without calling the feature, 1 second after the minimal paywall was needed. They waited forever before.
+- `purchase` returns as soon as the store's purchase makes the person Premium. It waited for the server before. If your app asks its own server right after a purchase, call `refresh()` first: it waits until the purchase was sent. `updates` can come twice for one purchase, first with `source` `local` and then with `store`.
+- Kotlin: a `StorePurchasing` of your own throws a `PurchaseFailure` from `storeEntitlement()` when the store could not be read. `null` means that there is no purchase, and ends Premium. `RevenueCatPurchasing` throws too.
+- `PurchasePlan` has the new case `consumable`. Add it where your app switches over every plan. `RemoteScreenProduct(package:)` (Swift) and `RemoteScreenProduct.of` (Kotlin) return `nil`/`null` for it.
+- Swift: a `StorePurchasing` of your own gets `finish(_:)` for a consumable only after the server accepted it. Return the consumables that are not finished from the new `unfinishedTransactions()`; without it the list is empty. If your `StorePurchasing` wraps another one, pass `unfinishedTransactions()` to that one.
+- Swift: `DebugItem.Kind` has the new case `sandboxRefund`, `DebugItems.all` has the new parameter `refunds`, and a `DebugConnection` of your own needs `asksForRefunds` and `sandboxPurchaseToRefund()`.
+- `forget()` of `EntitlementResolver` also returns `current` and `updates` to not Premium. Call `foreground()` after it for the next answer.
+
+### Added
+
+- iOS: "Ask for a sandbox refund" in the debug menu. It opens Apple's refund sheet for the latest sandbox purchase that is not refunded yet. It is there in development builds, and in TestFlight for a person with a mark.
+- Consumables: a product with the plan `consumable` in the manifest can be bought again and again, for example a seat. It never makes a person Premium. The purchase is finished (App Store) or consumed (Google Play) only after the server accepted it, and one that could not be sent is sent again later. See `docs/purchases.md`.
+- Swift: `StorePurchasing` has `unfinishedTransactions()`, and `FakePurchasing` has `unfinished`.
+- Kotlin: `StorePurchasing` has `finish(transaction)`, and `FakePurchasing` has `finished`.
+- `prepare(placement)` on `Paywall`: makes the screen that `open` would show before the person taps, also for a person whom the campaign's conditions leave out.
+- Kotlin: `FakePurchasing` has `readFailure`, for a store that cannot be read.
+- Test helpers: `FakePaywallPresenter` has `refusesMinimal` and `beforeOpening`, and `replaceStep` follows `refusesOpen`.
+
+### Fixed
+
+- A person whose entitlement comes from your app or your server, without a purchase in the store, is Premium from the first moment after launch while the kept answer has not ended. Before, they looked free until the server answered, and could see a paywall.
+- When another person signs in or the person signs out, they no longer see the Premium of the person before while the server is asked. A purchase in the store of the device still makes them Premium at once.
+- `signInExisting` sends the current session, so your server can join the anonymous person to the account. `findExisting` does not send it, because the person can still cancel. A switch with `findExisting` does not join them.
+- Android: a person who bought stays Premium when Google Play cannot be read, also after the app was started again. A read that finds no purchase and a later answer from the server that it ended still end Premium. Before, one failed read ended Premium in an app whose server does not know the purchase.
+- A purchase makes the person Premium before it is sent to the server. On a slow connection the paywall kept its progress indicator for up to 40 seconds after the payment.
+- `open` always shows something. When the picked screen is not ready in time, the minimal paywall opens. When that cannot open either, the answer is `unavailable`. Before, nothing was shown and the answer was `closed`. This happened mostly right after an installation, when the screen was made for the first time.
+- A screen has 3 seconds to get ready, not 1.5. On Android a paywall also waits 3 seconds after its sheet opened, not 0.3.
+- A person who becomes Premium while the paywall is being made gets `entitled`. The minimal paywall is not shown to them. On the placements in `forEntitled`, a paywall shown to a person who was already Premium stays open when their entitlement is read again.
+- iOS: `paywall_gate_resolved` is also sent for the minimal paywall that `open` shows last, as in Kotlin.
+
 ## [0.39.0] - 2026-12-27
 
 ### Before you update

@@ -1015,7 +1015,7 @@ class PurchaseOwnerTest {
     }
 
     @Test
-    fun aRefundOrAStoreWithoutPremiumWaitsForTheServer() = runBlocking {
+    fun aRefundWaitsForTheServerAndAKeptPremiumDoesNot() = runBlocking {
         for (state in listOf(EntitlementState.REVOKED, EntitlementState.ACTIVE)) {
             val device = Device(cached(state))
             val latch = CountDownLatch(1)
@@ -1025,7 +1025,7 @@ class PurchaseOwnerTest {
             val early = device.entitlements.ready(100.milliseconds)
             latch.countDown()
             reading.await()
-            assertNull(early, "$state")
+            assertEquals(if (state == EntitlementState.ACTIVE) true else null, early?.isPremium, "$state")
         }
     }
 
