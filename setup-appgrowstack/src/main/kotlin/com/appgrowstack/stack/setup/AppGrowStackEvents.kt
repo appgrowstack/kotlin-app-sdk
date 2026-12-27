@@ -25,8 +25,21 @@ public data class CampaignAnalyticsEvent(val event: CampaignEvent) : AnalyticsEv
 
 public data class RemoteScreenAnalyticsEvent(val event: RemoteScreenEvent) : AnalyticsEvent {
     override val name: String get() = event.name
-    override val parameters: Map<String, AnalyticsValue> get() = scalars(event.params)
+    override val parameters: Map<String, AnalyticsValue>
+        get() = scalars(event.params).mapValues { (key, value) ->
+            if (key == "nth" && value is AnalyticsValue.Count) occurrenceBand(value.value.toLong()) else value
+        }
 }
+
+private const val LAST_OCCURRENCE_BAND = 11L
+
+private fun occurrenceBand(nth: Long): AnalyticsValue = AnalyticsValue.Text(
+    when {
+        nth < 1 -> "0"
+        nth >= LAST_OCCURRENCE_BAND -> "${LAST_OCCURRENCE_BAND}_plus"
+        else -> "${nth}_$nth"
+    },
+)
 
 public data class ConfigAnalyticsEvent(val event: ConfigEvent) : AnalyticsEvent {
     override val name: String get() = event.name

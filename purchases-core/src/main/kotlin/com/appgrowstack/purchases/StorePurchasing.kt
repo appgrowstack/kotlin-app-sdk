@@ -9,7 +9,7 @@ import java.util.Locale
 
 public object PurchasesSdk {
     public const val NAME: String = "kotlin-app-purchases"
-    public const val VERSION: String = "0.38.0"
+    public const val VERSION: String = "0.39.0"
 }
 
 @JvmInline

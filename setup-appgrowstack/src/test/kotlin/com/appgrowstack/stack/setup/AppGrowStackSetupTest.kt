@@ -60,7 +60,14 @@ class AppGrowStackSetupTest {
                 put("nth", 2); put("screen", "a"); put("warm", true); put("extra", JsonNull); put("list", JsonArray(emptyList()))
             }),
         )
-        assertEquals(mapOf("nth" to AnalyticsValue.Count(2), "screen" to text("a"), "warm" to AnalyticsValue.Flag(true)), tracked.single().parameters)
+        assertEquals(mapOf("nth" to text("2_2"), "screen" to text("a"), "warm" to AnalyticsValue.Flag(true)), tracked.single().parameters)
+    }
+
+    @Test
+    fun thePaywallCountIsSentAsTheBandOfTheCommonCatalog() {
+        val record = AppGrowStackSetup(stack).remoteScreenRecord(analytics)
+        listOf(0, 1, 10, 11, 40).forEach { nth -> record(RemoteScreenEvent("paywall_shown", buildJsonObject { put("nth", nth) })) }
+        assertEquals(listOf("0", "1_1", "10_10", "11_plus", "11_plus").map(::text), tracked.map { it.parameters["nth"] })
     }
 
     @Test

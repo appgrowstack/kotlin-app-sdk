@@ -6,12 +6,16 @@ import com.appgrowstack.purchases.EntitlementRecord
 import com.appgrowstack.purchases.EntitlementSource
 import com.appgrowstack.purchases.EntitlementState
 import com.appgrowstack.purchases.EntitlementStore
+import com.appgrowstack.purchases.FileEntitlementStore
 import com.appgrowstack.purchases.MemoryEntitlementStore
 import com.appgrowstack.purchases.OfferingID
 import com.appgrowstack.purchases.PurchaseAndroidProduct
 import com.appgrowstack.purchases.PurchaseCatalog
 import com.appgrowstack.purchases.PurchaseCatalogPackage
 import com.appgrowstack.purchases.PurchaseFailure
+import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchaseOwnership
+import com.appgrowstack.purchases.PurchasePackage
 import com.appgrowstack.purchases.PurchasePeriod
 import com.appgrowstack.purchases.PurchasePeriodUnit
 import com.appgrowstack.purchases.PurchasePlan
@@ -32,13 +36,16 @@ import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
+import java.nio.file.Files
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -135,50 +142,128 @@ class PurchaseOwnerTest {
     private fun bought(id: String, product: String = "premium", daysAgo: Long = 0) =
         FakePurchasing.transaction(product, originalId = id, purchasedAt = START.minus(Duration.ofDays(daysAgo)))
 
+    private fun Device.become(person: String?) {
+        if (person != NO_SIGN_IN) signIn(person)
+    }
+
+    private suspend fun Device.restoring(vararg ids: String) {
+        purchasing.restoreOutcome = RestoreOutcome.Restored(ids.map { bought(it) })
+        entitlements.restore()
+    }
+
     @Test
-    fun onlyPurchasesTheServerHasTakenBeforeAreSentAsARefresh() = runTest {
-        for (person in listOf(null, "uid:a")) {
+    fun openingTheAppNeverMovesAPurchase() = runTest {
+        for (person in listOf(null, "uid:a", NO_SIGN_IN)) {
             val device = Device()
-            device.signIn(person)
+            device.become(person)
             device.purchasing.transactions = listOf(bought("1"))
             device.answer = { active("premium") }
-            device.entitlements.foreground()
-            assertEquals(listOf(listOf("1") to null), device.takeRefreshes(), "$person")
+            assertTrue(device.entitlements.foreground().isPremium)
+            assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes(), "$person")
             device.pass(OLD)
             device.entitlements.foreground()
-            assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes(), "$person")
             device.entitlements.refresh(force = true)
-            assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes(), "$person")
             device.purchasing.transactions = listOf(bought("1"), bought("2", "coins"))
             device.entitlements.record(listOf(bought("2", "coins")))
-            assertEquals(listOf("2"), device.takeRefreshes().single { it.second == null }.first, "$person")
             device.pass(OLD)
             device.entitlements.foreground()
-            assertEquals(listOf(listOf("1", "2") to "1"), device.takeRefreshes(), "$person")
+            assertEquals(setOf<String?>("1"), device.takeRefreshes().map { it.second }.toSet(), "$person")
         }
     }
 
     @Test
-    fun aRestoreAndASignInAreNotARefresh() = runTest {
+    fun aPurchaseAndARestoreMoveOnlyWhatWasAskedFor() = runTest {
+        val pkg = PurchasePackage(id = "\$rc_annual", productId = "premium", plan = PurchasePlan.ANNUAL, price = "¥6,000", priceAmountMicros = 6_000_000_000, currencyCode = "JPY")
+        for (person in listOf(null, "uid:a", NO_SIGN_IN)) {
+            val device = Device()
+            device.become(person)
+            device.purchasing.transactions = listOf(bought("1"))
+            device.entitlements.foreground()
+            device.takeRefreshes()
+            device.purchasing.purchaseOutcome = { _, _ -> PurchaseOutcome.Purchased(bought("2")) }
+            device.entitlements.purchase(pkg)
+            assertEquals(listOf(listOf("2")), device.takeRefreshes().filter { it.second == null }.map { it.first }, "$person")
+            device.restoring("1")
+            assertEquals(listOf(listOf("1")), device.takeRefreshes().filter { it.second == null }.map { it.first }, "$person")
+            device.pass(OLD)
+            device.purchasing.transactions = listOf(bought("1"), bought("3"))
+            device.entitlements.foreground()
+            assertEquals(setOf<String?>("1"), device.takeRefreshes().map { it.second }.toSet(), "$person")
+        }
+    }
+
+    @Test
+    fun aRestoreThatDidNotArriveIsStillARestoreAfterALaunch() = runTest {
+        for (person in listOf(null, "uid:a", NO_SIGN_IN)) {
+            val device = Device()
+            device.become(person)
+            device.purchasing.transactions = listOf(bought("1"))
+            device.entitlements.foreground()
+            device.isOnline = false
+            device.restoring("1")
+            device.entitlements.foreground()
+            val launched = Device(previous = device)
+            launched.entitlements.foreground()
+            assertEquals(listOf(listOf("1") to null), launched.takeRefreshes(), "$person")
+            launched.pass(OLD)
+            launched.purchasing.transactions = listOf(bought("1"), bought("2"))
+            launched.entitlements.foreground()
+            assertEquals(setOf<String?>("1"), launched.takeRefreshes().map { it.second }.toSet(), "$person")
+        }
+    }
+
+    @Test
+    fun aSignInDoesNotMoveAPurchase() = runTest {
+        for (before in listOf(null, "uid:a")) {
+            val device = Device()
+            device.signIn(before)
+            device.purchasing.transactions = listOf(bought("1"))
+            device.entitlements.foreground()
+            device.takeRefreshes()
+            device.signIn("uid:b")
+            device.entitlements.foreground()
+            assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes(), "$before")
+        }
+    }
+
+    @Test
+    fun aRestoreThatDidNotArriveWaitsForThePersonWhoAsked() = runTest {
         val device = Device()
         device.signIn("uid:a")
         device.purchasing.transactions = listOf(bought("1"))
-        device.entitlements.foreground()
+        device.isOnline = false
+        device.restoring("1")
+        device.isOnline = true
         device.takeRefreshes()
-        device.purchasing.restoreOutcome = RestoreOutcome.Restored(listOf(bought("1")))
-        device.entitlements.restore()
-        assertEquals(listOf(listOf("1") to null), device.takeRefreshes())
         device.signIn("uid:b")
+        device.entitlements.foreground()
+        assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes())
+        device.signIn("uid:a")
         device.entitlements.foreground()
         assertEquals(listOf(listOf("1") to null), device.takeRefreshes())
     }
 
     @Test
-    fun aPurchaseTheServerHasNeverTakenIsSentApartFromTheRefresh() = runTest {
+    fun aRestoreThatDidNotArriveFollowsAMerge() = runTest {
+        val device = Device()
+        device.signIn("uid:a")
+        device.isOnline = false
+        device.restoring("1")
+        device.isOnline = true
+        device.merges = setOf("uid:a")
+        device.takeRefreshes()
+        device.signIn("uid:b", mergedFrom = "uid:a")
+        device.entitlements.foreground()
+        assertEquals(listOf(listOf("1") to null), device.takeRefreshes())
+    }
+
+    @Test
+    fun aPostponedRestoreKeepsAskingAndTheRestIsARefresh() = runTest {
         val device = Device()
         device.signIn("uid:a")
         device.purchasing.transactions = listOf(bought("1"), bought("wait"))
         device.judge = { if (it == "wait") """{"status":"retry_later","reason":"payment_pending"}""" else ACCEPTED }
+        device.restoring("wait")
         device.entitlements.foreground()
         device.takeRefreshes()
         device.pass(OLD)
@@ -188,14 +273,100 @@ class PurchaseOwnerTest {
     }
 
     @Test
-    fun aDeviceThatNeverHadAPersonDoesNotSendARefresh() = runTest {
+    fun aProductThatIsNoLongerSoldStaysPremiumOnTheSecondDeviceOfAnAppWithoutSignIn() = runTest {
         val device = Device()
+        device.purchasing.transactions = listOf(bought("1", "retired"))
+        device.answer = { if ("1" in it) active("retired") else NONE }
+        assertTrue(device.entitlements.foreground().isPremium)
+        device.pass(Duration.ofMinutes(1))
+        device.stack.me.refresh(force = true)
+        assertTrue(device.entitlements.refresh().isPremium)
+        repeat(2) {
+            device.pass(OLD)
+            assertTrue(device.entitlements.foreground().isPremium)
+        }
+        assertEquals(setOf(listOf("1") to "1"), device.takeRefreshes().toSet())
+    }
+
+    @Test
+    fun aRestoreWhileNobodyIsSignedInIsNotARestoreOfTheNextPerson() = runTest {
+        val device = Device()
+        device.signIn(null)
         device.purchasing.transactions = listOf(bought("1"))
+        device.isOnline = false
+        device.restoring("1")
+        device.isOnline = true
+        device.takeRefreshes()
+        device.signIn("uid:b")
         device.entitlements.foreground()
-        device.pass(OLD)
-        device.entitlements.foreground()
-        device.entitlements.record(listOf(bought("2")))
-        assertEquals(setOf(null), device.takeRefreshes().map { it.second }.toSet())
+        assertEquals(listOf(listOf("1") to "1"), device.takeRefreshes())
+    }
+
+    @Test
+    fun aRestoreThatTheStorePutsOffKeepsAProductThatIsNoLongerSold() = runTest {
+        val device = Device()
+        device.purchasing.transactions = listOf(bought("1", "retired"))
+        device.answer = { active("retired") }
+        assertTrue(device.entitlements.foreground().isPremium)
+        device.answer = { NONE }
+        device.judge = { """{"status":"retry_later","reason":"store_unavailable"}""" }
+        device.purchasing.restoreOutcome = RestoreOutcome.Restored(listOf(bought("1", "retired")))
+        device.entitlements.restore()
+        assertTrue(device.entitlements.current.isPremium)
+        assertTrue(device.entitlements.refresh().isPremium)
+    }
+
+    @Test
+    fun theStrongestAnswerOfSeveralRequestsIsUsedWithoutSignIn() = runTest {
+        val device = Device()
+        device.purchasing.transactions = listOf(bought("01", "retired")) + (2..25).map { bought("%02d".format(it), "coins") }
+        device.answer = { if ("01" in it) active("retired") else NONE }
+        assertTrue(device.entitlements.foreground().isPremium)
+    }
+
+    @Test
+    fun aRefusedRestoreIsNoLongerARestore() = runTest {
+        val device = Device()
+        device.signIn("uid:a")
+        device.judge = { REJECTED }
+        device.restoring("1")
+        assertTrue(device.store.record.ownership.asked.isEmpty())
+    }
+
+    @Test
+    fun aRestoreIsSentWhenItsScreenClosesDuringAnotherRequest() = runBlocking {
+        val device = Device()
+        device.signIn("uid:a")
+        device.purchasing.transactions = listOf(bought("1"))
+        val gate = CountDownLatch(1)
+        device.held = gate
+        val opening = async(Dispatchers.Default) { device.entitlements.foreground() }
+        delay(100)
+        val closing = async(Dispatchers.Default) { device.restoring("1") }
+        delay(100)
+        closing.cancel()
+        gate.countDown()
+        opening.await()
+        closing.join()
+        assertTrue(device.takeRefreshes().contains(listOf("1") to null))
+    }
+
+    @Test
+    fun aFileKeptByAnOlderVersionIsRead() {
+        val directory = Files.createTempDirectory("purchases").toFile()
+        val ownership = PurchaseOwnership(person = "uid:a", linked = listOf("google_play:premium:1"))
+        FileEntitlementStore(directory).record = EntitlementRecord(ownership = ownership)
+        val file = directory.walkTopDown().single { it.isFile }
+        file.writeText(JsonObject(Json.parseToJsonElement(file.readText()).jsonObject.mapValues { (_, value) -> if (value is JsonObject) JsonObject(value - "asked" - "asked_waiting") else value }).toString())
+        assertEquals(ownership, FileEntitlementStore(directory).record.ownership)
+    }
+
+    @Test
+    fun whatWasAskedForIsKeptInTheFile() {
+        val directory = Files.createTempDirectory("purchases").toFile()
+        val ownership = PurchaseOwnership(person = "uid:a", asked = setOf("k1"), askedWaiting = mapOf("uid:b" to setOf("k2")))
+        FileEntitlementStore(directory).record = EntitlementRecord(ownership = ownership)
+        assertEquals(ownership, FileEntitlementStore(directory).record.ownership)
     }
 
     @Test
@@ -808,38 +979,6 @@ class PurchaseOwnerTest {
     }
 
     @Test
-    fun aSendAfterASignInThatDidNotArriveIsNotARefreshAfterALaunch() = runTest {
-        for (before in listOf(null, "uid:a")) {
-            val device = Device()
-            device.signIn(before)
-            device.purchasing.transactions = listOf(bought("1"))
-            device.answer = { active("premium") }
-            device.entitlements.foreground()
-            device.isOnline = false
-            device.signIn("uid:b")
-            device.entitlements.foreground()
-            val launched = Device(previous = device)
-            launched.entitlements.foreground()
-            assertEquals(listOf(listOf("1") to null), launched.takeRefreshes(), "$before")
-        }
-    }
-
-    @Test
-    fun aSignInThatWasNotSentBeforeTheAppEndedIsNotARefresh() = runTest {
-        for (before in listOf(null, "uid:a")) {
-            val device = Device()
-            device.signIn(before)
-            device.purchasing.transactions = listOf(bought("1"))
-            device.answer = { active("premium") }
-            device.entitlements.foreground()
-            device.signIn("uid:b")
-            val launched = Device(previous = device)
-            launched.entitlements.foreground()
-            assertEquals(listOf(listOf("1") to null), launched.takeRefreshes(), "$before")
-        }
-    }
-
-    @Test
     fun aReadThatLeavesOutThePurchaseOfAnotherPersonKeepsThePremiumOfTheStore() = runTest {
         val device = Device()
         device.signIn("uid:a")
@@ -943,6 +1082,7 @@ class PurchaseOwnerTest {
         val START: Instant = Instant.ofEpochMilli(1_800_000_000_000)
         val DAY: Duration = Duration.ofDays(1)
         val OLD: Duration = Duration.ofMinutes(16)
+        const val NO_SIGN_IN = "no_sign_in"
         const val ACCEPTED = """{"status":"accepted","reason":null}"""
         const val REJECTED = """{"status":"rejected","reason":"purchase_gone"}"""
         const val NONE = """{"active":false,"source":null,"product_id":null,"state":"none","expires_at":null,"will_renew":null,"grant":null}"""

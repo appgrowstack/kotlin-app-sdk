@@ -100,8 +100,8 @@ public class FakeEntitlementServer(
         return answer.takeIf { reachable }
     }
 
-    override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
-        sent += transactions + taken
-        return if (reachable) EntitlementSending(answer) else EntitlementSending(null, unsent = transactions + taken)
+    override suspend fun send(asked: List<StoreTransaction>, person: String?, refreshing: List<StoreTransaction>): EntitlementSending {
+        sent += asked + refreshing
+        return if (reachable) EntitlementSending(answer) else EntitlementSending(null, unsent = asked + refreshing)
     }
 }

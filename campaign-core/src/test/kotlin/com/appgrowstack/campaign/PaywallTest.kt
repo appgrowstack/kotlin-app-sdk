@@ -67,8 +67,8 @@ class PaywallTest {
     private class Server : EntitlementServer {
         var answer: ServerEntitlement = ServerEntitlement.NONE
         override suspend fun read(): ServerEntitlement = answer
-        override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
-            transactions.lastOrNull()?.let { answer = ServerEntitlement(true, EntitlementSource.STORE, it.productId, EntitlementState.ACTIVE, null, true, null) }
+        override suspend fun send(asked: List<StoreTransaction>, person: String?, refreshing: List<StoreTransaction>): EntitlementSending {
+            (asked + refreshing).lastOrNull()?.let { answer = ServerEntitlement(true, EntitlementSource.STORE, it.productId, EntitlementState.ACTIVE, null, true, null) }
             return EntitlementSending(answer)
         }
     }

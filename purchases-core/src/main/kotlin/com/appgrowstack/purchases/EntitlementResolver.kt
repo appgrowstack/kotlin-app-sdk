@@ -3,6 +3,7 @@ package com.appgrowstack.purchases
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
@@ -25,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 public interface EntitlementServer {
     public suspend fun read(): ServerEntitlement?
-    public suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending
+    public suspend fun send(asked: List<StoreTransaction>, person: String?, refreshing: List<StoreTransaction>): EntitlementSending
 
     public val person: String? get() = null
 
@@ -142,9 +144,16 @@ public class EntitlementResolver(
 
     public suspend fun record(transactions: List<StoreTransaction>): Entitlement = record(transactions, isAsked = false)
 
+    private suspend fun recordAsked(transactions: List<StoreTransaction>): Entitlement = withContext(NonCancellable) { record(transactions, isAsked = true) }
+
     private suspend fun record(transactions: List<StoreTransaction>, isAsked: Boolean): Entitlement = turn.withLock {
         followPerson()
-        save { record -> record.copy(unsent = merged(record.unsent + transactions.filter { isAsked || !record.ownership.isBlocked(it) })) }
+        save { record ->
+            record.copy(
+                unsent = merged(record.unsent + transactions.filter { isAsked || !record.ownership.isBlocked(it) }),
+                ownership = if (isAsked) record.ownership.asking(transactions) else record.ownership,
+            )
+        }
         postponed = postponed - transactions.map { it.key }.toSet()
         resolve(force = false, Delivery.UNDELIVERED)
     }
@@ -165,7 +174,7 @@ public class EntitlementResolver(
         }
         val outcome = purchasing.purchase(pkg, option)
         when (outcome) {
-            is PurchaseOutcome.Purchased -> record(listOf(outcome.transaction), isAsked = true)
+            is PurchaseOutcome.Purchased -> recordAsked(listOf(outcome.transaction))
             PurchaseOutcome.Pending -> refresh(force = true)
             else -> Unit
         }
@@ -182,7 +191,7 @@ public class EntitlementResolver(
 
     private suspend fun confirmed(outcome: RestoreOutcome): RestoreOutcome = when (outcome) {
         is RestoreOutcome.Restored -> {
-            val answer = if (outcome.transactions.isEmpty()) refresh(force = true) else record(outcome.transactions, isAsked = true)
+            val answer = if (outcome.transactions.isEmpty()) refresh(force = true) else recordAsked(outcome.transactions)
             when {
                 answer.isPremium -> outcome
                 isUnconfirmed(outcome.transactions) -> RestoreOutcome.Failed(PurchaseFailure.Network)
@@ -262,25 +271,28 @@ public class EntitlementResolver(
     private fun keepLinked(transactions: List<StoreTransaction>) {
         val ownership = store.record.ownership
         if (ownership.person == null || store.record.sentKey != sentKey(transactions)) return
-        val missing = transactions.filter { it.purchaseId !in ownership.linked }
+        val unsent = store.record.unsent.map { it.key }.toSet()
+        val missing = transactions.filter { it.purchaseId !in ownership.linked && it.key !in unsent }
         if (missing.isNotEmpty()) save { it.copy(ownership = ownership.accept(missing)) }
     }
 
     private fun undelivered(): List<StoreTransaction> = store.record.unsent.filter { it.key !in postponed }
 
-    private suspend fun deliver(delivery: Delivery, owned: List<StoreTransaction>, remembered: List<StoreTransaction>, needsAnswer: Boolean): Boolean {
+    private suspend fun deliver(
+        delivery: Delivery, owned: List<StoreTransaction>, remembered: List<StoreTransaction>, needsAnswer: Boolean, readSeesOwned: Boolean,
+    ): Boolean {
         val key = sentKey(owned)
         val isNew = delivery == Delivery.EVERYTHING && owned.isNotEmpty() && key != store.record.sentKey
         val waiting = if (delivery == Delivery.EVERYTHING) store.record.unsent else undelivered()
-        val asksAgain = needsAnswer && !server.readsPurchases && (owned.isNotEmpty() || remembered.isNotEmpty())
+        val asksAgain = needsAnswer && !readSeesOwned && (owned.isNotEmpty() || remembered.isNotEmpty())
         if (delivery == Delivery.EVERYTHING && !isNew) keepLinked(owned)
         if (!isNew && !asksAgain && waiting.isEmpty()) return false
-        if (server.readsPurchases) {
-            return send(if (isNew) waiting + owned else waiting, taken = emptyList(), marking = if (isNew) owned else emptyList())
+        if (readSeesOwned) {
+            return send(if (isNew) waiting + owned else waiting, taken = emptyList(), marking = if (isNew) owned else emptyList(), readSeesOwned = true)
         }
         val sentKeys = store.record.sentKey.orEmpty().split(SEPARATOR).toSet()
         val (sent, fresh) = owned.partition { it.key in sentKeys }
-        return send(store.record.unsent + fresh, taken = remembered + sent, marking = owned)
+        return send(store.record.unsent + fresh, taken = remembered + sent, marking = owned, readSeesOwned = false)
     }
 
     private fun marked(record: EntitlementRecord, owned: List<StoreTransaction>): EntitlementRecord {
@@ -289,14 +301,16 @@ public class EntitlementResolver(
         return if (received.isEmpty() || received.any { it.key in left }) record else record.copy(sentKey = sentKey(received))
     }
 
-    private suspend fun send(transactions: List<StoreTransaction>, taken: List<StoreTransaction>, marking: List<StoreTransaction>): Boolean {
+    private suspend fun send(transactions: List<StoreTransaction>, taken: List<StoreTransaction>, marking: List<StoreTransaction>, readSeesOwned: Boolean): Boolean {
         val inOrder = merged(store.record.unsent + transactions)
         val fresh = merged(transactions)
         val freshKeys = fresh.map { it.key }.toSet()
         val known = merged(taken).filter { it.key !in freshKeys }
         val all = fresh + known
         save { it.copy(unsent = inOrder) }
-        val sending = guarded { server.send(fresh, store.record.ownership.person, known) } ?: EntitlementSending(null, unsent = all)
+        val ownership = store.record.ownership
+        val (asked, refreshing) = all.partition(ownership::isAsked)
+        val sending = guarded { server.send(asked, ownership.person, refreshing) } ?: EntitlementSending(null, unsent = all)
         val later = sending.postponed.map { it.transaction }
         val sent = all.map { it.key }.toSet()
         val left = (sending.unsent + later).map { it.key }.toSet()
@@ -306,7 +320,7 @@ public class EntitlementResolver(
         val accepted = all.filter { it.key !in refused }
         val alreadyRejected = store.record.ownership.rejected
         val cache = sending.answer?.let { answer ->
-            if (server.readsPurchases) {
+            if (readSeesOwned) {
                 (server.latest ?: EntitlementCache(answer, now())).copy(seesPurchases = true)
             } else {
                 EntitlementCache(lasting(answer, later), now(), seesPurchases = true)
@@ -329,17 +343,17 @@ public class EntitlementResolver(
         return known
     }
 
-    private fun isBelieved(read: ServerEntitlement, ownsNothing: Boolean): Boolean {
-        if (server.readsPurchases || ownsNothing) return true
+    private fun isBelieved(read: ServerEntitlement, readSeesOwned: Boolean): Boolean {
+        if (readSeesOwned) return true
         val known = store.record.cache?.entitlement
         return read.active && !(known?.active == true && !known.hasEnded(now()))
     }
 
-    private fun adoptLatest(ownsNothing: Boolean) {
+    private fun adoptLatest(readSeesOwned: Boolean) {
         val latest = server.latest ?: return
         val known = store.record.cache
         if (latest.entitlement == known?.entitlement && latest.readAt == known.readAt) return
-        if (isBelieved(latest.entitlement, ownsNothing)) save { it.copy(cache = latest.copy(seesPurchases = server.readsPurchases)) }
+        if (isBelieved(latest.entitlement, readSeesOwned)) save { it.copy(cache = latest.copy(seesPurchases = server.readsPurchases)) }
     }
 
     private suspend fun answerEarly(storeOnly: StoreEntitlement?, override: EntitlementOverride?) {
@@ -392,12 +406,13 @@ public class EntitlementResolver(
             remembered = emptyList()
         }
         val ownsNothing = read != null && owned.isEmpty() && remembered.isEmpty()
-        adoptLatest(ownsNothing)
+        val readSeesOwned = ownsNothing || (server.readsPurchases && owned.all { catalog().owns(it.productId) })
+        adoptLatest(readSeesOwned)
         val readsServer = delivery != Delivery.NONE
         val isOld = store.record.cache?.let { !EntitlementRules.isFresh(it, now()) } ?: true
         val needsAnswer = readsServer && override == null && (force || isOld)
-        val isAnswered = readsServer && deliver(delivery, owned, remembered, needsAnswer)
-        val fetched = if (needsAnswer && !isAnswered) guarded { server.read() }?.takeIf { isBelieved(it, ownsNothing) } else null
+        val isAnswered = readsServer && deliver(delivery, owned, remembered, needsAnswer, readSeesOwned)
+        val fetched = if (needsAnswer && !isAnswered) guarded { server.read() }?.takeIf { isBelieved(it, readSeesOwned) } else null
         val at = now()
         val resolution = decide(at, override, storeOnly, fetched, force && !isAnswered)
         resolution.writesCache?.let { written -> save { it.copy(cache = (server.latest ?: written).copy(seesPurchases = server.readsPurchases)) } }

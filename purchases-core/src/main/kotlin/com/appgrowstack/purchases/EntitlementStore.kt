@@ -73,11 +73,15 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
     private fun ownership(json: JsonObject): PurchaseOwnership = PurchaseOwnership(
         person = json.text("person"),
         unlinked = transactions(json["unlinked"]),
-        linked = (json["linked"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty(),
+        linked = strings(json["linked"]),
         waiting = (json["waiting"] as? JsonObject)?.mapValues { transactions(it.value) }.orEmpty(),
         rejected = (json["rejected"] as? JsonArray)?.mapNotNull(::rejection).orEmpty().associateBy { it.transaction.key },
-        held = (json["held"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty().toSet(),
+        held = strings(json["held"]).toSet(),
+        asked = strings(json["asked"]).toSet(),
+        askedWaiting = (json["asked_waiting"] as? JsonObject)?.mapValues { strings(it.value).toSet() }.orEmpty(),
     )
+
+    private fun strings(json: JsonElement?): List<String> = (json as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
 
     private fun encode(record: EntitlementRecord): JsonObject = buildJsonObject {
         put(
@@ -104,6 +108,8 @@ public class FileEntitlementStore(directory: File) : EntitlementStore {
         put("waiting", JsonObject(ownership.waiting.mapValues { (_, transactions) -> JsonArray(transactions.map(::encode)) }))
         put("rejected", JsonArray(ownership.rejected.values.map(::encode)))
         put("held", JsonArray(ownership.held.map(::JsonPrimitive)))
+        put("asked", JsonArray(ownership.asked.map(::JsonPrimitive)))
+        put("asked_waiting", JsonObject(ownership.askedWaiting.mapValues { (_, keys) -> JsonArray(keys.map(::JsonPrimitive)) }))
     }
 
     private fun encode(rejection: PurchaseRejection): JsonObject = buildJsonObject {

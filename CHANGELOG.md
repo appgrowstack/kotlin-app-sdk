@@ -4,6 +4,23 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-27
+
+### Before you update
+
+- A purchase that belongs to someone else no longer moves to the person who signs in, or to the new installation of an app without a sign-in. This device is still Premium, but your own server and the other devices of that person see Premium only after a restore. If your server decides what a person may use, keep the restore button within reach. A merge of two people still moves their purchases. A restore that 0.38 or older could not send yet does not count as a restore after the update.
+- An `EntitlementServer` of your own: `send` has new parameters. The first one is now only what a person bought or restored in the app, and `refreshing` (was `taken`) is everything else. Move a purchase to another person only for the first one.
+- Swift: `reason` on `StoreTransaction` and `StoreTransactionReason` are gone. A renewal never moves a purchase now, so nothing reads them. Remove the argument in your own `StorePurchasing`.
+
+### Fixed
+
+- iOS: the close button of a remote screen no longer sits under the window controls of iPadOS 26. An iPhone app in a window on iPad could not close its paywall.
+- A purchase no longer moves to another person when the app opens, comes back to the foreground, is installed on a second device or gets a renewal. It moves only when a person restores or buys in the app. Before, when two people used one Apple Account or Google Account, the one who opened the app last could take the purchase. A restore that could not be sent is still a restore after the app was started again.
+- `paywall_shown` of a remote paywall sends `nth` as the band of the common catalog (`1_1`, `11_plus`). It was a number, so a strict event endpoint refused the event and the paywall was never counted.
+- An app without sign-in keeps a person Premium on a second device when the product was bought there before and has left the catalog.
+- iOS: a restore through `RevenueCatPurchasing` also sends the products that left the catalog.
+- Kotlin: a purchase or a restore is still sent when its screen closes while an earlier request is running.
+
 ## [0.38.0] - 2026-12-26
 
 ### Before you update

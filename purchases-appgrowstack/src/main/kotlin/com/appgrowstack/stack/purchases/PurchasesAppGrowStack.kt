@@ -62,11 +62,11 @@ public class AppGrowStackEntitlementServer(private val stack: AppGrowStack) : En
 
     override suspend fun mergedPeople(from: Set<String>): Set<String> = withContext(Dispatchers.IO) { stack.findMergedPeople(from) }
 
-    override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
+    override suspend fun send(asked: List<StoreTransaction>, person: String?, refreshing: List<StoreTransaction>): EntitlementSending {
         val header = stack.personHeaders()
-        if (stack.adoptedPerson() != person) return EntitlementSending(null, transactions + taken)
-        val batches = batches(transactions, isRefresh = false) + batches(taken, isRefresh = true)
-        if (batches.isEmpty()) return read().let { EntitlementSending(it, if (it == null) transactions + taken else emptyList()) }
+        if (stack.adoptedPerson() != person) return EntitlementSending(null, asked + refreshing)
+        val batches = batches(asked, isRefresh = false) + batches(refreshing, isRefresh = true)
+        if (batches.isEmpty()) return read().let { EntitlementSending(it, if (it == null) asked + refreshing else emptyList()) }
         val later = mutableListOf<StoreTransaction>()
         val postponed = mutableListOf<PostponedTransaction>()
         val rejected = mutableListOf<RejectedTransaction>()
@@ -92,7 +92,7 @@ public class AppGrowStackEntitlementServer(private val stack: AppGrowStack) : En
                 }
             }
         }
-        val decisive = if (header.isEmpty()) answers.lastOrNull() else answers.maxByOrNull(::strength)
+        val decisive = answers.maxByOrNull(::strength)
         if (decisive != null && header == stack.personHeaders()) stack.me.put(entitlement = decisive)
         return EntitlementSending(decisive?.let(ServerEntitlement::of), later, postponed, rejected)
     }

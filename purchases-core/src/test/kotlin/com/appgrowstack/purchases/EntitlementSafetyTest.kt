@@ -147,7 +147,8 @@ class EntitlementSafetyTest {
 
             override suspend fun read(): ServerEntitlement = ServerEntitlement.NONE
 
-            override suspend fun send(transactions: List<StoreTransaction>, person: String?, taken: List<StoreTransaction>): EntitlementSending {
+            override suspend fun send(asked: List<StoreTransaction>, person: String?, refreshing: List<StoreTransaction>): EntitlementSending {
+                val transactions = asked + refreshing
                 sent += transactions.map { it.originalId }
                 return EntitlementSending(ServerEntitlement.NONE, rejected = transactions.filter { it.originalId == "bad" }.map { RejectedTransaction(it, "bad_signature") })
             }

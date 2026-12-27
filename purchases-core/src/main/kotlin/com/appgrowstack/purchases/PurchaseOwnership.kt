@@ -19,10 +19,16 @@ public data class PurchaseOwnership(
     val waiting: Map<String, List<StoreTransaction>> = emptyMap(),
     val rejected: Map<String, PurchaseRejection> = emptyMap(),
     val held: Set<String> = emptySet(),
+    val asked: Set<String> = emptySet(),
+    val askedWaiting: Map<String, Set<String>> = emptyMap(),
 ) {
     internal data class Following(val ownership: PurchaseOwnership, val unsent: List<StoreTransaction>)
 
     internal fun isBlocked(transaction: StoreTransaction): Boolean = rejected[transaction.key]?.isBlocked == true
+
+    internal fun isAsked(transaction: StoreTransaction): Boolean = transaction.key in asked
+
+    internal fun asking(transactions: List<StoreTransaction>): PurchaseOwnership = copy(asked = asked + transactions.map { it.key })
 
     internal fun retrying(version: String, sendsUnlinked: Boolean, unsent: List<StoreTransaction>): Following {
         val due = rejected.filterValues { it.isDue(version) }
@@ -43,17 +49,25 @@ public data class PurchaseOwnership(
 
     internal fun joining(merged: Set<String>, unsent: List<StoreTransaction>): Following {
         val (joined, others) = waiting.entries.partition { it.key in merged }
-        return Following(copy(waiting = others.associate { it.key to it.value }), EntitlementResolver.merged(joined.flatMap { it.value } + unsent))
+        val next = copy(waiting = others.associate { it.key to it.value }, asked = asked + askedBy(merged), askedWaiting = askedWaiting - merged)
+        return Following(next, EntitlementResolver.merged(joined.flatMap { it.value } + unsent))
     }
+
+    private fun askedBy(people: Set<String>): Set<String> = people.flatMap { askedWaiting[it].orEmpty() }.toSet()
 
     internal fun become(next: String?, unsent: List<StoreTransaction>): Following {
         if (next == person) return Following(this, unsent)
         val held = if (person != null && unsent.isNotEmpty()) waiting + (person to EntitlementResolver.merged(waiting[person].orEmpty() + unsent)) else waiting
         val carried = if (person == null) unsent else emptyList()
-        if (next == null) return Following(copy(person = null, waiting = held), carried)
+        val askedBefore = if (person != null && asked.isNotEmpty()) askedWaiting + (person to asked) else askedWaiting
+        if (next == null) return Following(copy(person = null, waiting = held, asked = emptySet(), askedWaiting = askedBefore), carried)
         val (signed, unsigned) = carried.partition { it.signed.isNotEmpty() }
         val remembered = without(signed) + signed
-        return Following(copy(person = next, unlinked = remembered, waiting = held - next), EntitlementResolver.merged(held[next].orEmpty() + unsigned))
+        val following = copy(
+            person = next, unlinked = remembered, waiting = held - next,
+            asked = askedBefore[next].orEmpty(), askedWaiting = askedBefore - next,
+        )
+        return Following(following, EntitlementResolver.merged(held[next].orEmpty() + unsigned))
     }
 
     internal fun usedUp(owned: List<StoreTransaction>, catalog: PurchaseCatalog): List<StoreTransaction> =
@@ -112,11 +126,12 @@ public data class PurchaseOwnership(
 
     internal fun rejecting(rejections: List<RejectedTransaction>, version: String): PurchaseOwnership =
         claimed(rejections.map { it.transaction })
-            .copy(rejected = rejected + rejections.associate { it.transaction.key to PurchaseRejection(it.transaction, it.reason, person, version) })
+            .copy(asked = asked - rejections.map { it.transaction.key }.toSet(), rejected = rejected + rejections.associate { it.transaction.key to PurchaseRejection(it.transaction, it.reason, person, version) })
 
     internal fun accept(transactions: List<StoreTransaction>): PurchaseOwnership {
         val ids = transactions.map { it.purchaseId }.toSet()
-        val accepted = copy(rejected = rejected - transactions.map { it.key }.toSet())
+        val keys = transactions.map { it.key }.toSet()
+        val accepted = copy(rejected = rejected - keys, asked = asked - keys)
         return if (person == null) {
             accepted.copy(unlinked = without(transactions) + transactions.filter { it.signed.isNotEmpty() && it.purchaseId !in linked })
         } else {
@@ -124,5 +139,5 @@ public data class PurchaseOwnership(
         }
     }
 
-    internal fun withoutPurchases(): PurchaseOwnership = copy(unlinked = emptyList(), waiting = emptyMap(), rejected = emptyMap(), held = emptySet())
+    internal fun withoutPurchases(): PurchaseOwnership = PurchaseOwnership(person = person, linked = linked)
 }
