@@ -9,7 +9,7 @@ import java.util.Locale
 
 public object PurchasesSdk {
     public const val NAME: String = "kotlin-app-purchases"
-    public const val VERSION: String = "0.40.0"
+    public const val VERSION: String = "0.41.0"
 }
 
 @JvmInline
@@ -81,6 +81,7 @@ public data class PurchaseIntroOffer(
     val cycles: Int,
     val paymentMode: PurchasePaymentMode,
     val renewalPrice: String,
+    val next: PurchaseIntroOffer? = null,
 )
 
 public data class PurchaseCommitment(
@@ -120,6 +121,8 @@ public data class PurchasePackage(
     val introEligible: Boolean = false,
     val commitment: PurchaseCommitment? = null,
     val basePlan: String? = null,
+    val displayName: String? = null,
+    val prepaid: Boolean = false,
 ) {
     public val isCommitment: Boolean get() = id == PurchaseCommitment.TWELVE_MONTHS || id == commitment?.packageId
 

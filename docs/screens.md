@@ -79,7 +79,12 @@ locked-down WebView that cannot reach the network. Prices come from your store, 
 - **A paywall without the network.** When the set cannot be fetched, `stack.paywall(…, bundled = …)` reads the
   bundled `appgrowstack-campaigns.json` (the signed set and the HTML of its bundles by sha256). When nothing can be read, a placement
   with `fallback_gate: "purchase"` shows a minimal paywall (`Paywall.minimal`; `MinimalPaywallHost` in
-  `campaign-android`): the app name, the products, restore and the legal links. It cannot be closed by default.
+  `campaign-android`): the app name, the plans, restore and the legal links. Each plan has its name in
+  the store (`PurchasePackage.displayName`), its price and period, what is paid today and, with an intro offer, the first
+  period and the price after it. A plan that renews also gets the text about automatic renewal and where to cancel.
+  `RevenueCatPurchasing` gives no `displayName`, so the name is made from the plan ("Yearly plan").
+  The links come from the set's `legal`; pass your own at launch with
+  `Paywall.fallbackLegal` for the time when no set was ever read. It cannot be closed by default.
   An app that people can use without buying names the placements where it can be closed in
   `Paywall.closableMinimalPlacements`: the close button and the back gesture then close it, `recommend` returns
   `Closed`, and the feature does not run
@@ -218,6 +223,7 @@ setContent {
 }
 
 paywall.closableMinimalPlacements = setOf("settings", "feature_locked")
+paywall.fallbackLegal = CampaignLegal(terms = "https://example.com/terms", privacy = "https://example.com/privacy")
 
 paywall.register("onboarding_end") { openHome() }
 ```

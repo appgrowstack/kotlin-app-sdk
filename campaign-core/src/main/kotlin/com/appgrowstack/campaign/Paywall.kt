@@ -4,6 +4,7 @@ import com.appgrowstack.purchases.EntitlementResolver
 import com.appgrowstack.purchases.EntitlementSource
 import com.appgrowstack.purchases.PurchaseOption
 import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchasePackage
 import com.appgrowstack.purchases.RestoreOutcome
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -98,7 +99,7 @@ public data class PaywallTrace(
 
 public class MinimalPaywallModel internal constructor(
     public val placement: String,
-    public val products: List<RemoteScreenProduct>,
+    public val packages: List<PurchasePackage>,
     public val legal: CampaignLegal?,
     public val closable: Boolean,
     private val purchases: RemoteScreenPurchases,
@@ -110,6 +111,8 @@ public class MinimalPaywallModel internal constructor(
     private var purchasing = false
 
     public val busy: StateFlow<Boolean> = busyFlow.asStateFlow()
+
+    public val products: List<RemoteScreenProduct> = packages.mapNotNull(purchases::product)
 
     public suspend fun purchase(packageId: String): String {
         busyFlow.value = true
@@ -166,6 +169,9 @@ public class Paywall(
 
     @Volatile
     public var closableMinimalPlacements: Set<String> = emptySet()
+
+    @Volatile
+    public var fallbackLegal: CampaignLegal? = null
 
     private val isPresenting = AtomicBoolean(false)
 
@@ -528,7 +534,7 @@ public class Paywall(
         if (watcher.isEntitled) return PaywallShownKind.ENTITLED_WHILE_SHOWN
         if (!hasPlace) return null
         val done = CompletableDeferred<PaywallShownKind>()
-        val shown = MinimalPaywallModel(placement, purchases.products(null), campaignSet?.legal, minimalClosable, purchases, done)
+        val shown = MinimalPaywallModel(placement, purchases.packages(), campaignSet?.legal ?: fallbackLegal, minimalClosable, purchases, done)
         minimalFlow.value = shown
         try {
             return select {

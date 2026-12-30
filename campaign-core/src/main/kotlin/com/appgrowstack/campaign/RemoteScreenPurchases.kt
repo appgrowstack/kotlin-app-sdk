@@ -6,6 +6,7 @@ import com.appgrowstack.purchases.PurchaseFailure
 import com.appgrowstack.purchases.PurchaseOffering
 import com.appgrowstack.purchases.PurchaseOption
 import com.appgrowstack.purchases.PurchaseOutcome
+import com.appgrowstack.purchases.PurchasePackage
 import com.appgrowstack.purchases.PurchasePlan
 import com.appgrowstack.purchases.RestoreOutcome
 import com.appgrowstack.purchases.StorePurchasing
@@ -39,6 +40,11 @@ public class RemoteScreenPurchases(
         val language = locale()
         return offering(offering)?.packages?.mapNotNull { RemoteScreenProduct.of(it, language) }.orEmpty()
     }
+
+    internal suspend fun packages(): List<PurchasePackage> =
+        offering(null)?.packages?.filter { it.plan != PurchasePlan.CONSUMABLE }.orEmpty()
+
+    internal fun product(pkg: PurchasePackage): RemoteScreenProduct? = RemoteScreenProduct.of(pkg, locale())
 
     public suspend fun purchase(packageId: String, offering: String?, option: PurchaseOption? = null): PurchaseOutcome {
         val key = offering?.let(::OfferingID) ?: OfferingID.DEFAULT

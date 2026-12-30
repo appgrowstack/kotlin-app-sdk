@@ -77,7 +77,7 @@ assertEquals(emptyList(), conformance.violations())
 |---|---|
 | `StorePurchasing` | ストアの約束。`purchase`は`PurchaseOutcome`（`Purchased(transaction)`・`Cancelled`・`Pending`・`Failed(failure)`）を返す。`storeEntitlement()`と`currentTransactions()`は、ストアを読めなかった時に`PurchaseFailure`を投げる。`null`と空の一覧は「購入が無い」の意味。`finish(transaction)`は、サーバーが使い切りの商品の購入を受け取った後に呼ばれる。そこで消費する |
 | `Purchasing` | `PurchasingContext`（install_id・時計・売る物）から実装を作る。`Purchasing.playBilling(context, activity, retiredSubscriptions)`・`Purchasing.revenueCat(context, apiKey, activity)`・`Purchasing.fake(fake)` |
-| `PurchaseOffering`・`PurchasePackage`・`PurchaseIntroOffer`・`PurchaseCommitment` | ストアが売る物。packageは`id`・`productId`・`plan`・`price`・`priceAmountMicros`・`currencyCode`・`period`・`introOffer`・`introEligible`・`commitment`・`basePlan`を持つ |
+| `PurchaseOffering`・`PurchasePackage`・`PurchaseIntroOffer`・`PurchaseCommitment` | ストアが売る物。packageは`id`・`productId`・`plan`・`price`・`priceAmountMicros`・`currencyCode`・`period`・`introOffer`・`introEligible`・`commitment`・`basePlan`・`displayName`（ストアの名前）・`prepaid`（更新しないGoogle Playのプラン）を持つ。無料の期間の後に割引の期間があるオファーでは、割引が`introOffer.next`に入る |
 | `PurchaseFailure` | `StoreUnavailable`・`ProductNotFound`・`NotAllowed`・`Network`・`Verification`・`AlreadyOwned`・`Store(code)` |
 | `RestoreOutcome` | `Restored(transactions)`・`NothingToRestore`・`Failed(failure)` |
 | `StoreTransaction`・`StoreEntitlement` | ストアの購入（Playでは`originalId`と`signed`が購入のトークン）と、ストアだけで決めたPremiumの答え |

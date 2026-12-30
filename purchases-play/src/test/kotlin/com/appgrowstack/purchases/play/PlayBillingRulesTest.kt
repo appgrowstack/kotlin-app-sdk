@@ -62,6 +62,34 @@ class PlayBillingRulesTest {
     }
 
     @Test
+    fun aPackageCarriesTheNameFromTheStore() {
+        val annual = PurchaseCatalogPackage("\$rc_annual", PurchasePlan.ANNUAL, android = PurchaseAndroidProduct("premium", "annual"))
+        assertEquals("Premium", PlayBillingRules.pkg(annual, product.copy(name = "Premium"))!!.displayName)
+        val lifetime = PlayProduct("lifetime", subscription = false, oneTime = phase(12_000_000_000, "", 1, PlayPhase.NON_RECURRING), name = "Forever")
+        assertEquals("Forever", PlayBillingRules.pkg(PurchaseCatalogPackage("lifetime", PurchasePlan.LIFETIME, android = PurchaseAndroidProduct("lifetime")), lifetime)!!.displayName)
+    }
+
+    @Test
+    fun everyPhaseBeforeTheFullPriceIsKept() {
+        val trial = PlayBillingRules.introOffer(
+            listOf(phase(0, "P1W", 1, PlayPhase.FINITE_RECURRING), phase(300_000_000, "P1M", 3, PlayPhase.FINITE_RECURRING), full),
+        )!!
+        assertEquals(PurchasePaymentMode.FREE_TRIAL, trial.paymentMode)
+        assertEquals("¥300", trial.next!!.price)
+        assertEquals(3, trial.next!!.cycles)
+        assertEquals("¥6000", trial.next!!.renewalPrice)
+        assertNull(trial.next!!.next)
+    }
+
+    @Test
+    fun aPrepaidPlanIsMarked() {
+        val annual = PurchaseCatalogPackage("\$rc_annual", PurchasePlan.ANNUAL, android = PurchaseAndroidProduct("premium", "annual"))
+        val prepaid = PlayProduct("premium", true, offers = listOf(PlayOffer("annual", null, emptyList(), "t", listOf(full.copy(recurrenceMode = PlayPhase.NON_RECURRING)))))
+        assertEquals(true, PlayBillingRules.pkg(annual, prepaid)!!.prepaid)
+        assertEquals(false, PlayBillingRules.pkg(annual, product)!!.prepaid)
+    }
+
+    @Test
     fun aOneTimeProductUsesItsPrice() {
         val lifetime = PlayProduct("lifetime", subscription = false, oneTime = phase(12_000_000_000, "", 1, PlayPhase.NON_RECURRING))
         val pkg = PlayBillingRules.pkg(PurchaseCatalogPackage("lifetime", PurchasePlan.LIFETIME, android = PurchaseAndroidProduct("lifetime")), lifetime)!!

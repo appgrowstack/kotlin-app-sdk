@@ -208,6 +208,7 @@ internal class LivePlayClient(context: Context, private val activity: () -> Acti
                     installments = offer.installmentPlanDetails?.installmentPlanCommitmentPaymentsCount,
                 )
             },
+            name = product.name,
         )
     }
 }

@@ -2408,6 +2408,7 @@ public final class com/appgrowstack/campaign/MinimalPaywallModel {
 	public final fun getBusy ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getClosable ()Z
 	public final fun getLegal ()Lcom/appgrowstack/campaign/CampaignLegal;
+	public final fun getPackages ()Ljava/util/List;
 	public final fun getPlacement ()Ljava/lang/String;
 	public final fun getProducts ()Ljava/util/List;
 	public final fun purchase (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -2544,6 +2545,7 @@ public final class com/appgrowstack/campaign/Paywall {
 	public final fun getCampaignSet ()Lcom/appgrowstack/campaign/CampaignSet;
 	public final fun getClosableMinimalPlacements ()Ljava/util/Set;
 	public final fun getEntitlements ()Lcom/appgrowstack/purchases/EntitlementResolver;
+	public final fun getFallbackLegal ()Lcom/appgrowstack/campaign/CampaignLegal;
 	public final fun getMinimal ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getOfferWindows ()Lcom/appgrowstack/campaign/OfferWindows;
 	public final fun getRuntime ()Lcom/appgrowstack/campaign/CampaignRuntime;
@@ -2562,6 +2564,7 @@ public final class com/appgrowstack/campaign/Paywall {
 	public static synthetic fun register$default (Lcom/appgrowstack/campaign/Paywall;Ljava/lang/String;Ljava/util/Map;Lkotlin/time/TimeMark;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lkotlinx/coroutines/Job;
 	public final fun reportClosed (Lcom/appgrowstack/campaign/CampaignPaywallClose;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setClosableMinimalPlacements (Ljava/util/Set;)V
+	public final fun setFallbackLegal (Lcom/appgrowstack/campaign/CampaignLegal;)V
 }
 
 public final class com/appgrowstack/campaign/Paywall$Companion {

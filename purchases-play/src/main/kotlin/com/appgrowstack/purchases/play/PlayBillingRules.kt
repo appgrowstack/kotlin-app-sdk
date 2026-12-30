@@ -44,6 +44,7 @@ internal data class PlayProduct(
     val subscription: Boolean,
     val oneTime: PlayPhase? = null,
     val offers: List<PlayOffer> = emptyList(),
+    val name: String = "",
 )
 
 internal data class PlayPurchase(
@@ -134,9 +135,12 @@ internal object PlayBillingRules {
 
     fun introOffer(phases: List<PlayPhase>): PurchaseIntroOffer? {
         if (phases.size < 2) return null
-        val intro = phases.first()
         val renewal = phases.last()
         if (renewal.recurrenceMode != PlayPhase.INFINITE_RECURRING) return null
+        return phases.dropLast(1).foldRight(null as PurchaseIntroOffer?) { phase, next -> introPhase(phase, renewal, next) ?: return null }
+    }
+
+    private fun introPhase(intro: PlayPhase, renewal: PlayPhase, next: PurchaseIntroOffer?): PurchaseIntroOffer? {
         val period = PurchasePeriod.iso8601(intro.billingPeriod) ?: return null
         val cycles = maxOf(1, intro.billingCycleCount)
         return PurchaseIntroOffer(
@@ -150,6 +154,7 @@ internal object PlayBillingRules {
                 else -> PurchasePaymentMode.PAY_AS_YOU_GO
             },
             renewalPrice = renewal.formattedPrice,
+            next = next,
         )
     }
 
@@ -160,6 +165,7 @@ internal object PlayBillingRules {
             return PurchasePackage(
                 id = entry.id, productId = product.productId, plan = entry.plan, price = price.formattedPrice,
                 priceAmountMicros = price.priceAmountMicros, currencyCode = price.currencyCode, passLength = entry.passLength,
+                displayName = product.name,
             )
         }
         val basePlan = android.basePlan ?: return null
@@ -182,6 +188,8 @@ internal object PlayBillingRules {
             introEligible = intro != null,
             commitment = commitment,
             basePlan = basePlan,
+            displayName = product.name,
+            prepaid = full.recurrenceMode == PlayPhase.NON_RECURRING,
         )
     }
 

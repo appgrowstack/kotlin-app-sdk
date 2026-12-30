@@ -4,6 +4,24 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-30
+
+### Added
+
+- The minimal paywall shows the name of each plan, its price and period, what is paid today, and both prices of an intro offer. For plans that renew it also says that they renew automatically and where to cancel. It scrolls when it does not fit the screen, on Android too.
+- `fallbackLegal` on `Paywall`: the links to your terms and privacy policy for the minimal paywall when the campaign set has none or was never read. Set it at launch. Without it nothing changes.
+- `displayName` on `PurchasePackage`: the name of the product in the App Store or Google Play. `RevenueCatPurchasing` does not give it.
+- Kotlin: `MinimalPaywallModel` has `packages`, `PurchasePackage` has `prepaid`, and `PurchaseIntroOffer` has `next`, the discount after the free days.
+
+### Changed
+
+- Kotlin: `MinimalPaywallHost` uses the language of the device (Japanese or English) when you pass no `text`. It was always English before.
+
+### Fixed
+
+- Swift: `StoreKitPurchasing` no longer keeps a no in `introEligible` until the app is closed. A no is asked again each time the offering is read, for 1 second at most, and reads at the same time share one question. Before, one no from the App Store hid the intro offer until the next launch.
+- Swift: `introEligible` is asked again after a purchase, a restore or a new transaction. Before, it stayed `true` after the person used the intro offer.
+
 ## [0.40.0] - 2026-12-28
 
 ### Before you update

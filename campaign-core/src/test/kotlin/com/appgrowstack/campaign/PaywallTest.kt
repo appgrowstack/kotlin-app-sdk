@@ -112,6 +112,7 @@ class PaywallTest {
         params: CampaignParams = CampaignParams.None,
         pricing: CampaignPricing = CampaignPricing.NONE,
         knowsEntitlement: Boolean = true,
+        setLegal: Boolean = true,
     ): Built {
         val bundles = RemoteScreenBundles(Files.createTempDirectory("paywall").toFile())
         val stored = pages.filterKeys { it !in failing }.values.associateBy(RemoteScreenBundles::sha256)
@@ -127,7 +128,8 @@ class PaywallTest {
         }
         val catalog = PurchaseCatalog(mapOf(OfferingID("annual_offer") to listOf(PurchaseCatalogPackage("\$rc_annual", PurchasePlan.ANNUAL, android = PurchaseAndroidProduct("premium", "annual-intro")))))
         val windows = OfferWindows(now = { now }, offers = { offers }, catalog = { catalog })
-        val gated = ScreenSet(set, "placements" to """{"onboarding_end":{"fallback_gate":"${fallbackGate.wire}"}}""")
+        val placed = ScreenSet(set, "placements" to """{"onboarding_end":{"fallback_gate":"${fallbackGate.wire}"}}""")
+        val gated = if (setLegal) placed else ScreenSet(placed, "legal" to "null")
         val paywall = Paywall(
             CampaignRuntime(gated.engine(backgroundScope, params), screens, pricing = pricing), screens, purchases, entitlements, windows,
             record = recorder.record, clock = clock, callbacks = dispatcher, scope = backgroundScope,
@@ -433,6 +435,21 @@ class PaywallTest {
         server.answer = ServerEntitlement(true, EntitlementSource.STORE, "app_premium_annual", EntitlementState.ACTIVE, null, true, null)
         assertEquals("restored", minimal.also { store.restoreOutcome = com.appgrowstack.purchases.RestoreOutcome.Restored(emptyList()) }.restore())
         assertEquals(PaywallOutcome.Restored, outcome.await())
+    }
+
+    @Test
+    fun theLinksOfTheAppAreUsedOnlyWhenTheSetHasNone() = runTest {
+        val own = CampaignLegal("https://app.example/terms", "https://app.example/privacy")
+        for ((inSet, given, expected) in listOf(Triple(true, own, "https://example.com/terms"), Triple(false, own, own.terms), Triple(false, null, null))) {
+            val built = build(PaywallGate.PURCHASE, setLegal = inSet)
+            built.paywall.fallbackLegal = given
+            val outcome = async { built.paywall.open("onboarding_end") }
+            val minimal = built.paywall.minimal.first { it != null }!!
+            assertEquals(expected, minimal.legal?.terms)
+            assertEquals(minimal.packages.map { it.id }, minimal.products.map { it.packageId })
+            minimal.close()
+            assertEquals(PaywallOpenOutcome.Closed, outcome.await())
+        }
     }
 
     @Test
