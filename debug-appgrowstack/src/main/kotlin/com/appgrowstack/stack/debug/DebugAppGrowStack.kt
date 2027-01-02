@@ -40,6 +40,7 @@ import com.appgrowstack.stack.AppGrowStackServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
 
@@ -80,7 +81,9 @@ public fun AppGrowStack.debugMenu(
     val host = AppGrowStackDebugHost(
         stack, entitlements, catalog, campaignEngine, campaignsPort, offersPort, sessions, internalDevice, analytics, renewInstall, exit, scope,
     )
-    return DebugMenu(host, storage, resets, scenarios, webDomain, scope = scope)
+    val menu = DebugMenu(host, storage, resets, scenarios, webDomain, scope = scope)
+    scope.launch { me.updates.collect { menu.refreshVisibility() } }
+    return menu
 }
 
 public val DebugMenu.entitlementOverriding: EntitlementOverriding

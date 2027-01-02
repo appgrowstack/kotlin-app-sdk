@@ -70,7 +70,15 @@ public class DebugMenu(
     public val effective: DebugOverrides get() = effective(stored.value, seen.value)
 
     public val items: List<DebugItem>
-        get() = DebugItems.visible(seen.value, resets.map { it.id }, scenarios.map { it.id }, host.sessions() != null)
+        get() = DebugItems.visible(seen.value, resets.map { it.id }, scenarios, features)
+
+    private val features: Set<DebugFeature>
+        get() = buildSet {
+            if (host.hasPurchases) add(DebugFeature.PURCHASES)
+            if (host.campaigns() != null) addAll(listOf(DebugFeature.CAMPAIGNS, DebugFeature.EXPERIMENTS))
+            if (host.offers() != null) add(DebugFeature.OFFERS)
+            if (host.sessions() != null) add(DebugFeature.SESSIONS)
+        }
 
     public val context: DebugContext?
         get() = effective.takeIf { it.isActive }?.let { DebugContext(it.kinds, it.clockOffsetS.takeIf { offset -> offset != 0L }) }
@@ -137,7 +145,7 @@ public class DebugMenu(
     }
 
     public suspend fun launch(request: DebugLaunchRequest) {
-        request.scenario?.let { applyScenario(it, exits = false) }
+        request.scenario?.takeIf { seen.value.shows(DebugGroup.DEVELOPMENT) }?.let { applyScenario(it, exits = false) }
         if (request.opensMenu) open(DebugOpening.LAUNCH)
     }
 
@@ -297,12 +305,12 @@ public class DebugMenu(
     }
 
     private suspend fun applyScenario(id: String, exits: Boolean): Boolean {
-        if (!seen.value.shows(DebugGroup.DEVELOPMENT)) return false
         val scenario = scenarios.firstOrNull { it.id == id }
         if (scenario == null) {
             unknownScenario = id
             return false
         }
+        if (!seen.value.shows(scenario.builds.group)) return false
         scenario.apply(scenarioContext)
         record(DebugEvents.SCENARIO_APPLIED, "id" to JsonPrimitive(id))
         if (exits) host.exit()

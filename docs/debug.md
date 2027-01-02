@@ -11,7 +11,7 @@ One menu for developers and testers: override Premium, show any campaign, start 
 - **One clock.** `stack.clock` is an `AppGrowStackClock`. Moving the clock in the menu moves every SDK part that reads `stack.clock` (campaign days, offer windows, entitlement expiry). Event times stay real; the offset goes to `context.debug.clock_offset_s`. It follows the shared table `debug/clock`
 - **Counting goes on while overriding.** Every event sent while an override is active carries `context.debug` (`overrides`, `clock_offset_s`) in the envelope, in its own batch, so the server can leave the person out of counts
 - **Simulated purchases.** With `debug.purchase.simulate` on, `EntitlementResolver.purchase` and `restore` ask "success, cancelled, pending, failed" (or "something to restore, nothing, failed") instead of calling the store; success overrides Premium with that product. Nothing reaches the store or the server
-- **Scenarios run only in development builds.** A scenario can fix the clock, override the entitlement, turn on simulated purchases and stop sending events. It starts from the menu, from the launch extra `appgrowstack_scenario`, or from the argument `-AppGrowStackScenario` and the environment value `APPGROWSTACK_SCENARIO`
+- **Scenarios run in development builds, and in test builds when you say so.** With `DebugScenarioBuilds.DEVELOPMENT_AND_TEST` a scenario is also in the menu of a test build, for a person with a mark. A store build never shows or runs one. The launch extra, the argument, the environment value and `isolate()` work only in development builds. A scenario can fix the clock, override the entitlement, turn on simulated purchases and stop sending events. It starts from the menu, from the launch extra `appgrowstack_scenario`, or from the argument `-AppGrowStackScenario` and the environment value `APPGROWSTACK_SCENARIO`
 - **Changes show at the top of the menu.** The first line of the menu says what is changed (`DebugMenu.summary()`, `isChanged`). Nothing is drawn over the app
 
 ## Quick Start
@@ -38,6 +38,7 @@ val debug = stack.debugMenu(
     ),
     scenarios = listOf(
         DebugScenario("offer_step", "Offer step") { context -> Scenarios.offerStep(context) },
+        DebugScenario("last_minute", "One minute before the end", DebugScenarioBuilds.DEVELOPMENT_AND_TEST) { Trials.lastMinute() },
     ),
     webDomain = "example.app",
     entitlements = { purchases.entitlements },
@@ -84,6 +85,8 @@ Opening the menu reads the groups and the entitlement again. The link `https://<
 
 The menu is laid out like the iOS Settings app: one line per item, a colored icon on the left, the current value on the right. The top line says what is changed ("Changed for testing: Premium · Date +3d" or "No changes"); nothing is drawn over the app. Items are ordered by how often they are used, and the ids and order are the same in Swift and Kotlin (`DebugItems`, `DebugSection`).
 
+Items that need something the app does not have are left out: purchases, experiments, campaigns, offers and session records each bring their own items. What the app passes to `debugMenu(...)` decides it. `DebugFeature` names them.
+
 | Section | id | Label | Group | What it does |
 |---|---|---|---|---|
 | Common | `debug.entitlement.override` | Subscription status | override | Don't change, Premium, Free or Expired, and the plan |
@@ -117,7 +120,7 @@ The menu is laid out like the iOS Settings app: one line per item, a colored ico
 |  | `debug.board.sessions` | Session recording status | read | Only with session records |
 |  | `debug.board.state` | App and device | read | Build, SDK version, ids, marks, groups, clock offset, server |
 | Development | `debug.source` | Server | development | Production, staging or local; switching closes the app |
-|  | `debug.scenario.<id>` | (the scenario's title) | development | The app's scenarios |
+|  | `debug.scenario.<id>` | (the scenario's title) | development, or override with `DEVELOPMENT_AND_TEST` | The app's scenarios |
 
 ## API
 
@@ -126,8 +129,8 @@ The menu is laid out like the iOS Settings app: one line per item, a colored ico
 | `DebugMenu` | The menu's state: `items`, `visibility`, `overrides`, `effective`, `isOpen`, `open(via)`, `handle(url)`, `launch(request)`, `overrideEntitlement`, `simulatePurchases`, `moveClock`, `pinExperiment`, `switchSource`, `reset(id)`, `resetEverything`, `clearOffers`, `applyScenario`, `present*`, `export()`, `summary()`, `isChanged`, `context` |
 | `DebugVisibility`, `DebugBuildKind`, `DebugGroup`, `DebugOpening` | Who sees which group and how the menu opens (`debug/visibility`) |
 | `DebugClock`, `DebugClockOp` | Adding, setting and resetting the offset (`debug/clock`) |
-| `DebugItems` | Item ids and their order |
-| `DebugReset`, `DebugScenario`, `DebugScenarioContext` | What the app registers |
+| `DebugItems`, `DebugFeature` | Item ids, their order, and what an item needs |
+| `DebugReset`, `DebugScenario`, `DebugScenarioBuilds`, `DebugScenarioContext` | What the app registers |
 | `DebugOverrides`, `DebugStorage`, `FileDebugStorage`, `MemoryDebugStorage` | The saved overrides |
 | `DebugCampaigns`, `DebugOffers`, `DebugSessions`, `DebugInternalDevice` | Contracts the menu reads; a paywall or campaign runtime implements `DebugCampaigns` |
 | `DebugExport`, `DebugSnapshot` | The exported JSON |

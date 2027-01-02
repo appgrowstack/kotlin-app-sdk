@@ -52,6 +52,8 @@ internal class AppGrowStackDebugHost(
     override val sdk: String get() = "kotlin-app-sdk/${AppGrowStackSdk.VERSION}"
     override val zone: ZoneId get() = stack.clock.zone
 
+    override val hasPurchases: Boolean get() = entitlements() != null
+
     override fun marks(): Set<String> = stack.segments.ids()
 
     override fun state(): DebugStateView = DebugStateView(

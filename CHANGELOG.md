@@ -4,6 +4,28 @@ All notable changes to the SDK are listed here. Swift and Kotlin share one versi
 
 ## [Unreleased]
 
+## [0.42.0] - 2027-01-02
+
+### Before you update
+
+- The debug menu leaves out the items of what the app did not connect. Swift: an app that uses `debug.entitlementOverriding` passes its purchases to `connect(purchases:)`, or the subscription items are gone. Kotlin: `debugMenu` needs `entitlements` for them.
+- Swift: a `DebugConnection` of your own has `features` (a set of the new `DebugFeature`) in place of `hasSessions` and `asksForRefunds`, and `DebugItems.all` takes `features` and the scenarios themselves.
+- Kotlin: a `DebugHost` of your own needs `hasPurchases`; `DebugFeature` is new, and `DebugItems.all` and `visible` take `features` and the scenarios themselves.
+
+### Added
+
+- `builds` on `DebugScenario` (`DebugScenario.Builds`): with `.developmentAndTest` (Kotlin `DebugScenarioBuilds.DEVELOPMENT_AND_TEST`) the scenario is also in the debug menu of a TestFlight or Google Play test build, for a person with a mark. Without it a scenario stays in development builds. A store build never shows or runs one.
+
+### Changed
+
+- The debug menu shows the items for purchases, experiments, campaigns and offers only when the app connected them.
+
+### Fixed
+
+- Swift: an app updated from TestFlight to the App Store could still read the saved test environment and count as TestFlight until the next `AppEnvironment.refresh()`. A build without `embedded.mobileprovision` whose receipt is named `receipt` is now always `app_store`.
+- A person who loses the mark stops using the saved overrides as soon as the SDK reads the groups again. Before, it took opening the debug menu or a new launch.
+- Swift: `isolate()` in a scenario does nothing outside development builds, as in Kotlin.
+
 ## [0.41.0] - 2026-12-30
 
 ### Added

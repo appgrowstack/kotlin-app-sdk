@@ -30,9 +30,14 @@ public interface DebugScenarioContext {
     public fun isolate()
 }
 
+public enum class DebugScenarioBuilds(public val group: DebugGroup) {
+    DEVELOPMENT(DebugGroup.DEVELOPMENT), DEVELOPMENT_AND_TEST(DebugGroup.OVERRIDE)
+}
+
 public class DebugScenario(
     public val id: String,
     public val title: String,
+    public val builds: DebugScenarioBuilds = DebugScenarioBuilds.DEVELOPMENT,
     public val apply: suspend (DebugScenarioContext) -> Unit,
 ) {
     init {

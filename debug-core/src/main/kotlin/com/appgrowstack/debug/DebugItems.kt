@@ -4,6 +4,8 @@ public enum class DebugSection { MAIN, SHOW, ERASE, DEVICE, INSPECT, DEVELOPMENT
 
 public data class DebugItem(val id: String, val group: DebugGroup, val section: DebugSection)
 
+public enum class DebugFeature { PURCHASES, EXPERIMENTS, CAMPAIGNS, OFFERS, SESSIONS }
+
 public object DebugItems {
     public const val BOARD_STATE: String = "debug.board.state"
     public const val BOARD_ENTITLEMENT: String = "debug.board.entitlement"
@@ -40,11 +42,33 @@ public object DebugItems {
         BOARD_ENTITLEMENT, BOARD_TRACES, BOARD_EXPLAIN, BOARD_EVENTS, BOARD_CAMPAIGNS, BOARD_OFFERS, BOARD_SET, BOARD_SESSIONS, BOARD_STATE,
     )
 
+    private val NEEDS: Map<String, Set<DebugFeature>> = mapOf(
+        ENTITLEMENT_OVERRIDE to setOf(DebugFeature.PURCHASES),
+        PURCHASE_SIMULATE to setOf(DebugFeature.PURCHASES),
+        RESET_PREFIX + DebugReset.ENTITLEMENT_CACHE to setOf(DebugFeature.PURCHASES),
+        BOARD_ENTITLEMENT to setOf(DebugFeature.PURCHASES),
+        EXPERIMENT_PIN to setOf(DebugFeature.EXPERIMENTS),
+        PRESENT_LINK to setOf(DebugFeature.CAMPAIGNS, DebugFeature.EXPERIMENTS),
+        PRESENT_PLACEMENT to setOf(DebugFeature.CAMPAIGNS),
+        PRESENT_SCREEN to setOf(DebugFeature.CAMPAIGNS),
+        PRESENT_CAMPAIGN to setOf(DebugFeature.CAMPAIGNS),
+        RESET_PREFIX + DebugReset.CAMPAIGN_COUNTS to setOf(DebugFeature.CAMPAIGNS),
+        RESET_PREFIX + DebugReset.CAMPAIGN_SIDES to setOf(DebugFeature.CAMPAIGNS),
+        RESET_PREFIX + DebugReset.CAMPAIGN_SET to setOf(DebugFeature.CAMPAIGNS),
+        BOARD_TRACES to setOf(DebugFeature.CAMPAIGNS),
+        BOARD_EXPLAIN to setOf(DebugFeature.CAMPAIGNS),
+        BOARD_CAMPAIGNS to setOf(DebugFeature.CAMPAIGNS),
+        OFFERS_CLEAR to setOf(DebugFeature.OFFERS),
+        RESET_PREFIX + DebugReset.OFFERS to setOf(DebugFeature.OFFERS),
+        BOARD_OFFERS to setOf(DebugFeature.OFFERS),
+        BOARD_SESSIONS to setOf(DebugFeature.SESSIONS),
+    )
+
     public fun reset(id: String): String = RESET_PREFIX + id
 
     public fun scenario(id: String): String = SCENARIO_PREFIX + id
 
-    public fun all(resets: List<String>, scenarios: List<String>, sessions: Boolean): List<DebugItem> = buildList {
+    public fun all(resets: List<String>, scenarios: List<DebugScenario>, features: Set<DebugFeature>): List<DebugItem> = buildList {
         add(DebugItem(ENTITLEMENT_OVERRIDE, DebugGroup.OVERRIDE, DebugSection.MAIN))
         if (DebugReset.ONBOARDING in resets) add(DebugItem(reset(DebugReset.ONBOARDING), DebugGroup.OVERRIDE, DebugSection.MAIN))
         MAIN_AFTER_ONBOARDING.forEach { add(DebugItem(it, DebugGroup.OVERRIDE, DebugSection.MAIN)) }
@@ -55,11 +79,11 @@ public object DebugItems {
         add(DebugItem(RESET_EVERYTHING, DebugGroup.OVERRIDE, DebugSection.ERASE))
         add(DebugItem(INTERNAL_DEVICE, DebugGroup.READ, DebugSection.DEVICE))
         add(DebugItem(EXPORT, DebugGroup.READ, DebugSection.DEVICE))
-        BOARDS.filter { sessions || it != BOARD_SESSIONS }.forEach { add(DebugItem(it, DebugGroup.READ, DebugSection.INSPECT)) }
+        BOARDS.forEach { add(DebugItem(it, DebugGroup.READ, DebugSection.INSPECT)) }
         add(DebugItem(SOURCE, DebugGroup.DEVELOPMENT, DebugSection.DEVELOPMENT))
-        scenarios.forEach { add(DebugItem(scenario(it), DebugGroup.DEVELOPMENT, DebugSection.DEVELOPMENT)) }
-    }
+        scenarios.forEach { add(DebugItem(scenario(it.id), it.builds.group, DebugSection.DEVELOPMENT)) }
+    }.filter { item -> NEEDS[item.id]?.any { it in features } ?: true }
 
-    public fun visible(visibility: DebugVisibility, resets: List<String>, scenarios: List<String>, sessions: Boolean): List<DebugItem> =
-        all(resets, scenarios, sessions).filter { visibility.shows(it.group) }
+    public fun visible(visibility: DebugVisibility, resets: List<String>, scenarios: List<DebugScenario>, features: Set<DebugFeature>): List<DebugItem> =
+        all(resets, scenarios, features).filter { visibility.shows(it.group) }
 }

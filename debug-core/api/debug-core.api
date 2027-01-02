@@ -250,6 +250,17 @@ public final class com/appgrowstack/debug/DebugExport {
 	public final fun json (Lcom/appgrowstack/debug/DebugSnapshot;)Lkotlinx/serialization/json/JsonObject;
 }
 
+public final class com/appgrowstack/debug/DebugFeature : java/lang/Enum {
+	public static final field CAMPAIGNS Lcom/appgrowstack/debug/DebugFeature;
+	public static final field EXPERIMENTS Lcom/appgrowstack/debug/DebugFeature;
+	public static final field OFFERS Lcom/appgrowstack/debug/DebugFeature;
+	public static final field PURCHASES Lcom/appgrowstack/debug/DebugFeature;
+	public static final field SESSIONS Lcom/appgrowstack/debug/DebugFeature;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/debug/DebugFeature;
+	public static fun values ()[Lcom/appgrowstack/debug/DebugFeature;
+}
+
 public final class com/appgrowstack/debug/DebugGrantView {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -284,6 +295,7 @@ public abstract interface class com/appgrowstack/debug/DebugHost {
 	public abstract fun deviceNowMs ()J
 	public abstract fun entitlement ()Lcom/appgrowstack/debug/DebugEntitlementView;
 	public abstract fun exit ()V
+	public abstract fun getHasPurchases ()Z
 	public abstract fun getInternalDevice ()Lcom/appgrowstack/debug/DebugInternalDevice;
 	public abstract fun getReason ()Lcom/appgrowstack/environment/AppEnvironment$Reason;
 	public abstract fun getSdk ()Ljava/lang/String;
@@ -346,11 +358,11 @@ public final class com/appgrowstack/debug/DebugItems {
 	public static final field RESET_PREFIX Ljava/lang/String;
 	public static final field SCENARIO_PREFIX Ljava/lang/String;
 	public static final field SOURCE Ljava/lang/String;
-	public final fun all (Ljava/util/List;Ljava/util/List;Z)Ljava/util/List;
+	public final fun all (Ljava/util/List;Ljava/util/List;Ljava/util/Set;)Ljava/util/List;
 	public final fun getERASED_IN_MENU ()Ljava/util/List;
 	public final fun reset (Ljava/lang/String;)Ljava/lang/String;
 	public final fun scenario (Ljava/lang/String;)Ljava/lang/String;
-	public final fun visible (Lcom/appgrowstack/debug/DebugVisibility;Ljava/util/List;Ljava/util/List;Z)Ljava/util/List;
+	public final fun visible (Lcom/appgrowstack/debug/DebugVisibility;Ljava/util/List;Ljava/util/List;Ljava/util/Set;)Ljava/util/List;
 }
 
 public final class com/appgrowstack/debug/DebugLaunchRequest {
@@ -617,14 +629,25 @@ public final class com/appgrowstack/debug/DebugReset$Companion {
 
 public final class com/appgrowstack/debug/DebugScenario {
 	public static final field Companion Lcom/appgrowstack/debug/DebugScenario$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/debug/DebugScenarioBuilds;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/appgrowstack/debug/DebugScenarioBuilds;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getApply ()Lkotlin/jvm/functions/Function2;
+	public final fun getBuilds ()Lcom/appgrowstack/debug/DebugScenarioBuilds;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getTitle ()Ljava/lang/String;
 }
 
 public final class com/appgrowstack/debug/DebugScenario$Companion {
 	public final fun getID ()Lkotlin/text/Regex;
+}
+
+public final class com/appgrowstack/debug/DebugScenarioBuilds : java/lang/Enum {
+	public static final field DEVELOPMENT Lcom/appgrowstack/debug/DebugScenarioBuilds;
+	public static final field DEVELOPMENT_AND_TEST Lcom/appgrowstack/debug/DebugScenarioBuilds;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getGroup ()Lcom/appgrowstack/debug/DebugGroup;
+	public static fun valueOf (Ljava/lang/String;)Lcom/appgrowstack/debug/DebugScenarioBuilds;
+	public static fun values ()[Lcom/appgrowstack/debug/DebugScenarioBuilds;
 }
 
 public abstract interface class com/appgrowstack/debug/DebugScenarioContext {

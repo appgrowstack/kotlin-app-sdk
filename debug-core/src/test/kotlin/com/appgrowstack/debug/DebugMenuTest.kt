@@ -25,9 +25,29 @@ class DebugMenuTest {
 
     private fun menu(host: FakeDebugHost, storage: DebugStorage = MemoryDebugStorage()) = DebugMenu(host, storage, resets, scenarios, webDomain = "example.app")
 
+    private fun fullHost() = FakeDebugHost().apply {
+        campaigns = FakeDebugCampaigns()
+        offers = object : DebugOffers {
+            override fun offers(): List<DebugOfferRow> = emptyList()
+            override suspend fun clear(server: Boolean) {}
+        }
+    }
+
+    @Test
+    fun anAppWithoutPurchasesAndCampaignsSeesOnlyWhatItHas() {
+        val host = FakeDebugHost().apply { hasPurchases = false }
+        assertEquals(
+            listOf(
+                "debug.clock.offset", "debug.reset.overrides", "debug.reset.first_launch", "debug.reset.everything", "debug.internal_device",
+                "debug.export", "debug.board.events", "debug.board.set", "debug.board.state", "debug.source",
+            ),
+            DebugMenu(host, MemoryDebugStorage()).items.map { it.id },
+        )
+    }
+
     @Test
     fun theItemsFollowTheTableOrder() {
-        val ids = menu(FakeDebugHost()).items.map { it.id }
+        val ids = menu(fullHost()).items.map { it.id }
         assertEquals(
             listOf(
                 "debug.entitlement.override", "debug.reset.onboarding", "debug.clock.offset", "debug.purchase.simulate",
@@ -44,7 +64,7 @@ class DebugMenuTest {
 
     @Test
     fun theSectionsKeepTheItemsTogether() {
-        val sections = menu(FakeDebugHost()).items.map { it.section }
+        val sections = menu(fullHost()).items.map { it.section }
         assertEquals(sections.sortedBy { it.ordinal }, sections)
     }
 
@@ -192,6 +212,51 @@ class DebugMenuTest {
         val test = menu(FakeDebugHost(AppEnvironment.Reason.PLAY_TEST, setOf(DebugVisibility.OWNER)))
         assertFalse(test.applyScenario("offer_step"))
         assertTrue(test.items.none { it.id.startsWith(DebugItems.SCENARIO_PREFIX) })
+    }
+
+    @Test
+    fun aScenarioRunsOnlyInTheBuildsItNames() = runTest {
+        val cases = listOf(
+            Triple(AppEnvironment.Reason.DEBUGGABLE, emptySet(), listOf("last_minute", "day_3")),
+            Triple(AppEnvironment.Reason.PLAY_TEST, setOf(DebugVisibility.OWNER), listOf("last_minute")),
+            Triple(AppEnvironment.Reason.PLAY_TEST, emptySet(), emptyList()),
+            Triple(AppEnvironment.Reason.PLAY_STORE, setOf(DebugVisibility.OWNER), emptyList()),
+            Triple(AppEnvironment.Reason.PLAY_STORE, emptySet(), emptyList()),
+        )
+        for ((reason, marks, expected) in cases) {
+            val ran = mutableListOf<String>()
+            val debug = DebugMenu(FakeDebugHost(reason, marks), MemoryDebugStorage(), scenarios = listOf(
+                DebugScenario("last_minute", "Last minute", DebugScenarioBuilds.DEVELOPMENT_AND_TEST) { ran += "last_minute" },
+                DebugScenario("day_3", "Day 3") { ran += "day_3" },
+            ))
+            assertEquals(expected.map(DebugItems::scenario), debug.items.map { it.id }.filter { it.startsWith(DebugItems.SCENARIO_PREFIX) })
+            debug.applyScenario("last_minute")
+            debug.applyScenario("day_3")
+            assertEquals(expected, ran)
+        }
+    }
+
+    @Test
+    fun aTestBuildIgnoresTheLaunchScenario() = runTest {
+        val ran = mutableListOf<String>()
+        val host = FakeDebugHost(AppEnvironment.Reason.PLAY_TEST, setOf(DebugVisibility.OWNER))
+        val debug = DebugMenu(host, MemoryDebugStorage(), scenarios = listOf(
+            DebugScenario("last_minute", "Last minute", DebugScenarioBuilds.DEVELOPMENT_AND_TEST) { ran += "last_minute" },
+        ))
+        debug.launch(DebugLaunchRequest(scenario = "last_minute"))
+        assertEquals(emptyList(), ran)
+    }
+
+    @Test
+    fun onlyADevelopmentBuildIsIsolated() = runTest {
+        for ((reason, isolated) in listOf(AppEnvironment.Reason.DEBUGGABLE to true, AppEnvironment.Reason.PLAY_TEST to false)) {
+            val debug = DebugMenu(FakeDebugHost(reason, setOf(DebugVisibility.OWNER)), MemoryDebugStorage(), scenarios = listOf(
+                DebugScenario("quiet", "Quiet", DebugScenarioBuilds.DEVELOPMENT_AND_TEST) { it.isolate() },
+            ))
+            assertTrue(debug.applyScenario("quiet"))
+            assertEquals(isolated, debug.effective.isolated)
+            assertEquals(isolated, debug.overrides.value.isolated)
+        }
     }
 
     @Test

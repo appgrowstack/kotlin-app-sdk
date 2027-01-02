@@ -11,7 +11,7 @@
 - **時計は1つ。** `stack.clock` は `AppGrowStackClock`。メニューで時計を進めると、`stack.clock` を読むSDKの機能（件の日数・オファーの期間・権利の期限）が全部進む。イベントの時刻は本当の時刻のままで、差は `context.debug.clock_offset_s` に入る。共通の判定の表 `debug/clock` に従う
 - **上書き中も計測を止めない。** 上書きが有効な間に送るイベントは、封筒に `context.debug`（`overrides`・`clock_offset_s`）を付け、別のバッチで送る。サーバーはその人を数から外せる
 - **模擬の購入。** `debug.purchase.simulate` を入れている間、`EntitlementResolver.purchase` と `restore` はストアを呼ばずに「成功・取り消し・保留・失敗」（復元は「戻す物あり・無し・失敗」）を聞く。成功ならその商品のPremiumに上書きする。ストアにもサーバーにも何も届かない
-- **シナリオは開発のビルドだけで動く。** シナリオは時計の固定・権利の上書き・模擬の購入・計測を止めるを選べる。メニュー、起動のextra `appgrowstack_scenario`、引数 `-AppGrowStackScenario` と環境の値 `APPGROWSTACK_SCENARIO` から起こす
+- **シナリオは開発のビルドで動き、指定すればテストの配布でも動く。** `DebugScenarioBuilds.DEVELOPMENT_AND_TEST`を付けたシナリオは、テストの配布でもマークのある人のメニューに出る。ストアのビルドでは出ないし動かない。起動のextra・引数・環境の値・`isolate()`が働くのは開発のビルドだけ。シナリオは時計の固定・権利の上書き・模擬の購入・計測を止めるを選べる。メニュー、起動のextra `appgrowstack_scenario`、引数 `-AppGrowStackScenario` と環境の値 `APPGROWSTACK_SCENARIO` から起こす
 - **変えている物はメニューの一番上に出す。** メニューの最初の行に今変えている物を出す（`DebugMenu.summary()`・`isChanged`）。アプリの画面の上には何も出さない
 
 ## はじめ方
@@ -38,6 +38,7 @@ val debug = stack.debugMenu(
     ),
     scenarios = listOf(
         DebugScenario("offer_step", "Offer step") { context -> Scenarios.offerStep(context) },
+        DebugScenario("last_minute", "One minute before the end", DebugScenarioBuilds.DEVELOPMENT_AND_TEST) { Trials.lastMinute() },
     ),
     webDomain = "example.app",
     entitlements = { purchases.entitlements },
@@ -84,6 +85,8 @@ override fun onNewIntent(intent: Intent) {
 
 メニューはiOSの設定アプリと同じ作りにした。1項目1行で、左に色の付いたアイコン、右に今の値を出す。一番上の行に今変えている物を出し（「テスト用に変更中: Premium・日付 +3日」か「変更なし」）、アプリの画面の上には何も出さない。並びは使う頻度の順で、idと並びはSwiftとKotlinで同じ（`DebugItems`・`DebugSection`）。
 
+アプリに無い物の項目は出さない。購入・実験・キャンペーン・オファー・行動の記録は、それぞれ自分の項目を持つ。`debugMenu(...)`に渡した物で決まる。機能の名前は`DebugFeature`にある。
+
 | 区切り | id | 出る文言（日本語・英語） | 組 | 中身 |
 |---|---|---|---|---|
 | よく使う | `debug.entitlement.override` | 課金の状態・Subscription status | 上書き | 変えない・Premium・無料・期限切れとプラン |
@@ -117,7 +120,7 @@ override fun onNewIntent(intent: Intent) {
 |  | `debug.board.sessions` | 操作の録画の状態・Session recording | 読む | 行動の記録を入れた時だけ |
 |  | `debug.board.state` | アプリと端末の情報・App and device | 読む | ビルド・SDKのバージョン・id・マーク・グループ・時計の差・サーバー |
 | 開発用 | `debug.source` | 接続先のサーバー・Server | 開発だけ | 本番・ステージング・手元。切り替えるとアプリを閉じる |
-|  | `debug.scenario.<id>` | （シナリオのtitle）・(the scenario's title) | 開発だけ | アプリのシナリオ |
+|  | `debug.scenario.<id>` | （シナリオのtitle）・(the scenario's title) | 開発だけ。`DEVELOPMENT_AND_TEST`なら上書き | アプリのシナリオ |
 
 ## API
 
@@ -126,8 +129,8 @@ override fun onNewIntent(intent: Intent) {
 | `DebugMenu` | メニューの状態。`items`・`visibility`・`overrides`・`effective`・`isOpen`・`open(via)`・`handle(url)`・`launch(request)`・`overrideEntitlement`・`simulatePurchases`・`moveClock`・`pinExperiment`・`switchSource`・`reset(id)`・`resetEverything`・`clearOffers`・`applyScenario`・`present*`・`export()`・`summary()`・`isChanged`・`context` |
 | `DebugVisibility`・`DebugBuildKind`・`DebugGroup`・`DebugOpening` | 誰にどの組を出し、どう開くか（`debug/visibility`） |
 | `DebugClock`・`DebugClockOp` | 差を足す・決める・戻す（`debug/clock`） |
-| `DebugItems` | 項目のidと並び |
-| `DebugReset`・`DebugScenario`・`DebugScenarioContext` | アプリが登録する物 |
+| `DebugItems`・`DebugFeature` | 項目のidと並びと、項目が要る機能 |
+| `DebugReset`・`DebugScenario`・`DebugScenarioBuilds`・`DebugScenarioContext` | アプリが登録する物 |
 | `DebugOverrides`・`DebugStorage`・`FileDebugStorage`・`MemoryDebugStorage` | 保存した上書き |
 | `DebugCampaigns`・`DebugOffers`・`DebugSessions`・`DebugInternalDevice` | メニューが読む約束。ペイウォールや件の実行の層が `DebugCampaigns` を持つ |
 | `DebugExport`・`DebugSnapshot` | 書き出すJSON |

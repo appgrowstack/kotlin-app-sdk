@@ -31,7 +31,9 @@ import com.appgrowstack.stack.AppGrowStackServer
 import com.appgrowstack.stack.MemoryAppGrowStackStorage
 import com.appgrowstack.stack.purchases.AppGrowStackPurchases
 import com.appgrowstack.stack.purchases.purchases
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import java.net.URI
@@ -84,6 +86,23 @@ class DebugAppGrowStackTest {
         assertTrue(debug.open(DebugOpening.TAP))
         assertTrue(debug.items.any { it.group == DebugGroup.OVERRIDE })
         assertTrue("GET /v1/people/me" in requests)
+        assertFalse(debug.host.hasPurchases)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun losingTheMarkStopsTheOverridesWithoutOpeningTheMenu() = runTest {
+        segments = """["internal_tester"]"""
+        val stack = stack(AppEnvironment.Reason.PLAY_TEST)
+        val debug = stack.debugMenu(MemoryDebugStorage(), scope = backgroundScope, exit = {})
+        assertTrue(debug.open(DebugOpening.TAP))
+        assertTrue(debug.moveClock(DebugClockOp.Add(86_400)))
+        runCurrent()
+        assertEquals(86_400, stack.clock.offsetSeconds)
+        stack.me.forget()
+        runCurrent()
+        assertEquals(0, stack.clock.offsetSeconds)
+        assertNull(debug.context)
     }
 
     @Test

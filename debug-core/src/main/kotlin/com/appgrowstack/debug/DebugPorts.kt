@@ -100,6 +100,7 @@ public interface DebugHost {
     public val sdk: String
     public val zone: ZoneId
     public val internalDevice: DebugInternalDevice?
+    public val hasPurchases: Boolean
     public fun marks(): Set<String>
     public fun state(): DebugStateView
     public fun entitlement(): DebugEntitlementView

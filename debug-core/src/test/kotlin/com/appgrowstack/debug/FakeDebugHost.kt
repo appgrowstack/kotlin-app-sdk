@@ -21,6 +21,7 @@ class FakeDebugHost(
     var renewed = 0
     var refreshes = 0
     var previews = mutableListOf<String>()
+    override var hasPurchases: Boolean = true
     var campaigns: DebugCampaigns? = null
     var offers: DebugOffers? = null
     var sessions: DebugSessions? = null
